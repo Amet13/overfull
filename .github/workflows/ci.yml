@@ -74,7 +74,8 @@ jobs:
   # single-file CLI (overfull.cjs), which people run with whatever Node they have.
   node-versions:
     name: Node ${{ matrix.node }}
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -102,13 +103,18 @@ jobs:
           test -f "$RUNNER_TEMP/sa-paper/main.tex"
           cd "$RUNNER_TEMP/sa-paper" && node "$GITHUB_WORKSPACE/dist-standalone/overfull.cjs" check references.bib --offline --fail-on never
 
+  # Windows on every commit that changes code. macOS only in the weekly scheduled run: GitHub
+  # often has no macOS runner free (a job then waits, or is cancelled and fails the run),
+  # and macOS behaves like Linux for what these tests check. release.yml still builds and
+  # runs the macOS executables before every release.
   cross-os:
     name: Unit tests (${{ matrix.os }})
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, windows-2025]
+        os: ${{ github.event_name == 'schedule' && fromJSON('["macos-26", "windows-2025"]') || fromJSON('["windows-2025"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -134,7 +140,6 @@ jobs:
           node dist-standalone/overfull.cjs init paper "$RUNNER_TEMP/sa-paper" --no-git
           test -f "$RUNNER_TEMP/sa-paper/main.tex"
           test -f "$RUNNER_TEMP/sa-paper/.agents/skills/add-citation/SKILL.md"
-      # The installers here, not in jobs of their own: one macOS runner per run, not two.
       - name: install.sh works (local fake release)
         if: runner.os != 'Windows'
         run: sh scripts/test-install.sh
@@ -149,30 +154,25 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
+      code: ${{ steps.diff.outputs.code }}
       tex: ${{ steps.diff.outputs.tex }}
+      corpus: ${{ steps.diff.outputs.corpus }}
+      site: ${{ steps.diff.outputs.site }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      # The image jobs build the TeX images and every template. Pull requests that
-      # touch only the website or prose skip them; pushes to main always run them.
+      # Which job groups this commit needs, for pull requests and pushes alike: a change
+      # to the website or the prose skips the images, the corpus and the other operating
+      # systems. Scheduled and manual runs, and changes to ci.yml, run everything.
       - id: diff
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
-          tex=true
-          if [ "$EVENT" = pull_request ]; then
-            files="$(git diff --name-only "$BASE...$HEAD")"
-            echo "$files"
-            if [ -n "$files" ] && ! grep -qvE '^(site/|docs/|evals/|\.github/ISSUE_TEMPLATE/|[^/]+\.md$)' <<< "$files"; then
-              tex=false
-            fi
-          fi
-          echo "tex=$tex" >> "$GITHUB_OUTPUT"
-          echo "TeX job: $tex"
+          bash .github/scripts/ci-changes.sh "$EVENT" "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
 
   # Three images, built in parallel (each reuses the layer cache of image.yml's builds
   # on main, so an unchanged TeX layer is never rebuilt). The CLI is a separate, small
@@ -190,7 +190,7 @@ jobs:
   image-full:
     name: Corpus on TeX Live 2026
     needs: changes
-    if: needs.changes.outputs.tex == 'true'
+    if: needs.changes.outputs.corpus == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
@@ -350,7 +350,8 @@ jobs:
 
   site:
     name: Website
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
