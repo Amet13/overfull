@@ -1,0 +1,1827 @@
+{
+  "schema": 1,
+  "date": "2026-12-01T14:18:09.324Z",
+  "overfullVersion": "3.2.0",
+  "mode": "live",
+  "partial": false,
+  "seed": 1,
+  "datasets": {
+    "real": {
+      "file": "bench/refs/dataset/real.bib",
+      "entries": 124
+    },
+    "fabricated": {
+      "file": "bench/refs/dataset/fabricated.bib",
+      "entries": 90
+    }
+  },
+  "sources": [
+    {
+      "host": "sparql.dblp.org",
+      "requests": 186,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "doi.org",
+      "requests": 100,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "api.crossref.org",
+      "requests": 25,
+      "failures": 2,
+      "skippedByBreaker": 60
+    },
+    {
+      "host": "api.openalex.org",
+      "requests": 16,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "www.ebi.ac.uk",
+      "requests": 7,
+      "failures": 3,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "api.semanticscholar.org",
+      "requests": 4,
+      "failures": 4,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "export.arxiv.org",
+      "requests": 2,
+      "failures": 2,
+      "skippedByBreaker": 63
+    },
+    {
+      "host": "dblp.org",
+      "requests": 1,
+      "failures": 1,
+      "skippedByBreaker": 0
+    }
+  ],
+  "counts": {
+    "real": {
+      "total": 124,
+      "verified": 104,
+      "mismatch": 0,
+      "not-found": 0,
+      "unverifiable": 5,
+      "error": 15
+    },
+    "invented": {
+      "total": 30,
+      "verified": 0,
+      "mismatch": 1,
+      "not-found": 0,
+      "unverifiable": 0,
+      "error": 29
+    },
+    "wrong-metadata": {
+      "total": 30,
+      "verified": 0,
+      "mismatch": 1,
+      "not-found": 2,
+      "unverifiable": 12,
+      "error": 15
+    },
+    "wrong-doi": {
+      "total": 30,
+      "verified": 0,
+      "mismatch": 30,
+      "not-found": 0,
+      "unverifiable": 0,
+      "error": 0
+    }
+  },
+  "metrics": {
+    "falseNotFoundOnReal": {
+      "k": 0,
+      "n": 124,
+      "rate": 0,
+      "low": 0,
+      "high": 0.030048615340677695
+    },
+    "falseMismatchOnReal": {
+      "k": 0,
+      "n": 124,
+      "rate": 0,
+      "low": 0,
+      "high": 0.030048615340677695
+    },
+    "lookupIncompleteOnReal": {
+      "k": 15,
+      "n": 124,
+      "rate": 0.12096774193548387,
+      "low": 0.07469498060109575,
+      "high": 0.19001929231845027
+    },
+    "detection": {
+      "invented": {
+        "k": 1,
+        "n": 30,
+        "rate": 0.03333333333333333,
+        "low": 0.005908590381612455,
+        "high": 0.16670390991409173,
+        "verified": 0,
+        "undecided": 29
+      },
+      "wrong-metadata": {
+        "k": 3,
+        "n": 30,
+        "rate": 0.1,
+        "low": 0.03459988874733419,
+        "high": 0.25621082579184085,
+        "verified": 0,
+        "undecided": 27
+      },
+      "wrong-doi": {
+        "k": 30,
+        "n": 30,
+        "rate": 1,
+        "low": 0.8864866068260312,
+        "high": 0.9999999999999999,
+        "verified": 0,
+        "undecided": 0
+      }
+    },
+    "unverifiable": {
+      "real": {
+        "k": 5,
+        "n": 124,
+        "rate": 0.04032258064516129,
+        "low": 0.017344338581753,
+        "high": 0.09092616261854744
+      },
+      "all": {
+        "k": 17,
+        "n": 214,
+        "rate": 0.0794392523364486,
+        "low": 0.05018718126885482,
+        "high": 0.1235238240905131
+      }
+    },
+    "secondsPerEntry": {
+      "n": 214,
+      "median": 0.514,
+      "p95": 4.286149999999999,
+      "total": 334.754
+    }
+  },
+  "entries": [
+    {
+      "key": "silver2016mastering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 4.357,
+      "source": "doi.org"
+    },
+    {
+      "key": "he2016deep",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.212,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-22",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.1,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/cvpr.2016.90",
+        "title": "Deep Residual Learning for Image Recognition"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-05",
+      "class": "wrong-metadata",
+      "status": "not-found",
+      "seconds": 12.291,
+      "reason": "no record with a similar title in CrossRef, dblp or Europe PMC"
+    },
+    {
+      "key": "fab-wrongmeta-10",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 5.228,
+      "reason": "other works share this title (such as “New Directions in Cryptography”, 2022), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "eliazar2021selfsimilar",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.559,
+      "source": "crossref"
+    },
+    {
+      "key": "li2019combinatorial",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.132,
+      "source": "doi.org"
+    },
+    {
+      "key": "rice2006superconductivity",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.729,
+      "source": "crossref"
+    },
+    {
+      "key": "vaswani2017attention",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.188,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-28",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 17.056,
+      "reason": "other works share this title (such as “FAILED THEORIES OF SUPERCONDUCTIVITY”, 2010), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "watson1953molecular",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.258,
+      "source": "doi.org"
+    },
+    {
+      "key": "wang2026uniform",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.176,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongdoi-02",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.177,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1155/2013/735128",
+        "title": "A Numerical Method for Fuzzy Differential Equations and Hybrid Fuzzy Differential Equations"
+      }
+    },
+    {
+      "key": "ongaro2014consensus",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.286,
+      "source": "dblp"
+    },
+    {
+      "key": "huang2014quantum",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.73,
+      "source": "crossref"
+    },
+    {
+      "key": "cheng2015electron",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.352,
+      "source": "crossref"
+    },
+    {
+      "key": "nakamoto2008bitcoin",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 9.089,
+      "reason": "no match found, but this kind of entry is often not indexed (lookup incomplete: export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "hou2026equal",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.186,
+      "source": "openalex"
+    },
+    {
+      "key": "touvron2023llama",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.156,
+      "source": "openalex"
+    },
+    {
+      "key": "kasai2026cosmic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.139,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-09",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 14.422,
+      "reason": "other works share this title (such as “Application of a green fluorescent fusion protein to study protein-protein interactions by electrophoretic methods”, 2001), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "khurelbaatar2016tactile",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.239,
+      "source": "doi.org"
+    },
+    {
+      "key": "dobrovitski2003quantum",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.103,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-14",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 18.338,
+      "reason": "other works share this title (such as “Gradient-based learning applied to document recognition”, 1998), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "kingma2015adam",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.387,
+      "source": "dblp"
+    },
+    {
+      "key": "yang2026siturecbench",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.205,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongdoi-16",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.515,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1002/andp.19053221004",
+        "title": "Zur Elektrodynamik bewegter Körper"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-04",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.261,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1142/s0217984910025280",
+        "title": "FAILED THEORIES OF SUPERCONDUCTIVITY"
+      }
+    },
+    {
+      "key": "shahidfuente2023myosin",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.31,
+      "source": "crossref"
+    },
+    {
+      "key": "cooley1965algorithm",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.149,
+      "source": "doi.org"
+    },
+    {
+      "key": "zhang2023bipolaronic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.155,
+      "source": "doi.org"
+    },
+    {
+      "key": "lengauer1993efficient",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.158,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-21",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.159,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1046/j.1365-201x.2003.01119.x",
+        "title": "Protein–protein interactions involving inducible nitric oxide synthase"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-23",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 18.238,
+      "reason": "other works share this title (such as “PAGCL: An unsupervised graph poisoned attack for graph contrastive learning model”, 2023), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-wrongdoi-18",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.319,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/infocom.2019.8737461",
+        "title": "Combinatorial Sleeping Bandits with Fairness Constraints"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-07",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.948,
+      "reason": "other works share this title (such as “Wie stark nehmen Kinderlosigkeit und späte Geburten zu?: Neue demografische Trends und ihre Ursachen”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "vaswani2017attentionnoid",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.423,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-wrongmeta-02",
+      "class": "wrong-metadata",
+      "status": "not-found",
+      "seconds": 1.701,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-26",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.588,
+      "reason": "other works share this title (such as “MapReduce: simplified data processing on large clusters”, 2008), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-wrongmeta-15",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.931,
+      "reason": "other works share this title (such as “Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage T4”, 1970), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "dean2008mapreduce",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.288,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-12",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.797,
+      "reason": "other works share this title (such as “Selfsimilar stochastic differential equations”, 2021), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "abbott2016observation",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.183,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-06",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.334,
+      "reason": "other works share this title (such as “Tactile Presentation to the Back of a Smartphone with Simultaneous Screen Operation”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "cai2026bmpv",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.179,
+      "source": "openalex"
+    },
+    {
+      "key": "wiles1995modular",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.14,
+      "source": "crossref"
+    },
+    {
+      "key": "rivest1978method",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.531,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-30",
+      "class": "invented",
+      "status": "error",
+      "seconds": 4.001,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms; export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "pagani2008labor",
+      "class": "real",
+      "status": "error",
+      "seconds": 4.001,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms; export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "lamport2001paxos",
+      "class": "real",
+      "status": "error",
+      "seconds": 3.336,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-07",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.234,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1142/s0217984910025280",
+        "title": "FAILED THEORIES OF SUPERCONDUCTIVITY"
+      }
+    },
+    {
+      "key": "cech2023thermodynamics",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.16,
+      "source": "doi.org"
+    },
+    {
+      "key": "weinstein2001bioinformatics",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.151,
+      "source": "doi.org"
+    },
+    {
+      "key": "catalano2021fiscal",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.16,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-18",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.179,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongmeta-24",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 4.173,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "khalique2014maintenance",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.248,
+      "source": "doi.org"
+    },
+    {
+      "key": "sitouah2026self",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.196,
+      "source": "openalex"
+    },
+    {
+      "key": "yu2013magnetic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.177,
+      "source": "doi.org"
+    },
+    {
+      "key": "kohn1965self",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.099,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-09",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.249,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "castillo2023reconstruction",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.177,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-17",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 3.935,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "erdos1947remarksnodoi",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.159,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-14",
+      "class": "invented",
+      "status": "error",
+      "seconds": 2.053,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-29",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.953,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "xia2026pridyg",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.185,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-16",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 0.809,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "ariely2016corruption",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.022,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-06",
+      "class": "invented",
+      "status": "error",
+      "seconds": 0.979,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongmeta-04",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.998,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "omidi2024device",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.158,
+      "source": "openalex"
+    },
+    {
+      "key": "brown2020language",
+      "class": "real",
+      "status": "verified",
+      "seconds": 4.156,
+      "source": "dblp"
+    },
+    {
+      "key": "vallier2023kingdoms",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.359,
+      "source": "doi.org"
+    },
+    {
+      "key": "blotas2023tissue",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.11,
+      "source": "doi.org"
+    },
+    {
+      "key": "vidal2019heterogenization",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.172,
+      "source": "doi.org"
+    },
+    {
+      "key": "numpy",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 0.001,
+      "reason": "software is not in scholarly indexes"
+    },
+    {
+      "key": "niemz1992anwendung",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.109,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-15",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.293,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1101/2023.08.23.554328",
+        "title": "Reconstruction of compartmentalized genome-scale metabolic models using deep learning for over 800 fungi"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-03",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.257,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-12",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.908,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "li2012breakdown",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.111,
+      "source": "doi.org"
+    },
+    {
+      "key": "ferracane2021regulating",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.472,
+      "source": "doi.org"
+    },
+    {
+      "key": "nunez2011relationship",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.107,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-18",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.306,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "morillo2015randomized",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.165,
+      "source": "doi.org"
+    },
+    {
+      "key": "lenman2024possibility",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.167,
+      "source": "doi.org"
+    },
+    {
+      "key": "rombach2022high",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.876,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-wrongdoi-09",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.328,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1002/cyto.10041",
+        "title": "The bioinformatics of microarray gene expression profiling"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-06",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.1,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1080/13504851003636172",
+        "title": "The relationship between income inequality and inequality of opportunities in a high-inequality country: the case of Chile"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-13",
+      "class": "wrong-metadata",
+      "status": "mismatch",
+      "seconds": 0.201,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-invented-03",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.159,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "reyesgibby2017cohort",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.154,
+      "source": "doi.org"
+    },
+    {
+      "key": "tarazona2019evaluacion",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.189,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-27",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 3.839,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "atlas2012observation",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.204,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-24",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.168,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "buttrick2017inequality",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.157,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-20",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 4.002,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "dijkstra1959note",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.364,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-wrongdoi-19",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.48,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1088/1674-1056/22/2/027506",
+        "title": "Magnetic nanoparticle-based cancer therapy"
+      }
+    },
+    {
+      "key": "ongaro2014search",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.318,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-invented-17",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.159,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-29",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.227,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1103/physrev.140.a1133",
+        "title": "Self-Consistent Equations Including Exchange and Correlation Effects"
+      }
+    },
+    {
+      "key": "li2023pagcl",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.153,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-01",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.337,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1093/9780191993831.001.0001",
+        "title": "The Possibility of Moral Community"
+      }
+    },
+    {
+      "key": "kaes2012alliances",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.097,
+      "source": "doi.org"
+    },
+    {
+      "key": "jinek2012programmable",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.125,
+      "source": "doi.org"
+    },
+    {
+      "key": "ma2024adaptive",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.371,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-invented-20",
+      "class": "invented",
+      "status": "error",
+      "seconds": 0.168,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-25",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.518,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1038/nature16961",
+        "title": "Mastering the game of Go with deep neural networks and tree search"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-21",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.475,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-13",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.304,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1097/cco.0000000000000110",
+        "title": "Maintenance therapy in ovarian cancer"
+      }
+    },
+    {
+      "key": "fab-invented-23",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.739,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-12",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.792,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/ecce.2019.8912876",
+        "title": "Performance Comparison of the Auxiliary Resonant Commutated Pole Inverter (ARCPI) using SiC MOSFETs or Si IGBTs"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-27",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.233,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.31908/19098367.4018",
+        "title": "Evaluación de discontinuidades tipo grietas y fisuras en estructuras de hormigón empleando un analizador de vibraciones y procesamiento digital de imágenes"
+      }
+    },
+    {
+      "key": "jumper2021highly",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.629,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-30",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.157,
+      "reason": "no match found, but books are often not indexed (lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "rfc9110nodoi",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 0,
+      "reason": "standards and RFCs are not in scholarly indexes"
+    },
+    {
+      "key": "fab-invented-02",
+      "class": "invented",
+      "status": "error",
+      "seconds": 5.206,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "kiessig2001application",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.318,
+      "source": "doi.org"
+    },
+    {
+      "key": "donlon2019prophylactic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.164,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-28",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.165,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongmeta-29",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.998,
+      "reason": "no match found, but books are often not indexed (lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "fab-wrongdoi-28",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.107,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1007/bf02663285",
+        "title": "Anwendung der Schallemissionsanalyse zur Beurteilung des Bruchverhaltens von Holz und Holzwerkstoffen"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-03",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.228,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1016/j.physletb.2012.08.020",
+        "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+      }
+    },
+    {
+      "key": "godel1931formal",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.663,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "mikolov2013efficient",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.184,
+      "source": "openalex"
+    },
+    {
+      "key": "torres2016amarok",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.102,
+      "source": "doi.org"
+    },
+    {
+      "key": "abrell2019buffering",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.715,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "devlin2019bert",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.115,
+      "source": "doi.org"
+    },
+    {
+      "key": "fraser1991ubiquitin",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.134,
+      "source": "doi.org"
+    },
+    {
+      "key": "zhang2003protein",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.131,
+      "source": "doi.org"
+    },
+    {
+      "key": "furst2013converting",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.167,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-25",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.492,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "zhou2019performance",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.157,
+      "source": "doi.org"
+    },
+    {
+      "key": "ctan",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 0,
+      "reason": "web pages are not in scholarly indexes"
+    },
+    {
+      "key": "chen2023exploring",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.943,
+      "source": "dblp"
+    },
+    {
+      "key": "einstein1905elektrodynamik",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.118,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-22",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.16,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "erdos1947remarks",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.092,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-30",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.202,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1080/03098770903477052",
+        "title": "Measuring the effect of Aimhigher on schooling attainment and higher education applications and entries"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-14",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.098,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.3390/ijms241310678",
+        "title": "Tissue-Specific Regulation of CFTR Gene Expression"
+      }
+    },
+    {
+      "key": "higgs1964broken",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.102,
+      "source": "doi.org"
+    },
+    {
+      "key": "murray2018author",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.507,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-13",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.999,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "redfern2014high",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.999,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-11",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.244,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1038/nature16961",
+        "title": "Mastering the game of Go with deep neural networks and tree search"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-19",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.758,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-07",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.999,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "shannon1948mathematical",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.149,
+      "source": "doi.org"
+    },
+    {
+      "key": "harris2020array",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.103,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-01",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.749,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-05",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.999,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongmeta-11",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.998,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "bion2018mediation",
+      "class": "real",
+      "status": "error",
+      "seconds": 2,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-21",
+      "class": "invented",
+      "status": "error",
+      "seconds": 2.001,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-05",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.242,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1038/nature16961",
+        "title": "Mastering the game of Go with deep neural networks and tree search"
+      }
+    },
+    {
+      "key": "bujard2016wie",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.168,
+      "source": "doi.org"
+    },
+    {
+      "key": "krizhevsky2012imagenet",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.762,
+      "source": "dblp"
+    },
+    {
+      "key": "schmalian2010failed",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.361,
+      "source": "doi.org"
+    },
+    {
+      "key": "alba2026out",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.173,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-08",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.166,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "diffie1976new",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.228,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-19",
+      "class": "invented",
+      "status": "mismatch",
+      "seconds": 0.13,
+      "source": "openalex"
+    },
+    {
+      "key": "brixiova2014real",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.108,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-08",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.513,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1016/j.physletb.2012.08.020",
+        "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+      }
+    },
+    {
+      "key": "kahneman1979prospect",
+      "class": "real",
+      "status": "error",
+      "seconds": 3.387,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "turing1936computable",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.735,
+      "source": "doi.org",
+      "reason": "year differs by one (common between preprint, online and print versions)"
+    },
+    {
+      "key": "autschbach2020quantum",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.121,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-01",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.187,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongmeta-22",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 4.248,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "sanger1977dna",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.324,
+      "source": "doi.org"
+    },
+    {
+      "key": "heinisch1991transcriptional",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.203,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "dehban2019impact",
+      "class": "real",
+      "status": "verified",
+      "seconds": 4.098,
+      "source": "dblp"
+    },
+    {
+      "key": "laemmli1970cleavage",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.233,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-10",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.167,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "hodgkin1952quantitative",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.808,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-25",
+      "class": "wrong-metadata",
+      "status": "error",
+      "seconds": 1.225,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-15",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.974,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "arellanes2018bettering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.137,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-08",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.847,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "hochreiter1997long",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.305,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-16",
+      "class": "invented",
+      "status": "error",
+      "seconds": 4.896,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "bond2024deciphering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.68,
+      "source": "doi.org"
+    },
+    {
+      "key": "hazard2025who",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.182,
+      "source": "openalex"
+    },
+    {
+      "key": "brin1998anatomy",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.411,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-10",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.422,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/tit.1976.1055638",
+        "title": "New directions in cryptography"
+      }
+    },
+    {
+      "key": "fab-invented-27",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.195,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "quintero2020los",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.204,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-17",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 1.211,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1596/1813-9450-9596",
+        "title": "Regulating Personal Data: Data Models and Digital Services Trade"
+      }
+    },
+    {
+      "key": "knuth1997art",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 3.289,
+      "reason": "no match found, but books are often not indexed (lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "lecun1998gradient",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.371,
+      "source": "dblp"
+    },
+    {
+      "key": "xu2019real",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.291,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-23",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.24,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1016/j.physletb.2012.08.020",
+        "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+      }
+    },
+    {
+      "key": "sekiguchi2019genetic",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.159,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "rfc9110",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.101,
+      "source": "doi.org"
+    },
+    {
+      "key": "pankowska2013kultura",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.184,
+      "source": "doi.org"
+    },
+    {
+      "key": "perelman2002entropy",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.172,
+      "source": "openalex"
+    },
+    {
+      "key": "goodfellow2014generative",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.927,
+      "source": "dblp"
+    },
+    {
+      "key": "chilosi2010measuring",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.696,
+      "source": "doi.org"
+    },
+    {
+      "key": "altschul1990basic",
+      "class": "real",
+      "status": "error",
+      "seconds": 3.347,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "hernandez2015essays",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.558,
+      "source": "doi.org"
+    },
+    {
+      "key": "reissig1996differential",
+      "class": "real",
+      "status": "error",
+      "seconds": 4.382,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-wrongdoi-26",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 1.499,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1063/1.5002257",
+        "title": "Influence of solder joint length to the mechanical aspect during the thermal stress analysis"
+      }
+    },
+    {
+      "key": "ivaz2013numerical",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.245,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-26",
+      "class": "invented",
+      "status": "error",
+      "seconds": 0.208,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "fab-invented-04",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.951,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "tan2017influence",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.687,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-20",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.617,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.31338/uw.9788323520474",
+        "title": "Kultura - sztuka - edukacja w świecie zmian. Refleksje antropologiczno-pedagogiczne"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-24",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.443,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1002/j.1538-7305.1948.tb01338.x",
+        "title": "A Mathematical Theory of Communication"
+      }
+    },
+    {
+      "key": "morsoleto2024caracterizacao",
+      "class": "real",
+      "status": "error",
+      "seconds": 1.166,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    },
+    {
+      "key": "lamport1978time",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.16,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-11",
+      "class": "invented",
+      "status": "error",
+      "seconds": 1.834,
+      "reason": "lookup incomplete: api.crossref.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run); export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run)"
+    }
+  ]
+}
