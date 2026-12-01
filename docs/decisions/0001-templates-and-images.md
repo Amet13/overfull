@@ -1,7 +1,7 @@
 # 0001: Templates and TeX Live images
 
-Status: **proposed** (2026-12-01). The maintainer accepts or changes it in the
-pull request review. Nothing is removed or moved by this record.
+Status: **accepted** (2026-12-01), as proposed. Nothing is removed or moved by this
+record itself; the follow-up issues under Consequences do the work.
 
 ## Context
 
@@ -173,7 +173,7 @@ pinned release of it.**
 
 ## Decision
 
-Proposed:
+Accepted:
 
 - **Templates: C.** Keep `paper` and `thesis`, remove `slides`. Nothing measured
   shows that any template is used in public, but `paper` and `thesis` are what
@@ -188,17 +188,16 @@ Proposed:
 
 ## Consequences
 
-When the maintainer accepts this record, open one issue for each of these, with
-requirements and acceptance criteria:
+One issue for each, with requirements and acceptance criteria:
 
-1. Remove `templates/slides`; make `overfull init slides` print where the last
+1. #144: remove `templates/slides`; make `overfull init slides` print where the last
    version is; drop `slides.pdf` from releases; update `README.md`, the guide and
    `scripts/sync-templates.mjs`.
-2. Make `overfull init --here` write a Makefile and workflow that run
+2. #145: make `overfull init --here` write a Makefile and workflow that run
    `overfull build` in `:3-slim` instead of plain `latexmk` in `:3`.
-3. Move the corpus job in `ci.yml` to the slim image, or to a TeX Live set up for
+3. #146: move the corpus job in `ci.yml` to the slim image, or to a TeX Live set up for
    that job only.
-4. For v4: stop building and publishing `:3`; announce it in the 3.x changelog and
+4. #147, for v4: stop building and publishing `:3`; announce it in the 3.x changelog and
    in `docs/guide/install.md` one release before.
-5. Record the same numbers again after three monthly usage runs
+5. #148: record the same numbers again after three monthly usage runs
    (`metrics/usage.json`) and reopen this record if they change the picture.
