@@ -28,7 +28,7 @@ const lineKind = (l: string) =>
 // a wrapped line continues under the text after the status column or location.
 const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length ?? 0;
 ---
-<Base title="Preflight for the paper you already have" description="Preflight for the paper you already have: checks the references, build, PDF, accessibility and venue rules of a LaTeX paper or thesis before you submit. Free." section="home">
+<Base title="Preflight for the paper you already have" description="Preflight for the paper you already have: checks the references, build, PDF, accessibility and venue rules of a LaTeX paper or thesis before you submit." section="home">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-grid">
       <div class="hero-measure">
