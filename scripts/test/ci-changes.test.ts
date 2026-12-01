@@ -1,6 +1,6 @@
 /** .github/scripts/ci-changes.sh: which CI job groups a commit needs, from the files it changes. */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,13 +107,7 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
   });
 
   it('ci.yml uses the groups, and macOS runs only on the schedule', () => {
-    const ci = execFileSync(
-      'cat',
-      [fileURLToPath(new URL('../../.github/workflows/ci.yml', import.meta.url))],
-      {
-        encoding: 'utf8',
-      },
-    );
+    const ci = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
     expect(ci).toContain("needs.changes.outputs.corpus == 'true'");
     expect(ci).toContain("needs.changes.outputs.site == 'true'");
     expect(ci).toContain(
