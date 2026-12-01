@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- Automation: the watchdog sweep runs every six hours instead of hourly; a reference
+  source is reported only after two failed weekly runs in a row; an `automerge` pull
+  request that adds a pre-release version to `pnpm-lock.yaml` is not merged and gets a
+  comment that names the versions. `MAINTAINING.md` says why each schedule exists.
+
+### Fixed
+
+- Site: `pnpm --filter site check` failed with "this.bridge.setLastError is not a
+  function" after a lock file update brought in `@emnapi/runtime` 2.0.0-beta.2. The
+  site resolves `@emnapi/*` 1.11.3 again.
+
 ## [v3.2.0] - 2026-11-25
 
 Changes merged since v3.1.2, each after the full test suite and the template

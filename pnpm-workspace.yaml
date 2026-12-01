@@ -32,3 +32,7 @@ allowBuilds:
 overrides:
   re2js: 2.9.1
   katex: 0.19.1
+  # rolldown's wasm32-only binding pins the @emnapi 2.0 beta. Keep the stable 1.x;
+  # drop these two lines once rolldown depends on a stable @emnapi release.
+  "@rolldown/binding-wasm32-wasi>@emnapi/core": 1.11.3
+  "@rolldown/binding-wasm32-wasi>@emnapi/runtime": 1.11.3

@@ -443,6 +443,8 @@ jobs:
           sparse-checkout: |
             .github/scripts
             .github/workflows
+            scripts/lockfile-prereleases.mjs
+          sparse-checkout-cone-mode: false
       - name: Merge, or report the failure
         env:
           GH_TOKEN: ${{ github.token }}

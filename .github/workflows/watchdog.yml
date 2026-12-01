@@ -5,7 +5,7 @@
 #
 # GitHub starts workflow_run only for runs it did not start with GITHUB_TOKEN. The runs
 # the automation starts (ci, codeql, image, pages and regenerate after its merges, ci on
-# automation branches, every release autorelease starts) are seen by the hourly sweep,
+# automation branches, every release autorelease starts) are seen by the sweep every six hours,
 # which applies the same logic to every run that finished since the sweep before, and
 # cancels and starts again a run stuck in the queue without a job. The logic is in
 # .github/scripts/watchdog.sh; repeating it is harmless, so the sweep's window overlaps.
@@ -26,7 +26,7 @@ on:
       - OpenSSF Scorecard
     types: [completed]
   schedule:
-    - cron: "41 * * * *"
+    - cron: "41 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -113,9 +113,9 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
-      # 90 minutes for an hourly schedule: GitHub starts scheduled runs late at times.
-      - name: Re-run, report and unstick the runs of the last 90 minutes
+      # Six hours plus 90 minutes: GitHub starts scheduled runs late at times.
+      - name: Re-run, report and unstick the runs of the last 450 minutes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: bash .github/scripts/watchdog.sh sweep 90
+        run: bash .github/scripts/watchdog.sh sweep 450

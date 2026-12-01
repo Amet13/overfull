@@ -229,5 +229,14 @@ monthly, probes every reference source weekly, reports venue page changes and
 refreshes the recorded API answers; `regenerate.yml` rebuilds generated files;
 `automerge.yml` merges labelled pull requests once every check passed;
 `autorelease.yml` proposes and publishes releases (by retagging the images already
-built on `main`); and `watchdog.yml` opens an issue when any of them fails.
-`MAINTAINING.md` has the schedule and what stays with a person.
+built on `main`); and `watchdog.yml` opens an issue when any of them fails (at
+once for the runs GitHub reports, and in a sweep every six hours for the rest).
+
+Each issue the automation opens should need a person. A reference source enters
+"Reference sources need a look" only after two failed scheduled runs in a row (the
+previous result is a workflow artifact). A pull request that adds a pre-release
+version to `pnpm-lock.yaml` is never labelled or merged automatically
+(`scripts/lockfile-prereleases.mjs`, called by `.github/scripts/prerelease-guard.sh`):
+pnpm's `minimumReleaseAge` looks only at a version's age, and a peer range that
+names a beta lets pnpm pick it. `MAINTAINING.md` has the schedule, why each entry
+exists and what stays with a person.

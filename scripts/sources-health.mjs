@@ -4,10 +4,14 @@
 // must find a known work, and one invented title that must find nothing similar. Prints
 // a Markdown report of the sources that need a look, and nothing when all are healthy.
 //
-//   node scripts/sources-health.mjs [--json]
+//   node scripts/sources-health.mjs [--json] [--previous <file>] [--state <file>] [--simulate <source>]
 //
-// A source counts as broken only after a second attempt a minute later fails the same
-// way. A source without an API key that answers HTTP 429 (a shared keyless budget used
+// A source counts as broken in a run only after a second attempt a minute later fails the
+// same way. It enters the report only when it was also broken in the run before:
+// --previous reads that run's broken sources (a JSON list of names; absent or unreadable
+// means none), and --state writes this run's for the next one. One outage between two
+// weekly runs then opens no issue. --simulate makes one source fail, to try this by hand.
+// A source without an API key that answers HTTP 429 (a shared keyless budget used
 // up, common on CI runners) is listed as a note, not as broken. OPENALEX_API_KEY,
 // SEMANTIC_SCHOLAR_API_KEY and OVERFULL_MAILTO are used when set.
 import { pathToFileURL } from 'node:url';
@@ -136,15 +140,38 @@ export async function probe(p, deps) {
   return { source: p.source, status: 'ok', detail: '' };
 }
 
-/** The issue body: empty when every source is healthy (the issue then closes). */
-export function report(results) {
-  const broken = results.filter((r) => r.status === 'broken');
+/** The names of the sources broken in these results, sorted. */
+export function brokenSources(results) {
+  return results
+    .filter((r) => r.status === 'broken')
+    .map((r) => r.source)
+    .sort();
+}
+
+/** The broken sources a previous run stored: an empty list when the text is not a list. */
+export function parsePrevious(text) {
+  try {
+    const list = JSON.parse(text);
+    return Array.isArray(list) ? list.filter((s) => typeof s === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The issue body: empty when no source was broken in this run and in the previous one
+ * (`previous`, a list of names), so a single outage opens nothing and the issue closes.
+ */
+export function report(results, previous = []) {
+  const before = new Set(previous);
+  const broken = results.filter((r) => r.status === 'broken' && before.has(r.source));
   const limited = results.filter((r) => r.status === 'limited');
   if (!broken.length) return '';
   const lines = [
-    'These reference sources did not answer as expected, twice, a minute apart. The',
-    'reference check works around a missing source (see "Not found" in',
-    'docs/guide/references.md), but each one lost means fewer entries can be judged.',
+    'These reference sources did not answer as expected in two scheduled runs in a row',
+    '(each time twice, a minute apart). The reference check works around a missing source',
+    '(see "Not found" in docs/guide/references.md), but each one lost means fewer entries',
+    'can be judged.',
     '',
     '| Source | What happened |',
     '| --- | --- |',
@@ -167,10 +194,21 @@ export function report(results) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Probes every source; a failing one is asked again after `retryMs`. */
+/**
+ * Probes every source; a failing one is asked again after `retryMs`. The source named
+ * `deps.simulate` is not asked and counts as broken.
+ */
 export async function probeAll(deps, retryMs = 60_000) {
   const results = [];
   for (const p of PROBES) {
+    if (p.source === deps.simulate) {
+      results.push({
+        source: p.source,
+        status: 'broken',
+        detail: 'simulated failure (--simulate)',
+      });
+      continue;
+    }
     let r = await probe(p, deps);
     if (r.status === 'broken') {
       await sleep(retryMs);
@@ -182,7 +220,18 @@ export async function probeAll(deps, retryMs = 60_000) {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { json: { type: 'boolean' } } });
+  const { values } = parseArgs({
+    options: {
+      json: { type: 'boolean' },
+      previous: { type: 'string' },
+      state: { type: 'string' },
+      simulate: { type: 'string' },
+    },
+  });
+  const { readFile, writeFile } = await import('node:fs/promises');
+  const previous = values.previous
+    ? parsePrevious(await readFile(values.previous, 'utf8').catch(() => ''))
+    : [];
   // Loads the TypeScript sources of the core directly (the benchmark does the same).
   await import('../bench/refs/lib/core.mjs');
   const src = new URL('../packages/core/src/refs/', import.meta.url);
@@ -202,6 +251,8 @@ async function main() {
     ].map(load),
   );
   const sources = Object.assign({}, ...mods);
+  if (values.simulate && !PROBES.some((p) => p.source === values.simulate))
+    throw new Error(`--simulate: no source named ${values.simulate}`);
   const opts = {
     mailto: process.env.OVERFULL_MAILTO || undefined,
     openalexKey: process.env.OPENALEX_API_KEY || undefined,
@@ -218,13 +269,20 @@ async function main() {
     newClient,
     opts,
     similarity: normalize.titleSimilarity,
+    simulate: values.simulate,
   });
+  if (values.state) await writeFile(values.state, `${JSON.stringify(brokenSources(results))}\n`);
   if (values.json) console.log(JSON.stringify(results, null, 2));
   else {
-    const body = report(results);
+    const body = report(results, previous);
     if (body) console.log(body);
     for (const r of results)
       console.error(`${r.source}: ${r.status}${r.detail ? ` (${r.detail})` : ''}`);
+    const first = brokenSources(results).filter((s) => !previous.includes(s));
+    if (first.length)
+      console.error(
+        `Broken for the first time (reported if the next run agrees): ${first.join(', ')}`,
+      );
   }
 }
 

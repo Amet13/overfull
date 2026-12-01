@@ -8,6 +8,9 @@
 # A branch behind main was tested without main's newest commits, so it is not merged:
 # main is merged into it and ci starts again on it (that run merges it when it passes).
 #
+# A pull request that adds a pre-release version to pnpm-lock.yaml is not merged:
+# prerelease-guard.sh removes its label and comments with the versions.
+#
 # Only pull requests opened by the repository owner, the repository's own workflows
 # (GitHub Actions) or Dependabot are merged; anyone else's is left for a person, even
 # with the label (adding a label needs triage access, so this matters only for people
@@ -19,7 +22,8 @@
 # while it asks, and the caller has already checked them. AUTOMERGE_WAIT (seconds,
 # default 0) waits that long for checks still running (codeql started next to ci).
 # Needs GH_TOKEN (contents: write, pull-requests: write, actions: write, checks: read,
-# issues: write) and GH_REPO; reads the workflows' path filters from .github/workflows.
+# issues: write) and GH_REPO; reads the workflows' path filters from .github/workflows,
+# and needs node and scripts/lockfile-prereleases.mjs for the pre-release check.
 set -euo pipefail
 branch="$1"
 sha="$2"
@@ -63,6 +67,11 @@ while :; do
   sleep 30
   waited=$((waited + 30))
 done
+
+if ! bash "$here/prerelease-guard.sh" "$pr"; then
+  echo "Not merging #$pr: it adds a pre-release version to pnpm-lock.yaml, or that could not be checked."
+  exit 0
+fi
 
 behind_title="Automation pull request #$pr is behind main"
 behind="$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .behind_by)"
