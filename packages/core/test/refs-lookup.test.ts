@@ -6,7 +6,10 @@ import { handlerFetch, recordedFetch } from './fixtures/refs/fake-fetch.js';
 
 function opts(): { o: RefsOptions; misses: string[] } {
   const f = recordedFetch();
-  return { o: { fetch: f.fetch, arxivIntervalMs: 0, retryDelayMs: 0 }, misses: f.misses };
+  return {
+    o: { fetch: f.fetch, arxivIntervalMs: 0, retryDelayMs: 0, dblpSparqlIntervalMs: 0 },
+    misses: f.misses,
+  };
 }
 
 describe('lookup', () => {
@@ -102,7 +105,11 @@ describe('lookup', () => {
     expect(await lookup('Attention Is All You Need', { fetch: f.fetch, offline: true })).toBeNull();
     expect(f.calls).toHaveLength(0);
     await expect(
-      lookup('Attention Is All You Need', { fetch: f.fetch, retryDelayMs: 0 }),
+      lookup('Attention Is All You Need', {
+        fetch: f.fetch,
+        retryDelayMs: 0,
+        dblpSparqlIntervalMs: 0,
+      }),
     ).rejects.toThrow(/lookup failed/);
   });
 });

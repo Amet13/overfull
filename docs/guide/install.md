@@ -31,7 +31,7 @@ The other images:
 
 - `ghcr.io/amet13/overfull:4-check` has no TeX Live and only checks.
 
-v4 has no full TeX Live image (decision 0001): slim installs what a document needs.
+v4 has no full TeX Live image: slim installs what a document needs.
 The last full image, `ghcr.io/amet13/overfull:3`, stays available for a document
 that must build without network access, but gets no more updates. See
 [the Docker README](https://github.com/amet13/overfull/blob/main/docker/README.md).

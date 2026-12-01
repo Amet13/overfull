@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- CI runs only the jobs a change can affect, on pull requests and on pushes to `main`
+  alike: a README or guide change runs lint, the Linux tests and the website, not the
+  images, the corpus or the other systems. macOS unit tests run in the weekly
+  scheduled run only; releases still build and run the macOS executables.
+
 ## [v4.0.0] - 2026-12-01
 
 A major release: two breaking changes announced in 3.3.0. Workflows that use

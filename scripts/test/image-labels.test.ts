@@ -13,17 +13,17 @@ const labels = (...args: string[]) =>
   );
 
 describe.skipIf(process.platform === 'win32')('image-labels.sh', () => {
-  it('gives the three images their own title and description', () => {
-    const all = ['full', 'slim', 'check'].map((n) => labels(n));
-    expect(new Set(all.map((l) => l['org.opencontainers.image.title'])).size).toBe(3);
-    expect(new Set(all.map((l) => l['org.opencontainers.image.description'])).size).toBe(3);
-    expect(labels('overfull')).toEqual(labels('full'));
+  it('gives the two images their own title and description; there is no full image since v4', () => {
+    const all = ['slim', 'check'].map((n) => labels(n));
+    expect(new Set(all.map((l) => l['org.opencontainers.image.title'])).size).toBe(2);
+    expect(new Set(all.map((l) => l['org.opencontainers.image.description'])).size).toBe(2);
+    expect(() => execFileSync('bash', [script, 'full'], { stdio: 'ignore' })).toThrow();
   });
 
   it("overrides the base image's authors and sets the version only when given", () => {
-    const full = labels('full');
-    expect(full['org.opencontainers.image.authors']).toBe('Overfull contributors');
-    expect(full['org.opencontainers.image.version']).toBeUndefined();
+    const slim = labels('slim');
+    expect(slim['org.opencontainers.image.authors']).toBe('Overfull contributors');
+    expect(slim['org.opencontainers.image.version']).toBeUndefined();
     expect(labels('slim', '3.2.0-slim')['org.opencontainers.image.version']).toBe('3.2.0-slim');
   });
 

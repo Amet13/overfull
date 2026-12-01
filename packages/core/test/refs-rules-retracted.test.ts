@@ -16,6 +16,7 @@ const run = async (extra = {}) => {
     arxivIntervalMs: 0,
     crossrefIntervalMs: 0,
     retryDelayMs: 0,
+    dblpSparqlIntervalMs: 0,
     checkRetractions: true,
     ...extra,
   });
@@ -88,6 +89,7 @@ describe('reference-retracted', () => {
       arxivIntervalMs: 0,
       crossrefIntervalMs: 0,
       retryDelayMs: 0,
+      dblpSparqlIntervalMs: 0,
     });
     expect(f.calls.some((u) => u.includes('updated-by'))).toBe(false);
     expect(results.every((r) => r.retraction === undefined)).toBe(true);
@@ -105,6 +107,7 @@ describe('reference-retracted', () => {
       arxivIntervalMs: 0,
       crossrefIntervalMs: 0,
       retryDelayMs: 0,
+      dblpSparqlIntervalMs: 0,
       checkRetractions: true,
     });
     expect(results.map((r) => r.status)).toEqual(['verified', 'verified']);
@@ -134,7 +137,13 @@ describe('reference-retracted', () => {
     const entries = parseBib(
       '@article{k, author={Writer, A.}, title={A Study of Careful Measurement in Practice}, year={2020}, doi={10.1234/x}}',
     );
-    const o = { fetch: f.fetch, cache, checkRetractions: true, retryDelayMs: 0 };
+    const o = {
+      fetch: f.fetch,
+      cache,
+      checkRetractions: true,
+      retryDelayMs: 0,
+      dblpSparqlIntervalMs: 0,
+    };
     await verifyEntries(entries, o);
     await verifyEntries(entries, o);
     expect(asked).toBe(1);

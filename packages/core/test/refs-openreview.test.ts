@@ -45,6 +45,7 @@ describe('OpenReview links', () => {
       arxivIntervalMs: 0,
       crossrefIntervalMs: 0,
       retryDelayMs: 0,
+      dblpSparqlIntervalMs: 0,
     });
     expect(withLink?.status).toBe('unverifiable');
     expect(withLink?.reason).toMatch(/OpenReview/);
