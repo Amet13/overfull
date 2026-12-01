@@ -692,9 +692,11 @@ async function locateSources(
       return;
     }
     await locateProblems(report, locator);
-  } catch (err) {
+  } catch {
+    // The error text is not shown: it can quote the PDF or the sources (`--json`, SARIF
+    // and CI logs would carry it). OVERFULL_DEBUG=1 gives a stack trace elsewhere.
     note(
-      `the locator failed (${err instanceof Error ? err.message.split('\n')[0] : String(err)})`,
+      'the locator failed',
       'The findings keep their page. Report this with the PDF and SyncTeX file if it repeats.',
     );
   }

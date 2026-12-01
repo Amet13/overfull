@@ -120170,9 +120170,9 @@ async function locateSources(inp, results, opts, cwd) {
       return;
     }
     await locateProblems(report, locator);
-  } catch (err) {
+  } catch {
     note(
-      `the locator failed (${err instanceof Error ? err.message.split("\n")[0] : String(err)})`,
+      "the locator failed",
       "The findings keep their page. Report this with the PDF and SyncTeX file if it repeats."
     );
   }

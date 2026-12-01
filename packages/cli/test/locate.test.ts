@@ -86,6 +86,20 @@ describe('locator: PDF findings get a source file and line', () => {
     expect(problem(moved, 'pdf-unresolved-reference')?.location?.file).toBe('sections/method.tex');
   });
 
+  it('a locator that throws: one note, without the error text', async () => {
+    const r = await check(copy('ref'), {
+      locator: async () => ({
+        locate: () => {
+          throw new Error('secret line from sections/method.tex');
+        },
+      }),
+    });
+    const note = problem(r, 'pdf-source-unlocated');
+    expect(note?.data).toEqual({ missing: 'the locator failed' });
+    expect(JSON.stringify(r)).not.toContain('secret line');
+    expect(problem(r, 'pdf-unresolved-reference')?.location).toEqual({ page: 1 });
+  });
+
   it('a two-column page: text-outside-block points to the line in the margin', async () => {
     const dir = fixture('twocolumn');
     const facts = await readPdfFacts(join(dir, 'main.pdf'));
