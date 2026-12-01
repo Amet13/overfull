@@ -190,8 +190,8 @@ const venues = Object.entries(venueProfileData)
     transition: border-color 120ms, background 120ms;
   }
   .drop[data-active='true'] {
-    border-color: var(--pencil);
-    background: var(--pencil-soft);
+    border-color: var(--slug);
+    background: var(--slug-soft);
   }
   .drop-main {
     font-size: var(--s1);
@@ -259,14 +259,14 @@ const venues = Object.entries(venueProfileData)
   }
   .sample::before {
     content: '‸';
-    color: var(--pencil);
+    color: var(--slug);
     font-weight: 700;
     position: absolute;
     left: 0.1rem;
   }
   .sample:hover {
     text-decoration: underline;
-    text-decoration-color: var(--pencil);
+    text-decoration-color: var(--slug);
   }
   .sample[aria-pressed='true'] {
     font-weight: 600;
@@ -302,7 +302,7 @@ const venues = Object.entries(venueProfileData)
     padding: 0.2rem 0;
     color: var(--ink-2);
     text-decoration: underline;
-    text-decoration-color: var(--pencil);
+    text-decoration-color: var(--slug);
     cursor: pointer;
     font-size: var(--s-1);
     min-height: 1.75rem;
@@ -373,7 +373,7 @@ const venues = Object.entries(venueProfileData)
     display: block;
     height: 100%;
     width: 0;
-    background: var(--pencil);
+    background: var(--slug);
     transition: width 200ms;
   }
   .notice {

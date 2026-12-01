@@ -1,0 +1,1827 @@
+{
+  "schema": 1,
+  "date": "2026-12-01T14:11:17.189Z",
+  "overfullVersion": "3.2.0",
+  "mode": "live",
+  "partial": false,
+  "seed": 1,
+  "datasets": {
+    "real": {
+      "file": "bench/refs/dataset/real.bib",
+      "entries": 124
+    },
+    "fabricated": {
+      "file": "bench/refs/dataset/fabricated.bib",
+      "entries": 90
+    }
+  },
+  "sources": [
+    {
+      "host": "sparql.dblp.org",
+      "requests": 186,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "doi.org",
+      "requests": 100,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "api.crossref.org",
+      "requests": 95,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "api.openalex.org",
+      "requests": 16,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "api.semanticscholar.org",
+      "requests": 4,
+      "failures": 4,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "export.arxiv.org",
+      "requests": 3,
+      "failures": 3,
+      "skippedByBreaker": 4
+    },
+    {
+      "host": "www.ebi.ac.uk",
+      "requests": 2,
+      "failures": 2,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "dblp.org",
+      "requests": 1,
+      "failures": 1,
+      "skippedByBreaker": 0
+    }
+  ],
+  "counts": {
+    "real": {
+      "total": 124,
+      "verified": 117,
+      "mismatch": 0,
+      "not-found": 2,
+      "unverifiable": 5,
+      "error": 0
+    },
+    "invented": {
+      "total": 30,
+      "verified": 0,
+      "mismatch": 1,
+      "not-found": 29,
+      "unverifiable": 0,
+      "error": 0
+    },
+    "wrong-metadata": {
+      "total": 30,
+      "verified": 0,
+      "mismatch": 3,
+      "not-found": 3,
+      "unverifiable": 24,
+      "error": 0
+    },
+    "wrong-doi": {
+      "total": 30,
+      "verified": 0,
+      "mismatch": 30,
+      "not-found": 0,
+      "unverifiable": 0,
+      "error": 0
+    }
+  },
+  "metrics": {
+    "falseNotFoundOnReal": {
+      "k": 2,
+      "n": 124,
+      "rate": 0.016129032258064516,
+      "low": 0.004434364460542482,
+      "high": 0.056903005223984324
+    },
+    "falseMismatchOnReal": {
+      "k": 0,
+      "n": 124,
+      "rate": 0,
+      "low": 0,
+      "high": 0.030048615340677695
+    },
+    "lookupIncompleteOnReal": {
+      "k": 0,
+      "n": 124,
+      "rate": 0,
+      "low": 0,
+      "high": 0.030048615340677695
+    },
+    "detection": {
+      "invented": {
+        "k": 30,
+        "n": 30,
+        "rate": 1,
+        "low": 0.8864866068260312,
+        "high": 0.9999999999999999,
+        "verified": 0,
+        "undecided": 0
+      },
+      "wrong-metadata": {
+        "k": 6,
+        "n": 30,
+        "rate": 0.2,
+        "low": 0.0950510717728987,
+        "high": 0.3730569641314825,
+        "verified": 0,
+        "undecided": 24
+      },
+      "wrong-doi": {
+        "k": 30,
+        "n": 30,
+        "rate": 1,
+        "low": 0.8864866068260312,
+        "high": 0.9999999999999999,
+        "verified": 0,
+        "undecided": 0
+      }
+    },
+    "unverifiable": {
+      "real": {
+        "k": 5,
+        "n": 124,
+        "rate": 0.04032258064516129,
+        "low": 0.017344338581753,
+        "high": 0.09092616261854744
+      },
+      "all": {
+        "k": 29,
+        "n": 214,
+        "rate": 0.13551401869158877,
+        "low": 0.09603765449856622,
+        "high": 0.18784521681288602
+      }
+    },
+    "secondsPerEntry": {
+      "n": 214,
+      "median": 0.302,
+      "p95": 3.4773999999999994,
+      "total": 293.755
+    }
+  },
+  "entries": [
+    {
+      "key": "silver2016mastering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 4.749,
+      "source": "doi.org"
+    },
+    {
+      "key": "he2016deep",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.097,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-22",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.107,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/cvpr.2016.90",
+        "title": "Deep Residual Learning for Image Recognition"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-05",
+      "class": "wrong-metadata",
+      "status": "not-found",
+      "seconds": 27.404,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-10",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 19.661,
+      "reason": "other works share this title (such as “New Directions in Cryptography”, 2022), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "eliazar2021selfsimilar",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.983,
+      "source": "crossref"
+    },
+    {
+      "key": "li2019combinatorial",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.148,
+      "source": "doi.org"
+    },
+    {
+      "key": "rice2006superconductivity",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.64,
+      "source": "crossref"
+    },
+    {
+      "key": "vaswani2017attention",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.336,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-28",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.25,
+      "reason": "other works share this title (such as “FAILED THEORIES OF SUPERCONDUCTIVITY”, 2010), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "watson1953molecular",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.179,
+      "source": "doi.org"
+    },
+    {
+      "key": "wang2026uniform",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.09,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongdoi-02",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.137,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1155/2013/735128",
+        "title": "A Numerical Method for Fuzzy Differential Equations and Hybrid Fuzzy Differential Equations"
+      }
+    },
+    {
+      "key": "ongaro2014consensus",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.254,
+      "source": "dblp"
+    },
+    {
+      "key": "huang2014quantum",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.131,
+      "source": "crossref"
+    },
+    {
+      "key": "cheng2015electron",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.347,
+      "source": "crossref"
+    },
+    {
+      "key": "nakamoto2008bitcoin",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 2.666,
+      "reason": "no match found, but this kind of entry is often not indexed (lookup incomplete: export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "hou2026equal",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.244,
+      "source": "openalex"
+    },
+    {
+      "key": "touvron2023llama",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.105,
+      "source": "openalex"
+    },
+    {
+      "key": "kasai2026cosmic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.112,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-09",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.968,
+      "reason": "other works share this title (such as “Application of a green fluorescent fusion protein to study protein-protein interactions by electrophoretic methods”, 2001), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "khurelbaatar2016tactile",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.186,
+      "source": "doi.org"
+    },
+    {
+      "key": "dobrovitski2003quantum",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.122,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-14",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.405,
+      "reason": "other works share this title (such as “Gradient-based learning applied to document recognition”, 1998), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "kingma2015adam",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.301,
+      "source": "dblp"
+    },
+    {
+      "key": "yang2026siturecbench",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.2,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongdoi-16",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.316,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1002/andp.19053221004",
+        "title": "Zur Elektrodynamik bewegter Körper"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-04",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.11,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1142/s0217984910025280",
+        "title": "FAILED THEORIES OF SUPERCONDUCTIVITY"
+      }
+    },
+    {
+      "key": "shahidfuente2023myosin",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.068,
+      "source": "crossref"
+    },
+    {
+      "key": "cooley1965algorithm",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.115,
+      "source": "doi.org"
+    },
+    {
+      "key": "zhang2023bipolaronic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.122,
+      "source": "doi.org"
+    },
+    {
+      "key": "lengauer1993efficient",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.104,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-21",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.113,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1046/j.1365-201x.2003.01119.x",
+        "title": "Protein–protein interactions involving inducible nitric oxide synthase"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-23",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.351,
+      "reason": "other works share this title (such as “PAGCL: An unsupervised graph poisoned attack for graph contrastive learning model”, 2023), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-wrongdoi-18",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.154,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/infocom.2019.8737461",
+        "title": "Combinatorial Sleeping Bandits with Fairness Constraints"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-07",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.049,
+      "reason": "other works share this title (such as “Wie stark nehmen Kinderlosigkeit und späte Geburten zu?: Neue demografische Trends und ihre Ursachen”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "vaswani2017attentionnoid",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.387,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-wrongmeta-02",
+      "class": "wrong-metadata",
+      "status": "not-found",
+      "seconds": 1.595,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-26",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.814,
+      "reason": "other works share this title (such as “MapReduce: simplified data processing on large clusters”, 2008), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-wrongmeta-15",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.698,
+      "reason": "other works share this title (such as “Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage T4”, 1970), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "dean2008mapreduce",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.362,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-12",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.289,
+      "reason": "other works share this title (such as “Selfsimilar stochastic differential equations”, 2021), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "abbott2016observation",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.245,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-06",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.284,
+      "reason": "other works share this title (such as “Tactile Presentation to the Back of a Smartphone with Simultaneous Screen Operation”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "cai2026bmpv",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.339,
+      "source": "openalex"
+    },
+    {
+      "key": "wiles1995modular",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.787,
+      "source": "crossref"
+    },
+    {
+      "key": "rivest1978method",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.736,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-30",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 3.395,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "pagani2008labor",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.524,
+      "source": "crossref"
+    },
+    {
+      "key": "lamport2001paxos",
+      "class": "real",
+      "status": "not-found",
+      "seconds": 3.275,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongdoi-07",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.16,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1142/s0217984910025280",
+        "title": "FAILED THEORIES OF SUPERCONDUCTIVITY"
+      }
+    },
+    {
+      "key": "cech2023thermodynamics",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.124,
+      "source": "doi.org"
+    },
+    {
+      "key": "weinstein2001bioinformatics",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.097,
+      "source": "doi.org"
+    },
+    {
+      "key": "catalano2021fiscal",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.108,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-18",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.385,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-24",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.448,
+      "reason": "other works share this title (such as “High-Resolution Image Synthesis with Latent Diffusion Models”, 2022), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "khalique2014maintenance",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.178,
+      "source": "doi.org"
+    },
+    {
+      "key": "sitouah2026self",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.204,
+      "source": "openalex"
+    },
+    {
+      "key": "yu2013magnetic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.106,
+      "source": "doi.org"
+    },
+    {
+      "key": "kohn1965self",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.11,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-09",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.206,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "castillo2023reconstruction",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.099,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-17",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.428,
+      "reason": "other works share this title (such as “Generative Adversarial Nets”, 2014), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "erdos1947remarksnodoi",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.249,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-14",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.945,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-invented-29",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.45,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "xia2026pridyg",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.172,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-16",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.308,
+      "reason": "other works share this title (such as “Zur Elektrodynamik bewegter Körper”, 1923), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "ariely2016corruption",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.175,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-06",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.144,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-04",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.161,
+      "reason": "other works share this title (such as “La médiation, du concept aux applications en psychiatrie de l’enfant et de l’adolescent”, 2018), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "omidi2024device",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.232,
+      "source": "openalex"
+    },
+    {
+      "key": "brown2020language",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.338,
+      "source": "dblp"
+    },
+    {
+      "key": "vallier2023kingdoms",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.297,
+      "source": "doi.org"
+    },
+    {
+      "key": "blotas2023tissue",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.103,
+      "source": "doi.org"
+    },
+    {
+      "key": "vidal2019heterogenization",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.103,
+      "source": "doi.org"
+    },
+    {
+      "key": "numpy",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 0.001,
+      "reason": "software is not in scholarly indexes"
+    },
+    {
+      "key": "niemz1992anwendung",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.167,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-15",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.191,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1101/2023.08.23.554328",
+        "title": "Reconstruction of compartmentalized genome-scale metabolic models using deep learning for over 800 fungi"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-03",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.705,
+      "reason": "other works share this title (such as “Los conflictos socio-ambientales en Colombia en el contexto de las licencias ambientales y el acceso a la justicia.”, 2020), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-invented-12",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.537,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "li2012breakdown",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.225,
+      "source": "doi.org"
+    },
+    {
+      "key": "ferracane2021regulating",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.11,
+      "source": "doi.org"
+    },
+    {
+      "key": "nunez2011relationship",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.106,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-18",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.216,
+      "reason": "other works share this title (such as “Modular Forms, Elliptic Curves, and Fermat’s Last Theorem”, 1995), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "morillo2015randomized",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.106,
+      "source": "doi.org"
+    },
+    {
+      "key": "lenman2024possibility",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.146,
+      "source": "doi.org"
+    },
+    {
+      "key": "rombach2022high",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.588,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-wrongdoi-09",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.102,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1002/cyto.10041",
+        "title": "The bioinformatics of microarray gene expression profiling"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-06",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.108,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1080/13504851003636172",
+        "title": "The relationship between income inequality and inequality of opportunities in a high-inequality country: the case of Chile"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-13",
+      "class": "wrong-metadata",
+      "status": "mismatch",
+      "seconds": 0.162,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-invented-03",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 3.034,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "reyesgibby2017cohort",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.123,
+      "source": "doi.org"
+    },
+    {
+      "key": "tarazona2019evaluacion",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.106,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-27",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.941,
+      "reason": "other works share this title (such as “Is Attention All You Need?”, 2025), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "atlas2012observation",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.183,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-24",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.368,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "buttrick2017inequality",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.113,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-20",
+      "class": "wrong-metadata",
+      "status": "mismatch",
+      "seconds": 3.263,
+      "source": "crossref"
+    },
+    {
+      "key": "dijkstra1959note",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.975,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-wrongdoi-19",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.364,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1088/1674-1056/22/2/027506",
+        "title": "Magnetic nanoparticle-based cancer therapy"
+      }
+    },
+    {
+      "key": "ongaro2014search",
+      "class": "real",
+      "status": "verified",
+      "seconds": 4.225,
+      "source": "dblp"
+    },
+    {
+      "key": "fab-invented-17",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.138,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongdoi-29",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.152,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1103/physrev.140.a1133",
+        "title": "Self-Consistent Equations Including Exchange and Correlation Effects"
+      }
+    },
+    {
+      "key": "li2023pagcl",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.114,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-01",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.121,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1093/9780191993831.001.0001",
+        "title": "The Possibility of Moral Community"
+      }
+    },
+    {
+      "key": "kaes2012alliances",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.106,
+      "source": "doi.org"
+    },
+    {
+      "key": "jinek2012programmable",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.105,
+      "source": "doi.org"
+    },
+    {
+      "key": "ma2024adaptive",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.73,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-20",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.032,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongdoi-25",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.163,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1038/nature16961",
+        "title": "Mastering the game of Go with deep neural networks and tree search"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-21",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.795,
+      "reason": "other works share this title (such as “Transcriptional control of yeast phosphofructokinase gene expression”, 1991), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-wrongdoi-13",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.131,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1097/cco.0000000000000110",
+        "title": "Maintenance therapy in ovarian cancer"
+      }
+    },
+    {
+      "key": "fab-invented-23",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.966,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongdoi-12",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.114,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/ecce.2019.8912876",
+        "title": "Performance Comparison of the Auxiliary Resonant Commutated Pole Inverter (ARCPI) using SiC MOSFETs or Si IGBTs"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-27",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.118,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.31908/19098367.4018",
+        "title": "Evaluación de discontinuidades tipo grietas y fisuras en estructuras de hormigón empleando un analizador de vibraciones y procesamiento digital de imágenes"
+      }
+    },
+    {
+      "key": "jumper2021highly",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.171,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-30",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.63,
+      "reason": "no match found, but books are often not indexed (lookup incomplete: export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "rfc9110nodoi",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 0,
+      "reason": "standards and RFCs are not in scholarly indexes"
+    },
+    {
+      "key": "fab-invented-02",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 5.116,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "kiessig2001application",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.279,
+      "source": "doi.org"
+    },
+    {
+      "key": "donlon2019prophylactic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.173,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-28",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.442,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-29",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 1.713,
+      "reason": "no match found, but books are often not indexed (lookup incomplete: export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "fab-wrongdoi-28",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.122,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1007/bf02663285",
+        "title": "Anwendung der Schallemissionsanalyse zur Beurteilung des Bruchverhaltens von Holz und Holzwerkstoffen"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-03",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.567,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1016/j.physletb.2012.08.020",
+        "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+      }
+    },
+    {
+      "key": "godel1931formal",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.287,
+      "source": "crossref"
+    },
+    {
+      "key": "mikolov2013efficient",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.206,
+      "source": "openalex"
+    },
+    {
+      "key": "torres2016amarok",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.175,
+      "source": "doi.org"
+    },
+    {
+      "key": "abrell2019buffering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.591,
+      "source": "crossref"
+    },
+    {
+      "key": "devlin2019bert",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.14,
+      "source": "doi.org"
+    },
+    {
+      "key": "fraser1991ubiquitin",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.108,
+      "source": "doi.org"
+    },
+    {
+      "key": "zhang2003protein",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.177,
+      "source": "doi.org"
+    },
+    {
+      "key": "furst2013converting",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.105,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-25",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.135,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "zhou2019performance",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.107,
+      "source": "doi.org"
+    },
+    {
+      "key": "ctan",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 0,
+      "reason": "web pages are not in scholarly indexes"
+    },
+    {
+      "key": "chen2023exploring",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.677,
+      "source": "crossref"
+    },
+    {
+      "key": "einstein1905elektrodynamik",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.109,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-22",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 3.913,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "erdos1947remarks",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.103,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-30",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.108,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1080/03098770903477052",
+        "title": "Measuring the effect of Aimhigher on schooling attainment and higher education applications and entries"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-14",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.159,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.3390/ijms241310678",
+        "title": "Tissue-Specific Regulation of CFTR Gene Expression"
+      }
+    },
+    {
+      "key": "higgs1964broken",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.092,
+      "source": "doi.org"
+    },
+    {
+      "key": "murray2018author",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.113,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-13",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.425,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "redfern2014high",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.233,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-wrongdoi-11",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.199,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1038/nature16961",
+        "title": "Mastering the game of Go with deep neural networks and tree search"
+      }
+    },
+    {
+      "key": "fab-wrongmeta-19",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.892,
+      "reason": "other works share this title (such as “AMAROK, premier observatoire sur la santé des dirigeants de PME : d’un enjeu scientifique à une ambition sociétale”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-invented-07",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.551,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "shannon1948mathematical",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.168,
+      "source": "doi.org"
+    },
+    {
+      "key": "harris2020array",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.14,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-01",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.032,
+      "reason": "other works share this title (such as “Quantum Oscillations without Quantum Coherence”, 2003), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-invented-05",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.962,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-11",
+      "class": "wrong-metadata",
+      "status": "not-found",
+      "seconds": 1.76,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "bion2018mediation",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-invented-21",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.784,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongdoi-05",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.441,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1038/nature16961",
+        "title": "Mastering the game of Go with deep neural networks and tree search"
+      }
+    },
+    {
+      "key": "bujard2016wie",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.168,
+      "source": "doi.org"
+    },
+    {
+      "key": "krizhevsky2012imagenet",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.254,
+      "source": "dblp"
+    },
+    {
+      "key": "schmalian2010failed",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.108,
+      "source": "doi.org"
+    },
+    {
+      "key": "alba2026out",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.35,
+      "source": "openalex"
+    },
+    {
+      "key": "fab-wrongmeta-08",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 2.432,
+      "reason": "other works share this title (such as “Cohort study of oncologic emergencies in patients with head and neck cancer”, 2017), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "diffie1976new",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.116,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-19",
+      "class": "invented",
+      "status": "mismatch",
+      "seconds": 0.086,
+      "source": "openalex"
+    },
+    {
+      "key": "brixiova2014real",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.11,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-08",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.199,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1016/j.physletb.2012.08.020",
+        "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+      }
+    },
+    {
+      "key": "kahneman1979prospect",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.827,
+      "source": "crossref"
+    },
+    {
+      "key": "turing1936computable",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.102,
+      "source": "doi.org",
+      "reason": "year differs by one (common between preprint, online and print versions)"
+    },
+    {
+      "key": "autschbach2020quantum",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.101,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-01",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 3.086,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-wrongmeta-22",
+      "class": "wrong-metadata",
+      "status": "mismatch",
+      "seconds": 3.671,
+      "source": "crossref"
+    },
+    {
+      "key": "sanger1977dna",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.154,
+      "source": "doi.org"
+    },
+    {
+      "key": "heinisch1991transcriptional",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.591,
+      "source": "crossref"
+    },
+    {
+      "key": "dehban2019impact",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.786,
+      "source": "crossref"
+    },
+    {
+      "key": "laemmli1970cleavage",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.108,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-10",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.891,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "hodgkin1952quantitative",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.113,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongmeta-25",
+      "class": "wrong-metadata",
+      "status": "unverifiable",
+      "seconds": 3.205,
+      "reason": "other works share this title (such as “Performance Comparison of the Auxiliary Resonant Commutated Pole Inverter (ARCPI) using SiC MOSFETs or Si IGBTs”, 2019), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+    },
+    {
+      "key": "fab-invented-15",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.607,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "arellanes2018bettering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.236,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-08",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.588,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "hochreiter1997long",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.103,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-16",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 4.773,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "bond2024deciphering",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.161,
+      "source": "doi.org"
+    },
+    {
+      "key": "hazard2025who",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.264,
+      "source": "openalex"
+    },
+    {
+      "key": "brin1998anatomy",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.101,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-10",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.097,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1109/tit.1976.1055638",
+        "title": "New directions in cryptography"
+      }
+    },
+    {
+      "key": "fab-invented-27",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.854,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "quintero2020los",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.112,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-17",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.109,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1596/1813-9450-9596",
+        "title": "Regulating Personal Data: Data Models and Digital Services Trade"
+      }
+    },
+    {
+      "key": "knuth1997art",
+      "class": "real",
+      "status": "unverifiable",
+      "seconds": 3.249,
+      "reason": "no match found, but books are often not indexed (lookup incomplete: export.arxiv.org: timed out after 4000 ms (repeatedly; skipped for the rest of this run))"
+    },
+    {
+      "key": "lecun1998gradient",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.277,
+      "source": "crossref"
+    },
+    {
+      "key": "xu2019real",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.162,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-23",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.307,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1016/j.physletb.2012.08.020",
+        "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+      }
+    },
+    {
+      "key": "sekiguchi2019genetic",
+      "class": "real",
+      "status": "not-found",
+      "seconds": 2.619,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "rfc9110",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.155,
+      "source": "doi.org"
+    },
+    {
+      "key": "pankowska2013kultura",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.109,
+      "source": "doi.org"
+    },
+    {
+      "key": "perelman2002entropy",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.322,
+      "source": "openalex"
+    },
+    {
+      "key": "goodfellow2014generative",
+      "class": "real",
+      "status": "verified",
+      "seconds": 3.532,
+      "source": "dblp"
+    },
+    {
+      "key": "chilosi2010measuring",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.128,
+      "source": "doi.org"
+    },
+    {
+      "key": "altschul1990basic",
+      "class": "real",
+      "status": "verified",
+      "seconds": 2.371,
+      "source": "crossref"
+    },
+    {
+      "key": "hernandez2015essays",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.93,
+      "source": "doi.org"
+    },
+    {
+      "key": "reissig1996differential",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.429,
+      "source": "crossref"
+    },
+    {
+      "key": "fab-wrongdoi-26",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.117,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1063/1.5002257",
+        "title": "Influence of solder joint length to the mechanical aspect during the thermal stress analysis"
+      }
+    },
+    {
+      "key": "ivaz2013numerical",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.113,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-26",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 2.906,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "fab-invented-04",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 1.94,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    },
+    {
+      "key": "tan2017influence",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.196,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-wrongdoi-20",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.198,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.31338/uw.9788323520474",
+        "title": "Kultura - sztuka - edukacja w świecie zmian. Refleksje antropologiczno-pedagogiczne"
+      }
+    },
+    {
+      "key": "fab-wrongdoi-24",
+      "class": "wrong-doi",
+      "status": "mismatch",
+      "seconds": 0.166,
+      "source": "doi.org",
+      "wrongWork": {
+        "field": "doi",
+        "id": "10.1002/j.1538-7305.1948.tb01338.x",
+        "title": "A Mathematical Theory of Communication"
+      }
+    },
+    {
+      "key": "morsoleto2024caracterizacao",
+      "class": "real",
+      "status": "verified",
+      "seconds": 1.382,
+      "source": "crossref"
+    },
+    {
+      "key": "lamport1978time",
+      "class": "real",
+      "status": "verified",
+      "seconds": 0.098,
+      "source": "doi.org"
+    },
+    {
+      "key": "fab-invented-11",
+      "class": "invented",
+      "status": "not-found",
+      "seconds": 3.147,
+      "reason": "no record with a similar title in CrossRef or dblp"
+    }
+  ]
+}

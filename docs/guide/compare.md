@@ -65,3 +65,14 @@ the browser for Overleaf projects. Its verdicts come from the indexes and from
 fixed rules, never from a model, so the same input always gives the same
 report. How well the reference check does on real and fabricated entries is
 measured in [How accurate is the reference check](./accuracy.md).
+
+## After the review
+
+[proofback](https://github.com/Amet13/proofback) is not a competitor: it covers
+the stage after Overfull. When a reviewer returns your PDF with comments, or
+sends them by email or in a Word file, proofback maps each comment to the file
+and line in your LaTeX source, keeps track of what you did about it, and writes
+the response letter. Both tools come from the same author and share one location
+format, exit codes and SARIF conventions ([Interop v1](https://github.com/Amet13/proofback/blob/main/docs/interop.md)).
+The loop is: preflight with Overfull, submit, answer the reviews with proofback,
+revise, and preflight again before you resubmit.

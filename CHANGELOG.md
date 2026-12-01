@@ -6,7 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- Reference check: the first measured benchmark run (`bench/refs/results.json`). The
+  accuracy page shows each class, the undecided entries, the time per entry and the
+  indexes that answered; `README.md` and the home page show the false "not found"
+  rate and the detection rate, generated from the same file
+  (`node bench/refs/headline.mjs`).
+- Site: every page's footer links to proofback, the tool for the stage after review:
+  "Before you submit: overfull. After they read it: proofback."
+
 ### Changed
+
+- One product description: "Preflight for the paper you already have." in
+  `README.md`, the home page, the social card and the plugin manifests. `README.md`
+  has a Related section about proofback and lists the templates after the commands;
+  the guide has "After the review" (Compare) and a FAQ entry about reviewers' PDFs.
+- Site: the status colours, the focus ring and the `--mono`/`--tex` fonts come from
+  `tokens.shared.css`, shared byte for byte with proofback. Links, active navigation
+  and emphasis use the black slug instead of red; red is only for errors and failing
+  examples. The wordmark (also the favicon and the social card) is the lowercase name
+  and a square of 0.45em.
 
 - Automation: the watchdog sweep runs every six hours instead of hourly; a reference
   source is reported only after two failed weekly runs in a row; an `automerge` pull

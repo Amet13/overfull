@@ -170,6 +170,9 @@ jobs:
         timeout-minutes: 5
       - name: Run the benchmark (live network)
         run: node bench/refs/run.mjs --summary "$GITHUB_STEP_SUMMARY"
+      - name: Write the headline numbers into README.md
+        # bench/refs/test/headline.test.ts fails when README.md and results.json differ.
+        run: node bench/refs/headline.mjs --write
       # A complete live run is published: a pull request with results.json, merged by
       # automerge.yml when CI passes. The site's accuracy page renders it.
       - name: Open a pull request with the results
@@ -179,7 +182,15 @@ jobs:
           {
             echo "Monthly reference-check benchmark, run $GITHUB_RUN_ID, against the live indexes."
             echo
-            echo "The accuracy page (docs/guide/accuracy.md) renders these numbers."
+            echo "The accuracy page (docs/guide/accuracy.md), README.md and the landing page show these numbers."
+            echo
+            node bench/refs/headline.mjs | sed '1d;$d'
+            rate="$(jq -r '.metrics.falseNotFoundOnReal.rate // 0' bench/refs/results.json)"
+            if awk -v r="$rate" 'BEGIN { exit !(r > 0.02) }'; then
+              echo
+              echo "**False \"not found\" on real works is above 2%.** Publish the number anyway, and"
+              echo "open a bug issue that lists the real entries reported as not found (job summary)."
+            fi
           } > "$RUNNER_TEMP/body.md"
           bash .github/scripts/automation-pr.sh benchmark "Benchmark results ($(date -u +%Y-%m-%d))" "$RUNNER_TEMP/body.md"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

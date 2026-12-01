@@ -2,8 +2,12 @@
  * Overfull: the site is set like a paper. Libertinus Serif and Sans (from
  * @fontsource, imported in Base.astro); sections are numbered like \section;
  * tables use booktabs rules (a heavy top and bottom rule, a light mid rule);
- * red is an editor's correction, and the black box is TeX's overfull rule.
+ * the black box is TeX's overfull rule and marks emphasis; red is only for errors
+ * and failing examples. Status colours, the focus ring and the --mono and --tex
+ * fonts come from tokens.shared.css, shared byte for byte with proofback.
  */
+
+@import "./tokens.shared.css";
 
 /* ---------- Tokens ---------- */
 :root {
@@ -18,17 +22,11 @@
   --hair: #cfcfca;
   --hair-strong: #8d949c;
   /* Marks */
-  --pencil: #b0122b; /* editor's red pencil */
-  --pencil-soft: #b0122b1f;
   --guide: #4f9dc4; /* non-photo blue: decorative only */
   --guide-soft: #4f9dc455;
-  --error: #b0122b;
-  --warn: #8a5000;
   --warn-soft: #e9b54a40;
-  --ok: #24653a;
-  --info: #2b5591;
-  --slug: #0b0f19; /* the overfull rule */
-  --focus: #0b57d0;
+  --slug: #0b0f19; /* the overfull rule: links, active navigation, emphasis */
+  --slug-soft: #0b0f191a;
   /* Code */
   --code-paper: #f0f0ec;
   --code-ink: #1d2436;
@@ -41,9 +39,8 @@
   --scroll-shade: #141a2b33;
 
   /* Type */
-  --serif: "Libertinus Serif", "Linux Libertine O", "STIX Two Text", Georgia, serif;
+  --serif: var(--tex);
   --sans: "Libertinus Sans", "Linux Biolinum O", "Gill Sans", sans-serif;
-  --mono: "Commit Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Modular scale, ratio 1.25 on a 19px base */
   --s-2: 0.768rem;
@@ -71,17 +68,11 @@
     --ink-3: #9aa59f;
     --hair: #333333;
     --hair-strong: #4f5c5e;
-    --pencil: #ff8a78;
-    --pencil-soft: #ff8a7824;
     --guide: #46b4e0;
     --guide-soft: #46b4e04d;
-    --error: #ff8a78;
-    --warn: #f0c35e;
     --warn-soft: #f0c35e26;
-    --ok: #86d39a;
-    --info: #92bdf5;
     --slug: #e9efe8;
-    --focus: #8cc8ff;
+    --slug-soft: #e9efe824;
     --code-paper: #1a1a1a;
     --code-ink: #dce3dd;
     --code-comment: #8f9a95;
@@ -104,17 +95,11 @@
   --ink-3: #9aa59f;
   --hair: #333333;
   --hair-strong: #4f5c5e;
-  --pencil: #ff8a78;
-  --pencil-soft: #ff8a7824;
   --guide: #46b4e0;
   --guide-soft: #46b4e04d;
-  --error: #ff8a78;
-  --warn: #f0c35e;
   --warn-soft: #f0c35e26;
-  --ok: #86d39a;
-  --info: #92bdf5;
   --slug: #e9efe8;
-  --focus: #8cc8ff;
+  --slug-soft: #e9efe824;
   --code-paper: #1a1a1a;
   --code-ink: #dce3dd;
   --code-comment: #8f9a95;
@@ -158,7 +143,7 @@ a {
   color: inherit;
   text-decoration-line: underline;
   text-decoration-thickness: 0.06em;
-  text-decoration-color: var(--pencil);
+  text-decoration-color: var(--slug);
   text-underline-offset: 0.18em;
 }
 a:hover {
@@ -266,7 +251,7 @@ hr {
 }
 
 ::selection {
-  background: var(--pencil-soft);
+  background: var(--slug-soft);
 }
 
 .sr-only {
@@ -339,18 +324,15 @@ hr {
   letter-spacing: -0.005em;
   margin-right: auto;
 }
-.wordmark .wm-margin {
-  display: inline-block;
-  width: 0;
-  align-self: stretch;
-  margin-inline: 0.06em 0;
-}
+/* The wordmark, the same construction as proofback's: the lowercase name, then a
+   square of 0.45em with a 0.15em gap, on the baseline. overfull's square is the slug. */
 .wordmark .wm-slug {
   display: inline-block;
-  width: 0.42em;
-  height: 0.78em;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.15em;
+  vertical-align: baseline;
   background: var(--slug);
-  margin-left: -0.08em;
 }
 .masthead nav {
   order: 3;
@@ -382,10 +364,10 @@ hr {
   border-bottom: 1px solid transparent;
 }
 .nav a:hover {
-  border-bottom-color: var(--pencil);
+  border-bottom-color: var(--slug);
 }
 .nav a[aria-current="page"] {
-  border-bottom: 2px solid var(--pencil);
+  border-bottom: 2px solid var(--slug);
 }
 .theme-toggle {
   order: 2;
@@ -446,7 +428,7 @@ hr {
   margin: 0 0 0.5em;
 }
 .marginal .mark {
-  color: var(--pencil);
+  color: var(--slug);
   font-weight: 600;
 }
 
@@ -552,6 +534,12 @@ section.block::after {
 }
 .colophon li {
   margin-bottom: 0.25rem;
+}
+.colophon .pair {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
 }
 
 /* ---------- Severity / status marks ---------- */
@@ -726,7 +714,7 @@ section.block::after {
   color: var(--ink);
 }
 .sheet-fix .caret {
-  color: var(--pencil);
+  color: var(--slug);
   font-weight: 700;
   margin-right: 0.35em;
 }

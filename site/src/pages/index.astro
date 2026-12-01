@@ -2,11 +2,14 @@
 import { formatHuman, VERSION } from '@overfull/core';
 import Base from '../layouts/Base.astro';
 import { CHECK_LABELS, REPO_URL, url } from '../lib/paths';
+import { benchHeadline } from '../lib/results';
 import { rulesByCheck } from '../lib/rules';
 import { sampleReport } from '../lib/sample';
 import { renderSheet } from '../lib/sheet';
 
 const groups = rulesByCheck();
+// The same two numbers as README.md, from bench/refs/results.json.
+const bench = benchHeadline();
 const ruleCount = (check: string) => groups.find((g) => g.check === check)?.rules.length ?? 0;
 const sheet = renderSheet(sampleReport(), { ruleHref: (r) => url(`rules/${r}/`), headingLevel: 3 });
 const checks = ['build', 'output', 'references', 'accessibility', 'venue'] as const;
@@ -25,11 +28,11 @@ const lineKind = (l: string) =>
 // a wrapped line continues under the text after the status column or location.
 const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length ?? 0;
 ---
-<Base title="Preflight for LaTeX papers and theses" description="Check your LaTeX paper or thesis before you submit: every reference against the scholarly indexes, the PDF, accessibility and the venue's rules. Free." section="home">
+<Base title="Preflight for the paper you already have" description="Preflight for the paper you already have: checks the references, build, PDF, accessibility and venue rules of a LaTeX paper or thesis before you submit. Free." section="home">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-grid">
       <div class="hero-measure">
-        <h1 id="hero-title"><span class="l">Check the paper</span> <span class="l l-over">you already have, before you submit.<span class="slug" aria-hidden="true"></span><span class="slug-note" aria-hidden="true">Overfull \hbox (14.2pt too wide) in paragraph at line 1</span></span> <span class="l">With an agent or by hand.</span></h1>
+        <h1 id="hero-title"><span class="l">Preflight for the paper</span> <span class="l l-over">you already have, before you submit.<span class="slug" aria-hidden="true"></span><span class="slug-note" aria-hidden="true">Overfull \hbox (14.2pt too wide) in paragraph at line 1</span></span> <span class="l">With an agent or by hand.</span></h1>
       </div>
       <div class="hero-text">
         <p class="lede">Overfull is a free, open preflight for any LaTeX project. It looks up every reference in CrossRef, arXiv, DBLP, Semantic Scholar and more, reads the build log and the PDF, applies the venue's rules, and tells you what is wrong in plain language, with the file and line to fix.</p>
@@ -50,6 +53,7 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
         <div><dt>Runs on</dt><dd>Linux, macOS, Windows, Docker, GitHub Actions, the browser</dd></div>
         <div><dt>Venues</dt><dd>NeurIPS, ICLR, ICML, CVPR, ECCV, AISTATS, AAAI, ACL, EMNLP, IEEE, ACM, Springer LNCS</dd></div>
         <div><dt>Agents</dt><dd>Claude Code, Codex, Cursor, Copilot, Gemini CLI, or none</dd></div>
+        {bench && <div><dt>Reference check</dt><dd>{bench.falseNotFound} of real works reported as not found; {bench.detected} of fabricated entries reported. <a href={url('docs/accuracy/')}>Run of {bench.date}</a></dd></div>}
       </dl>
     </div>
   </section>
@@ -207,7 +211,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
           <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 3"><span class="p">$ </span>overfull init --here --all</div>
         </li>
       </ol>
-      <p>On Overleaf? <a href={url('check/')}>Drop the source zip on the browser check</a>. How accurate is the reference check: <a href={url('docs/accuracy/')}>method and limits</a>. Source and issues are on <a href={REPO_URL}>GitHub</a>.</p>
+      <p>On Overleaf? <a href={url('check/')}>Drop the source zip on the browser check</a>. How accurate is the reference check: <a href={url('docs/accuracy/')}>measured numbers, method and limits</a>. Source and issues are on <a href={REPO_URL}>GitHub</a>.</p>
     </div>
   </section>
 </Base>
@@ -284,7 +288,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
       letter-spacing: 0;
       white-space: normal;
       line-height: 1.4;
-      color: var(--pencil);
+      color: var(--error);
       animation: note-in 400ms ease-out 1200ms both;
     }
   }
@@ -423,7 +427,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
   }
   @media (min-width: 760px) {
     .hero-facts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     }
     .hero-facts div {
       grid-template-columns: 1fr;
@@ -466,13 +470,13 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
     font-family: var(--sans);
     font-style: italic;
     font-size: var(--s-1);
-    color: var(--pencil);
+    color: var(--error);
     line-height: 1.3;
   }
   .sp-circle {
     display: inline-block;
     padding: 0 0.2em;
-    border: 1.5px solid var(--pencil);
+    border: 1.5px solid var(--error);
     border-radius: 50%;
     line-height: 1.1;
   }
@@ -496,11 +500,11 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
   }
   .sp-strike {
     text-decoration: line-through;
-    text-decoration-color: var(--pencil);
+    text-decoration-color: var(--error);
     text-decoration-thickness: 1.5px;
   }
   .sp-ins {
-    color: var(--pencil);
+    color: var(--error);
     font-style: italic;
     margin-right: 0.25em;
   }
@@ -513,7 +517,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
   .sp-loop {
     width: 2.3rem;
     height: 1.4rem;
-    color: var(--pencil);
+    color: var(--error);
     vertical-align: middle;
   }
   .sp-folio {
@@ -604,7 +608,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
   }
   .checks h3 a:hover {
     text-decoration: underline;
-    text-decoration-color: var(--pencil);
+    text-decoration-color: var(--slug);
   }
   .checks p {
     margin: 0.2rem 0 0;
@@ -665,7 +669,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
     font-size: 0.72rem;
   }
   .t-ps {
-    color: var(--pencil);
+    color: var(--slug);
     user-select: none;
   }
   .t-out {

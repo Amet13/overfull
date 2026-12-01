@@ -1,7 +1,7 @@
 {
   "name": "overfull",
   "displayName": "Overfull",
-  "description": "Skills, a guard and an MCP server for LaTeX papers and theses: add verified citations, fix the build, fit page limits, make the PDF accessible. Needs the overfull CLI on PATH.",
+  "description": "Preflight for the paper you already have: skills, a guard and an MCP server for LaTeX papers and theses (verified citations, build fixes, page limits, accessible PDFs). Needs the overfull CLI on PATH.",
   "author": {
     "name": "Amet Umierov",
     "url": "https://github.com/amet13"

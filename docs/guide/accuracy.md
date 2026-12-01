@@ -5,9 +5,9 @@ order: 53
 section: Project
 ---
 
-No measured run has been published yet. This page describes the method; the
-table will be added from the first monthly run that is committed to the
-repository as `bench/refs/results.json`.
+The table under "Measured" comes from `bench/refs/results.json`, the latest
+monthly run committed to the repository. `README.md` and the home page show two of
+its numbers from the same file.
 
 ## Method
 
