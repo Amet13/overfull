@@ -20,7 +20,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/sitemap": "3.7.6",
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "playwright": "1.65.1",
     "shiki": "4.6.0",
     "typescript": "6.0.3"
