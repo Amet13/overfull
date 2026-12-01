@@ -33,7 +33,7 @@ ARG TEX_FLAVOR=full
 # node-dist: the Node.js binary, shared by every image
 # ---------------------------------------------------------------------------
 # Pinned by digest (multi-arch index: linux/amd64, linux/arm64).
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS node-dist
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS node-dist
 
 ARG NODE_VERSION=26.13.1
 ARG NODE_SHA256_AMD64=5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864
@@ -103,7 +103,7 @@ RUN node scripts/build-standalone.mjs \
 # is what `jdeps` finds in veraPDF's jar, plus java.naming, jdk.unsupported and
 # jdk.charsets, which its XML binding and PDF parser load by name. Check a new
 # veraPDF version with PDFs that pass and fail (see docker/README.md).
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS verapdf
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS verapdf
 
 ARG VERAPDF_VERSION=1.30.4
 ARG VERAPDF_SHA256=04415ef3f149526a3048b9889723e81320ddf013bd891bcc7f0f297f3eadcc23
@@ -282,7 +282,7 @@ CMD ["bash"]
 # ---------------------------------------------------------------------------
 # For checking a PDF that was built elsewhere. Placed before `overfull` so the full
 # image stays the default (last) stage.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS check
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS check
 
 ENV DEBIAN_FRONTEND=noninteractive \
     DEBCONF_NONINTERACTIVE_SEEN=true \
