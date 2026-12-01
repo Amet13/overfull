@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v3.3.0] - 2026-12-01
+
+Changes merged since v3.2.0, each after the full test suite and the template
+builds passed. Released automatically by autorelease.yml.
+
 ### Added
 
 - Interop v1 with proofback (`docs/interop.md`): the location object gains
@@ -54,6 +59,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   source is reported only after two failed weekly runs in a row; an `automerge` pull
   request that adds a pre-release version to `pnpm-lock.yaml` is not merged and gets a
   comment that names the versions. `MAINTAINING.md` says why each schedule exists.
+- Remove the slides template, build init --here projects in the slim image, run the corpus without the full image
+- Keep locator errors and reviewer text out of outputs
+- Accept decision 0001 and link its follow-up issues
+- Site: keep the home page meta description under 155 characters
+- Work with proofback: interop spec, review-records rule, skill, source locator
+- Hold a benchmark run with a switched-off index for a person
+- Present overfull with proofback: one description, shared design base, measured numbers
+- Fix the site check on main and make the automation quieter
+- Package manifests for v3.2.0
+- Dependency updates: github-actions group, npm group.
 
 ### Deprecated
 

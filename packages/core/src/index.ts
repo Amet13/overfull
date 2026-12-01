@@ -8,4 +8,4 @@ export * from './rules.js';
 export * from './types.js';
 export * from './venue/index.js';
 
-export const VERSION = '3.2.0';
+export const VERSION = '3.3.0';
