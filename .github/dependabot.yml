@@ -1,32 +1,34 @@
 version: 2
-updates:
-  - package-ecosystem: "github-actions"
-    directories: ["/", "/templates/thesis", "/templates/paper"]
+# One weekly pull request for every ecosystem (npm, GitHub Actions also in the
+# templates' workflows, Docker base images), instead of one per ecosystem.
+# dependabot-automerge.yml labels it `automerge` when it holds only patch, minor and
+# digest updates; a week with a major update waits for a person, and so does one that
+# adds a pre-release version to pnpm-lock.yaml (.github/scripts/prerelease-guard.sh).
+multi-ecosystem-groups:
+  weekly:
     schedule:
       interval: "weekly"
       day: "monday"
+
+updates:
+  - package-ecosystem: "github-actions"
+    directories: ["/", "/templates/thesis", "/templates/paper"]
+    multi-ecosystem-group: "weekly"
+    patterns: ["*"]
     # Wait before proposing a new version: a hijacked release is usually found and
     # pulled within days. Security updates are not delayed.
     cooldown:
       default-days: 7
-    groups:
-      github-actions:
-        patterns: ["*"]
   - package-ecosystem: "docker"
     directory: "/docker"
-    schedule:
-      interval: "weekly"
-      day: "monday"
+    multi-ecosystem-group: "weekly"
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    groups:
-      docker:
-        patterns: ["*"]
   - package-ecosystem: "npm"
     directories: ["/", "/docker/pnpm"]
-    schedule:
-      interval: "weekly"
-      day: "monday"
+    multi-ecosystem-group: "weekly"
+    patterns: ["*"]
     cooldown:
       default-days: 7
       semver-major-days: 30
@@ -37,12 +39,3 @@ updates:
       # pnpm is pinned twice (packageManager and docker/pnpm) and must match;
       # maintenance.yml (update-pins) bumps both together.
       - dependency-name: "pnpm"
-    # Minor and patch updates in one pull request (merged automatically), majors in
-    # another that waits for a person, so one major never holds back the rest.
-    groups:
-      npm:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-      npm-major:
-        patterns: ["*"]
-        update-types: ["major"]
