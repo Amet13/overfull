@@ -1,6 +1,6 @@
 {
   "name": "overfull",
-  "description": "Overfull: preflight for LaTeX papers and theses",
+  "description": "overfull: preflight for the paper you already have",
   "owner": { "name": "Amet Umierov", "url": "https://github.com/amet13" },
   "plugins": [
     {

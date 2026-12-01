@@ -35,6 +35,16 @@ markup. Some venues are not indexed. If you are sure the entry is right, opt it
 out with `note = {overfull: skip}` or `references.ignore`. See
 [References](./references.md#false-positives).
 
+## A reviewer sent my PDF back with comments. What now?
+
+Overfull does not read review comments. Use
+[proofback](https://github.com/Amet13/proofback): it imports the annotated PDF
+(or notes from an email or a Word file), maps each comment to the source, tracks
+what you did and writes the response letter. With an agent, the
+`respond-to-reviewers` skill uses proofback when it is installed. When the
+changes are done, run `overfull check` again and `overfull diff --base <the
+submitted commit>` for a PDF with the changes highlighted.
+
 ## Does Overfull say a reference is fake?
 
 No. It reports what the indexes returned: verified, mismatch, not found,

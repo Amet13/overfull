@@ -5,9 +5,9 @@ order: 53
 section: Project
 ---
 
-No measured run has been published yet. This page describes the method; the
-table will be added from the first monthly run that is committed to the
-repository as `bench/refs/results.json`.
+The table under "Measured" comes from `bench/refs/results.json`, the latest
+monthly run committed to the repository. `README.md` and the home page show two of
+its numbers from the same file.
 
 ## Method
 
@@ -46,7 +46,11 @@ node bench/refs/run.mjs
 ```
 
 It writes `bench/refs/results.json` and prints the table. A GitHub workflow
-(the bench task of `.github/workflows/maintenance.yml`) runs it monthly and on demand.
+(the bench task of `.github/workflows/maintenance.yml`) runs it monthly and on demand,
+and opens a pull request with the new numbers. When an index timed out so often
+during the run that it was switched off, the entries it alone could settle end as
+"lookup incomplete", and the run measures the outage rather than the check: that
+pull request waits for a person instead of merging itself.
 
 ## What the check cannot do
 

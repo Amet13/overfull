@@ -26,6 +26,7 @@ interface BenchResults {
     falseMismatchOnReal?: Proportion;
     lookupIncompleteOnReal?: Proportion;
     detection?: Record<string, Proportion>;
+    unverifiable?: { real?: Proportion; all?: Proportion };
     secondsPerEntry?: { median?: number | null; p95?: number | null };
   };
 }
@@ -57,10 +58,40 @@ function parse<T>(text: string | null): T | undefined {
   }
 }
 
+/** The published benchmark run: undefined unless it is a complete live run. */
+function publishedBench(): BenchResults | undefined {
+  const r = parse<BenchResults>(readText('bench/refs/results.json'));
+  return r?.mode === 'live' && !r.partial ? r : undefined;
+}
+
+/**
+ * The two headline numbers that README.md also shows (bench/refs/headline.mjs computes
+ * the same; site/tests/results.test.ts compares them), or undefined without a run.
+ */
+export function benchHeadline():
+  | { date: string; falseNotFound: string; detected: string }
+  | undefined {
+  const r = publishedBench();
+  const m = r?.metrics;
+  const fnf = m?.falseNotFoundOnReal;
+  if (!r || !fnf || !m.detection) return undefined;
+  let k = 0;
+  let n = 0;
+  for (const c of ['invented', 'wrong-metadata', 'wrong-doi']) {
+    k += m.detection[c]?.k ?? 0;
+    n += m.detection[c]?.n ?? 0;
+  }
+  return {
+    date: String(r.date).slice(0, 10),
+    falseNotFound: `${pct(fnf.rate)} (${fnf.k} of ${fnf.n})`,
+    detected: `${pct(n ? k / n : null)} (${k} of ${n})`,
+  };
+}
+
 /** HTML for the benchmark results, or '' when there is no published live run. */
 export function benchResultsHtml(): string {
-  const r = parse<BenchResults>(readText('bench/refs/results.json'));
-  if (r?.mode !== 'live' || !r || r.partial) return '';
+  const r = publishedBench();
+  if (!r) return '';
   const m = r.metrics ?? {};
   const det = m.detection ?? {};
   const rows: [string, string][] = [
@@ -70,9 +101,18 @@ export function benchResultsHtml(): string {
     ['Invented entries detected', prop(det.invented)],
     ['Entries with wrong metadata detected', prop(det['wrong-metadata'])],
     ['Entries with the DOI of another work detected', prop(det['wrong-doi'])],
+    [
+      'Real works left undecided (not indexed, or the kind of entry is not checked)',
+      prop(m.unverifiable?.real),
+    ],
+    ['All entries left undecided', prop(m.unverifiable?.all)],
   ];
-  const unreachable = (r.sources ?? [])
-    .filter((s) => (s.requests ?? 0) > 0 && (s.failures ?? 0) >= (s.requests ?? 0))
+  const used = (r.sources ?? []).filter((s) => (s.requests ?? 0) > 0);
+  const unreachable = used
+    .filter((s) => (s.failures ?? 0) >= (s.requests ?? 0))
+    .map((s) => s.host ?? '?');
+  const answered = used
+    .filter((s) => (s.failures ?? 0) < (s.requests ?? 0))
     .map((s) => s.host ?? '?');
   return `<h2 id="measured">Measured</h2>
 <p>Run of ${esc(String(r.date).slice(0, 10))} with Overfull ${esc(r.overfullVersion)}: ${esc(r.datasets?.real?.entries ?? '?')} real and ${esc(r.datasets?.fabricated?.entries ?? '?')} fabricated entries, live indexes.</p>
@@ -81,7 +121,8 @@ export function benchResultsHtml(): string {
 ${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('\n')}
 </tbody></table>
 </div>
-<p>Seconds per entry: median ${num(m.secondsPerEntry?.median)}, 95th percentile ${num(m.secondsPerEntry?.p95)}.${unreachable.length ? ` Unreachable during the run: ${esc(unreachable.join(', '))}.` : ''}</p>`;
+<p>Seconds per entry: median ${num(m.secondsPerEntry?.median)}, 95th percentile ${num(m.secondsPerEntry?.p95)}.</p>
+<p>Indexes that answered: ${esc(answered.join(', ') || 'none')}.${unreachable.length ? ` Unreachable during the run: ${esc(unreachable.join(', '))}; entries they alone could settle count as undecided or not found.` : ''}</p>`;
 }
 
 /** HTML for the committed agent eval results, or '' when there are none. */

@@ -1,7 +1,7 @@
 {
   "name": "overfull",
   "version": "3.2.0",
-  "description": "Preflight checks for LaTeX papers and theses: verified citations, build fixes, page limits, accessible PDFs. Needs the overfull CLI on PATH.",
+  "description": "Preflight for the paper you already have: verified citations, build fixes, page limits and accessible PDFs for LaTeX papers and theses. Needs the overfull CLI on PATH.",
   "mcpServers": {
     "overfull": {
       "command": "overfull",
