@@ -16,8 +16,11 @@ that does what you need.
   and poppler without TeX Live. Use it as a job container, or with
   `docker run`, when you build the PDF elsewhere but want the full
   accessibility check. It cannot build a document.
-- **The full image** (`ghcr.io/amet13/overfull:3`). Adds TeX Live 2026, so it
-  also builds the PDF. This is what the template workflow uses.
+- **The slim image** (`ghcr.io/amet13/overfull:3-slim`). Adds TeX Live's basic
+  scheme and the packages most papers need, so it also builds the PDF;
+  `overfull build` installs any other package on demand. This is what the template
+  workflow and `overfull init --here` use. The full image (`:3`, all of TeX Live)
+  is there for the rest of 3.x; v4 has none.
 
 ```yaml
     steps:
@@ -33,8 +36,7 @@ The rest of this page covers the Action and the template workflow.
   existing LaTeX workflow.
 - **The template workflow** (`.github/workflows/preflight.yml` in each template)
   builds the PDF in the Overfull Docker image, runs every check including
-  veraPDF, and builds a highlighted-changes PDF for pull requests. The slides
-  template runs only the checks its `overfull.yml` lists.
+  veraPDF, and builds a highlighted-changes PDF for pull requests.
 
 ## The Action
 

@@ -120370,7 +120370,7 @@ Usage: overfull <command> [options]
 
 Commands:
   init --here                        Add Overfull to the LaTeX project in this folder
-  init [thesis|paper|slides] [dir]   Create a project from a template
+  init [thesis|paper] [dir]          Create a project from a template
   build [main.tex]                   Compile with latexmk (local or Docker) and check the log
   check                              Check log, PDF, references, accessibility, venue rules
   cite <doi | arXiv:id | ACL id | PMID | PMCID | "title">

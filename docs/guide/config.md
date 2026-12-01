@@ -28,7 +28,7 @@ venue:
   disclosure: required
 build:
   engine: auto            # local latexmk if present, else Docker
-  image: ghcr.io/amet13/overfull:3
+  image: ghcr.io/amet13/overfull:3-slim
   outDir: build           # latexmk output folder (optional)
 ```
 

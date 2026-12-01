@@ -183,8 +183,12 @@ jobs:
   # too, ci and image.yml would overwrite each other's entries on main, and every pull
   # request would add multi-GB entries of its own that nothing else can read, pushing
   # main's entries out of the repository's 10 GB cache.
+  # The corpus compiles each case on the TeX Live that docker/Dockerfile pins for its full
+  # stage (the one the committed logs were recorded with), one container per case with no
+  # network. The full Overfull image is not built here (decision 0001, #146); image.yml
+  # and the arm64 job still build it for the rest of 3.x.
   image-full:
-    name: Full image, corpus
+    name: Corpus on TeX Live 2026
     needs: changes
     if: needs.changes.outputs.tex == 'true'
     runs-on: ubuntu-26.04
@@ -193,22 +197,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build the full image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          context: .
-          file: docker/Dockerfile
-          target: overfull
-          load: true
-          tags: overfull:ci
-          cache-from: type=gha,scope=overfull-linux-amd64
-      # Every built-in path runs the image as a non-root user; a font list readable only
-      # by root costs about a minute per LaTeX start.
-      - name: LaTeX starts fast for a non-root user
-        run: bash docker/smoke/start-time.sh overfull:ci 20
+          node-version: 26
+      - name: Pull the pinned TeX Live image
+        run: docker pull --quiet "$(node scripts/corpus.mjs --print-image)"
+        timeout-minutes: 15
       - name: Corpus reproduces every rule on TeX Live 2026
-        run: docker run --rm -v "$PWD:/repo" -w /repo -e OVERFULL_TEX_LOCAL=1 overfull:ci node scripts/corpus.mjs --verify
+        run: node scripts/corpus.mjs --verify
 
   image-slim:
     name: Slim image, templates, Action

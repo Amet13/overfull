@@ -80,7 +80,7 @@ also write SARIF for code scanning.
 ```
 
 The check-only image `ghcr.io/amet13/overfull:3-check` has the CLI and veraPDF
-without TeX Live; `ghcr.io/amet13/overfull:3` also builds. See
+without TeX Live; `ghcr.io/amet13/overfull:3-slim` also builds. See
 [GitHub Action](https://amet13.github.io/overfull/docs/action/).
 
 **With an agent.** Claude Code, Codex, Cursor, Copilot and Gemini CLI read the
@@ -149,16 +149,15 @@ flag, the exit codes and the JSON shapes:
 For a new document, start from a template that already passes every check:
 
 ```bash
-overfull init paper my-paper     # or thesis, slides
+overfull init paper my-paper     # or thesis
 ```
 
 | Template | For | Accessible by default |
 | ---------- | ----- | ----------------------- |
 | [`thesis`](templates/thesis) | bachelor's, master's, PhD theses (A4, 14pt, 1.5 spacing) | yes, tagged PDF/UA-2 |
 | [`paper`](templates/paper) | research papers and preprints | yes, tagged PDF/UA-2 |
-| [`slides`](templates/slides) | defense and conference talks (Beamer) | no: Beamer slides cannot be tagged yet |
 
-All use LuaLaTeX, biblatex and TeX Live 2026 (the paper template also builds
+Both use LuaLaTeX, biblatex and TeX Live 2026 (the paper template also builds
 with pdfLaTeX for arXiv) and are licensed MIT-0. For a venue's own style, start
 from the venue's author kit and run `overfull init --here` in it.
 

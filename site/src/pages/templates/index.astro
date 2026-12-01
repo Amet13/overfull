@@ -4,7 +4,7 @@ import { REPO_URL, url } from '../../lib/paths';
 import { exists, readText } from '../../lib/repo';
 
 interface Tpl {
-  id: 'thesis' | 'paper' | 'slides';
+  id: 'thesis' | 'paper';
   name: string;
   for: string;
   inside: string[];
@@ -38,18 +38,6 @@ const templates: Tpl[] = [
     ],
     checks: 'CI requires it to pass every check, including veraPDF PDF/UA.',
   },
-  {
-    id: 'slides',
-    name: 'Slides',
-    for: 'Thesis defences and conference talks.',
-    inside: [
-      'Beamer with a plain, high-contrast theme and 16:9 frames',
-      'Speaker notes, backup slides, figures shared with the paper or thesis',
-      'Same `Makefile`, agent instructions and reference workflow as the other templates',
-    ],
-    checks:
-      'Build, output and references checks run in CI. Beamer slides cannot be tagged yet, so the accessibility check is left out; share the tagged thesis or paper PDF alongside.',
-  },
 ];
 const previews = Object.fromEntries(
   templates.map((t) => [t.id, exists(`site/public/previews/${t.id}.png`)]),
@@ -60,7 +48,6 @@ const titles: Record<string, string> = {
     readText('templates/thesis/metadata.tex')?.match(/\\ThesisTitle\{([^}]+)\}/)?.[1] ??
     'A Study of Overfull Boxes',
   paper: 'On Verifying References Written by Language Models',
-  slides: 'Defence',
 };
 const md = (s: string) =>
   s
@@ -68,13 +55,13 @@ const md = (s: string) =>
     .replace(/</g, '&lt;')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 ---
-<Base title="LaTeX thesis, paper and slides templates" description="Free MIT-0 LaTeX templates for a thesis, a paper and Beamer slides: tagged PDF/UA-2 (thesis and paper), agent instructions, a Makefile and CI." section="templates">
+<Base title="LaTeX thesis and paper templates" description="Free MIT-0 LaTeX templates for a thesis and a paper: tagged PDF/UA-2, agent instructions, a Makefile and CI." section="templates">
   <div class="tpl-page">
     <p class="runhead"><span>Templates</span></p>
     <div class="galley">
       <aside class="marginal"><p>Licensed MIT-0. Copy a template, change anything, owe nothing, no attribution needed.</p></aside>
       <h1>Templates</h1>
-      <p class="lede">Three starting points that build without errors. All use LuaLaTeX, biblatex and TeX Live 2026, keep figures reproducible from data in <code>figures/data/</code>, and build in Docker if you have no TeX installed. The thesis and paper are tagged PDF/UA-2; Beamer slides cannot be tagged yet. A fresh paper warns until you write its AI-use statement.</p>
+      <p class="lede">Two starting points that build without errors. Both use LuaLaTeX, biblatex and TeX Live 2026, keep figures reproducible from data in <code>figures/data/</code>, and build in Docker if you have no TeX installed. Both are tagged PDF/UA-2. A fresh paper warns until you write its AI-use statement.</p>
       <p class="tpl-pre">Already have a document in a venue's own style? Run <code>overfull init --here</code> in it instead. See <a href={url('docs/existing-project/')}>Add Overfull to an existing project</a>.</p>
     </div>
 
@@ -83,20 +70,11 @@ const md = (s: string) =>
         <div class="tpl-preview">
           {previews[t.id] ? (
             <a class="preview-link" href={url(`previews/${t.id}-full.png`)}>
-              <img class="page-preview" src={url(`previews/${t.id}.png`)} alt={`First page of the ${t.name.toLowerCase()} template PDF, open at full size`} width="640" height={t.id === 'slides' ? 361 : 906} loading="lazy" decoding="async" />
+              <img class="page-preview" src={url(`previews/${t.id}.png`)} alt={`First page of the ${t.name.toLowerCase()} template PDF, open at full size`} width="640" height="906" loading="lazy" decoding="async" />
               <span class="preview-hint" aria-hidden="true">Open full page</span>
             </a>
           ) : (
             <div class={`mock mock-${t.id}`} role="img" aria-label={`Sketch of the first page of the ${t.name.toLowerCase()} template`}>
-              {t.id === 'slides' ? (
-                <>
-                  <span class="m-title">{titles[t.id]}</span>
-                  <span class="m-line w70" />
-                  <span class="m-line w50" />
-                  <span class="m-foot" />
-                </>
-              ) : (
-                <>
                   <span class="m-title">{titles[t.id]}</span>
                   <span class="m-author">A. Author</span>
                   {t.id === 'thesis' ? (
@@ -114,8 +92,6 @@ const md = (s: string) =>
                       {[100, 98, 100, 100, 95, 100, 71].map((w) => <span class="m-line" style={`width:${w}%`} />)}
                     </>
                   )}
-                </>
-              )}
             </div>
           )}
         </div>
@@ -260,12 +236,6 @@ const md = (s: string) =>
     right: -0.9rem;
     border-width: 1px 0 0 1px;
   }
-  .mock-slides {
-    aspect-ratio: 16 / 9;
-    padding: 10% 9%;
-    align-items: flex-start;
-    justify-content: center;
-  }
   .m-title {
     font-weight: 600;
     text-align: center;
@@ -274,9 +244,6 @@ const md = (s: string) =>
   }
   .mock-paper .m-title {
     font-size: var(--s-1);
-  }
-  .mock-slides .m-title {
-    text-align: left;
   }
   .m-author {
     font-size: var(--s-2);

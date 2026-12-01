@@ -16,7 +16,7 @@ answers questions that are tedious to check by hand and easy to get wrong:
   arXiv packaging?
 
 It comes as a command-line tool (`overfull`), a Docker image with TeX Live,
-templates for a thesis, a paper and slides, a GitHub Action, and a
+templates for a thesis and a paper, a GitHub Action, and a
 [browser check](https://amet13.github.io/overfull/check/) for a project zip,
 log, `.bib` or PDF you already have (most of the checks, the venue profiles
 included; nothing is uploaded).
@@ -58,7 +58,7 @@ make build
 make check
 ```
 
-`init` copies the paper template (use `thesis` or `slides` for the others).
+`init` copies the paper template (use `thesis` for the other).
 `make build` compiles the PDF in Docker, so you do not need a local TeX
 installation. `make check` prints a report like this (the first line shows the status, then
 one line per check, then the problems):

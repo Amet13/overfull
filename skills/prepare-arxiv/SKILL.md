@@ -60,7 +60,7 @@ supported. Its rules change; check the help pages before each submission.
   `make arxiv`, which runs `latexmk -pdf -jobname=paper-arxiv` and writes
   `paper-arxiv.pdf` next to `paper.pdf`. Use it, and do not change the engine
   in any other way. Never run a bare `latexmk -pdf`: it overwrites `paper.pdf`.
-  The thesis and slides templates have no pdfLaTeX build: explain the options
+  The thesis template has no pdfLaTeX build: explain the options
   to the author (adapt the source for pdfLaTeX or XeLaTeX, where fonts,
   packages and tagging support differ, or skip arXiv for this version). arXiv
   refuses PDFs produced from TeX source, so uploading the PDF is not an

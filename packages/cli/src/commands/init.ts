@@ -9,6 +9,7 @@ import { insideRootForWrite, isDanglingSymlink } from '../safety.js';
 import {
   copyTemplate,
   hasEmbeddedTemplate,
+  REMOVED_TEMPLATES,
   TEMPLATE_NAMES,
   type TemplateName,
   templatesDir,
@@ -104,7 +105,7 @@ async function gitEmail(cwd: string, env: Io['env']): Promise<string | undefined
   return PLAIN_EMAIL.test(email) ? email : undefined;
 }
 
-const initHelp = `Usage: overfull init [thesis|paper|slides] [dir] [options]
+const initHelp = `Usage: overfull init [thesis|paper] [dir] [options]
        overfull init --here [options]          (alias: overfull adopt)
 
 Create a new project from a template: accessible LaTeX (LuaLaTeX, tagged PDF),
@@ -115,7 +116,7 @@ It detects the main file, engine, bibliography and venue style files, writes
 overfull.yml, and never creates or changes a .tex or .bib file.
 
 Arguments:
-  template        thesis (default), paper or slides
+  template        thesis (default) or paper
   dir             Target directory (default: ./<template>)
 
 Options:
@@ -193,9 +194,14 @@ export async function initCommand(args: string[], ioIn: Io): Promise<number> {
       );
   if (positionals.length > 2)
     throw new UsageError(
-      `Too many arguments: ${positionals.join(' ')}. Use \`overfull init [thesis|paper|slides] [dir]\`.`,
+      `Too many arguments: ${positionals.join(' ')}. Use \`overfull init [thesis|paper] [dir]\`.`,
     );
   let [name, dir] = positionals;
+  const removed = name ? REMOVED_TEMPLATES[name] : undefined;
+  if (removed)
+    throw new UsageError(
+      `The ${name} template was removed in 3.3. The last version is at ${removed}.`,
+    );
   if (name && !(TEMPLATE_NAMES as readonly string[]).includes(name) && dir === undefined) {
     // A near miss of a template name (`papr`) is a typo, not a folder name.
     const near = closeTemplate(name);

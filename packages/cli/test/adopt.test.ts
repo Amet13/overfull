@@ -2,7 +2,13 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { detectProject, renderConfig, renderMakefile, renderWorkflow } from '../src/adopt.js';
+import {
+  detectProject,
+  planAdopt,
+  renderConfig,
+  renderMakefile,
+  renderWorkflow,
+} from '../src/adopt.js';
 import { loadConfig } from '../src/config.js';
 import { main } from '../src/main.js';
 import { agentKit } from '../src/templates.js';
@@ -128,18 +134,25 @@ describe('adopt: generated files', () => {
     }
   });
 
-  it('CI workflow and Makefile use the detected engine, and no arXiv step for non-pdfLaTeX', () => {
+  it('CI workflow and Makefile build with overfull build in the slim image; .latexmkrc keeps the engine', () => {
     const lua = detectProject(tempCopy('adopt/thesis'));
     const wf = renderWorkflow(lua);
-    expect(wf).toContain(
-      'latexmk -interaction=nonstopmode -file-line-error -jobname=dissertation thesis.tex',
-    );
+    expect(wf).toContain('      image: ghcr.io/amet13/overfull:3-slim\n');
+    expect(wf).toContain('        run: overfull build\n');
+    expect(wf).not.toMatch(/overfull:3\n|overfull:3 /);
     expect(wf).not.toContain('arXiv');
     expect(wf).toContain('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1');
-    const pdf = detectProject(tempCopy('adopt/neurips-style'));
-    expect(renderWorkflow(pdf)).toContain('latexmk -pdf -interaction');
+    const mk = renderMakefile(lua);
+    expect(mk).toContain('IMAGE  ?= $(or $(OVERFULL_IMAGE),ghcr.io/amet13/overfull:3-slim)');
+    expect(mk).toMatch(/\nbuild: ## .*\n\t\$\(RUN_OVERFULL\) build \$\(ARGS\)\n/);
+    // pdfLaTeX: the engine reaches `overfull build` through the .latexmkrc init writes.
+    const dir = tempCopy('adopt/neurips-style');
+    const pdf = detectProject(dir);
     expect(renderMakefile(pdf)).toContain('LATEXMK_FLAGS ?= -pdf');
-    expect(renderMakefile(pdf)).toMatch(/\n\t\$\(RUN_LATEXMK\) \$\(LATEXMK_FLAGS\)/);
+    const rc = planAdopt(pdf, { agents: false, ci: true, make: true }, dir).files.find(
+      (f) => f.path === '.latexmkrc',
+    );
+    expect(String(rc?.content)).toContain('$pdf_mode = 1;');
   });
 
   it('the workflow is called preflight, and the Makefile has the agent targets', () => {

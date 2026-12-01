@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "github-actions"
-    directories: ["/", "/templates/thesis", "/templates/paper", "/templates/slides"]
+    directories: ["/", "/templates/thesis", "/templates/paper"]
     schedule:
       interval: "weekly"
       day: "monday"

@@ -7,7 +7,7 @@ Instructions for agents working on the Overfull repository itself. The
 
 - `packages/core`: the checks (log, PDF, references, venue rules).
 - `packages/cli`: the `overfull` command; `action/`: the GitHub Action.
-- `templates/`: the thesis, paper and slides templates.
+- `templates/`: the thesis and paper templates.
 - `skills/` and `shared/agents/`: the agent skills and agent files that are
   copied into every template. Edit them there, never the copies in
   `templates/*/.agents/`, `templates/*/AGENTS.md` or the other synced files.

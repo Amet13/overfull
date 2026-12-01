@@ -314,6 +314,6 @@ overfull check --profile arxiv --checks build,output,venue \
   --log paper-arxiv.log --pdf paper-arxiv.pdf --aux paper-arxiv.aux
 ```
 
-The thesis and slides templates build with LuaLaTeX and have no pdfLaTeX build. Plan for this before your
-first arXiv submission with them. The `prepare-arxiv` skill covers comment
+The thesis template builds with LuaLaTeX and has no pdfLaTeX build. Plan for this before your
+first arXiv submission with it. The `prepare-arxiv` skill covers comment
 removal with `arxiv_latex_cleaner`.

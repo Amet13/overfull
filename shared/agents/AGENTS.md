@@ -109,8 +109,8 @@ Figures and accessibility:
   it in an `\ifdefined` test that picks the math setting per engine; keep
   that), and keep `tagging=on`, `pdfstandard`, the document language and the
   title. Do not change the PDF standard settings.
-- Exceptions: Beamer slides cannot take `\DocumentMetadata` and are not tagged
-  (the slides template says so); a venue class that is incompatible with
+- Exceptions: Beamer slides cannot take `\DocumentMetadata` and are not
+  tagged; a venue class that is incompatible with
   tagging (IEEEtran, llncs) builds without it, and you tell the author the PDF
   is no longer tagged.
 

@@ -4,7 +4,7 @@ name: release
 #   - overfull.cjs                      single-file CLI, runs with Node ≥ 26 on any OS
 #   - overfull-<os>-<arch>[.exe]        native executables (Node single executable):
 #                                       linux-x64, linux-arm64, darwin-arm64, darwin-x64, win-x64
-#   - thesis.pdf, paper.pdf, slides.pdf template PDFs built in the Docker image
+#   - thesis.pdf, paper.pdf template PDFs built in the Docker image
 #   - SHA256SUMS                        checksums, plus build provenance attestations
 #   - overfull.intoto.sigstore.json     the signed provenance (Sigstore bundle) for every file
 #   - overfull.intoto.jsonl             the same provenance as an in-toto DSSE envelope (SLSA)
@@ -108,7 +108,7 @@ jobs:
       - name: Collect PDFs
         run: |
           mkdir -p assets
-          cp out/thesis/thesis.pdf out/paper/paper.pdf out/slides/slides.pdf assets/
+          cp out/thesis/thesis.pdf out/paper/paper.pdf assets/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: assets-pdfs

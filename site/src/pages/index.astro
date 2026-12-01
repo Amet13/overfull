@@ -181,13 +181,12 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
 
   <section class="block" aria-labelledby="templates-title">
     <div class="galley">
-      <aside class="marginal"><p>All three use LuaLaTeX, biblatex and TeX Live 2026, and are licensed MIT-0: copy them, owe nothing.</p></aside>
+      <aside class="marginal"><p>Both use LuaLaTeX, biblatex and TeX Live 2026, and are licensed MIT-0: copy them, owe nothing.</p></aside>
       <h2 id="templates-title"><span class="secno">6</span>Start from a template</h2>
-      <p>The thesis and paper templates produce tagged PDF/UA-2; Beamer slides cannot be tagged yet. Each template sets its language and title, requires alt text on figures, and ships agent instructions, a Makefile and a CI workflow. A fresh copy builds without errors; the paper template warns until you write its AI-use statement.</p>
+      <p>The thesis and paper templates produce tagged PDF/UA-2. Each template sets its language and title, requires alt text on figures, and ships agent instructions, a Makefile and a CI workflow. A fresh copy builds without errors; the paper template warns until you write its AI-use statement.</p>
       <dl class="tpl-list">
         <dt>Thesis</dt><dd>Bachelor’s, master’s and PhD. A4, chapters, front matter, PDF/UA-2. <code>overfull init thesis</code></dd>
         <dt>Paper</dt><dd>Research papers and preprints, with a page-limit marker and arXiv packaging. <code>overfull init paper</code></dd>
-        <dt>Slides</dt><dd>Beamer for defences and conference talks. <code>overfull init slides</code></dd>
       </dl>
       <p><a class="caret-link" href={url('templates/')}>What is in each template</a></p>
     </div>
@@ -199,7 +198,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
       <p>Install the <code>overfull</code> command (a single file, checked against the release checksums), then run it in the folder of the paper you already have. Build with your usual tools first, or let <code>overfull build</code> use a local TeX Live or Docker.</p>
       <ol class="steps">
         <li>
-          <p>Install. On Windows: <code>irm https://amet13.github.io/overfull/install.ps1 | iex</code>. Or skip it and use the Docker image <code>ghcr.io/amet13/overfull:3</code>.</p>
+          <p>Install. On Windows: <code>irm https://amet13.github.io/overfull/install.ps1 | iex</code>. Or skip it and use the Docker image <code>ghcr.io/amet13/overfull:3-slim</code>.</p>
           <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 1"><span class="ln"><span class="p">$ </span>curl -fsSL https://amet13.github.io/overfull/install.sh | sh</span></div>
         </li>
         <li>
