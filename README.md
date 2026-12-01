@@ -11,11 +11,6 @@ Before you submit: overfull. After they read it: [proofback](https://github.com/
 [Browser check](https://amet13.github.io/overfull/check/) ·
 [Rules](https://amet13.github.io/overfull/rules/)
 
-[![ci](https://github.com/amet13/overfull/actions/workflows/ci.yml/badge.svg)](https://github.com/amet13/overfull/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/amet13/overfull?color=black)](https://github.com/amet13/overfull/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-[![Templates: MIT-0](https://img.shields.io/badge/templates-MIT--0-black.svg)](templates/thesis/LICENSE)
-
 </div>
 
 Overfull checks a LaTeX paper or thesis before you send it anywhere. It answers
