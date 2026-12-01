@@ -59,7 +59,14 @@ describe('overfull check', () => {
     const { code, io } = await run(['--json']);
     expect(code).toBe(1);
     const report = JSON.parse(io.stdoutText()) as Report;
-    expect(Object.keys(report)).toEqual(['tool', 'version', 'target', 'status', 'checks']);
+    expect(Object.keys(report)).toEqual([
+      'tool',
+      'version',
+      'schema_version',
+      'target',
+      'status',
+      'checks',
+    ]);
     expect(report).toMatchObject({ tool: 'overfull', target: 'thesis.pdf', status: 'fail' });
     expect(report.checks.map((c) => c.check)).toEqual([
       'build',

@@ -30,7 +30,10 @@ supported. Its rules change; check the help pages before each submission.
 
 2. Fix each venue problem as below. Rebuild and recheck.
 3. Ask the author whether to strip comments (see below).
-4. Package the source for the author to upload. The author submits.
+4. Package the source for the author to upload. Leave out every path that
+   `review-records-in-source` reports (`.proofback/`, `notes/reviews.md`,
+   `notes/response.md`, `*-answered.pdf`): they hold confidential reviews. The
+   author submits.
 
 ## Rules and fixes
 

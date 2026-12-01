@@ -230,6 +230,10 @@ importers:
       yaml:
         specifier: 2.9.1
         version: 2.9.1
+    optionalDependencies:
+      proofback:
+        specifier: https://github.com/Amet13/proofback/releases/download/v0.3.0/proofback-node.tgz
+        version: https://github.com/Amet13/proofback/releases/download/v0.3.0/proofback-node.tgz
 
   packages/core: {}
 
@@ -2369,6 +2373,12 @@ packages:
   process-ancestry@0.1.0:
     resolution: {integrity: sha512-tGqJW/UnclpYASFcM6Xh8D8l/BMtaQ9+CSG0vlJSJTcdMM4lDRv4c6H0Pdcsfted+bVczdYSfk2fdukg2gQkZg==}
     engines: {node: '>=18.0.0'}
+
+  proofback@https://github.com/Amet13/proofback/releases/download/v0.3.0/proofback-node.tgz:
+    resolution: {integrity: sha512-Wv7BcyMv2WJTJkkbMP9gIWCHI16CC26A7jpqAFxaTzkB3851vlyAxkp8EnDkAnbPUJkrl+Rq0PC7Nb8K3S34Og==, tarball: https://github.com/Amet13/proofback/releases/download/v0.3.0/proofback-node.tgz}
+    version: 0.3.0
+    engines: {node: '>=20'}
+    hasBin: true
 
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
@@ -4805,6 +4815,9 @@ snapshots:
   prismjs@1.30.0: {}
 
   process-ancestry@0.1.0: {}
+
+  proofback@https://github.com/Amet13/proofback/releases/download/v0.3.0/proofback-node.tgz:
+    optional: true
 
   property-information@7.2.0: {}
 

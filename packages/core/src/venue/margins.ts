@@ -18,20 +18,31 @@ export function marginProblems(profile: VenueProfile, ctx: VenueContext): Proble
     const left = block.leftMm ?? (page.widthMm - block.widthMm) / 2;
     const right = left + block.widthMm;
     const past: string[] = [];
+    // The text item at the first edge that is past the block: a locator maps it to the source.
+    let edge: 'left' | 'right' | 'top' | 'bottom' | undefined;
     const over = (mm: number) => Math.round(mm * 10) / 10;
-    if (box.leftMm < left - TOLERANCE_MM)
+    if (box.leftMm < left - TOLERANCE_MM) {
       past.push(`${over(left - box.leftMm)} mm into the left margin`);
-    if (box.rightMm > right + TOLERANCE_MM)
+      edge ??= 'left';
+    }
+    if (box.rightMm > right + TOLERANCE_MM) {
       past.push(`${over(box.rightMm - right)} mm into the right margin`);
+      edge ??= 'right';
+    }
     if (block.topMm !== undefined && block.heightMm !== undefined) {
       const top = block.topMm;
       const bottom = top + block.heightMm;
-      if (box.topMm < top - TOLERANCE_MM)
+      if (box.topMm < top - TOLERANCE_MM) {
         past.push(`${over(top - box.topMm)} mm into the top margin`);
-      if (box.bottomMm > bottom + TOLERANCE_MM)
+        edge ??= 'top';
+      }
+      if (box.bottomMm > bottom + TOLERANCE_MM) {
         past.push(`${over(box.bottomMm - bottom)} mm into the bottom margin`);
+        edge ??= 'bottom';
+      }
     }
     if (!past.length) continue;
+    const item = edge ? page.textEdges?.[edge] : undefined;
     out.push({
       rule: 'text-outside-block',
       check: 'venue',
@@ -39,7 +50,13 @@ export function marginProblems(profile: VenueProfile, ctx: VenueContext): Proble
       message: `Text on page ${page.number} reaches ${past.join(' and ')} (text block ${block.widthMm} mm wide for ${profile.name})`,
       location: { page: page.number },
       fix: 'Find the overfull line, table or figure on that page (`overfull pages` renders it) and make it fit; do not change the margins.',
-      data: { page: page.number, textBox: box, textBlock: block },
+      ...(item ? { evidence: item.text } : {}),
+      data: {
+        page: page.number,
+        textBox: box,
+        textBlock: block,
+        ...(item ? { rect: item.rect.map((v) => Math.round(v * 100) / 100) } : {}),
+      },
     });
   }
   return out;

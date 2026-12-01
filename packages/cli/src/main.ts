@@ -1,7 +1,7 @@
 // The light text helpers only: importing all of @overfull/core here would load every
 // check before a command is even chosen.
 import { oneLine, safeLines } from '@overfull/core/text';
-import { type Io, UsageError } from './io.js';
+import { type Io, jsonOut, UsageError } from './io.js';
 import { inGitHubActions, neutralizingWriter, stopCommands } from './safety.js';
 import { VERSION } from './version.js';
 
@@ -99,7 +99,7 @@ async function run(argv: string[], io: Io): Promise<number> {
   }
   const json = rest.includes('--json');
   const jsonError = (code: 'usage' | 'internal', message: string) =>
-    io.stdout(`${JSON.stringify({ error: { code, message } }, null, 2)}\n`);
+    io.stdout(jsonOut({ error: { code, message } }));
   try {
     return await command(rest, io);
   } catch (err) {

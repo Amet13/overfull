@@ -51,6 +51,7 @@ Options:
   --pdf file          PDF to check (default <jobname>.pdf)
   --log file          Build log (default <jobname>.log)
   --aux file          .aux file (default <jobname>.aux)
+  --synctex file      SyncTeX file for source lines of PDF findings (default <jobname>.synctex.gz)
   --bib a.bib,b.bib   Bibliography files (default from overfull.yml or main.tex)
   --mailto address    Contact address for CrossRef's polite pool
   --no-verapdf        Do not run veraPDF even if installed
@@ -167,6 +168,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       pdf: { type: 'string' },
       log: { type: 'string' },
       aux: { type: 'string' },
+      synctex: { type: 'string' },
       bib: { type: 'string' },
       mailto: { type: 'string' },
       'no-verapdf': { type: 'boolean' },
@@ -220,6 +222,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       ...(files.pdf ? { pdf: files.pdf } : {}),
       ...(files.log ? { log: files.log } : {}),
       ...(files.aux ? { aux: files.aux } : {}),
+      ...(str(values.synctex) ? { synctex: location.rebase(str(values.synctex) as string) } : {}),
       ...(files.bib.length ? { bib: files.bib } : {}),
       ...(str(values.mailto) ? { mailto: str(values.mailto) } : {}),
       offline,

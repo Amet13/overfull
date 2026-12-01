@@ -1,7 +1,7 @@
 import type { RuleInfo } from '@overfull/core';
 import { parse } from '../args.js';
 import { closest } from '../config.js';
-import { type Io, UsageError, useColor } from '../io.js';
+import { type Io, jsonOut, UsageError, useColor } from '../io.js';
 import { everyRule, findRule } from '../rules.js';
 
 const explainHelp = `Usage: overfull explain <rule> [--json]
@@ -69,6 +69,6 @@ export async function explainCommand(args: string[], io: Io): Promise<number> {
         'Run `overfull explain --list` to see all rules.',
     );
   }
-  io.stdout(values.json ? `${JSON.stringify(rule, null, 2)}\n` : format(rule, useColor(io)));
+  io.stdout(values.json ? jsonOut(rule) : format(rule, useColor(io)));
   return 0;
 }

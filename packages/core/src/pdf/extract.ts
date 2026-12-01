@@ -6,6 +6,7 @@ import type {
   PdfjsMetadata,
   PdfjsStructNode,
   PdfPage,
+  PdfTextItem,
   PdfXmp,
 } from './types.js';
 
@@ -82,34 +83,100 @@ function pageText(items: unknown[]): string {
   return text;
 }
 
-/** Text extent in mm from the left and top edges of the page box (unrotated pages only). */
-function textBoxOf(items: unknown[], view: number[]): PdfPage['textBox'] | undefined {
+interface Placed {
+  s: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Items closer than this (points) on one baseline are one line; a column gap is wider. */
+const WORD_GAP_PT = 6;
+
+/**
+ * The line an item is on: the items on its baseline that touch it in a chain, so a
+ * two-column page gives one column's line. Text and rectangle in PDF points.
+ */
+function lineAround(all: Placed[], at: Placed): PdfTextItem {
+  const row = all.filter((p) => Math.abs(p.y - at.y) <= 1).sort((a, b) => a.x - b.x);
+  // The gap between item k and the next one on the row, in points.
+  const gap = (k: number) => {
+    const a = row[k] as Placed;
+    const b = row[k + 1] as Placed;
+    return b.x - (a.x + a.w);
+  };
+  let i = row.indexOf(at);
+  let j = i;
+  while (i > 0 && gap(i - 1) < WORD_GAP_PT) i--;
+  while (j < row.length - 1 && gap(j) < WORD_GAP_PT) j++;
+  const run = row.slice(i, j + 1);
+  let text = '';
+  run.forEach((p, k) => {
+    const prev = run[k - 1];
+    const space = prev ? p.x - (prev.x + prev.w) : 0;
+    text += (prev && space > 0.5 && !/\s$/.test(text) && !/^\s/.test(p.s) ? ' ' : '') + p.s;
+  });
+  const first = run[0] as Placed;
+  const last = run[run.length - 1] as Placed;
+  const top = Math.max(...run.map((p) => p.y + p.h));
+  return { text: text.replace(/\s+/g, ' ').trim(), rect: [first.x, at.y, last.x + last.w, top] };
+}
+
+/**
+ * Text extent in mm from the left and top edges of the page box (unrotated pages only),
+ * and the line at each edge.
+ */
+function textBoxOf(
+  items: unknown[],
+  view: number[],
+): Pick<PdfPage, 'textBox' | 'textEdges'> | undefined {
   const [x0 = 0, , , y1 = 0] = view;
-  let left = Number.POSITIVE_INFINITY;
-  let right = Number.NEGATIVE_INFINITY;
-  let top = Number.POSITIVE_INFINITY;
-  let bottom = Number.NEGATIVE_INFINITY;
+  const placed: Placed[] = [];
+  const counted: Placed[] = [];
   for (const item of items) {
     const s = pick(item, 'str');
     const t = pick(item, 'transform');
     const width = pick(item, 'width');
-    if (typeof s !== 'string' || !s.trim() || !Array.isArray(t) || typeof width !== 'number')
-      continue;
-    // Line numbers of review versions (lineno, the CVPR ruler) sit in the margin on purpose.
-    if (/^\s*\d{1,5}\s*$/.test(s)) continue;
+    if (typeof s !== 'string' || !Array.isArray(t) || typeof width !== 'number') continue;
     const [, , , d = 0, e = 0, f = 0] = t as number[];
     const height = Math.abs(
       typeof pick(item, 'height') === 'number' ? (pick(item, 'height') as number) : d,
     );
     if (![e, f, width, height].every(Number.isFinite) || width <= 0) continue;
-    left = Math.min(left, e - x0);
-    right = Math.max(right, e - x0 + width);
-    top = Math.min(top, y1 - (f + height));
-    bottom = Math.max(bottom, y1 - f);
+    const p = { s, x: e, y: f, w: width, h: height };
+    placed.push(p);
+    if (!s.trim()) continue;
+    // Line numbers of review versions (lineno, the CVPR ruler) sit in the margin on purpose.
+    if (/^\s*\d{1,5}\s*$/.test(s)) continue;
+    counted.push(p);
   }
-  if (!Number.isFinite(left)) return undefined;
+  if (!counted.length) return undefined;
+  let left = counted[0] as Placed;
+  let right = left;
+  let top = left;
+  let bottom = left;
+  for (const p of counted) {
+    if (p.x < left.x) left = p;
+    if (p.x + p.w > right.x + right.w) right = p;
+    if (p.y + p.h > top.y + top.h) top = p;
+    if (p.y < bottom.y) bottom = p;
+  }
   const mm = (v: number) => Math.round(v * PT_TO_MM * 10) / 10;
-  return { leftMm: mm(left), rightMm: mm(right), topMm: mm(top), bottomMm: mm(bottom) };
+  return {
+    textBox: {
+      leftMm: mm(left.x - x0),
+      rightMm: mm(right.x - x0 + right.w),
+      topMm: mm(y1 - (top.y + top.h)),
+      bottomMm: mm(y1 - bottom.y),
+    },
+    textEdges: {
+      left: lineAround(placed, left),
+      right: lineAround(placed, right),
+      top: lineAround(placed, top),
+      bottom: lineAround(placed, bottom),
+    },
+  };
 }
 
 function collectFigures(node: unknown, page: number, out: PdfFigure[]): void {
@@ -159,7 +226,7 @@ export async function extractPdfFacts(data: Uint8Array, pdfjs: PdfjsLike): Promi
         text: pageText(content.items),
         widthMm: Math.round(w * 10) / 10,
         heightMm: Math.round(h * 10) / 10,
-        ...(box ? { textBox: box } : {}),
+        ...(box ?? {}),
       });
       const tree = await page.getStructTree().catch(() => null);
       if (tree) {

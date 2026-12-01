@@ -1,4 +1,4 @@
-import type { Problem } from '../types.js';
+import { codePointColumn, type Problem } from '../types.js';
 import { stripComments } from './tex.js';
 import type { VenueContext } from './types.js';
 
@@ -55,7 +55,13 @@ export function anonymityLinkProblems(ctx: VenueContext): Problem[] {
             check: 'venue',
             severity: 'warning',
             message: `Link to ${reason} can identify the authors: ${raw.slice(0, 80)}`,
-            location: { file: f.path, line: i + 1 },
+            location: {
+              file: f.path,
+              line: i + 1,
+              column: codePointColumn(line, m.index ?? 0),
+              end_line: i + 1,
+              end_column: codePointColumn(line, (m.index ?? 0) + raw.length),
+            },
             fix: 'Use an anonymized copy (e.g. anonymous.4open.science), or remove the link for the review version. Ignore this if the link is not yours',
             data: { url: raw },
           });

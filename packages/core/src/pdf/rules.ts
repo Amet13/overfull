@@ -18,6 +18,15 @@ export const pdfRules: RuleInfo[] = [
     fix: 'Add the cited key to the .bib file or fix its spelling, then rebuild so biber/bibtex runs.',
   },
   {
+    id: 'pdf-source-unlocated',
+    check: 'output',
+    severity: 'info',
+    title: 'PDF findings have a page only',
+    summary:
+      'Some findings come from the PDF and have only a page. With a SyncTeX file (`<jobname>.synctex.gz`, which `overfull build` writes) and proofback installed, they also get the source file and line. This note names the input that was missing; it appears once per run.',
+    fix: 'Build with `overfull build` (or `latexmk -synctex=1`), pass `--synctex <file>` when it is elsewhere, and install proofback (https://github.com/Amet13/proofback) next to overfull.',
+  },
+  {
     id: 'pdf-not-tagged',
     check: 'accessibility',
     severity: 'error',

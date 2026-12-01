@@ -99,6 +99,7 @@ const VENUE_KEYS = [
   'disclosure',
   'accessibility',
   'arxiv',
+  'reviewRecords',
   'checks',
   'name',
   'description',
@@ -196,6 +197,11 @@ function validateVenue(v: unknown, file: string): InlineProfile {
     if (!LEVELS.includes(String(v[k])))
       throw new ConfigError(file, `\`venue.${k}\` must be required, recommended or off`);
     out[k] = v[k] as 'required' | 'recommended' | 'off';
+  }
+  if (v.reviewRecords !== undefined) {
+    if (!['ignore', 'check'].includes(String(v.reviewRecords)))
+      throw new ConfigError(file, '`venue.reviewRecords` must be ignore or check');
+    out.reviewRecords = v.reviewRecords as 'ignore' | 'check';
   }
   for (const k of ['name', 'description', 'extends'] as const) {
     if (v[k] !== undefined) out[k] = String(v[k]);

@@ -14,6 +14,8 @@ import {
   formatHtml,
   formatJson,
   formatMarkdown,
+  isReviewRoundFile,
+  MAX_ROUND_BYTES,
   type PdfjsLike,
   type RefCache,
   type Report,
@@ -125,7 +127,13 @@ export function initCheck(): void {
 
   let report: Report | null = null;
   /** The last unpacked project (.zip or folder), while its files are in use. */
-  let project: { name: string; all: ProjectFile[]; main?: string } | null = null;
+  let project: {
+    name: string;
+    all: ProjectFile[];
+    main?: string;
+    /** Every path and the proofback round files, for review-records-in-source. */
+    records?: { paths: string[]; reviewRounds: { path: string; text: string }[] };
+  } | null = null;
   /** Files the last drop or pick could not use; shown until the files change. */
   let skippedMsg = '';
   let controller: AbortController | null = null;
@@ -223,12 +231,18 @@ export function initCheck(): void {
   }
 
   /** Takes the files of a project, picks the main file (or asks) and runs. */
-  function loadProject(name: string, all: ProjectFile[], notes: string[], config?: string) {
+  function loadProject(
+    name: string,
+    all: ProjectFile[],
+    notes: string[],
+    config?: string,
+    records?: { paths: string[]; reviewRounds: { path: string; text: string }[] },
+  ) {
     files.length = 0;
     renderFiles();
     tools.hidden = true;
     clearSamples();
-    project = { name, all };
+    project = { name, all, ...(records ? { records } : {}) };
     const choice = chooseMain(all);
     const configNote = applyConfigProfile(config);
     const intro = [...notes, ...(configNote ? [configNote] : [])].join(' ');
@@ -309,13 +323,20 @@ export function initCheck(): void {
     say(`Unpacking ${file.name} in your browser…`);
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
+      let reviewRoundsLeft = 50;
       const zip = await readZip(buf, {
-        filter: (p) => projectKindOf(p) !== null || p === CONFIG_FILE,
+        filter: (p) =>
+          projectKindOf(p) !== null ||
+          p === CONFIG_FILE ||
+          (isReviewRoundFile(p) && reviewRoundsLeft-- > 0),
       });
       const all: ProjectFile[] = [];
+      const reviewRounds: { path: string; text: string }[] = [];
       let config: string | undefined;
       for (const f of zip.files) {
         if (f.path === CONFIG_FILE) config = new TextDecoder('utf-8').decode(f.data);
+        if (isReviewRoundFile(f.path) && f.data.length <= MAX_ROUND_BYTES)
+          reviewRounds.push({ path: f.path, text: new TextDecoder('utf-8').decode(f.data) });
         const kind = projectKindOf(f.path);
         if (!kind) continue;
         all.push(
@@ -326,7 +347,10 @@ export function initCheck(): void {
       }
       const loose = await readLoose(others);
       const notes = [...skippedNotes(zip.skipped), ...loose.notes];
-      loadProject(file.name, mergeFiles(all, loose.all), notes, config);
+      loadProject(file.name, mergeFiles(all, loose.all), notes, config, {
+        paths: zip.paths,
+        reviewRounds,
+      });
     } catch (err) {
       const msg =
         err instanceof ZipError
@@ -354,11 +378,19 @@ export function initCheck(): void {
         );
       const skipped = [...sel.skipped];
       const all: ProjectFile[] = [];
+      const reviewRounds: { path: string; text: string }[] = [];
       let config: string | undefined;
       for (const k of sel.kept) {
         const kind = projectKindOf(k.path);
         const file = items[k.index]?.file;
         if (k.path === CONFIG_FILE && file && file.size < 1048576) config = await file.text();
+        if (
+          isReviewRoundFile(k.path) &&
+          file &&
+          file.size <= MAX_ROUND_BYTES &&
+          reviewRounds.length < 50
+        )
+          reviewRounds.push({ path: k.path, text: await file.text() });
         if (!kind || !file) continue;
         if (file.size > ZIP_LIMITS.maxEntryBytes) {
           skipped.push({ path: k.path, reason: 'file is too large' });
@@ -377,6 +409,7 @@ export function initCheck(): void {
         all,
         skippedNotes(skipped),
         config,
+        { paths: sel.kept.map((k) => k.path), reviewRounds },
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -681,6 +714,7 @@ export function initCheck(): void {
               .map((f) => f.name)
               .join(', '),
         loadPdfjs: async () => (await loadPdfjs()) as unknown as PdfjsLike,
+        ...(project?.records ? { project: project.records } : {}),
         cache,
         signal,
         onProgress: (msg, fraction) => {

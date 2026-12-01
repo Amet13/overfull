@@ -17,6 +17,8 @@ export interface VenueProfile {
   disclosure?: Level;
   accessibility?: Level;
   arxiv?: boolean;
+  /** `ignore` turns off `review-records-in-source` (overfull.yml: `venue.reviewRecords`). */
+  reviewRecords?: 'check' | 'ignore';
   /** Checks this profile runs by default. */
   checks?: CheckId[];
   /** Venue year, or `rolling` for venues without a yearly call. Set by profiles from `venues/`. */
@@ -111,4 +113,6 @@ export interface VenueContext {
   bbl?: { path: string; text: string };
   /** "Now" for the profile-age note; defaults to the current date. Injectable for tests. */
   now?: Date;
+  /** Text of the proofback round files (`.proofback/rounds/*.json`), for review-records-in-source. */
+  reviewRounds?: { path: string; text: string }[];
 }

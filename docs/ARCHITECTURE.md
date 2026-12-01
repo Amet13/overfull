@@ -70,9 +70,24 @@ pdf.js 6. ESM only. The site stays on TypeScript 6 because `@astrojs/check`
   `citation-key-missing` (references), not also `undefined-citation` (output)
   (`report/dedupe.ts`).
 
+- PDF findings have a page only. `locate.ts` defines a `Locator` (proofback's
+  locate-v1 query and result); the core never imports one. The CLI injects
+  proofback's (`packages/cli/src/locator.ts`, an optional dependency loaded only
+  when a check produced a page-only problem and a SyncTeX file exists), and
+  `locateProblems` adds `file` and `line` for `exact` and `line` answers. Queries
+  use `data.locate` (text from the hit onward), `evidence` and `data.rect` (the
+  line at a text-box edge, from `PdfPage.textEdges`). The browser page can pass a
+  locator through the same interface later.
+- A problem's `location` is the location object of Interop v1 (`docs/interop.md`,
+  shared byte for byte with proofback): `file`, `line`, `column`, `end_line`,
+  `end_column`, `page`, each optional. Columns count code points;
+  `end_column` is exclusive. `formatSarif` maps them to the SARIF region.
+
 Exit codes: 0 pass (or warnings without `--fail-on warning`), 1 fail or nothing
-checked, 2 usage or internal error. The JSON report is the `Report` type, stable
-for agents and scripts.
+checked, 2 usage or internal error (Interop v1 shares 0, 1 and 2 with proofback).
+The JSON report is the `Report` type, stable for agents and scripts; `formatJson`
+adds `schema_version` (`JSON_SCHEMA_VERSION`) after `version`, and every other
+`--json` object gets `tool`, `version` and `schema_version` from `jsonOut`.
 
 ## Checks
 

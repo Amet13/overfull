@@ -1,4 +1,5 @@
 export * from './bib/index.js';
+export * from './locate.js';
 export * from './log/index.js';
 export * from './pdf/index.js';
 export * from './refs/index.js';

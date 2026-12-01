@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join, posix, relative, resolve } from 'node:path';
 import {
   accessibilityCheck,
   analyzeLog,
@@ -11,11 +11,17 @@ import {
   type CheckResult,
   citedKeys,
   citesAll,
+  isReviewRoundFile,
+  type Locator,
+  locateProblems,
+  locateQuery,
+  MAX_ROUND_BYTES,
   mergeDuplicateFindings,
   mergeOutput,
   missingKeys,
   type PdfFacts,
   type Problem,
+  pageOnlyProblems,
   parseBibWithIssues,
   pdfOutputProblems,
   type RefResult,
@@ -34,6 +40,7 @@ import {
 import { FileCache, MemoryCache, refsCacheMode, refsCachePath, symlinkOnPath } from './cache.js';
 import { type Config, DEFAULT_IMAGE, loadConfig, requireMain } from './config.js';
 import { testRefsTiming, UsageError } from './io.js';
+import { loadProofback, proofbackLocator } from './locator.js';
 import { readPdfFacts } from './pdf.js';
 import { listFiles, readAux, readIfExists, readTexFiles, requireRegularFile } from './project.js';
 import { insideRoot, insideRootOrUndefined, isCI, safeImage } from './safety.js';
@@ -53,6 +60,19 @@ export interface CheckOptions {
   pdf?: string;
   log?: string;
   aux?: string;
+  /** SyncTeX file for source locations of PDF findings (default: `<jobname>.synctex.gz` next to the PDF). */
+  synctex?: string;
+  /**
+   * Maps PDF findings to the source. Default: proofback's locator when the package is
+   * installed. `null` turns it off (tests). Injected like pdf.js.
+   */
+  locator?:
+    | ((
+        pdf: Uint8Array,
+        synctex: Uint8Array,
+        sources: Record<string, string>,
+      ) => Promise<Locator | undefined>)
+    | null;
   bib?: string[];
   offline?: boolean;
   mailto?: string;
@@ -557,6 +577,27 @@ function arxivBbl(config: Config, files: string[]): { bbl?: { path: string; text
   }
 }
 
+/** The proofback round files, for review-records-in-source (only where the rule runs). */
+function reviewRounds(
+  config: Config,
+  files: string[],
+): { reviewRounds?: { path: string; text: string }[] } {
+  const p = config.profile;
+  if (p.reviewRecords === 'ignore' || !(p.arxiv || p.anonymous)) return {};
+  const rounds: { path: string; text: string }[] = [];
+  for (const path of files.filter(isReviewRoundFile).slice(0, 50)) {
+    const abs = insideRootOrUndefined(config.root, path);
+    try {
+      if (!abs || statSync(abs).size > MAX_ROUND_BYTES) continue;
+      const text = readIfExists(abs);
+      if (text !== undefined) rounds.push({ path, text });
+    } catch {
+      /* unreadable: the rule still reports .proofback/ as a warning */
+    }
+  }
+  return rounds.length ? { reviewRounds: rounds } : {};
+}
+
 function venue(inp: Inputs): CheckResult {
   const { config } = inp;
   // Without the PDF and without the main file there is no document to judge: .tex files
@@ -572,6 +613,7 @@ function venue(inp: Inputs): CheckResult {
     files,
     main: config.main,
     ...arxivBbl(config, files),
+    ...reviewRounds(config, files),
   });
   if (result.status === 'skipped' && !inp.facts) return skipped('venue', missingPdfReason(inp));
   if (skippedFiles.length) {
@@ -588,6 +630,76 @@ function venue(inp: Inputs): CheckResult {
     );
   }
   return result;
+}
+
+/**
+ * Gives page-only PDF findings a source file and line through the locator, when a
+ * SyncTeX file and the locator are there. Otherwise the results stay as they are,
+ * with one info note (`pdf-source-unlocated`) that names what was missing.
+ */
+async function locateSources(
+  inp: Inputs,
+  results: CheckResult[],
+  opts: CheckOptions,
+  cwd: string,
+): Promise<void> {
+  if (opts.locator === null) return;
+  const report = { checks: results } as Report;
+  const asked = pageOnlyProblems(report).filter((p) => locateQuery(p));
+  if (!asked.length) return;
+  const pdfDir = posix.dirname(inp.pdfPath);
+  const jobname = posix.basename(inp.pdfPath).replace(/\.pdf$/i, '');
+  const synctexRel = opts.synctex
+    ? relative(inp.root, resolve(cwd, opts.synctex)).split('\\').join('/')
+    : posix.join(pdfDir, `${jobname}.synctex.gz`);
+  const note = (missing: string, why: string) => {
+    const host =
+      results.find((r) => r.check === 'output') ??
+      results.find((r) => r.problems.includes(asked[0] as Problem));
+    host?.problems.push({
+      rule: 'pdf-source-unlocated',
+      check: host.check,
+      severity: 'info',
+      message: `${asked.length} PDF finding${asked.length === 1 ? ' has' : 's have'} a page only: ${missing}`,
+      fix: why,
+      data: { missing },
+    });
+  };
+  const synctexAbs = insideRootOrUndefined(inp.root, synctexRel);
+  if (!synctexAbs || !existsSync(synctexAbs)) {
+    note(
+      `no SyncTeX file (${synctexRel})`,
+      'Build with `overfull build` (it passes `-synctex=1`), or pass `--synctex <file>`.',
+    );
+    return;
+  }
+  try {
+    const pdf = new Uint8Array(readFileSync(join(inp.root, inp.pdfPath)));
+    const synctex = new Uint8Array(readFileSync(synctexAbs));
+    const sources = Object.fromEntries(sourcesOf(inp).texFiles.map((f) => [f.path, f.content]));
+    const make =
+      opts.locator ??
+      (async (p: Uint8Array, s: Uint8Array, src: Record<string, string>) => {
+        const pb = await loadProofback();
+        return pb ? proofbackLocator(pb, p, s, src) : undefined;
+      });
+    const locator = await make(pdf, synctex, sources);
+    if (!locator) {
+      note(
+        'proofback is not installed',
+        'Install proofback (https://github.com/Amet13/proofback) next to overfull; it maps a PDF position to the source with the SyncTeX file.',
+      );
+      return;
+    }
+    await locateProblems(report, locator);
+  } catch {
+    // The error text is not shown: it can quote the PDF or the sources (`--json`, SARIF
+    // and CI logs would carry it). OVERFULL_DEBUG=1 gives a stack trace elsewhere.
+    note(
+      'the locator failed',
+      'The findings keep their page. Report this with the PDF and SyncTeX file if it repeats.',
+    );
+  }
 }
 
 /** Runs the selected checks on a project and returns the Report. Used by `overfull check` and the Action. */
@@ -616,6 +728,7 @@ export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
   if (wanted.has('venue')) results.push(venue(inp));
   results.sort((a, b) => CHECK_IDS.indexOf(a.check) - CHECK_IDS.indexOf(b.check));
   mergeDuplicateFindings(results);
+  await locateSources(inp, results, opts, cwd);
   for (const r of results) r.problems = sortProblems(r.problems);
   const target = existsSync(join(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
   return {

@@ -42,6 +42,8 @@ export interface ZipFile {
 
 export interface ZipResult {
   files: ZipFile[];
+  /** Every clean path in the archive, inflated or not (the venue rules look at names). */
+  paths: string[];
   /** Entries that were left out, with the reason. Directories are not listed. */
   skipped: { path: string; reason: string }[];
 }
@@ -54,7 +56,8 @@ export interface ReadZipOptions {
 
 /**
  * Cleans a list of archive or folder paths: drops absolute paths and `..`,
- * `__MACOSX/` and dot-files, then strips a single common top-level folder.
+ * `__MACOSX/` and dot-files (except proofback's `.proofback/`, which the
+ * review-records rule reports), then strips a single common top-level folder.
  * Returns each kept path as `[original index, clean path]`.
  */
 export function selectPaths(paths: string[]): {
@@ -76,7 +79,8 @@ export function selectPaths(paths: string[]): {
       skipped.push({ path: raw, reason: 'path leaves the project folder' });
       return;
     }
-    if (parts.includes('__MACOSX') || parts.some((s) => s.startsWith('.'))) return;
+    if (parts.includes('__MACOSX') || parts.some((s) => s.startsWith('.') && s !== '.proofback'))
+      return;
     if (!parts.length) return;
     const key = parts.join('/');
     if (seen.has(key)) {
@@ -231,7 +235,7 @@ export async function readZip(buf: Uint8Array, options: ReadZipOptions = {}): Pr
     );
 
   const { kept, skipped } = selectPaths(entries.map((e) => e.name));
-  const result: ZipResult = { files: [], skipped };
+  const result: ZipResult = { files: [], paths: kept.map((k) => k.path), skipped };
   let total = 0;
   for (const { index, path } of kept) {
     const e = entries[index] as Entry;

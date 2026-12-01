@@ -81,6 +81,22 @@ Finds problems that reach the PDF:
 It cannot judge whether a figure is in the right place or whether the layout
 looks good. Use `overfull pages` to look.
 
+### Source lines for PDF findings
+
+Findings from the build log have a file and a line. Findings from the PDF
+(`pdf-unresolved-reference`, `pdf-unresolved-citation`, `text-outside-block`)
+have a page. When a SyncTeX file is there (`<jobname>.synctex.gz` next to the
+PDF, which `overfull build` writes; `--synctex <file>` names another) and
+[proofback](https://github.com/Amet13/proofback) is installed next to overfull,
+each such finding also gets the source file and line: proofback maps the text and
+position on the page to the source. A file and line are added only when proofback
+is sure of the line (confidence `exact` or `line`); the page stays, and a file
+and line from a log rule are never replaced. Without the SyncTeX file or
+proofback, the report is the same as before plus one `pdf-source-unlocated` note
+that names what was missing. The single-file CLI, the executables and the Action
+do not include proofback (it is 3 MB of WebAssembly); it is an optional
+dependency of the `overfull` package.
+
 ## references
 
 Looks up every cited entry in your bibliography: by its DOI, arXiv, ACL
