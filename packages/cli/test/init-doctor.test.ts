@@ -43,7 +43,7 @@ describe('template project files', () => {
       const wf = read(t, '.github/workflows/preflight.yml');
       expect(wf).toContain('name: preflight');
       expect(wf).toContain('(success() || failure())');
-      expect(read(t, 'overfull.yml')).toContain('ghcr.io/amet13/overfull:3-slim');
+      expect(read(t, 'overfull.yml')).toContain('ghcr.io/amet13/overfull:4-slim');
     }
     const paper = read('paper', '.github/workflows/preflight.yml');
     expect(paper.indexOf('name: Preflight')).toBeLessThan(paper.indexOf('arXiv'));

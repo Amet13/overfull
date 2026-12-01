@@ -9,7 +9,7 @@
 # Run `make help` for all targets.
 
 JOB    ?= $(shell sed -n 's/^jobname: *\([^ #]*\).*/\1/p' overfull.yml)
-IMAGE  ?= $(or $(OVERFULL_IMAGE),ghcr.io/amet13/overfull:3-slim)
+IMAGE  ?= $(or $(OVERFULL_IMAGE),ghcr.io/amet13/overfull:4-slim)
 BASE   ?= origin/main
 PAGES  ?= 1-3
 ARGS   ?=

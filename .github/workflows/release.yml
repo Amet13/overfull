@@ -19,7 +19,7 @@ name: release
 #     that CI passed on that commit, builds everything, makes sure this commit's
 #     images exist (built on main by image.yml, or built here), then, after the
 #     `release` environment's approval, tags the images with the version, creates
-#     the vX.Y.Z tag and release and moves the major tag (v3). Nothing is published
+#     the vX.Y.Z tag and release and moves the major tag (v4). Nothing is published
 #     until everything it needs is built, so a failed run can simply run again.
 #   - Or push a vX.Y.Z tag; image.yml then publishes the image itself. Both ways
 #     check that ci passed on the commit.
@@ -28,7 +28,7 @@ name: release
 
 on:
   push:
-    # Release tags only: moving the major tag (v3) for the Action triggers nothing.
+    # Release tags only: moving the major tag (v4) for the Action triggers nothing.
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   workflow_dispatch:
     inputs:
@@ -101,9 +101,10 @@ jobs:
           context: .
           file: docker/Dockerfile
           target: overfull
+          build-args: TEX_FLAVOR=slim
           load: true
           tags: overfull:release
-          cache-from: type=gha,scope=overfull-linux-amd64
+          cache-from: type=gha,scope=slim-linux-amd64
       - run: bash scripts/e2e-templates.sh overfull:release out
       - name: Collect PDFs
         run: |
@@ -169,7 +170,7 @@ jobs:
           name: assets-cli-${{ matrix.target }}
           path: assets/*
 
-  # This commit's three images (sha-<short>), which the release tags with its version.
+  # This commit's two images (sha-<short>-slim, -check), which the release tags with its version.
   # image.yml builds them on main; while it is still running for this commit, wait for
   # it. When it is not running and they are missing (main skipped them, or the build
   # failed), they never come: the image job below builds them at once.
@@ -204,11 +205,11 @@ jobs:
             running="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image.yml/runs?head_sha=$GITHUB_SHA" \
               --jq '[.workflow_runs[] | select(.status != "completed")] | length')"
             missing=""
-            for sfx in "" -check -slim; do
+            for sfx in -check -slim; do
               docker buildx imagetools inspect "$IMAGE:$sha$sfx" > /dev/null 2>&1 || missing="$missing $sha$sfx"
             done
             if [ -z "$missing" ]; then
-              echo "All three images exist for $sha."
+              echo "Both images exist for $sha."
               echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0
             fi
             if [ "$running" -eq 0 ]; then
@@ -243,7 +244,7 @@ jobs:
       (startsWith(github.ref, 'refs/tags/v') ||
        (inputs.publish && needs.images.result == 'success' &&
         (needs.images.outputs.ready == 'true' || needs.image.result == 'success')))
-    # Tags the images, creates the tag and release and moves v3. Add a required reviewer
+    # Tags the images, creates the tag and release and moves v4. Add a required reviewer
     # under Settings → Environments → release to approve each publish (MAINTAINING.md).
     environment: release
     runs-on: ubuntu-26.04
@@ -305,12 +306,9 @@ jobs:
         run: |
           sha="sha-${GITHUB_SHA::7}"
           major="${VERSION%%.*}"; minor="${VERSION%.*}"
-          for name in full check slim; do
-            sfx="-$name"; [ "$name" = full ] && sfx=""
+          for name in check slim; do
+            sfx="-$name"
             args=(-t "$IMAGE:$VERSION$sfx" -t "$IMAGE:$minor$sfx" -t "$IMAGE:$major$sfx")
-            if [ "$name" = slim ]; then
-              args+=(-t "$IMAGE:$VERSION-medium" -t "$IMAGE:$minor-medium" -t "$IMAGE:$major-medium")
-            fi
             while IFS= read -r label; do args+=(--annotation "index:$label"); done \
               < <(bash src/.github/scripts/image-labels.sh "$name" "$VERSION$sfx")
             docker buildx imagetools create "${args[@]}" "$IMAGE:$sha$sfx"
@@ -318,12 +316,6 @@ jobs:
             echo "$name=$digest" >> "$GITHUB_OUTPUT"
             echo "$IMAGE:$VERSION$sfx → $digest"
           done
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        if: inputs.publish
-        with:
-          subject-name: ghcr.io/amet13/overfull
-          subject-digest: ${{ steps.retag.outputs.full }}
-          push-to-registry: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: inputs.publish
         with:
@@ -344,7 +336,7 @@ jobs:
           generate_release_notes: true
           make_latest: true
           files: assets/*
-      - name: "Move the major tag (v3) that `uses: amet13/overfull@v3` reads"
+      - name: "Move the major tag (v4) that `uses: amet13/overfull@v4` reads"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}

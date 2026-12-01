@@ -74,13 +74,13 @@ workflow already produces, annotates the changes and writes a summary. It can
 also write SARIF for code scanning.
 
 ```yaml
-- uses: amet13/overfull@v3
+- uses: amet13/overfull@v4
   with:
     checks: build,output,references,accessibility,venue
 ```
 
-The check-only image `ghcr.io/amet13/overfull:3-check` has the CLI and veraPDF
-without TeX Live; `ghcr.io/amet13/overfull:3-slim` also builds. See
+The check-only image `ghcr.io/amet13/overfull:4-check` has the CLI and veraPDF
+without TeX Live; `ghcr.io/amet13/overfull:4-slim` also builds. See
 [GitHub Action](https://amet13.github.io/overfull/docs/action/).
 
 **With an agent.** Claude Code, Codex, Cursor, Copilot and Gemini CLI read the

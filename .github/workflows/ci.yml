@@ -323,7 +323,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: full, target: overfull, flavor: full, scope: overfull-linux-arm64, output: "type=docker,name=overfull:ci-arm64" }
           - { name: slim, target: overfull, flavor: slim, scope: slim-linux-arm64, output: "type=docker,name=overfull:ci-arm64" }
           - { name: check, target: check, flavor: full, scope: check-linux-arm64, output: "type=cacheonly" }
     runs-on: ubuntu-26.04-arm

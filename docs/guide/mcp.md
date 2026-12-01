@@ -56,7 +56,7 @@ give the full path to the executable as `command`.
 
 ### In Docker, without installing anything
 
-The check-only image (`ghcr.io/amet13/overfull:3-check`, no TeX Live) runs the
+The check-only image (`ghcr.io/amet13/overfull:4-check`, no TeX Live) runs the
 server too. Mount the project folder at `/work`:
 
 ```json
@@ -65,7 +65,7 @@ server too. Mount the project folder at `/work`:
     "overfull": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "--mount", "type=bind,src=/path/to/your/thesis,dst=/work",
-               "ghcr.io/amet13/overfull:3-check", "overfull", "mcp"]
+               "ghcr.io/amet13/overfull:4-check", "overfull", "mcp"]
     }
   }
 }

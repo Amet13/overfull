@@ -2,7 +2,7 @@
 # Push: PDF artifact + job summary. Pull request: also a PDF of the changes.
 # The report goes to the job summary, the annotations to the changed lines; nothing
 # is posted as a comment (the workflow only has read permission).
-# Uses ghcr.io/amet13/overfull:3-slim: TeX Live's basic scheme plus what this template
+# Uses ghcr.io/amet13/overfull:4-slim: TeX Live's basic scheme plus what this template
 # needs (about a fifth of the full image); `overfull build` installs anything else it lacks.
 name: preflight
 
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: ghcr.io/amet13/overfull:3-slim
+      image: ghcr.io/amet13/overfull:4-slim
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

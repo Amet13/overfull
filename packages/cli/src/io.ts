@@ -95,3 +95,9 @@ export function progressLine(
 export function jsonOut(obj: object): string {
   return `${JSON.stringify({ tool: 'overfull', version: VERSION, schema_version: JSON_SCHEMA_VERSION, ...obj }, null, 2)}\n`;
 }
+
+/**
+ * Exit code for an internal error (a bug, not a usage mistake): 70, EX_SOFTWARE in
+ * sysexits.h. Codes 0, 1 and 2 keep their Interop v1 meanings (docs/interop.md).
+ */
+export const EXIT_INTERNAL = 70;

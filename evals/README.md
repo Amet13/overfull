@@ -35,7 +35,7 @@ Options:
 | `--runs <n>` | Runs per task and variant (default 1). Use 3 or more: one run says little. |
 | `--variant` | `bare`, `instructions`, `guard`, a comma list, or `all` (default). `kit` is an alias of `instructions`. |
 | `--task <id>` | Only this task; repeatable. |
-| `--image <ref>` | Overfull image used for scoring (default `ghcr.io/amet13/overfull:3`, or `OVERFULL_IMAGE`). |
+| `--image <ref>` | Overfull image used for scoring (default `ghcr.io/amet13/overfull:4-slim`, or `OVERFULL_IMAGE`). |
 | `--keep` | Keep the working directories and print their paths. |
 | `--out <dir>` | Where to write results (default `evals/results`). |
 | `--dry-run` | Validate and prepare everything, call nothing. Needs `git` only. |

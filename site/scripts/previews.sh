@@ -7,7 +7,7 @@
 # TeX Live image, then rasterises page 1 with poppler (pdftoppm). Run from the
 # repository root:
 #   sh site/scripts/previews.sh                 # uses overfull:dev (make image)
-#   IMAGE=ghcr.io/amet13/overfull:3 sh site/scripts/previews.sh
+#   IMAGE=ghcr.io/amet13/overfull:4-slim sh site/scripts/previews.sh
 set -eu
 image=${IMAGE:-overfull:dev}
 out=site/public/previews

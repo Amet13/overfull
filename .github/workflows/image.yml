@@ -2,17 +2,16 @@ name: image
 
 # ghcr.io/amet13/overfull, built natively for linux/amd64 and linux/arm64 and
 # merged into one multi-arch tag:
-#   tag vX.Y.Z → X.Y.Z, X.Y, X (what templates and the Makefiles use: :3)
-#   main       → edge
-#   every push → sha-<short>
+#   tag vX.Y.Z → X.Y.Z-slim, X.Y-slim, X-slim (what templates and the Makefiles use)
+#   main       → edge-slim
+#   every push → sha-<short>-slim
 #   release.yml (workflow_call with `version`) → sha-<short> only, labelled with the
 #   version: release.yml adds the version tags itself, after its approval, right
 #   before it creates the release (the same as for images main already built)
-# A second, much smaller image without TeX Live (CLI, veraPDF, poppler, git)
-# gets the same tags with a "-check" suffix: 3.1.0-check, 3.1-check, 3-check,
-# edge-check, sha-<short>-check. A third, "-slim" (3.1.0-slim, 3-slim, ...), is TeX
-# Live's basic scheme plus what most papers and the templates use; it installs other
-# packages on demand. It is also tagged "-medium", the name of the image it replaced.
+# "-slim" is TeX Live's basic scheme plus what most papers and the templates use; it
+# installs other packages on demand. A second, much smaller image without TeX Live
+# (CLI, veraPDF, poppler, git) gets the same tags with a "-check" suffix. Since v4
+# there is no full TeX Live image (decision 0001); the :3 tags stay as they were.
 # Each build is signed with a build provenance attestation.
 #
 # edge and sha-<short> are what people pull between releases, so they are published only
@@ -37,7 +36,7 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/image.yml"
-    # Release tags only: moving the major tag (v3) for the Action triggers nothing.
+    # Release tags only: moving the major tag (v4) for the Action triggers nothing.
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   workflow_dispatch:
   # release.yml calls this when this commit's images are missing (main skipped or lost
@@ -71,8 +70,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: overfull, flavor: full, suffix: "", platform: linux/amd64, runner: ubuntu-26.04, pair: overfull-linux-amd64 }
-          - { target: overfull, flavor: full, suffix: "", platform: linux/arm64, runner: ubuntu-26.04-arm, pair: overfull-linux-arm64 }
           - { target: check, flavor: full, suffix: -check, platform: linux/amd64, runner: ubuntu-26.04, pair: check-linux-amd64 }
           - { target: check, flavor: full, suffix: -check, platform: linux/arm64, runner: ubuntu-26.04-arm, pair: check-linux-arm64 }
           - { target: overfull, flavor: slim, suffix: -slim, platform: linux/amd64, runner: ubuntu-26.04, pair: slim-linux-amd64 }
@@ -129,12 +126,10 @@ jobs:
             VERSION=${{ inputs.version && format('{0}{1}', inputs.version, matrix.suffix) || steps.meta.outputs.version }}
             TEX_FLAVOR=${{ matrix.flavor }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          # The only writer of these cache scopes (ci.yml reads them). The full image
-          # caches only its own layers (mode=min): its TeX layers are several GB, and the
-          # intermediate stages (builder, verapdf) are quick to rebuild. Slim and check
-          # are small enough to keep every stage (mode=max).
+          # The only writer of these cache scopes (ci.yml reads them). Slim and check are
+          # small enough to keep every stage (mode=max).
           cache-from: type=gha,scope=${{ matrix.pair }}
-          cache-to: type=gha,scope=${{ matrix.pair }},mode=${{ matrix.target == 'overfull' && matrix.flavor == 'full' && 'min' || 'max' }}
+          cache-to: type=gha,scope=${{ matrix.pair }},mode=max
       - name: The image runs the CLI
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -205,7 +200,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: overfull, suffix: "" }
           - { name: check, suffix: -check }
           - { name: slim, suffix: -slim }
     runs-on: ubuntu-26.04
@@ -261,10 +255,6 @@ jobs:
           while IFS= read -r tag; do args+=(-t "$tag"); done < <(jq -r '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
           while IFS= read -r ann; do args+=(--annotation "$ann"); done < <(jq -r '.annotations[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
           for d in *; do args+=("$IMAGE@sha256:$d"); done
-          # The slim image also answers to the "-medium" tags of the image it replaced.
-          if [ "${{ matrix.name }}" = slim ]; then
-            while IFS= read -r tag; do args+=(-t "${tag%-slim}-medium"); done < <(jq -r '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
-          fi
           docker buildx imagetools create "${args[@]}"
           first="$(jq -r '.tags[0]' <<< "$DOCKER_METADATA_OUTPUT_JSON")"
           docker buildx imagetools inspect "$first"

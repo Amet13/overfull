@@ -160,7 +160,7 @@ describe('guard --staged', () => {
   it('exits 2 outside a git repository', async () => {
     const io = memIo(tempDir());
     expect(await main(['guard', '--staged', '--json'], io)).toBe(2);
-    expect(JSON.parse(io.stdoutText()).error.code).toBe('internal');
+    expect(JSON.parse(io.stdoutText()).error.code).toBe('usage');
   });
 
   it('does not put shell syntax from a title into the suggested command', async () => {

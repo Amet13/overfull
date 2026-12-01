@@ -4,7 +4,7 @@
 #   curl -fsSL https://amet13.github.io/overfull/install.sh | sh
 #
 # Environment:
-#   OVERFULL_VERSION      release tag to install, e.g. v3.1.0 (default: latest)
+#   OVERFULL_VERSION      release tag to install, e.g. v4.0.0 (default: latest)
 #   OVERFULL_INSTALL_DIR  target directory (default: $HOME/.local/bin)
 #   OVERFULL_BASE_URL     download base URL (for tests; overrides the release URL)
 #

@@ -1,8 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # Overfull images. Build context is the REPOSITORY ROOT:
-#   docker build -f docker/Dockerfile -t overfull:dev .                              # full (default)
-#   docker build -f docker/Dockerfile --build-arg TEX_FLAVOR=slim -t overfull:slim .  # slim
+#   docker build -f docker/Dockerfile -t overfull:dev .                              # slim (default)
 #   docker build -f docker/Dockerfile --target check -t overfull:check .              # no TeX
 #
 # Stages:
@@ -12,7 +11,8 @@
 #                   change never rebuilds or re-downloads a TeX layer.
 #   verapdf         veraPDF (CLI only), and for the check image a Java runtime cut down
 #                   with jlink to the modules veraPDF uses
-#   texbase-full    TeX Live 2026, scheme-full (pinned digest)
+#   texbase-full    TeX Live 2026, scheme-full (pinned digest). No image is built on it
+#                   since v4; scripts/corpus.mjs reads this pin to compile the corpus.
 #   texbase-slim    TeX Live 2026, scheme-basic + LuaTeX, XeTeX, the recommended LaTeX and
 #                   font collections, latexdiff, the venue classes and common packages.
 #                   Missing packages are installed from CTAN by `overfull build`
@@ -27,7 +27,7 @@
 # trusted only while a download step runs and never stored in a layer:
 #   docker build --secret id=build_ca,src=/path/to/proxy-ca.crt -f docker/Dockerfile .
 
-ARG TEX_FLAVOR=full
+ARG TEX_FLAVOR=slim
 
 # ---------------------------------------------------------------------------
 # node-dist: the Node.js binary, shared by every image

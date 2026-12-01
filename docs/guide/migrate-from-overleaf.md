@@ -95,7 +95,7 @@ read 2026-11-10.)
        steps:
          - uses: actions/checkout@v7
          # ... your step that builds main.pdf and main.log ...
-         - uses: amet13/overfull@v3
+         - uses: amet13/overfull@v4
            with:
              pdf: main.pdf
              log: main.log

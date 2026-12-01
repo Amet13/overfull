@@ -18,7 +18,7 @@ them run the same checks.
 
 ## Docker only
 
-Start with `ghcr.io/amet13/overfull:3-slim`. It has TeX Live's basic scheme plus
+Start with `ghcr.io/amet13/overfull:4-slim`. It has TeX Live's basic scheme plus
 LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex and Biber,
 latexdiff, the classes of the built-in venue profiles (IEEEtran, acmart, llncs,
 elsarticle, REVTeX), common packages and the Fira and Inconsolata fonts, along with
@@ -29,15 +29,11 @@ uses this image by default, and the templates' workflows use it too.
 
 The other images:
 
-- `ghcr.io/amet13/overfull:3` has all of TeX Live 2026: about 3 GB compressed and
-  9–10 GB on disk. Use it when a document must build without network access or uses
-  many packages outside the slim set. **v4 has no full image:** `:3` keeps working
-  and is updated for the rest of 3.x, but from v4 on use `-slim`, which installs
-  missing packages on demand (decision 0001).
-- `ghcr.io/amet13/overfull:3-check` has no TeX Live and only checks.
+- `ghcr.io/amet13/overfull:4-check` has no TeX Live and only checks.
 
-`-slim` tags exist from 3.1.2 on. `:3-medium`, the image slim replaced, is another
-name for it for the rest of 3.x. See
+v4 has no full TeX Live image (decision 0001): slim installs what a document needs.
+The last full image, `ghcr.io/amet13/overfull:3`, stays available for a document
+that must build without network access, but gets no more updates. See
 [the Docker README](https://github.com/amet13/overfull/blob/main/docker/README.md).
 
 > **New to Docker?** Install [Docker Desktop](https://docs.docker.com/desktop/)
@@ -59,12 +55,12 @@ the files it writes belong to you:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD":/work -w /work ghcr.io/amet13/overfull:3-slim overfull check
+  -v "$PWD":/work -w /work ghcr.io/amet13/overfull:4-slim overfull check
 ```
 
 `HOME=/tmp` gives that user a writable home. The images also work with a read-only
 root filesystem (`--read-only --tmpfs /tmp`); LuaLaTeX then rebuilds its font list
-once per container (a few seconds in slim, about a minute in the full image).
+once per container (a few seconds).
 
 The image tag matches the Overfull major version. The template pins it in
 `overfull.yml` under `build.image`.
@@ -95,7 +91,7 @@ irm https://amet13.github.io/overfull/install.ps1 | iex
 ```
 
 The installer prints a `PATH` line if the directory is not on your `PATH`.
-Set `OVERFULL_VERSION=v3.1.0` to install a specific release and
+Set `OVERFULL_VERSION=v4.0.0` to install a specific release and
 `OVERFULL_INSTALL_DIR` to install somewhere else. Native builds exist for Linux
 (x64, arm64), macOS (Apple silicon and Intel) and Windows (x64); anywhere else,
 use `overfull.cjs` with Node.js 22 or newer, or Docker.
