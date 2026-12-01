@@ -24,7 +24,7 @@ New to Docker? See [Install](./install.md#docker-only) for what to install and h
 
 `make build` runs `overfull build`, and `make check` runs `overfull check`: the
 installed `overfull` if there is one, otherwise the same command in the Docker
-image (`ghcr.io/amet13/overfull:3-slim`; `IMAGE=` picks another). `make watch`
+image (`ghcr.io/amet13/overfull:4-slim`; `IMAGE=` picks another). `make watch`
 runs `latexmk` directly. The Makefile has more targets: `make cite ARGS=...`
 adds a verified reference, `make explain RULE=...` explains a rule,
 `make doctor` shows what is installed, `make pages PAGES=4-6` renders pages to

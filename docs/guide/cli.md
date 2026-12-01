@@ -145,7 +145,7 @@ Output goes to `build.outDir` from `overfull.yml` (passed as `-outdir` and
 Only build projects you trust: a `.latexmkrc` is Perl code that `latexmk` runs.
 
 Without `--image`, the image is `$OVERFULL_IMAGE` if set, else `build.image`
-from `overfull.yml`, else `ghcr.io/amet13/overfull:3-slim`. Exit codes: 0 built,
+from `overfull.yml`, else `ghcr.io/amet13/overfull:4-slim`. Exit codes: 0 built,
 1 build failed, 2 usage error. With `--json`, a build that fails before LaTeX
 writes a log prints `{"error": {"code": "build-failed", "message", "exitCode"}}`.
 
@@ -205,7 +205,7 @@ those files. Any other extension is a usage error (exit 2).
 | `--mailto address` | Contact address for CrossRef's polite pool. |
 | `--no-verapdf` | Do not run veraPDF, even if it is installed. |
 | `--engine e` | Where veraPDF and `pdffonts` run when they are not installed: `auto` (the Overfull image, when Docker already has it), `docker` or `local`. |
-| `--image name` | Docker image for veraPDF and `pdffonts`. Default: `$OVERFULL_IMAGE`, else `ghcr.io/amet13/overfull:3-slim`. |
+| `--image name` | Docker image for veraPDF and `pdffonts`. Default: `$OVERFULL_IMAGE`, else `ghcr.io/amet13/overfull:4-slim`. |
 | `--config file` | Config file (default `overfull.yml`). |
 
 Use only one of `--json`, `--markdown`, `--annotations`, `--sarif`, `--html` and `--gcc` for what is printed; combining them is a usage error (exit 2). `--write` adds files on top of any of them, so one run can print annotations and write the job summary: `overfull check --annotations --write markdown="$GITHUB_STEP_SUMMARY"`. The exit code is the same for every format.
@@ -393,7 +393,7 @@ it does not recognise is allowed. See [Guard](./with-an-agent.md#guard).
 | `--offline` | With `--staged`: do not ask the indexes. |
 | `--json` | With `--staged`: print `{status, files, checked, passed, blocked}`. |
 
-Exit codes: 0 pass, 1 blocked, 2 usage or internal error. `--hook` always exits 0.
+Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error. `--hook` always exits 0.
 
 ## mcp
 
@@ -422,14 +422,13 @@ client. See [Using Overfull over MCP](./mcp.md).
 | --- | --- |
 | 0 | Success. For `check`: pass, or warnings without `--fail-on warning`; always 0 with `--fail-on never`. `doctor`: 0 when something can build the document and the config is valid. |
 | 1 | Problems found. For `check`: at least one error (or warning with `--fail-on warning`), or nothing was checked (report `status: "skipped"`, for example no log, PDF or `.bib` file was found). For `build`: the build failed. For `cite`: no confident match, or an ambiguous title. For `pages` and `diff`: rendering or building the PDF failed, or the diff PDF is incomplete. For `doctor`: nothing can build the document, or the config file is invalid or missing. |
-| 2 | Usage error (bad flag, missing file, unknown rule or profile, invalid `overfull.yml`) or internal error. Set `OVERFULL_DEBUG=1` for a stack trace. |
+| 2 | Usage error: a bad flag, a missing file, an unknown rule or profile, an invalid `overfull.yml`, or a missing tool such as git for `guard --staged`. |
+| 70 | Internal error: a bug in Overfull (`EX_SOFTWARE`). Set `OVERFULL_DEBUG=1` for a stack trace and report it. Until 4.0 this was 2. |
 
-Codes 0, 1 and 2 mean the same in proofback (Interop v1). Unlike proofback, overfull
-also uses 2 for an internal error; a separate code is planned for the next major
-version.
+Codes 0, 1 and 2 mean the same in proofback (Interop v1); 70 is overfull's own.
 
 Under `--json`, a usage or internal error is also JSON on stdout (see below), with
-the same exit code 2.
+the same exit code (2 or 70).
 
 ## JSON output
 
@@ -456,7 +455,8 @@ rendered, a diff that cannot be built) print `{"error": {"code", "message"}}` an
 exit with 1. The codes are `build-failed` (also `exitCode`), `render-failed` (also
 `page`) and `diff-failed`. Usage errors (bad flag, missing file, unknown rule,
 invalid `overfull.yml`) and internal errors print
-`{"error": {"code": "usage" | "internal", "message"}}` and exit with 2. A script
+`{"error": {"code": "usage" | "internal", "message"}}` and exit with 2 (usage) or
+70 (internal). A script
 can read stdout as JSON in every case and use the exit code for the verdict.
 
 `overfull check --json` and `overfull build --json` print a `Report`. The schema

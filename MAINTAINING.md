@@ -17,7 +17,7 @@ is still yours.
 | Tuesdays | `codeql.yml` | CodeQL analysis of the TypeScript and the workflows on `main`. | A new CodeQL query would find nothing until the next push. |
 | Mondays | `scorecard.yml` | OpenSSF Scorecard of the repository settings and workflows. | A weakened setting (branch rules, token permissions) would go unnoticed. |
 | 1st of the month | `autorelease.yml` (propose) | When shipped files changed since the last release, opens "Release vX.Y.Z": a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump (never a major one); a dated CHANGELOG section from `[Unreleased]` plus the commit subjects (dependency bumps folded into one line); rebuilt `action/dist`. | Shipped fixes would wait for a person to cut a release. |
-| Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with executables, Homebrew and Scoop files, and the three images. Everything is built first (the images too, when `main` has none for that commit); the publishing job runs in the `release` environment, so it waits for your approval once you add a reviewer (see below), then tags the images and creates the release. | A version bump merged without a tag would never reach users. |
+| Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with executables, Homebrew and Scoop files, and the two images (`-slim`, `-check`). Everything is built first (the images too, when `main` has none for that commit); the publishing job runs in the `release` environment, so it waits for your approval once you add a reviewer (see below), then tags the images and creates the release. | A version bump merged without a tag would never reach users. |
 | After each release | `release.yml` (package-manifests) | Writes `Formula/overfull.rb` (Homebrew), `bucket/overfull.json` (Scoop), `flake.nix` (Nix) and `server.json` (MCP Registry) from the release's `SHA256SUMS` with `packaging/generate.mjs`, and opens an automation pull request (`automation/packaging`). This repository is itself the tap, the bucket and the flake, so no other repository or token is needed. | Homebrew, Scoop, Nix and the MCP Registry would keep pointing at the previous release. |
 | 1st of the month | `maintenance.yml` (usage) | Records public usage counts in `metrics/usage.json`, one entry per month, and opens a pull request: downloads of each release file, stars, forks, and code-search counts of public workflows using `amet13/overfull@` and public `.bib` files with the `x-overfull` marker. Only public numbers that GitHub already shows; Overfull itself sends nothing anywhere. ghcr pull counts are not in the API without a sign-in, so they are not recorded. | Without numbers, nobody knows whether the Action, the images or the templates are used (input for docs/decisions/0001). |
 | 3rd of the month | `maintenance.yml` (bench) | Runs the reference-check benchmark against the live indexes and opens a pull request with `bench/refs/results.json` and the regenerated numbers in `README.md`; the accuracy page and the home page render it. A run in which an index was switched off after repeated timeouts is not labelled `automerge`: merge it only if the numbers should be published. | A change at an index could raise the false "not found" rate with nobody measuring it. |
@@ -27,7 +27,7 @@ is still yours.
 | After any of the above, and every six hours | `watchdog.yml` | Opens "Automation failed: <workflow>" when a run on `main`, a scheduled run, an automation branch or a release tag fails, and closes it when the newest run of that workflow there succeeds. When a ci, image or release job never got a runner (GitHub's macOS capacity, a lost runner), it re-runs the failed jobs once; a job that ran and failed is never re-run. The sweep every six hours does the same for the runs the automation starts itself (GitHub reports those to no other workflow), and cancels a run stuck in the queue for 20 minutes without a job, starts it again once and opens an issue. | A failed scheduled or automation run would go unnoticed, because GitHub mails no one for it. |
 
 Every pull request goes through the same CI as a person's: lint, types, unit
-tests on three operating systems, the image builds (full, slim, check-only, in parallel),
+tests on three operating systems, the image builds (slim and check-only, in parallel),
 the corpus on TeX Live and the three templates built and checked. Nothing is
 merged on a red or missing check.
 
@@ -85,17 +85,17 @@ Set these once; the workflows cannot set them:
    visibility), so anyone can pull the images.
 4. **Release approval:** Settings → Environments → `release` (created by the first
    release run) → Required reviewers → add yourself. The job that tags the images,
-   creates the tag and the GitHub release and moves `v3` then waits until you
+   creates the tag and the GitHub release and moves `v4` then waits until you
    approve it, so a
    compromised dependency cannot reach a release with no person involved. Without
    a reviewer the environment does nothing and releases run on their own.
 5. **Release tags (recommended):** Settings → Rules → Rulesets → New tag
    ruleset, target `v*`, restrict creations, updates and deletions. In the bypass
    list put only you (the Repository admin role) and the GitHub Actions app,
-   because `release.yml` creates `vX.Y.Z` and moves `v3` itself, after your
+   because `release.yml` creates `vX.Y.Z` and moves the major tag (`v4`) itself, after your
    approval. A pushed `vX.Y.Z` tag starts a release on its own; the ruleset keeps
-   anyone else from pushing one or moving `v3`, the tag that every
-   `uses: amet13/overfull@v3` reads.
+   anyone else from pushing one or moving `v4`, the tag that every
+   `uses: amet13/overfull@v4` reads.
 
 The `automerge` and `maintenance` labels are created by the workflows on first
 use.

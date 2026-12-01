@@ -198,7 +198,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
       <p>Install the <code>overfull</code> command (a single file, checked against the release checksums), then run it in the folder of the paper you already have. Build with your usual tools first, or let <code>overfull build</code> use a local TeX Live or Docker.</p>
       <ol class="steps">
         <li>
-          <p>Install. On Windows: <code>irm https://amet13.github.io/overfull/install.ps1 | iex</code>. Or skip it and use the Docker image <code>ghcr.io/amet13/overfull:3-slim</code>.</p>
+          <p>Install. On Windows: <code>irm https://amet13.github.io/overfull/install.ps1 | iex</code>. Or skip it and use the Docker image <code>ghcr.io/amet13/overfull:4-slim</code>.</p>
           <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 1"><span class="ln"><span class="p">$ </span>curl -fsSL https://amet13.github.io/overfull/install.sh | sh</span></div>
         </li>
         <li>
@@ -206,7 +206,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
           <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 2"><span class="ln"><span class="p">$ </span>cd my-paper</span><span class="ln"><span class="p">$ </span>overfull check</span></div>
         </li>
         <li>
-          <p>Keep the settings and add what you use: agent instructions, a CI workflow, a pre-commit hook. Your <code>.tex</code> and <code>.bib</code> files are not touched. In CI, add <code>uses: amet13/overfull@v3</code>; for a new document, <code>overfull init paper</code>.</p>
+          <p>Keep the settings and add what you use: agent instructions, a CI workflow, a pre-commit hook. Your <code>.tex</code> and <code>.bib</code> files are not touched. In CI, add <code>uses: amet13/overfull@v4</code>; for a new document, <code>overfull init paper</code>.</p>
           <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 3"><span class="p">$ </span>overfull init --here --all</div>
         </li>
       </ol>

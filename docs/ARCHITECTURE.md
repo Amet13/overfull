@@ -84,7 +84,8 @@ pdf.js 6. ESM only. The site stays on TypeScript 6 because `@astrojs/check`
   `end_column` is exclusive. `formatSarif` maps them to the SARIF region.
 
 Exit codes: 0 pass (or warnings without `--fail-on warning`), 1 fail or nothing
-checked, 2 usage or internal error (Interop v1 shares 0, 1 and 2 with proofback).
+checked, 2 usage error (Interop v1 shares 0, 1 and 2 with proofback), 70 internal
+error (`EXIT_INTERNAL`, since 4.0).
 The JSON report is the `Report` type, stable for agents and scripts; `formatJson`
 adds `schema_version` (`JSON_SCHEMA_VERSION`) after `version`, and every other
 `--json` object gets `tool`, `version` and `schema_version` from `jsonOut`.
@@ -182,7 +183,7 @@ venue:                     # overrides on top of the profile
   disclosure: required
 build:
   engine: auto             # local latexmk if present, else Docker
-  image: ghcr.io/amet13/overfull:3-slim
+  image: ghcr.io/amet13/overfull:4-slim
 ```
 
 API keys come from the environment only: `OPENALEX_API_KEY`,
@@ -206,16 +207,15 @@ automation only reports changes (see `MAINTAINING.md`).
   is the same program for an existing Node 22 or newer. `install.sh` and `install.ps1`
   check downloads against `SHA256SUMS`. Homebrew and Scoop files are generated
   per release. Releases carry build provenance.
-- **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:3` (TeX Live 2026 at
-  a pinned digest, fonts, poppler, qpdf, veraPDF, latexdiff, Node 26 and the CLI),
-  `:3-slim` (TeX Live's basic scheme plus LuaTeX, the recommended LaTeX packages and
-  fonts, and what the templates use; `overfull build` installs other packages from
-  CTAN on demand; also tagged `:3-medium`, the image it replaced) and `:3-check`
-  (no TeX Live). v4 drops the full image (decision 0001, #147); the templates,
-  `overfull init --here` and `overfull build` already use `-slim`. The CLI is one
-  bundled file added last, so a code change touches
+- **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:4-slim` (TeX Live's
+  basic scheme plus LuaTeX, the recommended LaTeX packages and fonts, and what the
+  templates use, at pinned digests, with fonts, poppler, qpdf, veraPDF, latexdiff,
+  Node 26 and the CLI; `overfull build` installs other packages from CTAN on demand)
+  and `:4-check` (no TeX Live). Since v4 there is no full TeX Live image (decision
+  0001); the corpus compiles on the TeX Live image the Dockerfile pins as
+  `texbase-full`. The CLI is one bundled file added last, so a code change touches
   only that layer; a release retags the images built on `main` instead of rebuilding.
-- **GitHub Action** (`uses: amet13/overfull@v3`): `overfull check` on what an
+- **GitHub Action** (`uses: amet13/overfull@v4`): `overfull check` on what an
   earlier step built; annotations, job summary, optional SARIF, outputs `status`
   and `report`. Bundled to `action/dist` (Node 24).
 - **Agents**: `AGENTS.md` and skills from `init --here --agents`, the Claude Code

@@ -33,7 +33,7 @@ Options:
   --json      With --staged: print the result as JSON
   -h, --help  Show this help
 
-Exit codes: 0 pass, 1 blocked, 2 usage or internal error (--hook always exits 0).
+Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error (--hook always exits 0).
 Setup: see docs/guide/with-an-agent.md ("Guard"). \`overfull init --here --agents\` writes
 the hook settings, \`--hooks\` installs a git pre-commit hook.
 `;
@@ -106,7 +106,8 @@ export async function guardCommand(
     report = await guardStaged({ cwd: io.cwd, offline: values.offline === true, refs });
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
-    throw new Error(
+    // No git, or not a repository: the setup, not a bug in Overfull (exit 2, not 70).
+    throw new UsageError(
       code === 'ENOENT'
         ? 'git was not found on PATH.'
         : `could not read the staged changes (is this a git repository?): ${err instanceof Error ? oneLine(err.message) : String(err)}`,

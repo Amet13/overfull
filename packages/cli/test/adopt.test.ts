@@ -137,13 +137,13 @@ describe('adopt: generated files', () => {
   it('CI workflow and Makefile build with overfull build in the slim image; .latexmkrc keeps the engine', () => {
     const lua = detectProject(tempCopy('adopt/thesis'));
     const wf = renderWorkflow(lua);
-    expect(wf).toContain('      image: ghcr.io/amet13/overfull:3-slim\n');
+    expect(wf).toContain('      image: ghcr.io/amet13/overfull:4-slim\n');
     expect(wf).toContain('        run: overfull build\n');
     expect(wf).not.toMatch(/overfull:3\n|overfull:3 /);
     expect(wf).not.toContain('arXiv');
     expect(wf).toContain('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1');
     const mk = renderMakefile(lua);
-    expect(mk).toContain('IMAGE  ?= $(or $(OVERFULL_IMAGE),ghcr.io/amet13/overfull:3-slim)');
+    expect(mk).toContain('IMAGE  ?= $(or $(OVERFULL_IMAGE),ghcr.io/amet13/overfull:4-slim)');
     expect(mk).toMatch(/\nbuild: ## .*\n\t\$\(RUN_OVERFULL\) build \$\(ARGS\)\n/);
     // pdfLaTeX: the engine reaches `overfull build` through the .latexmkrc init writes.
     const dir = tempCopy('adopt/neurips-style');

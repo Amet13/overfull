@@ -1,22 +1,22 @@
 # Overfull Docker images
 
-Three images, each multi-arch (linux/amd64, linux/arm64) with a build provenance
-attestation (`gh attestation verify oci://ghcr.io/amet13/overfull:3-slim --repo amet13/overfull`).
-Tags follow the release: the major (`3`), the minor (`3.1`) and the full version
-(`3.1.<patch>`), plus `edge` (main) and `sha-<commit>`, each with the image's suffix.
-`-slim` tags exist from 3.1.2 on.
+Two images, each multi-arch (linux/amd64, linux/arm64) with a build provenance
+attestation (`gh attestation verify oci://ghcr.io/amet13/overfull:4-slim --repo amet13/overfull`).
+Tags follow the release: the major (`4`), the minor (`4.0`) and the full version
+(`4.0.<patch>`), plus `edge` (main) and `sha-<commit>`, each with the image's suffix.
+v4 has no full TeX Live image (decision 0001): the `:3` tags, the full one included,
+stay in the registry as they were.
 
 | Image | What it has | Download |
 | --- | --- | --- |
-| `ghcr.io/amet13/overfull:3-slim` | TeX Live's basic scheme + LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex/biber, latexdiff, the venue classes and common packages; installs any other package from CTAN on demand | about 0.7 GB |
-| `ghcr.io/amet13/overfull:3` | all of TeX Live 2026 (scheme-full) | about 3 GB |
-| `ghcr.io/amet13/overfull:3-check` | no TeX Live: checks a PDF, log and bibliography built elsewhere | about 0.18 GB |
+| `ghcr.io/amet13/overfull:4-slim` | TeX Live's basic scheme + LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex/biber, latexdiff, the venue classes and common packages; installs any other package from CTAN on demand | about 0.7 GB |
+| `ghcr.io/amet13/overfull:4-check` | no TeX Live: checks a PDF, log and bibliography built elsewhere | about 0.18 GB |
 
-All three have the `overfull` CLI (one bundled file run by Node.js 26), veraPDF
+Both have the `overfull` CLI (one bundled file run by Node.js 26), veraPDF
 (command line only, run by OpenJDK 25), poppler and git. The TeX images add fonts (Microsoft core fonts,
 GNU FreeFont, TeX Gyre), qpdf, latexmk, biber and latexdiff.
 
-`docker run --rm ghcr.io/amet13/overfull:3-slim overfull --version` prints the CLI
+`docker run --rm ghcr.io/amet13/overfull:4-slim overfull --version` prints the CLI
 version, which matches the tag. The working directory is `/work`, marked as a safe
 git directory for `overfull diff`.
 
@@ -37,13 +37,15 @@ git directory for `overfull diff`.
   Only `overfull build` installs; plain `latexmk` does not. After the yearly TeX Live
   release, or when tlmgr must update itself first, it switches to the frozen
   repository of TeX Live 2026 or runs `tlmgr update --self`.
-- **Full** when a document uses many packages outside the slim set, or must build
-  without network access.
+- **Offline builds**: slim installs missing packages from CTAN, so its first build of
+  such a document needs the network. For a build without network access, run a
+  build once with network and keep that container, or pin the last full image,
+  `ghcr.io/amet13/overfull:3` (TeX Live 2026, no further updates).
 - **Check** when the PDF is built elsewhere and you only want the checks, veraPDF
   included.
 
-`:3-medium`, the image slim replaced, is another name for slim. It is kept for
-3.x and removed in 4.0: use `:3-slim`.
+`:3-medium`, the image slim replaced, was another name for slim in 3.x; v4 has no
+`-medium` tags.
 
 ## Run it as yourself
 
@@ -52,9 +54,9 @@ that user a writable home:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:3-slim overfull build
+  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:4-slim overfull build
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:3-check overfull check
+  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:4-check overfull check
 ```
 
 This is what the CLI (`build --engine docker`, `diff`, `pages`) and the template

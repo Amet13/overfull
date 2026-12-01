@@ -1,7 +1,7 @@
 // The light text helpers only: importing all of @overfull/core here would load every
 // check before a command is even chosen.
 import { oneLine, safeLines } from '@overfull/core/text';
-import { type Io, jsonOut, UsageError } from './io.js';
+import { EXIT_INTERNAL, type Io, jsonOut, UsageError } from './io.js';
 import { inGitHubActions, neutralizingWriter, stopCommands } from './safety.js';
 import { VERSION } from './version.js';
 
@@ -45,7 +45,7 @@ const COMMANDS: Record<string, Command> = {
   mcp: async (a, io) => (await import('./commands/mcp.js')).mcpCommand(a, io, main),
 };
 
-/** Runs the CLI and returns the exit code (0 ok, 1 problems found, 2 usage/internal error). */
+/** Runs the CLI and returns the exit code (0 ok, 1 problems found, 2 usage error, 70 internal error). */
 export async function main(argv: string[], ioIn: Io): Promise<number> {
   if (!inGitHubActions(ioIn.env)) return run(argv, ioIn);
   // In GitHub Actions, printed text (log excerpts, titles, file names, error
@@ -107,7 +107,7 @@ async function run(argv: string[], io: Io): Promise<number> {
       // --json promises JSON on stdout, errors included.
       const usage = err instanceof UsageError;
       jsonError(usage ? 'usage' : 'internal', err instanceof Error ? err.message : String(err));
-      return 2;
+      return usage ? 2 : EXIT_INTERNAL;
     }
     if (err instanceof UsageError) {
       io.stderr(`overfull ${cmd}: ${safeMessage(err.message)}\n`);
@@ -122,6 +122,6 @@ async function run(argv: string[], io: Io): Promise<number> {
     io.stderr(
       `overfull ${cmd}: internal error: ${safeMessage(msg)}\nSet OVERFULL_DEBUG=1 for a stack trace and report it at https://github.com/amet13/overfull/issues\n`,
     );
-    return 2;
+    return EXIT_INTERNAL;
   }
 }

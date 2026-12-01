@@ -6,12 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v4.0.0] - 2026-12-01
+
+A major release: two breaking changes announced in 3.3.0. Workflows that use
+`amet13/overfull@v3` or the `:3` images keep working and stay on the last 3.x.
+
 ### Changed
 
+- **Breaking:** an internal error exits with `70` (`EX_SOFTWARE`) instead of `2`;
+  `2` is now a usage error only (Interop v1 with proofback). Under `--json` the
+  error object is unchanged. `guard --staged` outside a git repository or without
+  git is a usage error (`2`).
+- **Breaking:** the Action is `amet13/overfull@v4` and the images are
+  `ghcr.io/amet13/overfull:4-slim` and `:4-check`. The templates, `overfull build`,
+  `overfull init --here` and the docs use them.
 - Dependabot opens one weekly pull request for npm, GitHub Actions and Docker
   together (a multi-ecosystem group) instead of one per ecosystem. It merges itself
   when it holds only patch, minor and digest updates; a week with a major update
   waits for a person.
+
+### Removed
+
+- **Breaking:** the full TeX Live image. There is no `:4` image; use `:4-slim`, which
+  installs missing packages on demand. The last full image, `:3`, stays in the
+  registry without updates. The `-medium` tags (another name for slim) are gone too.
 
 ## [v3.3.0] - 2026-12-01
 

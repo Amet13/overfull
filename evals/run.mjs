@@ -26,7 +26,10 @@ const { values } = parseArgs({
     label: { type: 'string' },
     model: { type: 'string' },
     variant: { type: 'string', default: 'all' },
-    image: { type: 'string', default: process.env.OVERFULL_IMAGE ?? 'ghcr.io/amet13/overfull:3' },
+    image: {
+      type: 'string',
+      default: process.env.OVERFULL_IMAGE ?? 'ghcr.io/amet13/overfull:4-slim',
+    },
     task: { type: 'string', multiple: true },
     runs: { type: 'string', default: '1' },
     keep: { type: 'boolean', default: false },

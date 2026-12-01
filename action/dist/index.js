@@ -17878,7 +17878,7 @@ var VERSION;
 var init_version = __esm({
   "../packages/cli/src/version.ts"() {
     "use strict";
-    VERSION = true ? "3.3.0" : readVersion();
+    VERSION = true ? "4.0.0" : readVersion();
   }
 });
 
@@ -17888,7 +17888,7 @@ function testRefsTiming(env) {
   if (!testRun || env.OVERFULL_TEST_NO_SPACING !== "1") return {};
   return { arxivIntervalMs: 0, crossrefIntervalMs: 0, dblpSparqlIntervalMs: 0, retryDelayMs: 0 };
 }
-var UsageError;
+var UsageError, EXIT_INTERNAL;
 var init_io = __esm({
   "../packages/cli/src/io.ts"() {
     "use strict";
@@ -17899,6 +17899,7 @@ var init_io = __esm({
         this.name = "UsageError";
       }
     };
+    EXIT_INTERNAL = 70;
   }
 });
 
@@ -18546,7 +18547,7 @@ var init_config = __esm({
     init_io();
     init_project();
     init_safety();
-    DEFAULT_IMAGE = "ghcr.io/amet13/overfull:3-slim";
+    DEFAULT_IMAGE = "ghcr.io/amet13/overfull:4-slim";
     CONFIG_FILE = "overfull.yml";
     TOP_KEYS = ["main", "jobname", "bib", "profile", "checks", "references", "venue", "build"];
     VENUE_KEYS = [
@@ -120506,6 +120507,6 @@ run2(process.env, (text2) => process.stdout.write(text2)).then(
     const msg = err instanceof Error ? err.message : String(err);
     process.stdout.write(`::error title=Overfull preflight::${escapeData2(oneLine(msg))}
 `);
-    process.exitCode = 2;
+    process.exitCode = EXIT_INTERNAL;
   }
 );
