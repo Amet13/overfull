@@ -34,7 +34,7 @@ packages/cli/      the `overfull` command and the API the Action uses
 action/            the GitHub Action (action.yml at the root; action/dist is bundled)
 venues/            venue profiles as data: one YAML file each, with sources and check date
 corpus/            one failing LaTeX document per log rule, proven on TeX Live 2026
-templates/         thesis, paper, slides: accessible by default, agent-ready
+templates/         thesis, paper: accessible by default, agent-ready
 skills/, shared/   Agent Skills and AGENTS.md, synced into each template
 docker/            the images (below)
 site/              Astro site on GitHub Pages: guide, rules, browser check
@@ -182,7 +182,7 @@ venue:                     # overrides on top of the profile
   disclosure: required
 build:
   engine: auto             # local latexmk if present, else Docker
-  image: ghcr.io/amet13/overfull:3
+  image: ghcr.io/amet13/overfull:3-slim
 ```
 
 API keys come from the environment only: `OPENALEX_API_KEY`,
@@ -211,7 +211,9 @@ automation only reports changes (see `MAINTAINING.md`).
   `:3-slim` (TeX Live's basic scheme plus LuaTeX, the recommended LaTeX packages and
   fonts, and what the templates use; `overfull build` installs other packages from
   CTAN on demand; also tagged `:3-medium`, the image it replaced) and `:3-check`
-  (no TeX Live). The CLI is one bundled file added last, so a code change touches
+  (no TeX Live). v4 drops the full image (decision 0001, #147); the templates,
+  `overfull init --here` and `overfull build` already use `-slim`. The CLI is one
+  bundled file added last, so a code change touches
   only that layer; a release retags the images built on `main` instead of rebuilding.
 - **GitHub Action** (`uses: amet13/overfull@v3`): `overfull check` on what an
   earlier step built; annotations, job summary, optional SARIF, outputs `status`
@@ -234,7 +236,7 @@ Makefile  .github/workflows/preflight.yml  .devcontainer/  LICENSE (MIT-0)
 Accessible by default: `\DocumentMetadata{… tagging=on}`, LuaLaTeX, alt text on
 every figure, document language and title set. CI builds every template in the
 slim image (the one their workflow uses) and requires them to pass their own `overfull check`,
-veraPDF PDF/UA included (Beamer slides cannot be tagged yet).
+veraPDF PDF/UA included.
 
 ## Automation
 

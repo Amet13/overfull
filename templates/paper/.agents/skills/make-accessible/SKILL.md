@@ -9,10 +9,10 @@ The templates produce a tagged PDF through LaTeX's built-in tagging:
 `\DocumentMetadata{…, tagging=on}` at the top of `main.tex`, compiled with
 LuaLaTeX. Most fixes are about content the author must supply, not settings.
 
-Beamer slides are the exception: beamer cannot take `\DocumentMetadata`, so
-the slides template is not tagged. Its accessibility check reports
-`pdf-not-tagged` as an expected warning; fix the title, language and alt-text
-problems, and do not try to add tagging to a beamer deck.
+Beamer slides are the exception: beamer cannot take `\DocumentMetadata`, so a
+beamer deck is not tagged and its accessibility check reports `pdf-not-tagged`.
+Fix the title, language and alt-text problems, and do not try to add tagging to
+a beamer deck.
 
 ## Steps
 

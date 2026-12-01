@@ -6,7 +6,7 @@ section: Reference
 ---
 
 ```text
-overfull init [thesis|paper|slides] [dir] [--force] [--no-git] [--yes] [--json]
+overfull init [thesis|paper] [dir] [--force] [--no-git] [--yes] [--json]
 overfull init --here [--main file] [--agents] [--ci] [--make] [--hooks] [--vscode] [--all]
                      [--force] [--dry-run] [--yes] [--json]
 overfull build [main.tex] [--engine auto|local|docker] [--image name] [--verbose] [--force]
@@ -52,7 +52,7 @@ file arguments are still read relative to the folder you are in.
 overfull init paper my-paper
 ```
 
-`overfull init [thesis|paper|slides] [dir]` copies a template into `dir`. The template
+`overfull init [thesis|paper] [dir]` copies a template into `dir`. The template
 defaults to `thesis` and `dir` to `./<template>`. `overfull init my-thesis`
 creates the thesis template in `my-thesis`; a name within two letters of a
 template name (`papr`) is taken as a typo and refused with "Did you mean

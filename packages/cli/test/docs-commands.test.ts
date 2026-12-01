@@ -16,7 +16,7 @@ const files = [
   ...readdirSync(join(repo, 'docs/guide'))
     .filter((f) => f.endsWith('.md'))
     .map((f) => `docs/guide/${f}`),
-  ...['thesis', 'paper', 'slides'].map((t) => `templates/${t}/README.md`),
+  ...['thesis', 'paper'].map((t) => `templates/${t}/README.md`),
 ];
 
 interface Use {

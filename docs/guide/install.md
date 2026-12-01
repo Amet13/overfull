@@ -31,7 +31,9 @@ The other images:
 
 - `ghcr.io/amet13/overfull:3` has all of TeX Live 2026: about 3 GB compressed and
   9–10 GB on disk. Use it when a document must build without network access or uses
-  many packages outside the slim set.
+  many packages outside the slim set. **v4 has no full image:** `:3` keeps working
+  and is updated for the rest of 3.x, but from v4 on use `-slim`, which installs
+  missing packages on demand (decision 0001).
 - `ghcr.io/amet13/overfull:3-check` has no TeX Live and only checks.
 
 `-slim` tags exist from 3.1.2 on. `:3-medium`, the image slim replaced, is another

@@ -14,7 +14,7 @@ out=site/public/previews
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
-for t in thesis paper slides; do
+for t in thesis paper; do
   cp -r "templates/$t" "$tmp/$t"
   docker run --rm -v "$tmp/$t:/work" -w /work "$image" latexmk >"$tmp/$t.log" 2>&1 ||
     { echo "skip $t: build failed (see $tmp/$t.log)"; continue; }

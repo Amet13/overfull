@@ -52,9 +52,8 @@ paper template a MathML setup for LuaLaTeX):
 \DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on}
 ```
 
-The slides template cannot do this: Beamer slides cannot be tagged yet. Its
-`overfull.yml` leaves out the `accessibility` check. Share the thesis or paper
-PDF with the slides, or move to the `ltx-talk` class.
+Beamer slides cannot do this yet. For a talk, share the tagged thesis or paper
+PDF with the slides, or use the `ltx-talk` class.
 
 On top of that, the templates:
 

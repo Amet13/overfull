@@ -296,24 +296,12 @@ const ENGINE_FLAG: Record<TexEngine, string> = {
   xelatex: '-xelatex',
 };
 
-/** latexmk arguments that build the project with the detected engine. */
 /**
- * The image of the generated Makefile and workflow. They run plain latexmk, which
- * installs nothing on demand, so they use the full image: an existing project may load
- * any TeX Live package.
+ * The image of the generated Makefile and workflow: the slim image. They build with
+ * `overfull build`, which installs a missing TeX Live package on demand, so an existing
+ * project that loads any package still builds (decision 0001, #145).
  */
-const LATEXMK_IMAGE = 'ghcr.io/amet13/overfull:3';
-
-function latexmkCommand(d: Detected): string {
-  return [
-    'latexmk',
-    ...(d.engineFromLatexmkrc ? [] : [ENGINE_FLAG[d.engine]]),
-    '-interaction=nonstopmode',
-    '-file-line-error',
-    `-jobname=${d.jobname}`,
-    d.main,
-  ].join(' ');
-}
+const BUILD_IMAGE = DEFAULT_IMAGE;
 
 /** The text of overfull.yml: every value with a comment on how it was found. */
 export function renderConfig(d: Detected): string {
@@ -380,7 +368,7 @@ export function renderMakefile(d: Detected): string {
 # Run \`make help\` for all targets.
 
 JOB    ?= $(shell sed -n 's/^jobname: *\\([^ #]*\\).*/\\1/p' overfull.yml)
-IMAGE  ?= $(or $(OVERFULL_IMAGE),${LATEXMK_IMAGE})
+IMAGE  ?= $(or $(OVERFULL_IMAGE),${BUILD_IMAGE})
 BASE   ?= origin/main
 PAGES  ?= 1-3
 ARGS   ?=
@@ -400,7 +388,7 @@ else
   RUN_OVERFULL = $(DOCKER) overfull
 endif
 
-# latexmk directly: works with any TeX Live image, even without the CLI.
+# latexmk directly, for the targets that need its options (watch, clean).
 ifneq ($(shell command -v latexmk 2>/dev/null),)
   RUN_LATEXMK = latexmk
 else
@@ -413,8 +401,8 @@ endif
 help: ## Show this help
 ${T}@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  make %-8s %s\\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-build: ## Build the PDF with latexmk (no overfull CLI needed)
-${T}$(RUN_LATEXMK) $(LATEXMK_FLAGS) -jobname=$(JOB) $(MAIN)
+build: ## Build the PDF (overfull build; missing packages are installed in Docker)
+${T}$(RUN_OVERFULL) build $(ARGS)
 
 watch: ## Rebuild the PDF on every save
 ${T}$(RUN_LATEXMK) $(LATEXMK_FLAGS) -jobname=$(JOB) -pvc -view=none $(MAIN)
@@ -449,18 +437,18 @@ function makefileSnippet(d: Detected): string {
 preflight: ## Overfull: build log, PDF, references, accessibility
 ${T}overfull check
 
-# Build with the engine Overfull detected (${d.engine}):
-#   ${latexmkCommand(d)}
+# Build with the engine Overfull detected (${d.engine}); missing packages are installed:
+#   overfull build
 `;
 }
 
 /** The GitHub Actions workflow: modelled on templates/paper/.github/workflows/preflight.yml. */
 export function renderWorkflow(d: Detected): string {
-  const build = latexmkCommand(d);
   return `# Build the PDF in the Overfull image, run the preflight and publish results.
 # Written by \`overfull init --here\`. Engine: ${d.engine} (${d.engineHow}).
 # Push: PDF artifact + job summary. Pull request: also a PDF of the changes.
-# Uses the image ${LATEXMK_IMAGE} (all of TeX Live), published with Overfull v3.0.0.
+# Uses the image ${BUILD_IMAGE}: the packages most papers need, and \`overfull build\`
+# installs anything else it lacks.
 name: preflight
 
 on:
@@ -481,7 +469,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: ${LATEXMK_IMAGE}
+      image: ${BUILD_IMAGE}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -494,7 +482,7 @@ jobs:
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Build
-        run: ${build}
+        run: overfull build
 
       # One run: annotations on the changed lines, the report in the job summary and
       # as a shareable HTML page; its exit code sets the job status.

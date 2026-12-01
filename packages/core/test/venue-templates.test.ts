@@ -27,7 +27,7 @@ function sources(dir: string, base = dir): TexFile[] {
 }
 
 describe('venue rules on the shipped templates', () => {
-  for (const name of ['thesis', 'paper', 'slides']) {
+  for (const name of ['thesis', 'paper']) {
     it(`${name}: none of the new rules fire with its own overfull.yml`, () => {
       const dir = join(templates, name);
       const cfg = parse(readFileSync(join(dir, 'overfull.yml'), 'utf8'));

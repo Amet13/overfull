@@ -29,7 +29,7 @@ describe('template project files', () => {
   const dir = templatesDir();
   const read = (t: string, f: string) => readFileSync(join(dir as string, t, f), 'utf8');
   it.skipIf(!dir)('ignore only root PDFs, ship the guard and the agent make targets', () => {
-    for (const t of ['paper', 'thesis', 'slides']) {
+    for (const t of ['paper', 'thesis']) {
       const ignore = read(t, '.gitignore').split('\n');
       expect(ignore, t).toContain('/*.pdf');
       expect(ignore, t).not.toContain('*.pdf');
@@ -81,6 +81,19 @@ describe('overfull init', () => {
     const io = memIo(tempDir());
     expect(await main(['init', 'poster', 'dir'], io)).toBe(2);
     expect(io.stderrText()).toContain('Unknown template "poster"');
+  });
+
+  it('names where the removed slides template is', async () => {
+    for (const args of [
+      ['init', 'slides'],
+      ['init', 'slides', 'talk'],
+    ]) {
+      const io = memIo(tempDir());
+      expect(await main(args, io)).toBe(2);
+      expect(io.stderrText()).toContain(
+        'The slides template was removed in 3.3. The last version is at https://github.com/Amet13/overfull/tree/v3.2.0/templates/slides.',
+      );
+    }
   });
 });
 

@@ -9,7 +9,7 @@ out="${2:?usage: e2e-templates.sh <image> <out-dir> [template...]}"
 shift 2
 templates=("$@")
 if [ ${#templates[@]} -eq 0 ]; then
-  templates=(thesis paper slides)
+  templates=(thesis paper)
 fi
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

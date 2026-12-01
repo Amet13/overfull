@@ -10,7 +10,12 @@ import {
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const TEMPLATE_NAMES = ['thesis', 'paper', 'slides'] as const;
+export const TEMPLATE_NAMES = ['thesis', 'paper'] as const;
+
+/** Templates that were removed, and where their last version is. */
+export const REMOVED_TEMPLATES: Record<string, string> = {
+  slides: 'https://github.com/Amet13/overfull/tree/v3.2.0/templates/slides',
+};
 export type TemplateName = (typeof TEMPLATE_NAMES)[number];
 
 const BUILD_OUTPUT =

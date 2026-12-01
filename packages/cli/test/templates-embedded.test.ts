@@ -45,7 +45,7 @@ describe('embedded templates (standalone build)', () => {
   it('writes one template, skips build outputs and restores the skills symlink', () => {
     vi.stubGlobal('__OVERFULL_TEMPLATES__', tree);
     expect(hasEmbeddedTemplate('paper')).toBe(true);
-    expect(hasEmbeddedTemplate('slides')).toBe(false);
+    expect(hasEmbeddedTemplate('poster' as 'paper')).toBe(false);
     const dest = join(tempDir(), 'paper');
     writeEmbeddedTemplate('paper', dest);
     expect(readFileSync(join(dest, 'main.tex'), 'utf8')).toBe('\\documentclass{article}\n');

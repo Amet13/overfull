@@ -35,6 +35,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- `overfull init --here` writes a Makefile and workflow that build with
+  `overfull build` in `ghcr.io/amet13/overfull:3-slim` (missing packages are
+  installed on demand) instead of plain `latexmk` in the full `:3` image.
+- CI runs the corpus on the pinned TeX Live image directly instead of building the
+  full Overfull image for it.
 - One product description: "Preflight for the paper you already have." in
   `README.md`, the home page, the social card and the plugin manifests. `README.md`
   has a Related section about proofback and lists the templates after the commands;
@@ -49,6 +54,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   source is reported only after two failed weekly runs in a row; an `automerge` pull
   request that adds a pre-release version to `pnpm-lock.yaml` is not merged and gets a
   comment that names the versions. `MAINTAINING.md` says why each schedule exists.
+
+### Deprecated
+
+- The full image `ghcr.io/amet13/overfull:3` (all of TeX Live) is the last of its
+  kind: v4 has only `-slim` and `-check`. `:3` stays available and updated for the
+  rest of 3.x. Use `:3-slim` now; it installs missing packages on demand.
+
+### Removed
+
+- The `slides` template. `overfull init slides` says where its last version is
+  (the v3.2.0 tag). Beamer slides cannot be tagged, so it was the one template that
+  failed the accessibility check.
 
 ### Fixed
 
