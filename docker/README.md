@@ -63,7 +63,7 @@ This is what the CLI (`build --engine docker`, `diff`, `pages`) and the template
 Makefiles do. LaTeX starts as fast for any user as for root: LuaLaTeX's font list
 is built into the image and readable by everyone. A read-only root filesystem works
 too (`--read-only --tmpfs /tmp`); LuaLaTeX then rebuilds its font list once per
-container, a few seconds in slim and about a minute in the full image.
+container, which takes a few seconds.
 
 The images have no non-root `USER` and run as root when you pass no `--user`:
 GitHub Actions jobs that run in a container (`container:`, as the templates'

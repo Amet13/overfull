@@ -15,6 +15,7 @@ const run = async () => {
     arxivIntervalMs: 0,
     crossrefIntervalMs: 0,
     retryDelayMs: 0,
+    dblpSparqlIntervalMs: 0,
   });
   return { f, entries, results };
 };

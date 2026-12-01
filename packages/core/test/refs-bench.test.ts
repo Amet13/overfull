@@ -18,6 +18,7 @@ async function run(file: string): Promise<{ results: RefResult[]; misses: string
     arxivIntervalMs: 0,
     crossrefIntervalMs: 0,
     retryDelayMs: 0,
+    dblpSparqlIntervalMs: 0,
   });
   return { results, misses: f.misses };
 }

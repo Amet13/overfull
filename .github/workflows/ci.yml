@@ -174,7 +174,7 @@ jobs:
         run: |
           bash .github/scripts/ci-changes.sh "$EVENT" "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
 
-  # Three images, built in parallel (each reuses the layer cache of image.yml's builds
+  # The images, built in parallel (each reuses the layer cache of image.yml's builds
   # on main, so an unchanged TeX layer is never rebuilt). The CLI is a separate, small
   # layer: a code change rebuilds only that.
   #
@@ -185,8 +185,7 @@ jobs:
   # main's entries out of the repository's 10 GB cache.
   # The corpus compiles each case on the TeX Live that docker/Dockerfile pins for its full
   # stage (the one the committed logs were recorded with), one container per case with no
-  # network. The full Overfull image is not built here (decision 0001, #146); image.yml
-  # and the arm64 job still build it for the rest of 3.x.
+  # network. No full Overfull image is built since v4 (decision 0001).
   image-full:
     name: Corpus on TeX Live 2026
     needs: changes

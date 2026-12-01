@@ -12,6 +12,7 @@ const client = (fetch: typeof globalThis.fetch, key?: string) =>
   new HttpClient({
     fetch,
     retryDelayMs: 0,
+    dblpSparqlIntervalMs: 0,
     ...(key ? { semanticScholarKey: key } : {}),
   });
 
