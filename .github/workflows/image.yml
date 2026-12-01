@@ -11,7 +11,7 @@ name: image
 # "-slim" is TeX Live's basic scheme plus what most papers and the templates use; it
 # installs other packages on demand. A second, much smaller image without TeX Live
 # (CLI, veraPDF, poppler, git) gets the same tags with a "-check" suffix. Since v4
-# there is no full TeX Live image (decision 0001); the :3 tags stay as they were.
+# there is no full TeX Live image; the :3 tags stay as they were.
 # Each build is signed with a build provenance attestation.
 #
 # edge and sha-<short> are what people pull between releases, so they are published only

@@ -4,7 +4,7 @@ Two images, each multi-arch (linux/amd64, linux/arm64) with a build provenance
 attestation (`gh attestation verify oci://ghcr.io/amet13/overfull:4-slim --repo amet13/overfull`).
 Tags follow the release: the major (`4`), the minor (`4.0`) and the full version
 (`4.0.<patch>`), plus `edge` (main) and `sha-<commit>`, each with the image's suffix.
-v4 has no full TeX Live image (decision 0001): the `:3` tags, the full one included,
+v4 has no full TeX Live image: the `:3` tags, the full one included,
 stay in the registry as they were.
 
 | Image | What it has | Download |

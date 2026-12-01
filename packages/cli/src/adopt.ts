@@ -299,7 +299,7 @@ const ENGINE_FLAG: Record<TexEngine, string> = {
 /**
  * The image of the generated Makefile and workflow: the slim image. They build with
  * `overfull build`, which installs a missing TeX Live package on demand, so an existing
- * project that loads any package still builds (decision 0001, #145).
+ * project that loads any package still builds.
  */
 const BUILD_IMAGE = DEFAULT_IMAGE;
 
