@@ -1,6 +1,9 @@
 # Labels Dependabot's patch and minor updates (and Docker digest updates, such as a new
 # TeX Live image) with `automerge`; automerge.yml merges them once every check passes.
-# Major updates stay open for a person. Never checks out the pull request's code.
+# Major updates stay open for a person, and so does an update that adds a pre-release
+# version to pnpm-lock.yaml (prerelease-guard.sh comments with the versions). Never
+# checks out the pull request's code: the checkout is main's, and the lock files are read
+# through the API.
 name: Dependabot auto-merge
 
 on:
@@ -16,8 +19,16 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
+      contents: read
       pull-requests: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            scripts/lockfile-prereleases.mjs
+          sparse-checkout-cone-mode: false
       - name: Fetch Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
@@ -30,8 +41,13 @@ jobs:
           (steps.metadata.outputs.package-ecosystem == 'docker' && steps.metadata.outputs.update-type == '')
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if ! GH_REPO="$GITHUB_REPOSITORY" bash .github/scripts/prerelease-guard.sh "$PR_NUMBER"; then
+            echo "Not labelled: a pre-release version in pnpm-lock.yaml, or the check failed."
+            exit 0
+          fi
           gh label create automerge --repo "$GITHUB_REPOSITORY" --color 0e8a16 \
             --description "Merged automatically when CI passes" 2>/dev/null || true
           gh pr edit "$PR_URL" --add-label automerge

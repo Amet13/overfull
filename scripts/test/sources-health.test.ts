@@ -4,7 +4,14 @@ import { HttpClient } from '../../packages/core/src/refs/http.js';
 import { titleSimilarity } from '../../packages/core/src/refs/normalize.js';
 import { dblpSearch } from '../../packages/core/src/refs/sources/dblp.js';
 // @ts-expect-error: a plain .mjs script without type declarations
-import { PROBES, probe, probeAll, report } from '../sources-health.mjs';
+import {
+  brokenSources,
+  PROBES,
+  parsePrevious,
+  probe,
+  probeAll,
+  report,
+} from '../sources-health.mjs';
 
 type Result = { source: string; status: string; detail: string };
 const exact = (a: string, b: string) => (a.toLowerCase() === b.toLowerCase() ? 1 : 0);
@@ -52,7 +59,9 @@ describe('sources-health', () => {
     };
     const results = (await probeAll(deps(s), 0)) as Result[];
     expect(results.find((r) => r.source === 'dblp')).toMatchObject({ status: 'broken' });
-    expect(report(results)).toContain('| dblp | dblp.org returned a non-JSON page (HTTP 202) |');
+    expect(report(results, ['dblp'])).toContain(
+      '| dblp | dblp.org returned a non-JSON page (HTTP 202) |',
+    );
   });
 
   it('dblp behind a bot wall is healthy while its SPARQL service answers', async () => {
@@ -122,5 +131,34 @@ describe('sources-health', () => {
     const results = (await probeAll(deps(s), 0)) as Result[];
     expect(results.find((r) => r.source === 'crossref')?.detail).toMatch(/no longer finds/);
     expect(results.find((r) => r.source === 'openalex')?.detail).toMatch(/invented title/);
+  });
+
+  it('reports a source only when the previous run found it broken too', async () => {
+    // One simulated failure: stored for the next run, no issue yet.
+    const first = (await probeAll(
+      { ...deps(healthySources()), simulate: 'europepmc' },
+      0,
+    )) as Result[];
+    expect(first.find((r) => r.source === 'europepmc')).toMatchObject({ status: 'broken' });
+    const stored = brokenSources(first);
+    expect(stored).toEqual(['europepmc']);
+    expect(report(first, [])).toBe('');
+    // The second failure in a row opens the issue.
+    const second = (await probeAll(
+      { ...deps(healthySources()), simulate: 'europepmc' },
+      0,
+    )) as Result[];
+    expect(report(second, parsePrevious(JSON.stringify(stored)))).toContain(
+      '| europepmc | simulated failure (--simulate) |',
+    );
+    // A source broken before but fine now closes the issue (empty body).
+    const third = (await probeAll(deps(healthySources()), 0)) as Result[];
+    expect(report(third, stored)).toBe('');
+  });
+
+  it('a missing or malformed previous state means no source was broken before', () => {
+    expect(parsePrevious('')).toEqual([]);
+    expect(parsePrevious('{"dblp": true}')).toEqual([]);
+    expect(parsePrevious('["dblp", 3]')).toEqual(['dblp']);
   });
 });
