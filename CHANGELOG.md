@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- Dependabot opens one weekly pull request for npm, GitHub Actions and Docker
+  together (a multi-ecosystem group) instead of one per ecosystem. It merges itself
+  when it holds only patch, minor and digest updates; a week with a major update
+  waits for a person.
+
 ## [v3.3.0] - 2026-12-01
 
 Changes merged since v3.2.0, each after the full test suite and the template
