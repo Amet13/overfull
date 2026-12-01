@@ -4,7 +4,7 @@ import { applyPlan, detectProject, planAdopt } from '../adopt.js';
 import { parse, str } from '../args.js';
 import { editDistance } from '../config.js';
 import { type GitHookResult, installGitHook } from '../guard/settings.js';
-import { canAsk, type Io, UsageError } from '../io.js';
+import { canAsk, type Io, jsonOut, UsageError } from '../io.js';
 import { insideRootForWrite, isDanglingSymlink } from '../safety.js';
 import {
   copyTemplate,
@@ -238,7 +238,7 @@ export async function initCommand(args: string[], ioIn: Io): Promise<number> {
   const gitNote = values['no-git'] === true ? undefined : await initGit(target, template, io.env);
   const shown = relative(io.cwd, target) || '.';
   if (values.json) {
-    io.stdout(`${JSON.stringify({ template, dir: shown, git: gitNote ?? null }, null, 2)}\n`);
+    io.stdout(jsonOut({ template, dir: shown, git: gitNote ?? null }));
     return 0;
   }
   const mailtoNote = await offerMailto(join(target, 'overfull.yml'), io);
@@ -356,18 +356,14 @@ async function adoptHere(
     });
   if (values.json) {
     io.stdout(
-      `${JSON.stringify(
-        {
-          detected,
-          written: result.written,
-          skipped: result.skipped,
-          dryRun,
-          ...(result.makefileLines ? { makefileLines: result.makefileLines } : {}),
-          ...(gitHook ? { gitHook } : {}),
-        },
-        null,
-        2,
-      )}\n`,
+      jsonOut({
+        detected,
+        written: result.written,
+        skipped: result.skipped,
+        dryRun,
+        ...(result.makefileLines ? { makefileLines: result.makefileLines } : {}),
+        ...(gitHook ? { gitHook } : {}),
+      }),
     );
     return 0;
   }

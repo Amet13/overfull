@@ -78,6 +78,14 @@ Tasks live in `evals/tasks/<id>.json`, one file per task.
 | `switch-to-published-version` | paper, an arXiv entry that has been published | Switch the entry to the published version, keeping the key. |
 | `related-work` | paper | Write a related-work section with the three original papers cited. |
 
+Planned, not added: **`respond-to-reviewer-proofback`**. Same paper and comment as
+`respond-to-reviewer`, but the comment arrives as an annotated PDF and proofback
+is installed. It checks that the agent imports with `proofback import --round`,
+keeps `.proofback/` out of git when told to, commits once per item id, resolves
+each item with `proofback resolve`, and never quotes reviewer text in a commit
+message. Every run needs a paid agent and proofback in the eval image, so it is
+not a task file yet; CI only runs `--dry-run`, which cannot score it.
+
 No bibliographic data in a task is written from memory. The reading list and the
 reviewer comment are generated from entries in
 `packages/core/test/fixtures/refs/real.bib` (recorded from the indexes); the wrong

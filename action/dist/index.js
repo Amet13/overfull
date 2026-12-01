@@ -704,7 +704,64 @@ var init_bib = __esm({
   }
 });
 
+// ../packages/core/src/locate.ts
+function pageOnlyProblems(report) {
+  return report.checks.flatMap(
+    (c) => c.problems.filter((p) => p.location?.page !== void 0 && !p.location.file)
+  );
+}
+function queryText(evidence2) {
+  if (!evidence2) return void 0;
+  const text2 = evidence2.replace(/^…|…$/g, "").replace(/\s+/g, " ").trim();
+  return text2.length >= 3 ? text2.slice(0, 200) : void 0;
+}
+function rectOf(p) {
+  const r = p.data?.rect;
+  return Array.isArray(r) && r.length === 4 && r.every((n) => typeof n === "number") ? r : void 0;
+}
+function locateQuery(p) {
+  const page = p.location?.page;
+  if (page === void 0) return void 0;
+  const rect = rectOf(p);
+  const text2 = queryText(typeof p.data?.locate === "string" ? p.data.locate : p.evidence);
+  if (!rect && !text2) return void 0;
+  return { page, ...rect ? { rect } : {}, ...text2 ? { text: text2 } : {} };
+}
+async function locateProblems(report, locator) {
+  const asked = [];
+  for (const problem3 of pageOnlyProblems(report)) {
+    const query3 = locateQuery(problem3);
+    if (query3) asked.push({ problem: problem3, query: query3 });
+  }
+  if (!asked.length) return 0;
+  const results = await locator.locate(asked.map((a) => a.query));
+  let placed = 0;
+  asked.forEach(({ problem: problem3 }, i) => {
+    const r = results[i];
+    const loc = problem3.location;
+    if (!r || !loc || loc.file || !r.file || !r.line) return;
+    if (r.confidence !== "exact" && r.confidence !== "line") return;
+    loc.file = r.file;
+    loc.line = r.line;
+    if (r.confidence === "exact") {
+      if (r.column) loc.column = r.column;
+      if (r.end_line) loc.end_line = r.end_line;
+      if (r.end_line && r.end_column) loc.end_column = r.end_column;
+    }
+    placed++;
+  });
+  return placed;
+}
+var init_locate = __esm({
+  "../packages/core/src/locate.ts"() {
+    "use strict";
+  }
+});
+
 // ../packages/core/src/types.ts
+function codePointColumn(line, index) {
+  return [...line.slice(0, index)].length + 1;
+}
 function statusOf(problems) {
   if (problems.some((p) => p.severity === "error")) return "fail";
   if (problems.some((p) => p.severity === "warning")) return "warn";
@@ -716,11 +773,12 @@ function reportStatus(checks) {
   if (checks.some((c) => c.status === "warn")) return "warn";
   return "pass";
 }
-var CHECK_IDS;
+var CHECK_IDS, JSON_SCHEMA_VERSION;
 var init_types = __esm({
   "../packages/core/src/types.ts"() {
     "use strict";
     CHECK_IDS = ["build", "output", "references", "accessibility", "venue"];
+    JSON_SCHEMA_VERSION = 1;
   }
 });
 
@@ -3661,6 +3719,14 @@ var init_rules2 = __esm({
         fix: "Add the cited key to the .bib file or fix its spelling, then rebuild so biber/bibtex runs."
       },
       {
+        id: "pdf-source-unlocated",
+        check: "output",
+        severity: "info",
+        title: "PDF findings have a page only",
+        summary: "Some findings come from the PDF and have only a page. With a SyncTeX file (`<jobname>.synctex.gz`, which `overfull build` writes) and proofback installed, they also get the source file and line. This note names the input that was missing; it appears once per run.",
+        fix: "Build with `overfull build` (or `latexmk -synctex=1`), pass `--synctex <file>` when it is elsewhere, and install proofback (https://github.com/Amet13/proofback) next to overfull."
+      },
+      {
         id: "pdf-not-tagged",
         check: "accessibility",
         severity: "error",
@@ -3792,6 +3858,19 @@ function figureAltSourceProblems(texFiles, severity) {
       data: { kind: "includegraphics", file: use.arg.trim() }
     });
   }
+  const tikzLocation = (file, src, at, len, line) => {
+    const start = src.lastIndexOf("\n", at - 1) + 1;
+    const nl = src.indexOf("\n", at);
+    const text2 = src.slice(start, nl < 0 ? void 0 : nl);
+    const end = Math.min(at + len, start + text2.length);
+    return {
+      file,
+      line,
+      column: codePointColumn(text2, at - start),
+      end_line: line,
+      end_column: codePointColumn(text2, end - start)
+    };
+  };
   const begin = /\\begin\s*\{tikzpicture\}/g;
   for (const f of texFiles) {
     const src = stripComments(f.content);
@@ -3811,7 +3890,7 @@ function figureAltSourceProblems(texFiles, severity) {
         check: "accessibility",
         severity,
         message: "`tikzpicture` has no alt text",
-        location: { file: f.path, line: lineAt(m.index) },
+        location: tikzLocation(f.path, src, m.index, m[0].length, lineAt(m.index)),
         fix: FIGURE_ALT_FIX,
         data: { kind: "tikzpicture" }
       });
@@ -4131,32 +4210,75 @@ function pageText(items) {
   }
   return text2;
 }
+function lineAround(all, at) {
+  const row = all.filter((p) => Math.abs(p.y - at.y) <= 1).sort((a, b) => a.x - b.x);
+  const gap = (k) => {
+    const a = row[k];
+    const b = row[k + 1];
+    return b.x - (a.x + a.w);
+  };
+  let i = row.indexOf(at);
+  let j = i;
+  while (i > 0 && gap(i - 1) < WORD_GAP_PT) i--;
+  while (j < row.length - 1 && gap(j) < WORD_GAP_PT) j++;
+  const run3 = row.slice(i, j + 1);
+  let text2 = "";
+  run3.forEach((p, k) => {
+    const prev = run3[k - 1];
+    const space = prev ? p.x - (prev.x + prev.w) : 0;
+    text2 += (prev && space > 0.5 && !/\s$/.test(text2) && !/^\s/.test(p.s) ? " " : "") + p.s;
+  });
+  const first3 = run3[0];
+  const last = run3[run3.length - 1];
+  const top = Math.max(...run3.map((p) => p.y + p.h));
+  return { text: text2.replace(/\s+/g, " ").trim(), rect: [first3.x, at.y, last.x + last.w, top] };
+}
 function textBoxOf(items, view) {
   const [x0 = 0, , , y1 = 0] = view;
-  let left = Number.POSITIVE_INFINITY;
-  let right = Number.NEGATIVE_INFINITY;
-  let top = Number.POSITIVE_INFINITY;
-  let bottom = Number.NEGATIVE_INFINITY;
+  const placed = [];
+  const counted = [];
   for (const item of items) {
     const s = pick(item, "str");
     const t = pick(item, "transform");
     const width = pick(item, "width");
-    if (typeof s !== "string" || !s.trim() || !Array.isArray(t) || typeof width !== "number")
-      continue;
-    if (/^\s*\d{1,5}\s*$/.test(s)) continue;
+    if (typeof s !== "string" || !Array.isArray(t) || typeof width !== "number") continue;
     const [, , , d = 0, e = 0, f = 0] = t;
     const height = Math.abs(
       typeof pick(item, "height") === "number" ? pick(item, "height") : d
     );
     if (![e, f, width, height].every(Number.isFinite) || width <= 0) continue;
-    left = Math.min(left, e - x0);
-    right = Math.max(right, e - x0 + width);
-    top = Math.min(top, y1 - (f + height));
-    bottom = Math.max(bottom, y1 - f);
+    const p = { s, x: e, y: f, w: width, h: height };
+    placed.push(p);
+    if (!s.trim()) continue;
+    if (/^\s*\d{1,5}\s*$/.test(s)) continue;
+    counted.push(p);
   }
-  if (!Number.isFinite(left)) return void 0;
+  if (!counted.length) return void 0;
+  let left = counted[0];
+  let right = left;
+  let top = left;
+  let bottom = left;
+  for (const p of counted) {
+    if (p.x < left.x) left = p;
+    if (p.x + p.w > right.x + right.w) right = p;
+    if (p.y + p.h > top.y + top.h) top = p;
+    if (p.y < bottom.y) bottom = p;
+  }
   const mm = (v) => Math.round(v * PT_TO_MM * 10) / 10;
-  return { leftMm: mm(left), rightMm: mm(right), topMm: mm(top), bottomMm: mm(bottom) };
+  return {
+    textBox: {
+      leftMm: mm(left.x - x0),
+      rightMm: mm(right.x - x0 + right.w),
+      topMm: mm(y1 - (top.y + top.h)),
+      bottomMm: mm(y1 - bottom.y)
+    },
+    textEdges: {
+      left: lineAround(placed, left),
+      right: lineAround(placed, right),
+      top: lineAround(placed, top),
+      bottom: lineAround(placed, bottom)
+    }
+  };
 }
 function collectFigures(node, page, out) {
   if (!node || typeof node !== "object") return;
@@ -4198,7 +4320,7 @@ async function extractPdfFacts(data, pdfjs) {
         text: pageText(content.items),
         widthMm: Math.round(w * 10) / 10,
         heightMm: Math.round(h * 10) / 10,
-        ...box ? { textBox: box } : {}
+        ...box ?? {}
       });
       const tree = await page.getStructTree().catch(() => null);
       if (tree) {
@@ -4229,11 +4351,12 @@ async function extractPdfFacts(data, pdfjs) {
     await (task.destroy ? task.destroy() : doc.destroy?.());
   }
 }
-var PT_TO_MM;
+var PT_TO_MM, WORD_GAP_PT;
 var init_extract = __esm({
   "../packages/core/src/pdf/extract.ts"() {
     "use strict";
     PT_TO_MM = 25.4 / 72;
+    WORD_GAP_PT = 6;
   }
 });
 
@@ -4283,6 +4406,11 @@ function proseHits(text2) {
   }
   return hits;
 }
+function fromHit(text2, index, length) {
+  const tail = text2.slice(index, index + length + 48).replace(/\s+/g, " ");
+  const cut = tail.length > length + 40 ? tail.slice(0, tail.lastIndexOf(" ")) : tail;
+  return (cut.length > length ? cut : tail).trim();
+}
 function snippet(text2, index, length) {
   const start = Math.max(0, index - 30);
   const end = Math.min(text2.length, index + length + 30);
@@ -4319,7 +4447,7 @@ function pdfOutputProblems(facts) {
         location: { page: page.number },
         fix: "Check the label exists and is spelled the same in `\\label` and `\\ref`, then rebuild (latexmk runs LaTeX until references settle)",
         evidence: snippet(page.text, first3.index, first3.length),
-        data: { count: refs.length }
+        data: { count: refs.length, locate: fromHit(page.text, first3.index, first3.length) }
       });
     }
     const cites = findAll(page.text, UNRESOLVED_CITE);
@@ -4333,7 +4461,7 @@ function pdfOutputProblems(facts) {
         location: { page: page.number },
         fix: "Add the missing key to the .bib file (or fix its spelling) and rerun biber/bibtex via latexmk",
         evidence: snippet(page.text, first3.index, first3.length),
-        data: { count: cites.length }
+        data: { count: cites.length, locate: fromHit(page.text, first3.index, first3.length) }
       });
     }
   }
@@ -5026,8 +5154,8 @@ var init_entry = __esm({
 // ../packages/core/src/refs/http.ts
 function sleep(ms, signal) {
   if (ms <= 0) return Promise.resolve();
-  return new Promise((resolve5, reject) => {
-    const timer = setTimeout(resolve5, ms);
+  return new Promise((resolve6, reject) => {
+    const timer = setTimeout(resolve6, ms);
     signal?.addEventListener(
       "abort",
       () => {
@@ -5174,9 +5302,9 @@ var init_http = __esm({
         if (!limit) return () => {
         };
         while ((this.active.get(host) ?? 0) >= limit) {
-          await new Promise((resolve5) => {
+          await new Promise((resolve6) => {
             const queue = this.waiting.get(host) ?? [];
-            queue.push(resolve5);
+            queue.push(resolve6);
             this.waiting.set(host, queue);
           });
         }
@@ -5226,8 +5354,8 @@ var init_http = __esm({
           await other;
         }
         let done;
-        const gate = new Promise((resolve5) => {
-          done = resolve5;
+        const gate = new Promise((resolve6) => {
+          done = resolve6;
         });
         this.probing.set(host, gate);
         return () => {
@@ -8137,7 +8265,8 @@ function problem(p) {
     "evidence",
     "data"
   ]);
-  if (p.location) o.location = ordered(p.location, ["file", "line", "page"]);
+  if (p.location)
+    o.location = ordered(p.location, ["file", "line", "column", "end_line", "end_column", "page"]);
   if (p.data) o.data = sortKeys(p.data);
   return o;
 }
@@ -8148,15 +8277,17 @@ function check(c) {
   return o;
 }
 function formatJson(report) {
-  const o = ordered(report, ["tool", "version", "target", "assumed", "status", "checks"]);
+  const head = ordered(report, ["tool", "version"]);
+  const o = ordered(report, ["target", "assumed", "status", "checks"]);
   if (report.assumed) o.assumed = sortKeys(report.assumed);
   o.checks = report.checks.map((c) => check(c));
-  return `${JSON.stringify(o, null, 2)}
+  return `${JSON.stringify({ ...head, schema_version: JSON_SCHEMA_VERSION, ...o }, null, 2)}
 `;
 }
 var init_json = __esm({
   "../packages/core/src/report/json.ts"() {
     "use strict";
+    init_types();
   }
 });
 
@@ -8940,7 +9071,13 @@ function anonymityLinkProblems(ctx) {
           check: "venue",
           severity: "warning",
           message: `Link to ${reason} can identify the authors: ${raw.slice(0, 80)}`,
-          location: { file: f.path, line: i + 1 },
+          location: {
+            file: f.path,
+            line: i + 1,
+            column: codePointColumn(line, m.index ?? 0),
+            end_line: i + 1,
+            end_column: codePointColumn(line, (m.index ?? 0) + raw.length)
+          },
           fix: "Use an anonymized copy (e.g. anonymous.4open.science), or remove the link for the review version. Ignore this if the link is not yours",
           data: { url: raw }
         });
@@ -8953,6 +9090,7 @@ var URL_RE, ANONYMIZERS, USER_HOSTS;
 var init_links = __esm({
   "../packages/core/src/venue/links.ts"() {
     "use strict";
+    init_types();
     init_tex2();
     URL_RE = /https?:\/\/[^\s{}\\|<>"^`]+/gi;
     ANONYMIZERS = ["anonymous.4open.science"];
@@ -8971,20 +9109,30 @@ function marginProblems(profile, ctx) {
     const left = block.leftMm ?? (page.widthMm - block.widthMm) / 2;
     const right = left + block.widthMm;
     const past = [];
+    let edge;
     const over = (mm) => Math.round(mm * 10) / 10;
-    if (box.leftMm < left - TOLERANCE_MM)
+    if (box.leftMm < left - TOLERANCE_MM) {
       past.push(`${over(left - box.leftMm)} mm into the left margin`);
-    if (box.rightMm > right + TOLERANCE_MM)
+      edge ??= "left";
+    }
+    if (box.rightMm > right + TOLERANCE_MM) {
       past.push(`${over(box.rightMm - right)} mm into the right margin`);
+      edge ??= "right";
+    }
     if (block.topMm !== void 0 && block.heightMm !== void 0) {
       const top = block.topMm;
       const bottom = top + block.heightMm;
-      if (box.topMm < top - TOLERANCE_MM)
+      if (box.topMm < top - TOLERANCE_MM) {
         past.push(`${over(top - box.topMm)} mm into the top margin`);
-      if (box.bottomMm > bottom + TOLERANCE_MM)
+        edge ??= "top";
+      }
+      if (box.bottomMm > bottom + TOLERANCE_MM) {
         past.push(`${over(box.bottomMm - bottom)} mm into the bottom margin`);
+        edge ??= "bottom";
+      }
     }
     if (!past.length) continue;
+    const item = edge ? page.textEdges?.[edge] : void 0;
     out.push({
       rule: "text-outside-block",
       check: "venue",
@@ -8992,7 +9140,13 @@ function marginProblems(profile, ctx) {
       message: `Text on page ${page.number} reaches ${past.join(" and ")} (text block ${block.widthMm} mm wide for ${profile.name})`,
       location: { page: page.number },
       fix: "Find the overfull line, table or figure on that page (`overfull pages` renders it) and make it fit; do not change the margins.",
-      data: { page: page.number, textBox: box, textBlock: block }
+      ...item ? { evidence: item.text } : {},
+      data: {
+        page: page.number,
+        textBox: box,
+        textBlock: block,
+        ...item ? { rect: item.rect.map((v) => Math.round(v * 100) / 100) } : {}
+      }
     });
   }
   return out;
@@ -9145,6 +9299,61 @@ var init_pages = __esm({
   }
 });
 
+// ../packages/core/src/venue/review-records.ts
+function isReviewRoundFile(path) {
+  return /^\.proofback\/rounds\/[^/]+\.json$/.test(path);
+}
+function reviewRecordPaths(files) {
+  const out = [];
+  if (files.some((f) => f.startsWith(".proofback/"))) out.push(".proofback/");
+  for (const n of NOTES) if (files.includes(n)) out.push(n);
+  for (const f of files) if (/-answered\.pdf$/i.test(f)) out.push(f);
+  return out;
+}
+function roundNamesReviewers(text2) {
+  if (text2.length > MAX_ROUND_BYTES) return false;
+  let doc;
+  try {
+    doc = JSON.parse(text2);
+  } catch {
+    return false;
+  }
+  if (!doc || typeof doc !== "object") return false;
+  const { round, items } = doc;
+  if (round?.anonymized === true || !Array.isArray(items)) return false;
+  return items.some(
+    (i) => i !== null && typeof i === "object" && typeof i.author === "string" && i.author.trim() !== ""
+  );
+}
+function reviewRecordProblems(profile, ctx) {
+  if (profile.reviewRecords === "ignore") return [];
+  if (!profile.arxiv && !profile.anonymous) return [];
+  const paths = reviewRecordPaths(ctx.files ?? []);
+  if (!paths.length) return [];
+  const named = profile.anonymous && (ctx.reviewRounds ?? []).some((r) => roundNamesReviewers(r.text));
+  return paths.map((path) => {
+    const severity = named && path === ".proofback/" ? "error" : "warning";
+    const where = profile.arxiv ? "Leave it out of the source you upload to arXiv" : "Leave it out of the source you submit";
+    return {
+      rule: "review-records-in-source",
+      check: "venue",
+      severity,
+      message: `${path} holds review records. ${where}`,
+      location: { file: path },
+      fix: severity === "error" ? "A round in `.proofback/` names its reviewers. Build the upload from a clean copy without `.proofback/`, or re-import with `proofback import --anonymize-authors`." : "Build the upload from a list of files that leaves this path out, or set `venue.reviewRecords: ignore` in overfull.yml if it is not a review record.",
+      data: { path }
+    };
+  });
+}
+var MAX_ROUND_BYTES, NOTES;
+var init_review_records = __esm({
+  "../packages/core/src/venue/review-records.ts"() {
+    "use strict";
+    MAX_ROUND_BYTES = 2 * 1024 * 1024;
+    NOTES = ["notes/reviews.md", "notes/response.md"];
+  }
+});
+
 // ../packages/core/src/venue/stale.ts
 function utcDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? "");
@@ -9247,6 +9456,7 @@ function venueCheck(profile, ctx) {
     ...marginProblems(profile, ctx),
     ...disclosureProblems(profile.disclosure, ctx),
     ...profile.arxiv ? arxivProblems(ctx) : [],
+    ...reviewRecordProblems(profile, ctx),
     ...staleProfileProblems(profile, ctx.now ?? /* @__PURE__ */ new Date())
   ];
   const stats = {};
@@ -9273,6 +9483,7 @@ var init_check2 = __esm({
     init_links();
     init_margins();
     init_pages();
+    init_review_records();
     init_stale();
     init_style_file();
   }
@@ -10029,6 +10240,14 @@ var init_rules3 = __esm({
         title: "Source file not read",
         summary: "A .tex/.sty/.cls file in the project was not read for the venue checks: it is not a regular file (a pipe, socket or device) or it is larger than 20 MB.",
         fix: "Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size."
+      },
+      {
+        id: "review-records-in-source",
+        check: "venue",
+        severity: "warning",
+        title: "Review records in the submission source",
+        summary: "The project holds review records: proofback's `.proofback/`, `notes/reviews.md`, `notes/response.md` or an answered PDF (`*-answered.pdf`). Uploaded with the source to arXiv or to a venue that takes source files, they publish confidential reviews. Runs under `arxiv` and every anonymous profile; an error under an anonymous profile when a round in `.proofback/` is not anonymized and names a reviewer. Only paths are reported, never reviewer text or names.",
+        fix: "Leave the reported paths out of the source you upload (build the archive from a list of files). Set `venue.reviewRecords: ignore` in overfull.yml to turn the rule off."
       }
     ];
   }
@@ -10040,6 +10259,7 @@ var init_venue = __esm({
     "use strict";
     init_check2();
     init_profiles();
+    init_review_records();
     init_rules3();
   }
 });
@@ -10111,6 +10331,15 @@ function ruleDescriptor(id, problem3) {
     properties: { tags: [info3?.check ?? problem3.check] }
   };
 }
+function region(line, loc) {
+  if (!line || line <= 0) return { startLine: 1 };
+  return {
+    startLine: line,
+    ...loc?.column ? { startColumn: loc.column } : {},
+    ...loc?.end_line ? { endLine: loc.end_line } : {},
+    ...loc?.end_line && loc.end_column ? { endColumn: loc.end_column } : {}
+  };
+}
 function formatSarif(report, opts = {}) {
   const problems = sortedProblems(report);
   const fallback2 = opts.fallbackFile ?? report.assumed?.main;
@@ -10124,7 +10353,8 @@ function formatSarif(report, opts = {}) {
   }
   const results = problems.map((p) => {
     const file = p.location?.file ?? fallback2;
-    const line = p.location?.file ? p.location.line : void 0;
+    const loc = p.location?.file ? p.location : void 0;
+    const line = loc?.line;
     return {
       ruleId: p.rule,
       ruleIndex: ids.indexOf(p.rule),
@@ -10135,7 +10365,7 @@ function formatSarif(report, opts = {}) {
           {
             physicalLocation: {
               artifactLocation: { uri: joinPath3(opts.root, file), uriBaseId: "%SRCROOT%" },
-              region: { startLine: line && line > 0 ? line : 1 }
+              region: region(line, loc)
             }
           }
         ]
@@ -10198,6 +10428,7 @@ var init_src = __esm({
   "../packages/core/src/index.ts"() {
     "use strict";
     init_bib();
+    init_locate();
     init_log();
     init_pdf();
     init_refs();
@@ -17642,6 +17873,15 @@ var require_dist = __commonJS({
   }
 });
 
+// ../packages/cli/src/version.ts
+var VERSION;
+var init_version = __esm({
+  "../packages/cli/src/version.ts"() {
+    "use strict";
+    VERSION = true ? "3.2.0" : readVersion();
+  }
+});
+
 // ../packages/cli/src/io.ts
 function testRefsTiming(env) {
   const testRun = Boolean(process.env.VITEST) || process.env.NODE_ENV === "test";
@@ -17652,6 +17892,7 @@ var UsageError;
 var init_io = __esm({
   "../packages/cli/src/io.ts"() {
     "use strict";
+    init_version();
     UsageError = class extends Error {
       constructor(message) {
         super(message);
@@ -18121,6 +18362,11 @@ function validateVenue(v, file) {
       throw new ConfigError(file, `\`venue.${k}\` must be required, recommended or off`);
     out[k] = v[k];
   }
+  if (v.reviewRecords !== void 0) {
+    if (!["ignore", "check"].includes(String(v.reviewRecords)))
+      throw new ConfigError(file, "`venue.reviewRecords` must be ignore or check");
+    out.reviewRecords = v.reviewRecords;
+  }
   for (const k of ["name", "description", "extends"]) {
     if (v[k] !== void 0) out[k] = String(v[k]);
   }
@@ -18310,6 +18556,7 @@ var init_config = __esm({
       "disclosure",
       "accessibility",
       "arxiv",
+      "reviewRecords",
       "checks",
       "name",
       "description",
@@ -18322,6 +18569,29 @@ var init_config = __esm({
       }
     };
     isObj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  }
+});
+
+// ../packages/cli/src/locator.ts
+async function loadProofback() {
+  try {
+    const mod = await import(PACKAGE);
+    const pb = typeof mod.locate === "function" ? mod : mod.default;
+    if (!pb || typeof pb.locate !== "function" || typeof pb.load !== "function") return void 0;
+    await pb.load();
+    return pb;
+  } catch {
+    return void 0;
+  }
+}
+function proofbackLocator(pb, pdf, synctex, sources) {
+  return { locate: (queries) => pb.locate(pdf, { synctex, sources, queries }) };
+}
+var PACKAGE;
+var init_locator = __esm({
+  "../packages/cli/src/locator.ts"() {
+    "use strict";
+    PACKAGE = "proofback";
   }
 });
 
@@ -20217,8 +20487,8 @@ async function JBig2(moduleArg = {}) {
     }
     var info3 = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    return new Promise((resolve5) => {
-      instantiateWasm(info3, (inst) => resolve5(receiveInstance(inst)));
+    return new Promise((resolve6) => {
+      instantiateWasm(info3, (inst) => resolve6(receiveInstance(inst)));
     });
   }
   class ExitStatus {
@@ -20391,7 +20661,7 @@ async function JBig2(moduleArg = {}) {
     var setStatus = Module["setStatus"];
     if (setStatus) {
       setStatus("Running...");
-      await new Promise((resolve5) => setTimeout(resolve5, 1));
+      await new Promise((resolve6) => setTimeout(resolve6, 1));
       setTimeout(setStatus, 1, "");
     }
     if (ABORT) return;
@@ -20485,8 +20755,8 @@ async function OpenJPEG(moduleArg = {}) {
     }
     var info3 = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    return new Promise((resolve5) => {
-      instantiateWasm(info3, (inst) => resolve5(receiveInstance(inst)));
+    return new Promise((resolve6) => {
+      instantiateWasm(info3, (inst) => resolve6(receiveInstance(inst)));
     });
   }
   class ExitStatus {
@@ -20674,7 +20944,7 @@ async function OpenJPEG(moduleArg = {}) {
     var setStatus = Module["setStatus"];
     if (setStatus) {
       setStatus("Running...");
-      await new Promise((resolve5) => setTimeout(resolve5, 1));
+      await new Promise((resolve6) => setTimeout(resolve6, 1));
       setTimeout(setStatus, 1, "");
     }
     if (ABORT) return;
@@ -28151,13 +28421,13 @@ var init_pdf_worker = __esm({
       var aCallable = a_callable_namespaceFn();
       var $TypeError = TypeError;
       var PromiseCapability = function(C) {
-        var resolve5, reject;
+        var resolve6, reject;
         this.promise = new C(function($$resolve, $$reject) {
-          if (resolve5 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
-          resolve5 = $$resolve;
+          if (resolve6 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
+          resolve6 = $$resolve;
           reject = $$reject;
         });
-        this.resolve = aCallable(resolve5);
+        this.resolve = aCallable(resolve6);
         this.reject = aCallable(reject);
       };
       module.exports.f = function(C) {
@@ -28487,8 +28757,8 @@ var init_pdf_worker = __esm({
         anObject(C);
         if (isObject2(x) && x.constructor === C) return x;
         var promiseCapability = newPromiseCapability.f(C);
-        var resolve5 = promiseCapability.resolve;
-        resolve5(x);
+        var resolve6 = promiseCapability.resolve;
+        resolve6(x);
         return promiseCapability.promise;
       };
     });
@@ -36958,11 +37228,11 @@ var init_pdf_worker = __esm({
         if (!this.#modulePromise) {
           const {
             promise,
-            resolve: resolve5
+            resolve: resolve6
           } = Promise.withResolvers();
           this.#modulePromise = Promise.race([promise, ImageDecoder2({
             warn,
-            instantiateWasm: this.#instantiateWasm.bind(this, resolve5)
+            instantiateWasm: this.#instantiateWasm.bind(this, resolve6)
           })]);
         }
         return this.#modulePromise;
@@ -59172,7 +59442,7 @@ var init_pdf_worker = __esm({
         }
         const {
           promise,
-          resolve: resolve5
+          resolve: resolve6
         } = Promise.withResolvers();
         let preEvaluatedFont;
         try {
@@ -59229,10 +59499,10 @@ var init_pdf_worker = __esm({
               throw new Error(`Type3 font load error: ${reason}`);
             }
           }
-          resolve5(translated);
+          resolve6(translated);
         }).catch((reason) => {
           warn(`loadFont - translateFont failed: "${reason}".`);
-          resolve5(new TranslatedFont({
+          resolve6(new TranslatedFont({
             loadedName: font.loadedName,
             font: new ErrorFont(reason?.message),
             dict: font
@@ -59467,11 +59737,11 @@ var init_pdf_worker = __esm({
             operatorList.addOp(OPS.endMarkedContent, []);
           }
         }
-        return new Promise(function promiseBody(resolve5, reject) {
+        return new Promise(function promiseBody(resolve6, reject) {
           const next = function(promise) {
             Promise.all([promise, operatorList.ready]).then(function() {
               try {
-                promiseBody(resolve5, reject);
+                promiseBody(resolve6, reject);
               } catch (ex) {
                 reject(ex);
               }
@@ -59969,7 +60239,7 @@ var init_pdf_worker = __esm({
           }
           closePendingMarkedContentOPS();
           closePendingRestoreOPS();
-          resolve5();
+          resolve6();
         }).catch((reason) => {
           if (reason instanceof AbortException) {
             return;
@@ -60502,12 +60772,12 @@ var init_pdf_worker = __esm({
           textContent.styles = /* @__PURE__ */ Object.create(null);
         }
         const timeSlotManager = new TimeSlotManager();
-        return new Promise(function promiseBody(resolve5, reject) {
+        return new Promise(function promiseBody(resolve6, reject) {
           const next = function(promise) {
             enqueueChunk(true);
             Promise.all([promise, sink.ready]).then(function() {
               try {
-                promiseBody(resolve5, reject);
+                promiseBody(resolve6, reject);
               } catch (ex) {
                 reject(ex);
               }
@@ -60806,7 +61076,7 @@ var init_pdf_worker = __esm({
           flushTextContentItem();
           closePendingMarkedContentItems();
           enqueueChunk();
-          resolve5();
+          resolve6();
         }).catch((reason) => {
           if (reason instanceof AbortException) {
             return;
@@ -61739,7 +62009,7 @@ var init_pdf_worker = __esm({
         util_assert(font.isType3Font, "Must be a Type3 font.");
         const {
           promise,
-          resolve: resolve5
+          resolve: resolve6
         } = Promise.withResolvers();
         this.#type3Loaded = promise;
         const type3Evaluator = evaluator.clone({
@@ -61791,7 +62061,7 @@ var init_pdf_worker = __esm({
           font.isCharBBox = true;
           font.bbox = this._bbox;
         }
-        resolve5();
+        resolve6();
         return this.#type3Loaded;
       }
       #removeType3ColorOperators(operatorList, fontBBoxSize = NaN) {
@@ -75074,12 +75344,12 @@ var init_pdf_worker = __esm({
       }
       _createPagesHelper() {
         const iterator = this.form[$toPages]();
-        return new Promise((resolve5, reject) => {
+        return new Promise((resolve6, reject) => {
           const nextIteration = () => {
             try {
               const value = iterator.next();
               if (value.done) {
-                resolve5(value.value);
+                resolve6(value.value);
               } else {
                 setTimeout(nextIteration, 0);
               }
@@ -85672,7 +85942,7 @@ var init_pdf_worker = __esm({
           }), fullReader = pdfStream.getFullReader();
           const {
             promise,
-            resolve: resolve5,
+            resolve: resolve6,
             reject
           } = Promise.withResolvers();
           let newPdfManager, cachedChunks = [];
@@ -85689,7 +85959,7 @@ var init_pdf_worker = __esm({
               newPdfManager.sendProgressiveData(chunk);
             }
             cachedChunks = null;
-            resolve5(newPdfManager);
+            resolve6(newPdfManager);
             cancelXHRs = null;
           }).catch((reason) => {
             reject(reason);
@@ -85723,7 +85993,7 @@ var init_pdf_worker = __esm({
               pdfManagerArgs.source = arrayBuffersToBytes(cachedChunks);
               cachedChunks = null;
               newPdfManager = new LocalPdfManager(pdfManagerArgs);
-              resolve5(newPdfManager);
+              resolve6(newPdfManager);
             }
             cancelXHRs = null;
           }
@@ -86769,7 +87039,7 @@ async function fetchData(url, type = "text") {
     }
     return response.text();
   }
-  return new Promise((resolve5, reject) => {
+  return new Promise((resolve6, reject) => {
     const request = new XMLHttpRequest();
     request.open("GET", url, true);
     request.responseType = type === "bytes" ? "arraybuffer" : type;
@@ -86780,14 +87050,14 @@ async function fetchData(url, type = "text") {
       if (request.status === 200 || request.status === 0) {
         switch (type) {
           case "bytes":
-            resolve5(new Uint8Array(request.response));
+            resolve6(new Uint8Array(request.response));
             return;
           case "blob":
           case "json":
-            resolve5(request.response);
+            resolve6(request.response);
             return;
         }
-        resolve5(request.responseText);
+        resolve6(request.responseText);
         return;
       }
       reject(new Error(request.statusText));
@@ -87210,9 +87480,9 @@ function applyBoundingBox(ctx, bbox) {
   }
   const width = bbox[2] - bbox[0];
   const height = bbox[3] - bbox[1];
-  const region = new Path2D();
-  region.rect(bbox[0], bbox[1], width, height);
-  ctx.clip(region);
+  const region2 = new Path2D();
+  region2.rect(bbox[0], bbox[1], width, height);
+  ctx.clip(region2);
 }
 function drawTriangle(data, context, p1, p2, p3, c1, c2, c3) {
   const coords = context.coords, colors = context.colors;
@@ -89749,13 +90019,13 @@ var init_pdf2 = __esm({
       var aCallable = a_callable_namespaceFn2();
       var $TypeError = TypeError;
       var PromiseCapability = function(C) {
-        var resolve5, reject;
+        var resolve6, reject;
         this.promise = new C(function($$resolve, $$reject) {
-          if (resolve5 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
-          resolve5 = $$resolve;
+          if (resolve6 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
+          resolve6 = $$resolve;
           reject = $$reject;
         });
-        this.resolve = aCallable(resolve5);
+        this.resolve = aCallable(resolve6);
         this.reject = aCallable(reject);
       };
       module.exports.f = function(C) {
@@ -90094,8 +90364,8 @@ var init_pdf2 = __esm({
         anObject(C);
         if (isObject2(x) && x.constructor === C) return x;
         var promiseCapability = newPromiseCapability.f(C);
-        var resolve5 = promiseCapability.resolve;
-        resolve5(x);
+        var resolve6 = promiseCapability.resolve;
+        resolve6(x);
         return promiseCapability.promise;
       };
     });
@@ -93790,11 +94060,11 @@ var init_pdf2 = __esm({
             const mustRemoveAspectRatioPromise = _ImageManager._isSVGFittingCanvas;
             const fileReader = new FileReader();
             const imageElement = new Image();
-            const imagePromise = new Promise((resolve5, reject) => {
+            const imagePromise = new Promise((resolve6, reject) => {
               imageElement.onload = () => {
                 data.bitmap = imageElement;
                 data.isSvg = true;
-                resolve5();
+                resolve6();
               };
               fileReader.onload = async () => {
                 const url = data.svgUrl = fileReader.result;
@@ -94472,13 +94742,13 @@ var init_pdf2 = __esm({
           return;
         }
         const {
-          resolve: resolve5,
+          resolve: resolve6,
           promise
         } = Promise.withResolvers();
         const onEditorsRendered = (evt) => {
           if (evt.pageNumber === pageNumber) {
             this._eventBus.off("editorsrendered", onEditorsRendered);
-            resolve5();
+            resolve6();
           }
         };
         this._eventBus.on("editorsrendered", onEditorsRendered, internalOpt);
@@ -103832,11 +104102,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } = this;
         const {
           promise,
-          resolve: resolve5
+          resolve: resolve6
         } = Promise.withResolvers();
         const request = {
           done: false,
-          resolve: resolve5
+          resolve: resolve6
         };
         loadingRequests.push(request);
         this._loadTestFont ??= atob("T1RUTwALAIAAAwAwQ0ZGIDHtZg4AAAOYAAAAgUZGVE1lkzZwAAAEHAAAABxHREVGABQAFQAABDgAAAAeT1MvMlYNYwkAAAEgAAAAYGNtYXABDQLUAAACNAAAAUJoZWFk/xVFDQAAALwAAAA2aGhlYQdkA+oAAAD0AAAAJGhtdHgD6AAAAAAEWAAAAAZtYXhwAAJQAAAAARgAAAAGbmFtZVjmdH4AAAGAAAAAsXBvc3T/hgAzAAADeAAAACAAAQAAAAEAALZRFsRfDzz1AAsD6AAAAADOBOTLAAAAAM4KHDwAAAAAA+gDIQAAAAgAAgAAAAAAAAABAAADIQAAAFoD6AAAAAAD6AABAAAAAAAAAAAAAAAAAAAAAQAAUAAAAgAAAAQD6AH0AAUAAAKKArwAAACMAooCvAAAAeAAMQECAAACAAYJAAAAAAAAAAAAAQAAAAAAAAAAAAAAAFBmRWQAwAAuAC4DIP84AFoDIQAAAAAAAQAAAAAAAAAAACAAIAABAAAADgCuAAEAAAAAAAAAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAIAAQAAAAEAAAAAAAMAAQAAAAEAAAAAAAQAAQAAAAEAAAAAAAUAAQAAAAEAAAAAAAYAAQAAAAMAAQQJAAAAAgABAAMAAQQJAAEAAgABAAMAAQQJAAIAAgABAAMAAQQJAAMAAgABAAMAAQQJAAQAAgABAAMAAQQJAAUAAgABAAMAAQQJAAYAAgABWABYAAAAAAAAAwAAAAMAAAAcAAEAAAAAADwAAwABAAAAHAAEACAAAAAEAAQAAQAAAC7//wAAAC7////TAAEAAAAAAAABBgAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAD/gwAyAAAAAQAAAAAAAAAAAAAAAAAAAAABAAQEAAEBAQJYAAEBASH4DwD4GwHEAvgcA/gXBIwMAYuL+nz5tQXkD5j3CBLnEQACAQEBIVhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYAAABAQAADwACAQEEE/t3Dov6fAH6fAT+fPp8+nwHDosMCvm1Cvm1DAz6fBQAAAAAAAABAAAAAMmJbzEAAAAAzgTjFQAAAADOBOQpAAEAAAAAAAAADAAUAAQAAAABAAAAAgABAAAAAAAAAAAD6AAAAAAAAA==");
@@ -106290,11 +106560,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         }
         const {
           promise,
-          resolve: resolve5,
+          resolve: resolve6,
           reject
         } = Promise.withResolvers();
         this.#pendingRequests.add(reject);
-        handler.sendWithPromise(action, data).then(resolve5, reject);
+        handler.sendWithPromise(action, data).then(resolve6, reject);
         return promise.finally(() => {
           this.#pendingRequests.delete(reject);
         });
@@ -117418,7 +117688,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         input2.type = "file";
         input2.accept = SupportedImageMimeTypes.keys().join(",");
         const signal = this._uiManager._signal;
-        this.#bitmapPromise = new Promise((resolve5) => {
+        this.#bitmapPromise = new Promise((resolve6) => {
           input2.addEventListener("change", async () => {
             if (!input2.files || input2.files.length === 0) {
               this.remove();
@@ -117433,13 +117703,13 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
               });
               this.#getBitmapFetched(data);
             }
-            resolve5();
+            resolve6();
           }, {
             signal
           });
           input2.addEventListener("cancel", () => {
             this.remove();
-            resolve5();
+            resolve6();
           }, {
             signal
           });
@@ -119470,18 +119740,9 @@ var init_verapdf2 = __esm({
   }
 });
 
-// ../packages/cli/src/version.ts
-var VERSION;
-var init_version = __esm({
-  "../packages/cli/src/version.ts"() {
-    "use strict";
-    VERSION = true ? "3.2.0" : readVersion();
-  }
-});
-
 // ../packages/cli/src/check.ts
-import { existsSync as existsSync4 } from "node:fs";
-import { join as join5, relative as relative7 } from "node:path";
+import { existsSync as existsSync4, readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
+import { join as join5, posix, relative as relative7, resolve as resolve3 } from "node:path";
 function sourcesOf(inp) {
   if (!inp.sources) {
     const files = listFiles(inp.root);
@@ -119819,6 +120080,21 @@ function arxivBbl(config, files) {
     return {};
   }
 }
+function reviewRounds(config, files) {
+  const p = config.profile;
+  if (p.reviewRecords === "ignore" || !(p.arxiv || p.anonymous)) return {};
+  const rounds = [];
+  for (const path of files.filter(isReviewRoundFile).slice(0, 50)) {
+    const abs = insideRootOrUndefined(config.root, path);
+    try {
+      if (!abs || statSync2(abs).size > MAX_ROUND_BYTES) continue;
+      const text2 = readIfExists(abs);
+      if (text2 !== void 0) rounds.push({ path, text: text2 });
+    } catch {
+    }
+  }
+  return rounds.length ? { reviewRounds: rounds } : {};
+}
 function venue(inp) {
   const { config } = inp;
   if (!inp.facts && !existsSync4(join5(config.root, config.main)))
@@ -119831,7 +120107,8 @@ function venue(inp) {
     texFiles,
     files,
     main: config.main,
-    ...arxivBbl(config, files)
+    ...arxivBbl(config, files),
+    ...reviewRounds(config, files)
   });
   if (result.status === "skipped" && !inp.facts) return skipped2("venue", missingPdfReason(inp));
   if (skippedFiles.length) {
@@ -119848,6 +120125,57 @@ function venue(inp) {
     );
   }
   return result;
+}
+async function locateSources(inp, results, opts, cwd) {
+  if (opts.locator === null) return;
+  const report = { checks: results };
+  const asked = pageOnlyProblems(report).filter((p) => locateQuery(p));
+  if (!asked.length) return;
+  const pdfDir = posix.dirname(inp.pdfPath);
+  const jobname = posix.basename(inp.pdfPath).replace(/\.pdf$/i, "");
+  const synctexRel = opts.synctex ? relative7(inp.root, resolve3(cwd, opts.synctex)).split("\\").join("/") : posix.join(pdfDir, `${jobname}.synctex.gz`);
+  const note = (missing, why2) => {
+    const host = results.find((r) => r.check === "output") ?? results.find((r) => r.problems.includes(asked[0]));
+    host?.problems.push({
+      rule: "pdf-source-unlocated",
+      check: host.check,
+      severity: "info",
+      message: `${asked.length} PDF finding${asked.length === 1 ? " has" : "s have"} a page only: ${missing}`,
+      fix: why2,
+      data: { missing }
+    });
+  };
+  const synctexAbs = insideRootOrUndefined(inp.root, synctexRel);
+  if (!synctexAbs || !existsSync4(synctexAbs)) {
+    note(
+      `no SyncTeX file (${synctexRel})`,
+      "Build with `overfull build` (it passes `-synctex=1`), or pass `--synctex <file>`."
+    );
+    return;
+  }
+  try {
+    const pdf = new Uint8Array(readFileSync5(join5(inp.root, inp.pdfPath)));
+    const synctex = new Uint8Array(readFileSync5(synctexAbs));
+    const sources = Object.fromEntries(sourcesOf(inp).texFiles.map((f) => [f.path, f.content]));
+    const make = opts.locator ?? (async (p, s, src) => {
+      const pb = await loadProofback();
+      return pb ? proofbackLocator(pb, p, s, src) : void 0;
+    });
+    const locator = await make(pdf, synctex, sources);
+    if (!locator) {
+      note(
+        "proofback is not installed",
+        "Install proofback (https://github.com/Amet13/proofback) next to overfull; it maps a PDF position to the source with the SyncTeX file."
+      );
+      return;
+    }
+    await locateProblems(report, locator);
+  } catch (err) {
+    note(
+      `the locator failed (${err instanceof Error ? err.message.split("\n")[0] : String(err)})`,
+      "The findings keep their page. Report this with the PDF and SyncTeX file if it repeats."
+    );
+  }
 }
 async function runCheck(opts = {}) {
   const cwd = opts.cwd ?? process.cwd();
@@ -119873,6 +120201,7 @@ async function runCheck(opts = {}) {
   if (wanted.has("venue")) results.push(venue(inp));
   results.sort((a, b) => CHECK_IDS.indexOf(a.check) - CHECK_IDS.indexOf(b.check));
   mergeDuplicateFindings(results);
+  await locateSources(inp, results, opts, cwd);
   for (const r of results) r.problems = sortProblems(r.problems);
   const target = existsSync4(join5(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
   return {
@@ -119914,6 +120243,7 @@ var init_check3 = __esm({
     init_cache2();
     init_config();
     init_io();
+    init_locator();
     init_pdf3();
     init_project();
     init_safety();
@@ -120064,10 +120394,10 @@ init_version();
 // src/main.ts
 import { appendFileSync, mkdtempSync, writeFileSync as writeFileSync3 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join as join6, relative as relative8, resolve as resolve4 } from "node:path";
+import { join as join6, relative as relative8, resolve as resolve5 } from "node:path";
 
 // src/inputs.ts
-import { isAbsolute as isAbsolute5, resolve as resolve3 } from "node:path";
+import { isAbsolute as isAbsolute5, resolve as resolve4 } from "node:path";
 function input(env, name) {
   const v = env[`INPUT_${name.replace(/ /g, "_").toUpperCase()}`];
   const t = v?.trim();
@@ -120091,7 +120421,7 @@ function readInputs(env, workspace) {
   const bib = splitList(input(env, "bib"));
   const opt = (name) => input(env, name);
   const check2 = {
-    cwd: isAbsolute5(workingDirectory) ? workingDirectory : resolve3(workspace, workingDirectory),
+    cwd: isAbsolute5(workingDirectory) ? workingDirectory : resolve4(workspace, workingDirectory),
     env,
     // The Action only checks existing outputs; it never starts containers.
     engine: "local",
@@ -120146,7 +120476,7 @@ async function run2(env, write) {
   write(
     `${guard.start}${neutralizeWorkflowCommands(formatHuman(report, { color: true, verbose: true }))}${guard.end}`
   );
-  const cwd = resolve4(inputs.check.cwd ?? workspace);
+  const cwd = resolve5(inputs.check.cwd ?? workspace);
   const render = { cwd, env, root: relative8(workspace, cwd) || "." };
   if (inputs.annotations)
     write(renderReport(report, "annotations", { ...render, annotationLimit: 50 }));

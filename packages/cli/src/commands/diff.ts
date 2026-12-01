@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { parse, str } from '../args.js';
 import { loadConfig, locateProject, requireMain } from '../config.js';
-import { type Io, noteProject, UsageError } from '../io.js';
+import { type Io, jsonOut, noteProject, UsageError } from '../io.js';
 import { insideRoot, insideRootForWrite, safeRelPath } from '../safety.js';
 import {
   dockerAvailable,
@@ -211,7 +211,7 @@ export async function diffCommand(args: string[], io: Io): Promise<number> {
         const shown = relative(io.cwd, outAbs) || outPdf;
         io.stdout(
           values.json
-            ? `${JSON.stringify({ pdf: shown, base: baseRef, sha, complete: lmk.code === 0 }, null, 2)}\n`
+            ? jsonOut({ pdf: shown, base: baseRef, sha, complete: lmk.code === 0 })
             : `${shown}\n`,
         );
         // An incomplete PDF is not a success, with or without --json.
@@ -224,8 +224,7 @@ export async function diffCommand(args: string[], io: Io): Promise<number> {
         );
     }
     const message = `${lastError}\nCould not build a diff PDF. Try an older --base, or compare a smaller change.`;
-    if (values.json)
-      io.stdout(`${JSON.stringify({ error: { code: 'diff-failed', message } }, null, 2)}\n`);
+    if (values.json) io.stdout(jsonOut({ error: { code: 'diff-failed', message } }));
     else io.stderr(`${message}\n`);
     return 1;
   };

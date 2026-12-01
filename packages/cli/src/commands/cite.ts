@@ -15,7 +15,7 @@ import {
 } from '@overfull/core';
 import { parse, str } from '../args.js';
 import { loadConfig, locateProject } from '../config.js';
-import { type Io, noteProject, testRefsTiming, UsageError } from '../io.js';
+import { type Io, jsonOut, noteProject, testRefsTiming, UsageError } from '../io.js';
 import { insideRootForWrite } from '../safety.js';
 
 const citeHelp = `Usage: overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [options]
@@ -259,9 +259,7 @@ export async function citeCommand(
   const baseFetch = io.fetch ?? globalThis.fetch;
   const notFound = (message: string, failures: { source: string; reason: string }[]) => {
     if (values.json) {
-      io.stdout(
-        `${JSON.stringify({ found: false, query, searched: tracker.searched, failures, message }, null, 2)}\n`,
-      );
+      io.stdout(jsonOut({ found: false, query, searched: tracker.searched, failures, message }));
     } else io.stderr(`${message}\n`);
     return 1;
   };
@@ -289,9 +287,7 @@ export async function citeCommand(
       );
     }
     if (values.json) {
-      io.stdout(
-        `${JSON.stringify({ ambiguous: true, message: error.message, candidates: error.candidates }, null, 2)}\n`,
-      );
+      io.stdout(jsonOut({ ambiguous: true, message: error.message, candidates: error.candidates }));
     } else {
       const lines = error.candidates.map((c) => {
         const who = c.authors.length
@@ -337,7 +333,14 @@ export async function citeCommand(
   const emit = (key: string, entryText: string, added: boolean, message: string) => {
     if (values.json) {
       io.stdout(
-        `${JSON.stringify({ key, entry: entryText, source: found.source, confidence: found.confidence, added, bib: bibRel }, null, 2)}\n`,
+        jsonOut({
+          key,
+          entry: entryText,
+          source: found.source,
+          confidence: found.confidence,
+          added,
+          bib: bibRel,
+        }),
       );
     } else {
       io.stdout(`${message}\n${key}\n`);

@@ -209,4 +209,13 @@ export const venueRules: RuleInfo[] = [
       'A .tex/.sty/.cls file in the project was not read for the venue checks: it is not a regular file (a pipe, socket or device) or it is larger than 20 MB.',
     fix: 'Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size.',
   },
+  {
+    id: 'review-records-in-source',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Review records in the submission source',
+    summary:
+      "The project holds review records: proofback's `.proofback/`, `notes/reviews.md`, `notes/response.md` or an answered PDF (`*-answered.pdf`). Uploaded with the source to arXiv or to a venue that takes source files, they publish confidential reviews. Runs under `arxiv` and every anonymous profile; an error under an anonymous profile when a round in `.proofback/` is not anonymized and names a reviewer. Only paths are reported, never reviewer text or names.",
+    fix: 'Leave the reported paths out of the source you upload (build the archive from a list of files). Set `venue.reviewRecords: ignore` in overfull.yml to turn the rule off.',
+  },
 ];

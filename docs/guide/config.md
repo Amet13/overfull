@@ -75,6 +75,7 @@ as a mapping.
 | `disclosure` | `required` \| `recommended` \| `off` | A missing AI-use disclosure is an error with `required`, `info` with `recommended`, and not checked with `off`. An unfinished one is an error with `required`, a warning with `recommended`. |
 | `accessibility` | `required` \| `recommended` \| `off` | Accessibility problems are errors with `required`, warnings with `recommended`, and the check is skipped with `off`. |
 | `arxiv` | boolean | Apply the arXiv packaging rules. |
+| `reviewRecords` | `check` \| `ignore` | `ignore` turns off `review-records-in-source`, which reports review records (`.proofback/`, `notes/reviews.md`, `notes/response.md`, `*-answered.pdf`) under `arxiv` and anonymous profiles. Default `check`. |
 | `checks` | list | Checks to run, as the top-level `checks` (the top-level key wins). |
 | `name`, `description` | string | Label for the profile. |
 | `extends` | string | Built-in profile to start from (default: `profile`, else `generic`). |

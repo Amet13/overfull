@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Interop v1 with proofback (`docs/interop.md`): the location object gains
+  `column`, `end_line` and `end_column` (code points, `end_column` exclusive),
+  filled by `anonymity-link` and `figure-missing-alt` on a `tikzpicture`; SARIF
+  regions carry them. Every `--json` object starts with `tool`, `version` and
+  `schema_version` (1).
+- Venue: new rule `review-records-in-source` reports `.proofback/`,
+  `notes/reviews.md`, `notes/response.md` and `*-answered.pdf` under `arxiv` and
+  anonymous profiles (an error when a proofback round names its reviewers). Never
+  prints reviewer text. `venue.reviewRecords: ignore` turns it off. Also in the
+  browser check.
+- PDF findings get a source file and line when a SyncTeX file is there and
+  proofback is installed (optional dependency, `proofback-node.tgz` 0.3.0);
+  otherwise one `pdf-source-unlocated` note. `overfull check --synctex <file>`;
+  `overfull build` passes `-synctex=1`.
+- Skill `respond-to-reviewers`: uses proofback for import, tracking and the letter
+  when it is available, and asks before git keeps the review record.
+
 - Reference check: the first measured benchmark run (`bench/refs/results.json`). The
   accuracy page shows each class, the undecided entries, the time per entry and the
   indexes that answered; `README.md` and the home page show the false "not found"

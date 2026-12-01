@@ -14,7 +14,7 @@ import {
 import { parse, str } from '../args.js';
 import { bibliographyAttribution, mergeOutput } from '../check.js';
 import { type Config, type Engine, loadConfig, locateProject, requireMain } from '../config.js';
-import { type Io, noteProject, UsageError, useColor } from '../io.js';
+import { type Io, jsonOut, noteProject, UsageError, useColor } from '../io.js';
 import { readPdfFacts } from '../pdf.js';
 import { readIfExists } from '../project.js';
 import { insideRoot, safeImage, safeJobname, safeRelPath } from '../safety.js';
@@ -72,6 +72,8 @@ export function latexmkArgs(config: Config, main: string): string[] {
     ...(rc ? [] : ['-lualatex']),
     '-interaction=nonstopmode',
     '-file-line-error',
+    // <jobname>.synctex.gz: `overfull check` maps PDF findings to source lines with it.
+    '-synctex=1',
     `-jobname=${safeJobname(config.jobname)}`,
     ...dirs,
     safeRelPath(main),
@@ -512,9 +514,7 @@ export async function buildCommand(args: string[], io: Io): Promise<number> {
     io.stderr(`${(result.stderr || result.stdout).trim().split('\n').slice(-15).join('\n')}\n`);
     const message = `Build failed before LaTeX wrote ${config.jobname}.log (latexmk exit code ${result.code}).`;
     if (values.json)
-      io.stdout(
-        `${JSON.stringify({ error: { code: 'build-failed', message, exitCode: result.code } }, null, 2)}\n`,
-      );
+      io.stdout(jsonOut({ error: { code: 'build-failed', message, exitCode: result.code } }));
     else io.stderr(`${message}\n`);
     return 1;
   }

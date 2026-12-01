@@ -1,3 +1,5 @@
+import { JSON_SCHEMA_VERSION } from '@overfull/core';
+import { VERSION } from './version.js';
 /** Where a command writes and what it knows about its environment. Injected for tests. */
 export interface Io {
   cwd: string;
@@ -84,4 +86,12 @@ export function progressLine(
   return (done, total) => {
     io.stderr(done >= total ? '\r\u001b[K' : `\r${label} ${done}/${total}`);
   };
+}
+
+/**
+ * Pretty JSON for a `--json` object, with the top-level fields of Interop v1 first:
+ * `tool`, `version` and `schema_version` (docs/interop.md, section 5).
+ */
+export function jsonOut(obj: object): string {
+  return `${JSON.stringify({ tool: 'overfull', version: VERSION, schema_version: JSON_SCHEMA_VERSION, ...obj }, null, 2)}\n`;
 }

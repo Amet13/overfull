@@ -1,5 +1,5 @@
 import { getRule } from '../rules.js';
-import type { Problem, Report, Severity } from '../types.js';
+import type { Location, Problem, Report, Severity } from '../types.js';
 import { oneLine, sortedProblems } from './shared.js';
 
 /**
@@ -57,6 +57,21 @@ function ruleDescriptor(id: string, problem: Problem) {
   };
 }
 
+/**
+ * The SARIF region of a location (Interop v1, section 4): startLine always (1 when
+ * unknown, which GitHub needs), the other three only when the location has them.
+ * SARIF endColumn is exclusive, like `end_column`, so the values carry over.
+ */
+function region(line: number | undefined, loc: Location | undefined) {
+  if (!line || line <= 0) return { startLine: 1 };
+  return {
+    startLine: line,
+    ...(loc?.column ? { startColumn: loc.column } : {}),
+    ...(loc?.end_line ? { endLine: loc.end_line } : {}),
+    ...(loc?.end_line && loc.end_column ? { endColumn: loc.end_column } : {}),
+  };
+}
+
 /** A SARIF 2.1.0 log (one run) for the report, as a JSON string with a trailing newline. */
 export function formatSarif(report: Report, opts: SarifOptions = {}): string {
   const problems = sortedProblems(report);
@@ -71,7 +86,8 @@ export function formatSarif(report: Report, opts: SarifOptions = {}): string {
   }
   const results = problems.map((p) => {
     const file = p.location?.file ?? fallback;
-    const line = p.location?.file ? p.location.line : undefined;
+    const loc = p.location?.file ? p.location : undefined;
+    const line = loc?.line;
     return {
       ruleId: p.rule,
       ruleIndex: ids.indexOf(p.rule),
@@ -83,7 +99,7 @@ export function formatSarif(report: Report, opts: SarifOptions = {}): string {
               {
                 physicalLocation: {
                   artifactLocation: { uri: joinPath(opts.root, file), uriBaseId: '%SRCROOT%' },
-                  region: { startLine: line && line > 0 ? line : 1 },
+                  region: region(line, loc),
                 },
               },
             ],

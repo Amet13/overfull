@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { upToDate } from '../src/commands/build.js';
 import { loadConfig } from '../src/config.js';
 import { main } from '../src/main.js';
+import { VERSION } from '../src/version.js';
 import { fakeBin, memIo, tempCopy, tempDir } from './helpers.js';
 
 /** Shell-script fakes on PATH and FIFOs do not exist on Windows; these tests run on Linux and macOS. */
@@ -37,7 +38,14 @@ describe('A8: --json on every command', () => {
   it('init and explain print JSON results', async () => {
     const io = memIo(tempDir());
     expect(await main(['init', 'paper', 'p', '--no-git', '--json'], io)).toBe(0);
-    expect(JSON.parse(io.stdoutText())).toEqual({ template: 'paper', dir: 'p', git: null });
+    expect(JSON.parse(io.stdoutText())).toEqual({
+      tool: 'overfull',
+      version: VERSION,
+      schema_version: 1,
+      template: 'paper',
+      dir: 'p',
+      git: null,
+    });
     const ex = memIo(tempDir());
     await main(['explain', 'overfull-box', '--json'], ex);
     expect((JSON.parse(ex.stdoutText()) as { id: string }).id).toBe('overfull-box');

@@ -1,4 +1,10 @@
-import { type CheckResult, type Problem, type Severity, statusOf } from '../types.js';
+import {
+  type CheckResult,
+  codePointColumn,
+  type Problem,
+  type Severity,
+  statusOf,
+} from '../types.js';
 import { findCommands, lineCounter, stripComments } from '../venue/tex.js';
 import type { TexFile } from '../venue/types.js';
 import { veraPdfClauseInfo } from './rules.js';
@@ -57,6 +63,21 @@ export function figureAltSourceProblems(texFiles: TexFile[], severity: Severity)
       data: { kind: 'includegraphics', file: use.arg.trim() },
     });
   }
+  // `\begin{tikzpicture}` is on one line unless spaces break it; the range then stops at
+  // the line. Comments are stripped to the end of a line, so columns are unchanged.
+  const tikzLocation = (file: string, src: string, at: number, len: number, line: number) => {
+    const start = src.lastIndexOf('\n', at - 1) + 1;
+    const nl = src.indexOf('\n', at);
+    const text = src.slice(start, nl < 0 ? undefined : nl);
+    const end = Math.min(at + len, start + text.length);
+    return {
+      file,
+      line,
+      column: codePointColumn(text, at - start),
+      end_line: line,
+      end_column: codePointColumn(text, end - start),
+    };
+  };
   const begin = /\\begin\s*\{tikzpicture\}/g;
   for (const f of texFiles) {
     const src = stripComments(f.content);
@@ -76,7 +97,7 @@ export function figureAltSourceProblems(texFiles: TexFile[], severity: Severity)
         check: 'accessibility',
         severity,
         message: '`tikzpicture` has no alt text',
-        location: { file: f.path, line: lineAt(m.index) },
+        location: tikzLocation(f.path, src, m.index, m[0].length, lineAt(m.index)),
         fix: FIGURE_ALT_FIX,
         data: { kind: 'tikzpicture' },
       });

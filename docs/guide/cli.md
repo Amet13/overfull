@@ -15,7 +15,7 @@ overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offlin
                [--project-cache] [--watch] [--fail-on error|warning|never]
                [--json | --markdown | --annotations | --sarif | --html | --gcc] [--verbose]
                [--write format=file ...]
-               [--pdf file] [--log file] [--aux file] [--bib a.bib,b.bib]
+               [--pdf file] [--log file] [--aux file] [--synctex file] [--bib a.bib,b.bib]
                [--mailto address] [--no-verapdf] [--engine auto|local|docker] [--image name]
                [--config file]
 overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [--bib file] [--key k]
@@ -200,6 +200,7 @@ those files. Any other extension is a usage error (exit 2).
 | `--pdf file` | PDF to check (default `<jobname>.pdf`). |
 | `--log file` | Build log (default `<jobname>.log`). |
 | `--aux file` | `.aux` file (default `<jobname>.aux`). |
+| `--synctex file` | SyncTeX file (default `<jobname>.synctex.gz` next to the PDF). With it and proofback installed, findings from the PDF also get the source file and line. |
 | `--bib a.bib,b.bib` | Bibliography files (default: `bib` in `overfull.yml`, else the files named in `main.tex`). |
 | `--mailto address` | Contact address for CrossRef's polite pool. |
 | `--no-verapdf` | Do not run veraPDF, even if it is installed. |
@@ -423,12 +424,21 @@ client. See [Using Overfull over MCP](./mcp.md).
 | 1 | Problems found. For `check`: at least one error (or warning with `--fail-on warning`), or nothing was checked (report `status: "skipped"`, for example no log, PDF or `.bib` file was found). For `build`: the build failed. For `cite`: no confident match, or an ambiguous title. For `pages` and `diff`: rendering or building the PDF failed, or the diff PDF is incomplete. For `doctor`: nothing can build the document, or the config file is invalid or missing. |
 | 2 | Usage error (bad flag, missing file, unknown rule or profile, invalid `overfull.yml`) or internal error. Set `OVERFULL_DEBUG=1` for a stack trace. |
 
+Codes 0, 1 and 2 mean the same in proofback (Interop v1). Unlike proofback, overfull
+also uses 2 for an internal error; a separate code is planned for the next major
+version.
+
 Under `--json`, a usage or internal error is also JSON on stdout (see below), with
 the same exit code 2.
 
 ## JSON output
 
-Every command except `mcp` prints JSON on stdout with `--json`:
+Every command except `mcp` prints JSON on stdout with `--json`. Each JSON object
+starts with `tool` (`"overfull"`), `version` and `schema_version` (the major version
+of these shapes, now `1`; refuse a version you do not know). Only `explain --list`
+prints an array, without them. These fields, the location object and the exit codes
+follow [Interop v1](https://github.com/amet13/overfull/blob/main/docs/interop.md),
+which overfull shares with proofback.
 
 | Command | Output |
 | --- | --- |
@@ -456,6 +466,7 @@ is stable; fields may be added, never renamed.
 {
   "tool": "overfull",
   "version": "3.1.0",
+  "schema_version": 1,
   "target": "paper.pdf",
   "status": "fail",
   "checks": [
@@ -501,6 +512,7 @@ a real report has one entry per check that ran.
 | --- | --- | --- |
 | `tool` | `"overfull"` | |
 | `version` | string | Overfull version. |
+| `schema_version` | number | Major version of the JSON shapes: `1`. Added in 3.3; a change to an existing field raises it. |
 | `target` | string? | The PDF that was checked, or the main file when there is no PDF. |
 | `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. |
 | `status` | `pass` \| `warn` \| `fail` \| `skipped` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why); `check` then exits with 1, whatever `--fail-on` (except `never`). |
@@ -513,7 +525,7 @@ a real report has one entry per check that ran.
 | `problems[].check` | string | The check that reported it. |
 | `problems[].severity` | `error` \| `warning` \| `info` | |
 | `problems[].message` | string | One line. |
-| `problems[].location` | `{ file?, line?, page? }` | File paths are relative to the project root. |
+| `problems[].location` | `{ file?, line?, column?, end_line?, end_column?, page? }` | The Interop v1 location object. `file` is relative to the project root, with forward slashes. Lines, columns and pages are 1-based; columns count Unicode code points and `end_column` is exclusive. Each field is left out when unknown: log rules give `file` and `line`, PDF rules `page`, and a few source rules (`anonymity-link`, `figure-missing-alt` on a `tikzpicture`) the full range. |
 | `problems[].detail` | string? | Why it happened. |
 | `problems[].fix` | string? | What to do. |
 | `problems[].related` | number? | Follow-on problems folded into this one. |

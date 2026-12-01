@@ -2,7 +2,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync } fr
 import { join, relative } from 'node:path';
 import { int, parse, str } from '../args.js';
 import { loadConfig, locateProject, requireMain } from '../config.js';
-import { type Io, noteProject, UsageError } from '../io.js';
+import { type Io, jsonOut, noteProject, UsageError } from '../io.js';
 import { loadPdfjs } from '../pdf.js';
 import { insideRoot, insideRootForWrite } from '../safety.js';
 import { dockerAvailable, dockerRunArgs, run, which } from '../tools.js';
@@ -211,19 +211,14 @@ export async function pagesCommand(args: string[], io: Io): Promise<number> {
       const message = bad
         ? `Could not render page ${p}: ${bad}.`
         : `${(r.error ?? r.stderr).trim()}\nCould not render page ${p}.`;
-      if (values.json)
-        io.stdout(
-          `${JSON.stringify({ error: { code: 'render-failed', message, page: p } }, null, 2)}\n`,
-        );
+      if (values.json) io.stdout(jsonOut({ error: { code: 'render-failed', message, page: p } }));
       else io.stderr(`${message}\n`);
       return 1;
     }
     written.push({ page: p, file: relative(io.cwd, `${prefix}.png`) || `${prefix}.png` });
   }
   io.stdout(
-    values.json
-      ? `${JSON.stringify({ pages: written }, null, 2)}\n`
-      : `${written.map((w) => w.file).join('\n')}\n`,
+    values.json ? jsonOut({ pages: written }) : `${written.map((w) => w.file).join('\n')}\n`,
   );
   return 0;
 }

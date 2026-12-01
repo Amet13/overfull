@@ -1,4 +1,4 @@
-import type { CheckResult, Problem, Report } from '../types.js';
+import { type CheckResult, JSON_SCHEMA_VERSION, type Problem, type Report } from '../types.js';
 
 function sortKeys(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(sortKeys);
@@ -29,7 +29,8 @@ function problem(p: Problem): Partial<Problem> {
     'evidence',
     'data',
   ]);
-  if (p.location) o.location = ordered(p.location, ['file', 'line', 'page']);
+  if (p.location)
+    o.location = ordered(p.location, ['file', 'line', 'column', 'end_line', 'end_column', 'page']);
   if (p.data) o.data = sortKeys(p.data) as Record<string, unknown>;
   return o;
 }
@@ -41,10 +42,14 @@ function check(c: CheckResult): Partial<CheckResult> {
   return o;
 }
 
-/** Pretty JSON of the `Report`, with a stable key order. */
+/**
+ * Pretty JSON of the `Report`, with a stable key order. `schema_version` (Interop v1)
+ * follows `version`.
+ */
 export function formatJson(report: Report): string {
-  const o = ordered(report, ['tool', 'version', 'target', 'assumed', 'status', 'checks']);
+  const head = ordered(report, ['tool', 'version']);
+  const o = ordered(report, ['target', 'assumed', 'status', 'checks']);
   if (report.assumed) o.assumed = sortKeys(report.assumed) as Report['assumed'];
   o.checks = report.checks.map((c) => check(c) as CheckResult);
-  return `${JSON.stringify(o, null, 2)}\n`;
+  return `${JSON.stringify({ ...head, schema_version: JSON_SCHEMA_VERSION, ...o }, null, 2)}\n`;
 }

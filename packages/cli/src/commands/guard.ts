@@ -2,7 +2,7 @@ import { oneLine, type RefsOptions } from '@overfull/core';
 import { parse } from '../args.js';
 import { HOOK_HARNESSES, type HookHarness, MAX_PAYLOAD_BYTES, runHook } from '../guard/hook.js';
 import { guardStaged } from '../guard/staged.js';
-import { type Io, testRefsTiming, UsageError } from '../io.js';
+import { type Io, jsonOut, testRefsTiming, UsageError } from '../io.js';
 
 const guardHelp = `Usage: overfull guard --staged [--offline] [--json]
        overfull guard --hook [claude|gemini|codex]
@@ -113,7 +113,7 @@ export async function guardCommand(
     );
   }
   if (values.json) {
-    io.stdout(`${JSON.stringify(report, null, 2)}\n`);
+    io.stdout(jsonOut(report));
     return report.status === 'pass' ? 0 : 1;
   }
   if (report.status === 'pass') {

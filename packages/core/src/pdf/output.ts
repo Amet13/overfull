@@ -87,6 +87,16 @@ function proseHits(text: string): Hit[] {
 /** "[?]" and "[?, ?]" — numeric citations that could not be resolved. */
 const UNRESOLVED_CITE = /\[\?(?:\s*[,;]\s*\?)*\]/g;
 
+/**
+ * The text from a hit onward (about 40 characters, whole words): a locator query that
+ * starts on the hit's source line, where the centred snippet may start a line early.
+ */
+function fromHit(text: string, index: number, length: number): string {
+  const tail = text.slice(index, index + length + 48).replace(/\s+/g, ' ');
+  const cut = tail.length > length + 40 ? tail.slice(0, tail.lastIndexOf(' ')) : tail;
+  return (cut.length > length ? cut : tail).trim();
+}
+
 function snippet(text: string, index: number, length: number): string {
   const start = Math.max(0, index - 30);
   const end = Math.min(text.length, index + length + 30);
@@ -140,7 +150,7 @@ export function pdfOutputProblems(facts: PdfFacts): Problem[] {
         location: { page: page.number },
         fix: 'Check the label exists and is spelled the same in `\\label` and `\\ref`, then rebuild (latexmk runs LaTeX until references settle)',
         evidence: snippet(page.text, first.index, first.length),
-        data: { count: refs.length },
+        data: { count: refs.length, locate: fromHit(page.text, first.index, first.length) },
       });
     }
     const cites = findAll(page.text, UNRESOLVED_CITE);
@@ -157,7 +167,7 @@ export function pdfOutputProblems(facts: PdfFacts): Problem[] {
         location: { page: page.number },
         fix: 'Add the missing key to the .bib file (or fix its spelling) and rerun biber/bibtex via latexmk',
         evidence: snippet(page.text, first.index, first.length),
-        data: { count: cites.length },
+        data: { count: cites.length, locate: fromHit(page.text, first.index, first.length) },
       });
     }
   }

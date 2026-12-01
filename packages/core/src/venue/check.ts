@@ -6,6 +6,7 @@ import { layoutProblems } from './layout.js';
 import { anonymityLinkProblems } from './links.js';
 import { marginProblems } from './margins.js';
 import { pageLimitProblems, pageLimitText, paperSizeProblems } from './pages.js';
+import { reviewRecordProblems } from './review-records.js';
 import { staleProfileProblems } from './stale.js';
 import { styleFileProblems } from './style-file.js';
 import type { VenueContext, VenueProfile } from './types.js';
@@ -31,6 +32,7 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
     ...marginProblems(profile, ctx),
     ...disclosureProblems(profile.disclosure, ctx),
     ...(profile.arxiv ? arxivProblems(ctx) : []),
+    ...reviewRecordProblems(profile, ctx),
     ...staleProfileProblems(profile, ctx.now ?? new Date()),
   ];
   const stats: Record<string, number> = {};

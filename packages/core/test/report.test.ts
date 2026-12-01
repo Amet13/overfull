@@ -167,7 +167,14 @@ describe('formatJson', () => {
   it('is pretty, parseable and has a stable key order', () => {
     const json = formatJson(report);
     const parsed = JSON.parse(json) as Report;
-    expect(Object.keys(parsed)).toEqual(['tool', 'version', 'target', 'status', 'checks']);
+    expect(Object.keys(parsed)).toEqual([
+      'tool',
+      'version',
+      'schema_version',
+      'target',
+      'status',
+      'checks',
+    ]);
     expect(Object.keys(parsed.checks[1] ?? {})).toEqual(['check', 'status', 'summary', 'problems']);
     const p = parsed.checks[2]?.problems[0];
     expect(Object.keys(p ?? {})).toEqual([

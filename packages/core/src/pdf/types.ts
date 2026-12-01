@@ -16,6 +16,17 @@ export interface PdfPage {
    * Absent on pages without text and on rotated pages.
    */
   textBox?: { leftMm: number; rightMm: number; topMm: number; bottomMm: number };
+  /**
+   * The text item that sets each edge of `textBox`: its text and its rectangle
+   * `[x0, y0, x1, y1]` in PDF points, origin at the bottom left. A locator maps it to
+   * the source (`text-outside-block`).
+   */
+  textEdges?: Partial<Record<'left' | 'right' | 'top' | 'bottom', PdfTextItem>>;
+}
+
+export interface PdfTextItem {
+  text: string;
+  rect: [number, number, number, number];
 }
 
 export interface PdfFigure {

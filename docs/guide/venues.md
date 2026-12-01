@@ -131,6 +131,7 @@ venue:
 | `disclosure` | `required` (a missing statement is an error), `recommended` (a missing statement is `info`) or `off`. |
 | `accessibility` | `required` (problems are errors), `recommended` (warnings) or `off` (check skipped). |
 | `arxiv` | Apply the arXiv packaging rules. |
+| `reviewRecords` | `ignore` turns off the review-records rule (below). |
 
 The full list is in the [configuration reference](./config.md).
 
@@ -282,6 +283,19 @@ happened in the repository. You must read, correct and approve it. See
   checked;
 - a LuaLaTeX build log (`arxiv-unsupported-engine`, error): arXiv compiles with
   pdfLaTeX or XeLaTeX, not LuaLaTeX.
+
+## Review records
+
+Under `arxiv` and every anonymous profile, `review-records-in-source` reports
+review records in the project: [proofback](https://github.com/Amet13/proofback)'s
+`.proofback/` directory (once, not per file), `notes/reviews.md`,
+`notes/response.md` and any `*-answered.pdf`. Uploaded with the source, they
+publish confidential reviews. Each is a warning: leave it out of the upload.
+Under an anonymous profile it is an error when a round in `.proofback/rounds/`
+is not anonymized and names a reviewer (`proofback import --anonymize-authors`
+avoids this). The rule reports paths only, never reviewer text or names. Set
+`venue.reviewRecords: ignore` to turn it off. The browser check runs it too on
+a dropped `.zip` or folder.
 
 arXiv's own rules change; read its [submission help](https://info.arxiv.org/help/submit_tex.html)
 before you upload. The TeX Live versions and `.bbl` formats above were read

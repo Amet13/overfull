@@ -60,6 +60,8 @@ export interface BrowserCheckOptions {
   onLookups?: (running: boolean) => void;
   /** False once a newer run has started: this run stops and returns null. */
   isCurrent?: () => boolean;
+  /** Every path of an unpacked project, and its proofback round files (review-records-in-source). */
+  project?: { paths: string[]; reviewRounds: { path: string; text: string }[] };
 }
 
 export interface BrowserCheckResult {
@@ -211,6 +213,9 @@ export async function runBrowserCheck(
         ? { texFiles: texes.map((t) => ({ path: t.name, content: t.text ?? '' })) }
         : {}),
       ...(logs[0]?.text ? { log: logs[0].text } : {}),
+      ...(opts.project
+        ? { files: opts.project.paths, reviewRounds: opts.project.reviewRounds }
+        : {}),
     });
     results.set('venue', v);
   }

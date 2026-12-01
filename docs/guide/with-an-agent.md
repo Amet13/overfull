@@ -95,6 +95,27 @@ the PDF and runs the checks on the PR, writing the report to the job summary and
 as annotations, and attaches the PDFs, including the highlighted-changes PDF, as
 an artifact.
 
+## Review rounds
+
+When reviews or an advisor's comments come back, ask the agent to "respond to
+the reviewers". The `respond-to-reviewers` skill first checks for
+[proofback](https://github.com/Amet13/proofback) (`proofback --version` or a
+`.proofback/` directory):
+
+- **With proofback**, the agent imports each review file (an annotated PDF,
+  notes from an email, a Word document) into a round, with reviewer names
+  anonymized for peer review. It agrees a plan for each item with you, makes one
+  commit per item, records each result with `proofback resolve`, and ends with
+  `overfull diff`, the response letter and the answered PDF.
+- **Without it**, the agent keeps `notes/reviews.md` and `notes/response.md` by
+  hand, as before.
+
+Either way, before the first import it asks whether git may keep the review
+record, it never quotes reviewer text in a commit or pull request, new results
+come only from you, and new references only through `overfull cite`. Before you
+upload the source, `overfull check --profile arxiv` reports review records left
+in the project (`review-records-in-source`).
+
 ## Prompts that work
 
 Point the agent at sources and tell it what done means:

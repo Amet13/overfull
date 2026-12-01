@@ -2,6 +2,7 @@ import { relative } from 'node:path';
 import { parse, str } from '../args.js';
 import { DEFAULT_IMAGE, loadConfig, locateProject } from '../config.js';
 import type { Io } from '../io.js';
+import { jsonOut } from '../io.js';
 import {
   dockerAvailable,
   dockerDisabled,
@@ -228,9 +229,7 @@ export async function doctorCommand(args: string[], io: Io): Promise<number> {
   }${configVerdict}`;
   const code = canBuild && configOk ? 0 : 1;
   if (values.json) {
-    io.stdout(
-      `${JSON.stringify({ canBuild, configValid: configOk, message: verdict, items }, null, 2)}\n`,
-    );
+    io.stdout(jsonOut({ canBuild, configValid: configOk, message: verdict, items }));
     return code;
   }
   const w = Math.max(...items.map((i) => i.name.length)) + 2;

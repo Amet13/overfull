@@ -15,13 +15,32 @@ export type CheckId = (typeof CHECK_IDS)[number];
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'skipped';
 
+/**
+ * Where a problem is: the location object of Interop v1 (docs/interop.md), shared with
+ * proofback. Every field is optional; a check leaves out what it does not know.
+ * `column` needs `line`, `end_line` needs `line`, `end_column` needs `end_line`.
+ */
 export interface Location {
   /** Path relative to the project root, forward slashes. */
   file?: string;
   /** 1-based source line. */
   line?: number;
+  /** 1-based column of the start, in Unicode code points. */
+  column?: number;
+  /** 1-based line of the end, at least `line`. */
+  end_line?: number;
+  /** 1-based column just after the last character (exclusive), in code points. */
+  end_column?: number;
   /** 1-based PDF page. */
   page?: number;
+}
+
+/** The major version of the JSON shapes (`schema_version` in each `--json` object). */
+export const JSON_SCHEMA_VERSION = 1;
+
+/** 1-based column, in code points, of the UTF-16 offset `index` in `line`. */
+export function codePointColumn(line: string, index: number): number {
+  return [...line.slice(0, index)].length + 1;
 }
 
 export interface Problem {
