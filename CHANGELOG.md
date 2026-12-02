@@ -6,12 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v4.0.1] - 2026-12-02
+
+Changes merged since v4.0.0, each after the full test suite and the template
+builds passed. Released automatically by autorelease.yml.
+
 ### Changed
 
 - CI runs only the jobs a change can affect, on pull requests and on pushes to `main`
   alike: a README or guide change runs lint, the Linux tests and the website, not the
   images, the corpus or the other systems. macOS unit tests run in the weekly
   scheduled run only; releases still build and run the macOS executables.
+- Usage counts (2026-12) (#164)
+- Update pinned tools (#163)
+- Remove the internal decision record
+- ci-changes test: read ci.yml with readFileSync, not cat
+- Cleanup and faster tests
+- CI: run only what a change affects; macOS weekly only
+- Remove badges from README
+- Package manifests for v4.0.0
 
 ## [v4.0.0] - 2026-12-01
 
