@@ -1,0 +1,35 @@
+{
+  "about": "Public usage counts recorded monthly by maintenance.yml (usage task, scripts/usage-metrics.mjs). Download counts are cumulative. null: not available that month.",
+  "entries": [
+    {
+      "month": "2026-12",
+      "recordedOn": "2026-12-02",
+      "stars": 101,
+      "forks": 28,
+      "releaseDownloads": 497,
+      "releaseDownloadsByTag": {
+        "v4.0.0": 1,
+        "v3.3.0": 19,
+        "v3.2.0": 22,
+        "v3.1.2": 31,
+        "v3.1.1": 21,
+        "v3.1.0": 21,
+        "v3.0.0": 14,
+        "v2.4.1": 129,
+        "v2.4.0": 7,
+        "v2.3.0": 9,
+        "v2.2.0": 7,
+        "v2.1.0": 20,
+        "v2.0.0": 8,
+        "1.1.1": 26,
+        "1.0.3": 71,
+        "1.0.2": 38,
+        "1.0.1": 26,
+        "1.0.0": 27
+      },
+      "ghcrPulls": 20023,
+      "workflowsUsingAction": 0,
+      "bibFilesWithMarker": 1
+    }
+  ]
+}
