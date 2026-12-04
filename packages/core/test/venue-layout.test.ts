@@ -171,6 +171,19 @@ describe('anonymity-link', () => {
     expect(withCtx([tex(src)], { facts }).map((x) => x.data?.owner)).toEqual(['janedoe']);
   });
 
+  it('reads a PDF author of many tabs or spaces in linear time', () => {
+    const facts = {
+      pageCount: 1,
+      pages: [],
+      info: { author: `${'\t'.repeat(100_000)}x${' '.repeat(100_000)}` },
+      xmp: {},
+      fonts: [],
+    } as unknown as VenueContext['facts'];
+    const start = performance.now();
+    withCtx([tex(`${libraries}https://github.com/janedoe/x\n`)], { facts });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('reports a link the text presents as the authors’ own, whoever owns it', () => {
     const src = `${libraries}Our code is at \\url{https://github.com/lab-x/proj}.\nWe release the data at\n\\url{https://data.uni.edu/set}.\n`;
     const found = withCtx([tex(src)], { repoOwners: ['someone'] });

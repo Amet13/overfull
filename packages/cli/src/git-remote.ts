@@ -1,41 +1,59 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { USER_HOSTS } from '@overfull/core';
 
 const MAX_CONFIG_BYTES = 1_000_000;
 const MAX_LEVELS = 40;
 
+/**
+ * A small regular file's text, or undefined (missing, a folder, too large). The size check
+ * and the read go through one descriptor, so the file cannot be swapped in between.
+ */
 function readSmall(path: string): string | undefined {
+  let fd: number | undefined;
   try {
-    if (!statSync(path).isFile() || statSync(path).size > MAX_CONFIG_BYTES) return undefined;
-    return readFileSync(path, 'utf8');
+    fd = openSync(path, 'r');
+    const st = fstatSync(fd);
+    if (!st.isFile() || st.size > MAX_CONFIG_BYTES) return undefined;
+    return readFileSync(fd, 'utf8');
   } catch {
     return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+function isDirectory(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
   }
 }
 
 /**
- * The `config` file of the git repository that holds `root`: `.git/config` in `root` or the
- * nearest folder above, following a `.git` file (`gitdir: …`) and a worktree's `commondir`.
+ * The `config` text of the git repository that holds `root`: `.git/config` in `root` or
+ * the nearest folder above, following a `.git` file (`gitdir: …`) and a worktree's
+ * `commondir`.
  */
-function gitConfigPath(root: string): string | undefined {
+function gitConfigText(root: string): string | undefined {
   let d = resolve(root);
   for (let level = 0; level < MAX_LEVELS; level++) {
     const dotGit = join(d, '.git');
-    if (existsSync(dotGit)) {
-      let gitDir = dotGit;
-      try {
-        if (statSync(dotGit).isFile()) {
-          const target = /^gitdir:\s*(.+?)\s*$/m.exec(readSmall(dotGit) ?? '')?.[1];
-          if (!target) return undefined;
-          gitDir = isAbsolute(target) ? target : resolve(d, target);
-        }
-      } catch {
-        return undefined;
-      }
+    // A `.git` file (a worktree or a submodule) points to the repository's folder.
+    const pointer = readSmall(dotGit);
+    let gitDir: string | undefined;
+    if (pointer !== undefined) {
+      const target = /^gitdir:(.*)$/m.exec(pointer)?.[1]?.trim();
+      if (!target) return undefined;
+      gitDir = isAbsolute(target) ? target : resolve(d, target);
+    } else if (isDirectory(dotGit)) {
+      gitDir = dotGit;
+    }
+    if (gitDir) {
       const common = readSmall(join(gitDir, 'commondir'))?.trim();
       if (common) gitDir = isAbsolute(common) ? common : resolve(gitDir, common);
-      return join(gitDir, 'config');
+      return readSmall(join(gitDir, 'config'));
     }
     const parent = dirname(d);
     if (parent === d) return undefined;
@@ -66,8 +84,7 @@ export function remoteOwner(url: string): { host: string; owner: string } | unde
  * run programs (`core.fsmonitor`), and the project may not be the user's.
  */
 export function gitRemoteOwners(root: string): string[] {
-  const path = gitConfigPath(root);
-  const text = path ? readSmall(path) : undefined;
+  const text = gitConfigText(root);
   if (!text) return [];
   const owners = new Set<string>();
   let inRemote = false;

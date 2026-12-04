@@ -93,7 +93,12 @@ function identities(ctx: VenueContext): Identities {
   const names = authorNames(ctx.texFiles ?? []);
   const pdfAuthor = ctx.facts?.info.author ?? ctx.facts?.xmp.creators?.join(', ');
   if (pdfAuthor && !/anonym/i.test(pdfAuthor))
-    names.push(...pdfAuthor.split(/\s*(?:[,;]|\band\b|&)\s*/).filter(Boolean));
+    names.push(
+      ...pdfAuthor
+        .split(/[,;&]|\band\b/)
+        .map((n) => n.trim())
+        .filter(Boolean),
+    );
   return {
     owners: new Set((ctx.repoOwners ?? []).map((o) => o.toLowerCase())),
     people: names.map(person).filter((p) => p.exact.size || p.contained.size),
