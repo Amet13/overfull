@@ -48,6 +48,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- Title lookups ask CrossRef first, and dblp only about the entries CrossRef did not
+  find. dblp's SPARQL service (used while its search API is behind a bot wall) takes
+  one query a second and two per title. In the live benchmark this cut dblp queries
+  by 27% (186 to 135) and the run from 260 to 243 seconds, with the same results on
+  every entry.
 - **A real title with the wrong authors is a metadata mismatch, not "ambiguous".**
   When the indexes know the entry's title only from a work by other authors and
   from another year, a title of six words or more gets one more CrossRef query,

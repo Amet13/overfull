@@ -6788,8 +6788,11 @@ async function titleSearch(ctx, q, visit) {
   const author = q.firstAuthor ? foldName(q.firstAuthor) : "";
   const cacheKey = titleCacheKey(q.title, q.year, q.isTex) + (author ? `|author:${author}` : "");
   const sources = titleSources(ctx, q);
-  const first3 = sources.filter(([s]) => s === "crossref" || s === "dblp");
-  const waves = [first3, sources.filter((entry) => !first3.includes(entry))];
+  const waves = [
+    sources.filter(([s]) => s === "crossref"),
+    sources.filter(([s]) => s === "dblp"),
+    sources.filter(([s]) => s !== "crossref" && s !== "dblp")
+  ].filter((wave) => wave.length > 0);
   for (const wave of waves) {
     const pending = wave.map(([source, run3]) => {
       if (ctx.deadline !== void 0 && Date.now() > ctx.deadline) {

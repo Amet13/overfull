@@ -28,8 +28,9 @@ neither exists, every entry is checked):
    `aclanthology.org/P19-1001`), fetch the record from the ACL Anthology; if it
    has a PubMed or PubMed Central id (`pmid`, `pmcid`, or a PubMed URL), fetch it
    from Europe PMC.
-4. Else, search by title: CrossRef and DBLP at the same time, then arXiv (and
-   OpenAlex when the `OPENALEX_API_KEY` environment variable is set). When none
+4. Else, search by title: CrossRef first, then DBLP when CrossRef did not find
+   the work, then arXiv (and OpenAlex when the `OPENALEX_API_KEY` environment
+   variable is set). When none
    of them finds the work, Semantic Scholar and then Europe PMC are asked, one at
    a time, and at most three title searches answer for one entry. When DBLP
    gives no answer (it often refuses automated requests) and no OpenAlex key is
@@ -88,9 +89,11 @@ ignore stored answers, ask the indexes again and store the new ones.
 An index that times out or answers with a server error twice in a row is
 skipped for the rest of the run, so one slow service cannot stall the check. A
 request must start answering within 4 seconds and finish within 10 (Europe PMC,
-which searches before it starts answering, gets the whole 10). The
-indexes for one entry are asked at the same time, with the per-host spacing
-unchanged.
+which searches before it starts answering, gets the whole 10). DBLP
+and arXiv are slow to ask (DBLP's SPARQL service takes one query a second, two
+per title; arXiv one request every 3 seconds), so they are asked only about the
+entries CrossRef did not find; arXiv and OpenAlex are then asked at the same
+time.
 
 Requests to CrossRef are spaced to stay inside its limits: one at a time,
 about 1.1 seconds apart, in the public pool; up to three at a time, about 0.35

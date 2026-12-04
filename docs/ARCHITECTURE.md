@@ -137,9 +137,10 @@ Order for one entry:
 1. A DOI: doi.org (CSL), then the publisher's BibTeX for `cite`. An arXiv id: the
    arXiv API. An ACL Anthology id: the Anthology. A PMID or PMCID: Europe PMC. An
    identifier decides on its own.
-2. Otherwise by title: CrossRef and dblp at the same time, then arXiv, then OpenAlex
-   (always with `OPENALEX_API_KEY`; without a key, when dblp gave no answer), then
-   Semantic Scholar and Europe PMC until three sources have answered. dblp's
+2. Otherwise by title: CrossRef, then dblp, then arXiv and OpenAlex (always with
+   `OPENALEX_API_KEY`; without a key, when dblp gave no answer), each only when the
+   ones before did not find the work, then Semantic Scholar and Europe PMC until
+   three sources have answered. dblp's
    search API is behind a bot wall; when it cannot answer, dblp's SPARQL service is
    asked instead (after a wall, for the rest of the run): a word search for candidate
    titles, then the details of the five closest.
