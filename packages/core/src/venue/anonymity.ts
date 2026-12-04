@@ -166,6 +166,35 @@ function authorText(arg: string, macros: Map<string, string> = new Map()): strin
     .trim();
 }
 
+/** Commands in `\author` that hold no name (one level of nested braces). */
+const NOT_A_NAME =
+  /\\(?:thanks|footnote|email|affil|affiliation|inst|orcid|IEEEauthorblockA)\s*(?:\[[^\]]*\])?\s*\{(?:[^{}]|\{[^{}]*\})*\}/g;
+/** A part of `\author` that is an affiliation or an address, not a person. */
+const AFFILIATION =
+  /@|\d|\b(?:Univ|University|Universit[äéà]t?|Institute|Institut|College|Department|Dept|School|Laborator(?:y|ies)|Lab|Inc|Corp(?:oration)?|Center|Centre|Research|Academy|Hospital|Google|Microsoft|Meta|DeepMind|OpenAI)\b/i;
+
+/**
+ * The people named in `\author{...}`, one name each, whether or not the venue class hides
+ * them in review mode. `\and`, `\\`, commas and semicolons separate people; footnotes,
+ * affiliations and e-mail addresses are dropped. Names that say "Anonymous" are left out.
+ */
+export function authorNames(files: TexFile[]): string[] {
+  const uses = findCommands(files, ['author']);
+  const macros = uses.length ? simpleMacros(files) : new Map<string, string>();
+  const names: string[] = [];
+  for (const use of uses) {
+    const parts = expandMacros(use.arg, macros)
+      .replace(NOT_A_NAME, ' ')
+      .split(/\\\\(?:\[[^\]]*\])?|\\(?:and|And|AND)\b|[,;]/);
+    for (const part of parts) {
+      if (AFFILIATION.test(part)) continue;
+      const name = authorText(part);
+      if (name && !ANON.test(name) && /\p{L}{2,}/u.test(name)) names.push(name);
+    }
+  }
+  return names;
+}
+
 function authorFix(profile: VenueProfile | undefined, cls: ClassAnonymity | undefined): string {
   const rule = profile?.anonymizedByClass;
   if (rule && cls?.reason) {

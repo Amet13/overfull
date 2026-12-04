@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { sha256Hex } from '../src/refs/sha256.js';
-import { resolveProfile, type TexFile, type VenueProfile, venueCheck } from '../src/venue/index.js';
+import {
+  resolveProfile,
+  type TexFile,
+  type VenueContext,
+  type VenueProfile,
+  venueCheck,
+} from '../src/venue/index.js';
 
 const tex = (content: string, path = 'main.tex'): TexFile => ({ path, content });
 const run = (profile: VenueProfile, files: TexFile[], rule: string) =>
@@ -128,5 +134,61 @@ describe('anonymity-link', () => {
     expect(
       run(resolveProfile('paper'), [tex('https://github.com/jdoe/x')], 'anonymity-link'),
     ).toHaveLength(0);
+  });
+
+  const libraries =
+    'We build on \\url{https://github.com/huggingface/transformers} and\n\\url{https://github.com/pytorch/pytorch}. CIFAR: https://www.cs.toronto.edu/~kriz/cifar.html\n';
+  const withCtx = (files: TexFile[], extra: Partial<VenueContext> = {}) =>
+    venueCheck(anon, { texFiles: files, main: 'main.tex', ...extra }).problems.filter(
+      (x) => x.rule === 'anonymity-link',
+    );
+
+  it('reports the git remote owner’s links, not other people’s repositories', () => {
+    const src = `${libraries}Code: \\url{https://github.com/janedoe/paper-code}\n`;
+    const found = withCtx([tex(src)], { repoOwners: ['JaneDoe'] });
+    expect(found.map((x) => x.data?.url)).toEqual(['https://github.com/janedoe/paper-code']);
+    expect(found[0]?.severity).toBe('warning');
+    expect(found[0]?.detail).toContain('"janedoe" owns this project\'s git remote');
+  });
+
+  it('reports links whose owner looks like an author named in \\author', () => {
+    const src = `\\author{Jane Q. Doe\\thanks{Univ. of X, City} \\and John Smith \\\\ University of Y}\n${libraries}See https://github.com/jdoe42/tool, https://jsmith.github.io/ and https://github.com/smithlab/x.\n`;
+    const found = withCtx([tex(src)]);
+    expect(found.map((x) => x.data?.owner)).toEqual(['jdoe42', 'jsmith', 'smithlab']);
+    expect(found[0]?.detail).toContain('the author Jane Q. Doe');
+    expect(found[1]?.detail).toContain('the author John Smith');
+  });
+
+  it('uses the PDF author metadata as names too', () => {
+    const facts = {
+      pageCount: 1,
+      pages: [],
+      info: { author: 'Jane Doe and Ann Lee' },
+      xmp: {},
+      fonts: [],
+    } as unknown as VenueContext['facts'];
+    const src = `${libraries}https://github.com/janedoe/x\n`;
+    expect(withCtx([tex(src)], { facts }).map((x) => x.data?.owner)).toEqual(['janedoe']);
+  });
+
+  it('reports a link the text presents as the authors’ own, whoever owns it', () => {
+    const src = `${libraries}Our code is at \\url{https://github.com/lab-x/proj}.\nWe release the data at\n\\url{https://data.uni.edu/set}.\n`;
+    const found = withCtx([tex(src)], { repoOwners: ['someone'] });
+    expect(found.map((x) => x.data?.url)).toEqual([
+      'https://github.com/lab-x/proj',
+      'https://data.uni.edu/set',
+    ]);
+    expect(found[0]?.detail).toContain('as the authors’ own');
+  });
+
+  it('reports every such link when there is nothing to compare with, and says why', () => {
+    const found = withCtx([tex(libraries)]);
+    expect(found).toHaveLength(3);
+    expect(found[0]?.detail).toContain('no git remote and no author names');
+  });
+
+  it('a name in \\author that says Anonymous gives nothing to compare with', () => {
+    const src = `\\author{Anonymous Authors}\n${libraries}`;
+    expect(withCtx([tex(src)])).toHaveLength(3);
   });
 });

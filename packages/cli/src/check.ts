@@ -39,6 +39,7 @@ import {
 } from '@overfull/core';
 import { FileCache, MemoryCache, refsCacheMode, refsCachePath, symlinkOnPath } from './cache.js';
 import { type Config, DEFAULT_IMAGE, loadConfig, requireMain } from './config.js';
+import { gitRemoteOwners } from './git-remote.js';
 import { testRefsTiming, UsageError } from './io.js';
 import { loadProofback, proofbackLocator } from './locator.js';
 import { readPdfFacts } from './pdf.js';
@@ -628,6 +629,7 @@ function venue(inp: Inputs): CheckResult {
     main: config.main,
     ...arxivBbl(config, files),
     ...reviewRounds(config, files),
+    ...(config.profile.anonymous ? { repoOwners: gitRemoteOwners(config.root) } : {}),
   });
   if (result.status === 'skipped' && !inp.facts) return skipped('venue', missingPdfReason(inp));
   if (skippedFiles.length) {

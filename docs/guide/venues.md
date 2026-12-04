@@ -227,9 +227,15 @@ With `anonymous: true` (or the `double-blind` profile), Overfull checks:
 
 - links that can identify the authors (`anonymity-link`, warning): your own
   `github.com/<user>` (or GitLab, Bitbucket) pages, `*.github.io`, Google Sites
-  or `~user` pages, and institutional (`.edu`, `.ac.*`) pages. Links to
-  `anonymous.4open.science` are allowed. A link to someone else's page is
-  reported too, because the check cannot tell whose it is; ignore it then.
+  or `~user` pages, and institutional (`.edu`, `.ac.*`) pages. A link counts as
+  yours when its owner owns the project's git remote (read from `.git/config`),
+  when it looks like an author's name (from `\author`, even when the venue class
+  hides it in review mode, or from the PDF metadata), or when the text presents
+  it as your own ("our code", "we release", "code is available at"). Links to
+  other people's repositories, such as a library the paper uses, are not
+  reported. With no git remote and no names to compare with, every such link is
+  reported, because the check cannot tell whose it is; ignore it then. Links to
+  `anonymous.4open.science` are allowed.
 
 It cannot catch everything. Also check for other first-person self-citations,
 links to repositories or websites the check does not know, file names and comments in the

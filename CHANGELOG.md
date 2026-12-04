@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- **`anonymity-link` reports the authors' links, not every repository.** A
+  double-blind paper that linked to `github.com/pytorch/pytorch` or
+  `github.com/huggingface/transformers` got a warning for each. A link is now
+  reported when its owner owns the project's git remote (read from `.git/config`;
+  no git command runs), looks like an author's name (`\author`, even when the
+  venue class hides it, or the PDF metadata), or when the text calls it the
+  authors' own ("our code", "we release"). Each warning says which. With no git
+  remote and no names to compare with, every such link is still reported.
+
 ## [v4.1.0] - 2026-12-04
 
 Changes merged since v4.0.1, each after the full test suite and the template
