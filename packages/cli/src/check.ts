@@ -42,7 +42,15 @@ import { type Config, DEFAULT_IMAGE, loadConfig, requireMain } from './config.js
 import { testRefsTiming, UsageError } from './io.js';
 import { loadProofback, proofbackLocator } from './locator.js';
 import { readPdfFacts } from './pdf.js';
-import { listFiles, readAux, readIfExists, readTexFiles, requireRegularFile } from './project.js';
+import {
+  listFiles,
+  listProjectFiles,
+  MAX_ENTRIES,
+  readAux,
+  readIfExists,
+  readTexFiles,
+  requireRegularFile,
+} from './project.js';
 import { insideRoot, insideRootOrUndefined, isCI, safeImage } from './safety.js';
 import { dockerAvailable, dockerImagePresent, which } from './tools.js';
 import { type DockerTools, runVeraPdf } from './verapdf.js';
@@ -135,14 +143,20 @@ interface Inputs {
   /** Running in CI: skip reasons must not suggest `overfull build`. */
   ci: boolean;
   /** Project sources, read once on first use (venue, accessibility, citation locations). */
-  sources?: { files: string[]; texFiles: TexFile[]; skipped: { path: string; reason: string }[] };
+  sources?: {
+    files: string[];
+    /** The project walk stopped early (see listProjectFiles). */
+    truncated: boolean;
+    texFiles: TexFile[];
+    skipped: { path: string; reason: string }[];
+  };
 }
 
 function sourcesOf(inp: Inputs): NonNullable<Inputs['sources']> {
   if (!inp.sources) {
-    const files = listFiles(inp.root);
+    const { files, truncated } = listProjectFiles(inp.root);
     const skipped: { path: string; reason: string }[] = [];
-    inp.sources = { files, texFiles: readTexFiles(inp.root, files, skipped), skipped };
+    inp.sources = { files, truncated, texFiles: readTexFiles(inp.root, files, skipped), skipped };
   }
   return inp.sources;
 }
@@ -604,7 +618,7 @@ function venue(inp: Inputs): CheckResult {
   // lying around (a folder of templates, a parent directory) are not this project.
   if (!inp.facts && !existsSync(join(config.root, config.main)))
     return skipped('venue', missingPdfReason(inp));
-  const { files, texFiles, skipped: skippedFiles } = sourcesOf(inp);
+  const { files, truncated, texFiles, skipped: skippedFiles } = sourcesOf(inp);
   const result = venueCheck(config.profile, {
     ...(inp.facts ? { facts: inp.facts } : {}),
     ...(inp.aux !== undefined ? { aux: inp.aux } : {}),
@@ -629,7 +643,22 @@ function venue(inp: Inputs): CheckResult {
       ),
     );
   }
+  if (truncated) {
+    result.problems.push(truncatedProblem());
+    result.status = statusOf(result.problems);
+  }
   return result;
+}
+
+/** The project walk stopped early: say so, never pass on a partial read in silence. */
+function truncatedProblem(): Problem {
+  return {
+    rule: 'project-files-truncated',
+    check: 'venue',
+    severity: 'warning',
+    message: `The project folder has more than ${MAX_ENTRIES} files and folders; Overfull read the ones nearest the top, so sources deeper down may not be checked`,
+    fix: 'Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper',
+  };
 }
 
 /**

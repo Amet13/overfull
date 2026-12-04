@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- A project folder with a big Python environment or data folder no longer hides the
+  paper from the venue checks. The file walk stopped after 5000 files in name order,
+  so a `.venv` (which sorts before `main.tex`) could use them all up: no source was
+  read and the check passed. Python environments (any folder with a `pyvenv.cfg`)
+  and tool caches are now skipped, the walk reads the folders nearest the top first,
+  and when it stops early (past 20000 files and folders) the venue check warns
+  (`project-files-truncated`).
 - The `AGENTS.md` that projects get said exit code 2 meant "usage or internal error";
   since 4.0 an internal error is 70. It now names 70, and `overfull check --help` and
   `overfull build --help` list it too. A test holds every statement of exit codes (help,

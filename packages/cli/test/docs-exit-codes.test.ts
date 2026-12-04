@@ -18,7 +18,10 @@ const read = (p: string) => readFileSync(join(repo, p), 'utf8');
 
 /** Code → first word of its meaning, from the `## Exit codes` table of cli.md. */
 function table(): Map<number, string> {
-  const section = read('docs/guide/cli.md').split(/^## Exit codes$/m)[1]?.split(/^## /m)[0] ?? '';
+  const section =
+    read('docs/guide/cli.md')
+      .split(/^## Exit codes$/m)[1]
+      ?.split(/^## /m)[0] ?? '';
   const rows = [...section.matchAll(/^\| (\d+) \| (\w+)/gm)];
   return new Map(rows.map((m) => [Number(m[1]), (m[2] as string).toLowerCase()]));
 }

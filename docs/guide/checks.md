@@ -151,6 +151,12 @@ Applies the rules of the profile in `overfull.yml`:
   (`arxiv-absolute-path`, `arxiv-filename-space`, `arxiv-eps-pdflatex`,
   `arxiv-shell-escape`, `arxiv-missing-bbl`, `arxiv-bbl-version`).
 
+The source rules read the `.tex`, `.sty` and `.cls` files of the project folder.
+Version control, `node_modules`, Python environments (any folder with a
+`pyvenv.cfg`) and tool caches are skipped. Overfull looks at up to 20000 files
+and folders, the ones nearest the top first; past that it stops and warns
+(`project-files-truncated`), because sources deeper down were not read.
+
 It cannot read a venue's call for papers. The rules are what you configure. It
 cannot detect every way to de-anonymise a paper, such as links to your own
 repository. See [Venues](./venues.md).

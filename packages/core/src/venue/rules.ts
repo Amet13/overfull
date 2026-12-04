@@ -210,6 +210,15 @@ export const venueRules: RuleInfo[] = [
     fix: 'Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size.',
   },
   {
+    id: 'project-files-truncated',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Project folder too large to read completely',
+    summary:
+      'The project folder has more than 20000 files and folders, not counting version control, `node_modules`, Python environments and caches. Overfull reads the folders nearest the top first and stops there, so sources deeper down may not be checked.',
+    fix: 'Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper.',
+  },
+  {
     id: 'review-records-in-source',
     check: 'venue',
     severity: 'warning',

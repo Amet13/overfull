@@ -1,20 +1,21 @@
 import {
   closeSync,
   constants,
+  type Dirent,
   existsSync,
   fstatSync,
-  lstatSync,
   openSync,
   readdirSync,
   readFileSync,
   realpathSync,
   statSync,
 } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { basename, join, relative, sep } from 'node:path';
 import type { TexFile } from '@overfull/core';
 import { UsageError } from './io.js';
 import { insideRootOrUndefined } from './safety.js';
 
+/** Folders that never hold the paper: version control, dependencies, tool caches. */
 const SKIP_DIRS = new Set([
   '.git',
   'node_modules',
@@ -24,51 +25,93 @@ const SKIP_DIRS = new Set([
   '.github',
   '.agents',
   '.claude',
+  '__pycache__',
+  '.venv',
+  '.tox',
+  '.nox',
+  '.mypy_cache',
+  '.pytest_cache',
+  '.ruff_cache',
+  '.ipynb_checkpoints',
+  '.Rproj.user',
+  '.direnv',
 ]);
-const MAX_FILES = 5000;
+
+/** Most directory entries the walk looks at; beyond it the listing is `truncated`. */
+export const MAX_ENTRIES = 20000;
+
+export interface ProjectFiles {
+  /** Project files relative to the root, forward slashes, sorted. */
+  files: string[];
+  /** The walk stopped at `MAX_ENTRIES`: files in the deepest folders may be missing. */
+  truncated: boolean;
+}
+
+/** A Python virtualenv (any name) or a conda environment. */
+const isEnvironment = (entries: { name: string }[]) =>
+  entries.some((e) => e.name === 'pyvenv.cfg' || e.name === 'conda-meta');
 
 /**
- * Project files relative to root (forward slashes), skipping VCS, caches and
- * build dirs. Symlinked directories are not followed, and symlinked files are
- * listed only when they point inside the project.
+ * Project files, skipping VCS, dependencies, environments and caches. The walk goes
+ * level by level (the files of a folder, then its folders, hidden ones last), so a big
+ * folder of data cannot hide the sources next to the main file, and it stops after
+ * `maxEntries` entries with `truncated` set. Symlinked directories are not followed,
+ * and symlinked files are listed only when they point inside the project.
  */
-export function listFiles(root: string): string[] {
-  const out: string[] = [];
+export function listProjectFiles(
+  root: string,
+  { maxEntries = MAX_ENTRIES }: { maxEntries?: number } = {},
+): ProjectFiles {
+  const files: string[] = [];
   let realRoot = root;
   try {
     realRoot = realpathSync(root);
   } catch {
     /* keep root */
   }
-  const walk = (dir: string) => {
-    let entries: string[];
-    try {
-      entries = readdirSync(dir);
-    } catch {
-      return;
+  let seen = 0;
+  const queue = [root];
+  for (let dir = queue.shift(); dir !== undefined; dir = queue.shift()) {
+    const entries = readEntries(dir);
+    if (dir !== root && isEnvironment(entries)) continue;
+    const dirs: string[] = [];
+    for (const entry of entries) {
+      if (++seen > maxEntries) return { files: files.sort(), truncated: true };
+      const full = join(dir, entry.name);
+      const kind = kindOf(full, entry, realRoot);
+      if (kind === 'dir' && !SKIP_DIRS.has(entry.name)) dirs.push(full);
+      else if (kind === 'file') files.push(relative(root, full).split(sep).join('/'));
     }
-    for (const name of entries.sort()) {
-      if (out.length >= MAX_FILES) return;
-      const full = join(dir, name);
-      let st: ReturnType<typeof statSync>;
-      try {
-        st = lstatSync(full);
-        if (st.isSymbolicLink()) {
-          const target = statSync(full);
-          if (target.isDirectory()) continue;
-          if (!insideRootOrUndefined(realRoot, realpathSync(full))) continue;
-          st = target;
-        }
-      } catch {
-        continue;
-      }
-      if (st.isDirectory()) {
-        if (!SKIP_DIRS.has(name)) walk(full);
-      } else out.push(relative(root, full).split(sep).join('/'));
-    }
-  };
-  walk(root);
-  return out;
+    const hidden = (p: string) => basename(p).startsWith('.');
+    queue.push(...dirs.filter((d) => !hidden(d)), ...dirs.filter(hidden));
+  }
+  return { files: files.sort(), truncated: false };
+}
+
+/** The project's file paths (see `listProjectFiles`). */
+export function listFiles(root: string): string[] {
+  return listProjectFiles(root).files;
+}
+
+function readEntries(dir: string): Dirent[] {
+  try {
+    return readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+      a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** A directory to walk, a file to list, or neither (a link out of the project, a broken link). */
+function kindOf(full: string, entry: Dirent, realRoot: string): 'dir' | 'file' | 'skip' {
+  if (!entry.isSymbolicLink()) return entry.isDirectory() ? 'dir' : 'file';
+  try {
+    if (statSync(full).isDirectory()) return 'skip';
+    return insideRootOrUndefined(realRoot, realpathSync(full)) ? 'file' : 'skip';
+  } catch {
+    return 'skip';
+  }
 }
 
 /** latexdiff output (`main-diff1a2b3c4.tex`) and Overfull's own diff files are not the paper. */
