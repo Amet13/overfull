@@ -245,6 +245,23 @@ async function searchOne(
 }
 
 /**
+ * CrossRef records with this title whose author field matches any of `surnames`: one
+ * targeted query, for an entry whose title search found only a same-title work by other
+ * authors. Cached like a title search. Throws when CrossRef cannot answer.
+ */
+export function crossrefAuthorSearch(
+  ctx: Ctx,
+  title: string,
+  surnames: string[],
+): Promise<WorkRecord[]> {
+  const plain = texToPlain(title);
+  const key = `${titleCacheKey(title, undefined, true)}|authors:${surnames.join(' ')}`;
+  return searchOne(ctx, key, 'crossref', () =>
+    crossrefSearch(ctx.client, { title: plain, authors: surnames }, ctx.opts.mailto),
+  );
+}
+
+/**
  * Searches CrossRef, dblp, arXiv (and OpenAlex with a key), concurrently within each
  * wave. `visit` sees each source's candidates in source order and returns true to stop early.
  */

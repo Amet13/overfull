@@ -28,7 +28,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   alone, the result's stamp and status line are about the references
   (`References: corrections`) instead of "Partly proofed: no PDF".
 
+- `overfull guard --staged` and the Markdown report (the Action's job summary) list
+  the entries that pass on `note = {overfull: author-provided}` alone, in one line:
+  "Vouched for by the author, not verified (2): `smith2020` (refs.bib:12), …". An
+  agent can write that note through the shell; now a person sees each one.
+
 ### Changed
+
+- **A real title with the wrong authors is a metadata mismatch, not "ambiguous".**
+  When the indexes know the entry's title only from a work by other authors and
+  from another year, a title of six words or more gets one more CrossRef query,
+  for the title and the entry's authors. If no record with this title lists any of
+  them, the entry is `reference-metadata-mismatch` (warning), naming the work that
+  has the title; if the query finds the entry's own record, that record decides.
+  Short titles, which unrelated works often share, stay `reference-ambiguous`. On
+  the benchmark, wrong-metadata detection rose from 6 to 21 of 30, with no false
+  mismatch on the 124 real entries; the published numbers are updated.
 
 - **The venue check no longer passes when there is nothing to check.** Under a profile
   that sets no venue rule (`generic`, `thesis`: no page limit, paper size, anonymity,

@@ -41,12 +41,17 @@ general index (OpenAlex, Semantic Scholar or DBLP) answered and none of them has
 a record with a similar title. No single index is required, so one that is down
 or refuses automated requests does not stop the check. When fewer indexes
 answered, the entry "could not be checked" (a warning, never an error). When an
-index knows another work with the same title (by other authors or from another
-year) and none found the entry, it is `reference-ambiguous` (a warning): short
-titles are often shared and the right record may be further down the index's
-list, but more often the authors or year in the entry are wrong. In the
-benchmark, most entries with wrong metadata ended here and no real entry did.
-Add the DOI or arXiv id to settle it.
+index knows another work with the same title (by other authors and from another
+year) and none found the entry, a title of six words or more gets one more
+CrossRef query, for the title and the entry's authors. If it finds the entry's
+own record, that record decides. If no record with this title lists any of the
+entry's authors, the entry is `reference-metadata-mismatch`, naming the work
+that has the title: the entry's authors and year are wrong. Otherwise it is
+`reference-ambiguous` (a warning): a short title is often shared, and the cited
+work may be in no index under it ("Generative Adversarial Nets" is in dblp, not
+in CrossRef or OpenAlex). In the 2026-12-04 benchmark this query raised the
+detection of entries with wrong authors and year from 6 to 21 of 30, with no
+real entry reported. Add the DOI or arXiv id to settle the rest.
 
 OpenReview is not asked: it answers automated requests with a browser check.
 A paper that no index has yet but whose entry links to its OpenReview page
@@ -260,7 +265,10 @@ errors. Books, websites and software follow the same rule; for one that
 `overfull cite` cannot add, the author (never an agent) adds
 `note = {overfull: author-provided}`, reported as a note (`info`) and not
 verified. Only the author may write this note: it says the author vouches for the
-entry, so an agent that adds it defeats the check.
+entry, so an agent that adds it defeats the check. So that a person sees them,
+the Markdown report (the Action's job summary) lists these entries in one line,
+"Vouched for by the author, not verified", and `overfull guard --staged` lists
+the new ones when it lets a commit through.
 
 **Writing entries by hand.** With `requireCite` on, an entry you type yourself
 passes when it verifies against the indexes (a correct DOI is usually enough)

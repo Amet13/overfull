@@ -43,6 +43,27 @@ function problemItem(p: Problem): string {
   return [head, ...sub].join('\n');
 }
 
+/** Entries listed by key, at most this many; the rest are counted. */
+const MAX_VOUCHED = 20;
+
+/**
+ * The entries the author vouched for (`note = {overfull: author-provided}`) that no index
+ * confirmed, in one line a reviewer sees without opening the details: the note is a
+ * person's word, and an agent can write it too.
+ */
+function vouchedLine(report: Report): string | undefined {
+  const vouched = report.checks
+    .flatMap((c) => c.problems)
+    .filter((p) => p.data?.authorProvided === true);
+  if (!vouched.length) return undefined;
+  const items = vouched.slice(0, MAX_VOUCHED).map((p) => {
+    const loc = formatLocation(p.location);
+    return `<code>${escapeHtml(oneLine(String(p.data?.key ?? '')))}</code>${loc ? ` (${escapeHtml(oneLine(loc))})` : ''}`;
+  });
+  const more = vouched.length - items.length;
+  return `**Vouched for by the author, not verified (${vouched.length}):** ${items.join(', ')}${more > 0 ? `, and ${more} more` : ''}. Check them by hand before submission.`;
+}
+
 /** Markdown for GitHub job summaries and PR comments. */
 export function formatMarkdown(report: Report): string {
   const out: string[] = [];
@@ -56,6 +77,8 @@ export function formatMarkdown(report: Report): string {
     out.push(`| ${c.check} | ${STATUS_TEXT[c.status]} | ${inline(checkLine(c))} |`);
   }
   out.push('', tallyLine(tally(report)), '');
+  const vouched = vouchedLine(report);
+  if (vouched) out.push(vouched, '');
   const problems = sortedProblems(report);
   for (const c of report.checks) {
     const mine = problems.filter((p) => p.check === c.check);

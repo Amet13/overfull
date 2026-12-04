@@ -1,7 +1,7 @@
 import { oneLine, type RefsOptions } from '@overfull/core';
 import { parse } from '../args.js';
 import { HOOK_HARNESSES, type HookHarness, MAX_PAYLOAD_BYTES, runHook } from '../guard/hook.js';
-import { guardStaged } from '../guard/staged.js';
+import { guardStaged, type StagedReport } from '../guard/staged.js';
 import { type Io, jsonOut, testRefsTiming, UsageError } from '../io.js';
 
 const guardHelp = `Usage: overfull guard --staged [--offline] [--json]
@@ -117,11 +117,12 @@ export async function guardCommand(
     io.stdout(jsonOut(report));
     return report.status === 'pass' ? 0 : 1;
   }
+  const vouched = vouchedLines(report);
   if (report.status === 'pass') {
     io.stdout(
       report.checked === 0
         ? 'overfull guard: no new or changed .bib entries.\n'
-        : `overfull guard: ${report.checked} new or changed .bib ${report.checked === 1 ? 'entry' : 'entries'} checked, all fine.\n`,
+        : `overfull guard: ${report.checked} new or changed .bib ${report.checked === 1 ? 'entry' : 'entries'} checked, all fine.\n${vouched.map((l) => `${l}\n`).join('')}`,
     );
     return 0;
   }
@@ -138,7 +139,22 @@ export async function guardCommand(
       '',
     );
   }
+  if (vouched.length) lines.push(...vouched, '');
   lines.push('Then stage the file again and commit.');
   io.stderr(`${lines.join('\n')}\n`);
   return 1;
+}
+
+/**
+ * Entries that pass on the author's word alone (`note = {overfull: author-provided}`): the
+ * person committing should see them, since an agent can write that note too.
+ */
+function vouchedLines(report: StagedReport): string[] {
+  const vouched = report.passed.filter((p) => p.via === 'author-provided');
+  if (!vouched.length) return [];
+  const list = vouched.map((v) => `${oneLine(v.key)} (${oneLine(v.file)}:${v.line})`).join(', ');
+  return [
+    `Vouched for by the author, not verified (${vouched.length}): ${list}.`,
+    '  Commit these only if you wrote them yourself; an agent adds references with `overfull cite`.',
+  ];
 }

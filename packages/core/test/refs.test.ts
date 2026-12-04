@@ -881,6 +881,105 @@ describe('provenance guardrail', () => {
     expect(refsRules.find((x) => x.id === 'reference-ambiguous')?.severity).toBe('warning');
   });
 
+  describe('a long title found only by other authors', () => {
+    // Benchmark "wrong metadata": a real title with another work's authors and year.
+    const TITLE =
+      'Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage T4';
+    const real = {
+      DOI: '10.1038/227680a0',
+      type: 'journal-article',
+      title: TITLE,
+      author: [{ given: 'U. K.', family: 'Laemmli' }],
+      issued: { 'date-parts': [[1970]] },
+    };
+    const bib = `@article{w, author = {Smith, John and Lee, Ann},
+  title = {${TITLE}}, journal = {Nature}, year = {1977}}`;
+    /** CrossRef: the title search finds the real work; the author search gets `byAuthors`. */
+    const crossref = (byAuthors: () => Response) => (u: URL) =>
+      u.searchParams.has('query.author') ? byAuthors() : json({ message: { items: [real] } });
+    const run = (byAuthors: () => Response, entry = bib) => {
+      const f = router({
+        ...dblpWall,
+        'api.crossref.org': crossref(byAuthors),
+        'api.openalex.org': () => json({ results: [] }),
+      });
+      return verifyEntries(parseBib(entry), { fetch: f.fetch, ...fast }).then((r) => r[0]);
+    };
+
+    it('is a metadata mismatch when no record with the title lists any of its authors', async () => {
+      const unrelated = { ...real, DOI: '10.1/other', title: 'Fusion of lipid bilayers' };
+      const r = await run(() =>
+        json({
+          message: { items: [{ ...unrelated, author: [{ given: 'John', family: 'Smith' }] }] },
+        }),
+      );
+      expect(r).toMatchObject({ status: 'mismatch', source: 'crossref' });
+      expect(r?.matched?.doi).toBe('10.1038/227680a0');
+      expect(r?.differences?.map((d) => d.field)).toEqual(['author', 'year']);
+      expect(r?.reason).toBe(
+        "no record with this title lists any of the entry's authors (smith, lee)",
+      );
+      const entries = parseBib(bib);
+      const p = refsCheck(results(r), { entries }).problems[0];
+      expect(p).toMatchObject({ rule: 'reference-metadata-mismatch', severity: 'warning' });
+    });
+
+    it('is verified when the author search finds the entry’s own record', async () => {
+      const own = {
+        ...real,
+        DOI: '10.1/own',
+        author: [{ given: 'John', family: 'Smith' }],
+        issued: { 'date-parts': [[1977]] },
+      };
+      const r = await run(() => json({ message: { items: [own] } }));
+      expect(r).toMatchObject({ status: 'verified', source: 'crossref' });
+      expect(r?.matched?.doi).toBe('10.1/own');
+    });
+
+    it('stays ambiguous when the author search cannot answer', async () => {
+      const r = await run(() => new Response('busy', { status: 500 }));
+      expect(r?.status).toBe('unverifiable');
+      expect(r?.ambiguous?.title).toBe(TITLE);
+    });
+
+    it('stays ambiguous when a same-title record lists one of its authors, also transliterated', async () => {
+      const entry = bib.replace('Smith, John', 'Laemmli, Ulrich');
+      // "Laemmli" and the record's "Lämmli" are the same name.
+      const lammli = { ...real, author: [{ given: 'U. K.', family: 'Lämmli' }] };
+      const f = router({
+        ...dblpWall,
+        'api.crossref.org': (u) =>
+          u.searchParams.has('query.author')
+            ? json(emptyCrossref)
+            : json({ message: { items: [{ ...lammli, issued: { 'date-parts': [[1960]] } }] } }),
+        'api.openalex.org': () => json({ results: [] }),
+      });
+      const [r] = await verifyEntries(parseBib(entry), { fetch: f.fetch, ...fast });
+      expect(r?.status).not.toBe('mismatch');
+    });
+
+    it('never decides a short title, and sends no author search for it', async () => {
+      const asked: string[] = [];
+      const short = { ...real, title: 'Attention Is All You Need', DOI: '10.1/att' };
+      const f = router({
+        ...dblpWall,
+        'api.crossref.org': (u) => {
+          asked.push(u.search);
+          return json({ message: { items: [short] } });
+        },
+        'api.openalex.org': () => json({ results: [] }),
+      });
+      const [r] = await verifyEntries(
+        parseBib(
+          '@article{s, author = {Smith, John}, title = {Attention Is All You Need}, journal = {J}, year = {1990}}',
+        ),
+        { fetch: f.fetch, ...fast },
+      );
+      expect(r?.status).toBe('unverifiable');
+      expect(asked.some((q) => q.includes('query.author'))).toBe(false);
+    });
+  });
+
   it('needs CrossRef and one more general index for not-found', () => {
     expect(notFoundQuorum(['crossref', 'openalex'])).toBe(true);
     expect(notFoundQuorum(['crossref', 'semanticscholar'])).toBe(true);

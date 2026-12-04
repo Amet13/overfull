@@ -108,7 +108,7 @@ export const refsRules: RuleInfo[] = [
     severity: 'warning',
     title: 'Another work has this title',
     summary:
-      'An index has a work with this title but other authors or another year, and no index found the entry itself. A common title can rank the cited work lower; more often the authors or year in the entry are wrong (in the benchmark, most entries with wrong metadata end here and no real entry did).',
+      "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
     fix: "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`.",
   },
   {

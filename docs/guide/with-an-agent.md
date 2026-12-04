@@ -236,7 +236,10 @@ Moved entries, removed entries and whitespace or order changes pass. Use
 
 The author can still add an entry by hand: write it, add
 `note = {overfull: author-provided}`, and commit. That note is the author's
-statement; the agent rules forbid the agent to add it.
+statement; the agent rules forbid the agent to add it. An agent can still write
+it through the shell, so the guard names every new entry that passes on the note
+alone ("Vouched for by the author, not verified: …"), and the job summary lists
+all of them: check that you wrote each one.
 
 ## Install as a Claude Code plugin
 

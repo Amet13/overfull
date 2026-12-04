@@ -11,11 +11,14 @@ import {
 } from './kind.js';
 import {
   type Assessment,
+  asMismatch,
   assess,
   type BibFacts,
   bestAssessment,
   bibFacts,
+  distinctiveTitle,
   STRONG_TITLE,
+  sharesAnAuthor,
 } from './match.js';
 import { asciiNormalizeTitle, normalizeTitle, stripTags } from './normalize.js';
 import { attachRetractions } from './retraction.js';
@@ -23,6 +26,7 @@ import {
   aclByIdCached,
   arxivByIdCached,
   type Ctx,
+  crossrefAuthorSearch,
   europepmcByIdCached,
   failureReason,
   openalexByDoiCached,
@@ -539,7 +543,52 @@ async function verifyEntry(entry: BibEntry, ctx: Ctx, ignore: Set<string>): Prom
     ? bestForDoi(ev.assessments, ids.doi)
     : bestAssessment(ev.assessments);
   if (best) return found(best);
-  return withQuery(noMatch(ctx, base, entry, kind, ids, ev));
+  const none = noMatch(ctx, base, entry, kind, ids, ev);
+  const settled = none.ambiguous ? await settleSharedTitle(ctx, facts, ev) : undefined;
+  if (settled?.reason) return { ...found(settled.assessment), reason: settled.reason };
+  if (settled) return found(settled.assessment);
+  return withQuery(none);
+}
+
+/**
+ * The title search found only works that share the entry's title, by other authors and
+ * from another year. For a title long enough that unrelated works rarely share it, one
+ * CrossRef query for the title and the entry's authors decides: it finds the entry's own
+ * record (verified, or a mismatch on the year), or, when no record with this title lists
+ * any of the entry's authors, the entry is a mismatch with the closest same-title record.
+ * Undefined (still ambiguous) for a short title, when CrossRef cannot be asked, or when a
+ * same-title record does list one of the entry's authors.
+ */
+async function settleSharedTitle(
+  ctx: Ctx,
+  facts: BibFacts,
+  ev: Evidence,
+): Promise<{ assessment: Assessment; reason?: string } | undefined> {
+  if (!facts.title || !facts.surnames.length || !sourceAllowed(ctx.opts, 'crossref')) return;
+  if (!distinctiveTitle(facts.title)) return;
+  if (ctx.deadline !== undefined && Date.now() > ctx.deadline) return;
+  const surnames = facts.surnames.slice(0, 5);
+  let records: WorkRecord[];
+  try {
+    records = await crossrefAuthorSearch(ctx, facts.title, surnames);
+  } catch (err) {
+    if (ctx.opts.signal?.aborted) throw err;
+    return;
+  }
+  ev.searched.add('crossref');
+  const found = records.map((r) => assess(facts, r, false));
+  ev.assessments.push(...found);
+  const own = bestAssessment(found);
+  if (own) return { assessment: own };
+  const sameTitle = ev.assessments
+    .filter((a) => a.titleScore >= STRONG_TITLE)
+    .sort((a, b) => b.score - a.score);
+  const closest = sameTitle[0];
+  if (!closest || sameTitle.some((a) => sharesAnAuthor(facts, a.record))) return;
+  return {
+    assessment: asMismatch(facts, closest),
+    reason: `no record with this title lists any of the entry's authors (${surnames.join(', ')})`,
+  };
 }
 
 /** Best assessment, preferring a record that carries the entry's own DOI. */

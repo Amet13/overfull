@@ -223,6 +223,53 @@ export function assess(facts: BibFacts, record: WorkRecord, identified: boolean)
   };
 }
 
+/** Words of two or more letters a title needs before a shared title can be called a mismatch. */
+export const DISTINCTIVE_TITLE_WORDS = 6;
+
+/**
+ * A title long enough that unrelated works rarely share it: six words of two or more
+ * letters. "Generative Adversarial Nets" and "Attention Is All You Need" are not (many
+ * works have those titles, and the cited one may be in no index under it); a title in a
+ * script written without spaces never is.
+ */
+export function distinctiveTitle(title: string): boolean {
+  const words = normalizeTitle(title, true).split(' ');
+  return words.filter((w) => w.length >= 2).length >= DISTINCTIVE_TITLE_WORDS;
+}
+
+/** German-style transliteration: "Mueller" and "Müller" (folded "muller") compare equal. */
+const transliterated = (name: string) => name.replace(/([aou])e/g, '$1');
+
+/**
+ * Any of the entry's authors is among the record's, also when one side transliterates
+ * ("Mueller" for "Müller") or swaps given and family name.
+ */
+export function sharesAnAuthor(facts: BibFacts, record: WorkRecord): boolean {
+  return facts.surnames.some((s) =>
+    record.authors.some(
+      (a) =>
+        recordNameMatches(s, a) ||
+        [a.family, a.given].some(
+          (n) => !!n && namesMatch(transliterated(s), transliterated(foldName(n))),
+        ),
+    ),
+  );
+}
+
+/**
+ * A same-title record, as a mismatch with the entry: for when no record with this title
+ * lists any of the entry's authors, so the entry's authors (and year) are what is wrong.
+ */
+export function asMismatch(facts: BibFacts, a: Assessment): Assessment {
+  const signals: Signals = {
+    titleScore: a.titleScore,
+    overlap: a.authorOverlap,
+    firstOk: firstAuthorOk(facts, a.record),
+    years: a.yearDiff,
+  };
+  return { ...a, verdict: 'mismatch', differences: differencesFor(facts, a.record, signals) };
+}
+
 /** Best assessment: any verified beats any mismatch; ties broken by score. */
 export function bestAssessment(list: Assessment[]): Assessment | undefined {
   const rank = (a: Assessment) => (a.verdict === 'verified' ? 2 : a.verdict === 'mismatch' ? 1 : 0);

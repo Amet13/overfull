@@ -6068,11 +6068,33 @@ function assess(facts, record, identified) {
     score
   };
 }
+function distinctiveTitle(title) {
+  const words2 = normalizeTitle(title, true).split(" ");
+  return words2.filter((w) => w.length >= 2).length >= DISTINCTIVE_TITLE_WORDS;
+}
+function sharesAnAuthor(facts, record) {
+  return facts.surnames.some(
+    (s) => record.authors.some(
+      (a) => recordNameMatches(s, a) || [a.family, a.given].some(
+        (n) => !!n && namesMatch(transliterated(s), transliterated(foldName(n)))
+      )
+    )
+  );
+}
+function asMismatch(facts, a) {
+  const signals = {
+    titleScore: a.titleScore,
+    overlap: a.authorOverlap,
+    firstOk: firstAuthorOk(facts, a.record),
+    years: a.yearDiff
+  };
+  return { ...a, verdict: "mismatch", differences: differencesFor(facts, a.record, signals) };
+}
 function bestAssessment(list2) {
   const rank = (a) => a.verdict === "verified" ? 2 : a.verdict === "mismatch" ? 1 : 0;
   return [...list2].filter((a) => a.verdict !== "none").sort((a, b) => rank(b) - rank(a) || b.score - a.score)[0];
 }
-var STRONG_TITLE, SIMILAR_TITLE, DIFFERENT_WORK_TITLE, REDEPOSIT_TYPES;
+var STRONG_TITLE, SIMILAR_TITLE, DIFFERENT_WORK_TITLE, REDEPOSIT_TYPES, DISTINCTIVE_TITLE_WORDS, transliterated;
 var init_match = __esm({
   "../packages/core/src/refs/match.ts"() {
     "use strict";
@@ -6082,6 +6104,8 @@ var init_match = __esm({
     SIMILAR_TITLE = 0.75;
     DIFFERENT_WORK_TITLE = 0.6;
     REDEPOSIT_TYPES = /* @__PURE__ */ new Set(["posted-content", "preprint", "other", "component", "dataset"]);
+    DISTINCTIVE_TITLE_WORDS = 6;
+    transliterated = (name) => name.replace(/([aou])e/g, "$1");
   }
 });
 
@@ -6242,7 +6266,12 @@ var init_extra = __esm({
 // ../packages/core/src/refs/sources/crossref.ts
 function crossrefSearchUrl(q, mailto) {
   const text2 = [q.title, q.firstAuthor, q.year].filter(Boolean).join(" ");
-  const params = new URLSearchParams({ "query.bibliographic": text2, rows: "5", select: SELECT });
+  const params = new URLSearchParams({
+    "query.bibliographic": text2,
+    rows: q.authors?.length ? "10" : "5",
+    select: SELECT
+  });
+  if (q.authors?.length) params.set("query.author", q.authors.join(" "));
   if (mailto) params.set("mailto", mailto);
   return `https://api.crossref.org/works?${params}`;
 }
@@ -6742,6 +6771,16 @@ async function searchOne(ctx, cacheKey, source, run3) {
     await write;
   }
   return records;
+}
+function crossrefAuthorSearch(ctx, title, surnames) {
+  const plain2 = texToPlain(title);
+  const key = `${titleCacheKey(title, void 0, true)}|authors:${surnames.join(" ")}`;
+  return searchOne(
+    ctx,
+    key,
+    "crossref",
+    () => crossrefSearch(ctx.client, { title: plain2, authors: surnames }, ctx.opts.mailto)
+  );
 }
 async function titleSearch(ctx, q, visit) {
   const outcome = { searched: [], failures: [] };
@@ -7289,7 +7328,36 @@ async function verifyEntry(entry, ctx, ignore) {
   await searchByTitle(ctx, facts, kind, ev);
   const best = ev.doiUnchecked ? bestForDoi(ev.assessments, ids.doi) : bestAssessment(ev.assessments);
   if (best) return found(best);
-  return withQuery(noMatch(ctx, base, entry, kind, ids, ev));
+  const none = noMatch(ctx, base, entry, kind, ids, ev);
+  const settled = none.ambiguous ? await settleSharedTitle(ctx, facts, ev) : void 0;
+  if (settled?.reason) return { ...found(settled.assessment), reason: settled.reason };
+  if (settled) return found(settled.assessment);
+  return withQuery(none);
+}
+async function settleSharedTitle(ctx, facts, ev) {
+  if (!facts.title || !facts.surnames.length || !sourceAllowed(ctx.opts, "crossref")) return;
+  if (!distinctiveTitle(facts.title)) return;
+  if (ctx.deadline !== void 0 && Date.now() > ctx.deadline) return;
+  const surnames = facts.surnames.slice(0, 5);
+  let records;
+  try {
+    records = await crossrefAuthorSearch(ctx, facts.title, surnames);
+  } catch (err) {
+    if (ctx.opts.signal?.aborted) throw err;
+    return;
+  }
+  ev.searched.add("crossref");
+  const found = records.map((r) => assess(facts, r, false));
+  ev.assessments.push(...found);
+  const own = bestAssessment(found);
+  if (own) return { assessment: own };
+  const sameTitle = ev.assessments.filter((a) => a.titleScore >= STRONG_TITLE).sort((a, b) => b.score - a.score);
+  const closest3 = sameTitle[0];
+  if (!closest3 || sameTitle.some((a) => sharesAnAuthor(facts, a.record))) return;
+  return {
+    assessment: asMismatch(facts, closest3),
+    reason: `no record with this title lists any of the entry's authors (${surnames.join(", ")})`
+  };
 }
 function bestForDoi(list2, doi) {
   const sameDoi = list2.filter((a) => doi && a.record.doi?.toLowerCase() === doi);
@@ -7840,7 +7908,7 @@ var init_check = __esm({
         check: "references",
         severity: "warning",
         title: "Another work has this title",
-        summary: "An index has a work with this title but other authors or another year, and no index found the entry itself. A common title can rank the cited work lower; more often the authors or year in the entry are wrong (in the benchmark, most entries with wrong metadata end here and no real entry did).",
+        summary: "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
         fix: "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
       },
       {
@@ -8395,6 +8463,16 @@ function problemItem(p) {
   if (p.fix) sub.push(`  - Fix: ${inline2(p.fix)}`);
   return [head, ...sub].join("\n");
 }
+function vouchedLine(report) {
+  const vouched = report.checks.flatMap((c) => c.problems).filter((p) => p.data?.authorProvided === true);
+  if (!vouched.length) return void 0;
+  const items = vouched.slice(0, MAX_VOUCHED).map((p) => {
+    const loc = formatLocation(p.location);
+    return `<code>${escapeHtml(oneLine(String(p.data?.key ?? "")))}</code>${loc ? ` (${escapeHtml(oneLine(loc))})` : ""}`;
+  });
+  const more = vouched.length - items.length;
+  return `**Vouched for by the author, not verified (${vouched.length}):** ${items.join(", ")}${more > 0 ? `, and ${more} more` : ""}. Check them by hand before submission.`;
+}
 function formatMarkdown(report) {
   const out = [];
   const target2 = report.target ? ` \u2014 ${escapeMarkdown(report.target)}` : "";
@@ -8407,6 +8485,8 @@ function formatMarkdown(report) {
     out.push(`| ${c.check} | ${STATUS_TEXT[c.status]} | ${inline2(checkLine(c))} |`);
   }
   out.push("", tallyLine(tally(report)), "");
+  const vouched = vouchedLine(report);
+  if (vouched) out.push(vouched, "");
   const problems = sortedProblems(report);
   for (const c of report.checks) {
     const mine = problems.filter((p) => p.check === c.check);
@@ -8424,13 +8504,14 @@ function formatMarkdown(report) {
   return `${neutralizeWorkflowCommands(out.join("\n").trimEnd())}
 `;
 }
-var STATUS_TEXT;
+var STATUS_TEXT, MAX_VOUCHED;
 var init_markdown = __esm({
   "../packages/core/src/report/markdown.ts"() {
     "use strict";
     init_limit();
     init_shared();
     STATUS_TEXT = { pass: "pass", warn: "warn", fail: "fail", skipped: "skipped" };
+    MAX_VOUCHED = 20;
   }
 });
 
