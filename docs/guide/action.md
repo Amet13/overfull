@@ -177,14 +177,23 @@ in the same image as `make build`, a PDF that builds locally builds in CI.
 
 The references check queries the public indexes from the runner (see
 [What leaves your machine](./references.md#what-leaves-your-machine)).
-Set `mailto` so CrossRef requests go to its polite pool. To add OpenAlex title
-search, pass the key as an environment variable on the step:
+Shared runners are rate-limited: without a contact e-mail CrossRef answers from
+its public pool, which is slower and refuses some requests (HTTP 429), and the
+report adds an info note, `refs-no-contact`. Set a repository variable
+`OVERFULL_MAILTO` to your e-mail (Settings → Secrets and variables → Actions →
+Variables) and, for OpenAlex title search, a secret `OPENALEX_API_KEY`, then pass
+them to the step:
 
 ```yaml
       - uses: amet13/overfull@v4
+        with:
+          mailto: ${{ vars.OVERFULL_MAILTO }}
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
 ```
+
+The templates' workflow and the one `init --here --ci` writes already pass both
+to `overfull check`; a variable or secret that is not set is ignored.
 
 For forks or restricted networks, set `offline: true` and run reference checks
 locally.

@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   draft with hundreds of undefined references no longer buries everything else.
   `--verbose`, `--rule` and `--max-problems` show them all as asked; JSON, SARIF and
   the other formats are unchanged.
+- In CI, a run whose reference lookups have no contact e-mail and no OpenAlex key
+  adds an info note, `refs-no-contact`: shared runners are rate-limited, and CrossRef
+  refuses some of those requests. The templates' workflow and the one
+  `init --here --ci` writes pass `OVERFULL_MAILTO` from a repository variable and
+  `OPENALEX_API_KEY` from a secret to `overfull check`; either can stay unset.
 
 ### Changed
 

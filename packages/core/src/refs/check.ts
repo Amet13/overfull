@@ -31,6 +31,15 @@ export const refsRules: RuleInfo[] = [
     fix: 'Fix the path in `bib:` (overfull.yml) or in `\\addbibresource`, relative to the project root.',
   },
   {
+    id: 'refs-no-contact',
+    check: 'references',
+    severity: 'info',
+    title: 'Reference lookups in CI without a contact address',
+    summary:
+      'In CI, the indexes were asked with no contact e-mail (`mailto`) and no OpenAlex key. CrossRef answers such requests from its public pool, which is slower and rate-limits shared runners (HTTP 429); a lookup that is refused or times out leaves its entry unchecked.',
+    fix: 'Set `OVERFULL_MAILTO` from a repository variable (the template workflows already pass `vars.OVERFULL_MAILTO`), `mailto:` on the Action, or `references.mailto` in overfull.yml. For OpenAlex title search, add `OPENALEX_API_KEY` as a secret.',
+  },
+  {
     id: 'refs-cache-ignored',
     check: 'references',
     severity: 'info',

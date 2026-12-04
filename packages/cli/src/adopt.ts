@@ -522,6 +522,11 @@ jobs:
       # One run: annotations on the changed lines, the report in the job summary and
       # as a shareable HTML page; its exit code sets the job status.
       - name: Preflight
+        env:
+          # Optional, for faster reference lookups that are rate-limited less: a contact
+          # e-mail as a repository variable, an OpenAlex key as a secret. Unset is fine.
+          OVERFULL_MAILTO: \${{ vars.OVERFULL_MAILTO }}
+          OPENALEX_API_KEY: \${{ secrets.OPENALEX_API_KEY }}
         run: overfull check --annotations --write markdown="$GITHUB_STEP_SUMMARY" --write html=overfull-report.html
 
       # Also after a failed check: the PDF of the changes helps to review the fix.

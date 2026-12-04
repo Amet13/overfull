@@ -283,7 +283,10 @@ references:
 reliable. CrossRef counts requests per contact address, and without one every
 user shares the slower public pool, so Overfull has to wait longer between
 requests (see [How it works](#how-it-works)). You can also set it with the
-`OVERFULL_MAILTO` environment variable or `--mailto`.
+`OVERFULL_MAILTO` environment variable or `--mailto`. In CI without one (and
+without `OPENALEX_API_KEY`), the report adds an info note, `refs-no-contact`;
+[Reference lookups in CI](./action.md#reference-lookups-in-ci) shows how to pass
+both from a repository variable and a secret.
 
 `overfull init` (for a new project and with `--here`) offers to fill in
 `mailto` from `git config user.email`. It asks on a terminal and writes the

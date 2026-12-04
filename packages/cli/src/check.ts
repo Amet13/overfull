@@ -339,6 +339,29 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
   return out;
 }
 
+/**
+ * `refs-no-contact`: in CI, lookups with no contact e-mail and no OpenAlex key go to
+ * CrossRef's public pool, which rate-limits shared runners.
+ */
+function noContactNote(
+  env: Record<string, string | undefined>,
+  opts: CheckOptions,
+  contacts: (string | undefined)[],
+  entries: number,
+): Problem[] {
+  if (!isCI(env) || opts.offline || contacts.some(Boolean) || entries === 0) return [];
+  return [
+    {
+      rule: 'refs-no-contact',
+      check: 'references',
+      severity: 'info',
+      message:
+        'Reference lookups ran without a contact e-mail: in CI they are slower, and CrossRef may refuse some (HTTP 429)',
+      fix: 'Set OVERFULL_MAILTO from a repository variable, `mailto:` on the Action, or `references.mailto` in overfull.yml',
+    },
+  ];
+}
+
 async function references(inp: Inputs, opts: CheckOptions): Promise<CheckResult> {
   const { config, root } = inp;
   const bibFiles = opts.bib ?? config.bib;
@@ -462,6 +485,7 @@ async function references(inp: Inputs, opts: CheckOptions): Promise<CheckResult>
   const mailto = opts.mailto ?? config.references.mailto ?? env.OVERFULL_MAILTO;
   const openalexKey = env.OPENALEX_API_KEY;
   const semanticScholarKey = env.SEMANTIC_SCHOLAR_API_KEY;
+  extra.push(...noContactNote(env, opts, [mailto, openalexKey], toVerify.length));
   const refsOptions: Parameters<typeof verifyEntries>[1] = {
     ...(opts.fetch ? { fetch: opts.fetch } : {}),
     ...(mailto ? { mailto } : {}),
