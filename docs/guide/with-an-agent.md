@@ -80,6 +80,34 @@ not know, it runs `overfull explain <rule>`.
 When layout matters, agents that can read images use `overfull pages 3-4` to
 render pages and look at them.
 
+A session in a workshop paper with a nine-page limit, after one request ("Add the
+Vaswani et al. transformer paper to related work; stay under the 9-page limit"):
+
+```text
+$ overfull cite arXiv:1706.03762
+found  arXiv 1706.03762  Attention Is All You Need
+       Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin (2017)
+added  vaswani2017attention → references.bib
+
+$ overfull build && overfull check --json
+{ "status": "fail", "checks": [ …
+  { "check": "venue", "status": "fail", "problems": [
+    { "rule": "page-limit-exceeded", "severity": "error",
+      "message": "The main text is 10 pages; the limit is 9 (11 pages in total)",
+      "location": { "page": 10 } } ] } ] }
+
+$ overfull build && overfull check      # Table 3's per-dataset rows moved to the appendix
+overfull paper.pdf  PASS
+  ✓ build          Build succeeded (paper.pdf, 11 pages)
+  ✓ output         No problems found in the output
+  ✓ references     32 of 32 references verified
+  ✓ accessibility  Tagged, PDF/UA valid (veraPDF)
+  ✓ venue          profile paper, main text 9 pages, limit 9 (11 in total)
+```
+
+The agent never typed the BibTeX entry, and it fixed the page limit by moving
+content, not by shrinking fonts or margins.
+
 ## Reviewing what an agent did
 
 Ask the agent to work on a branch and open a pull request. The `review-changes`

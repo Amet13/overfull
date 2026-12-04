@@ -48,6 +48,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- The website's home page leads with what Overfull is for: "Catch invented
+  references before the venue does." The main button, now "Check your references",
+  sits right under the heading, above the fold on a phone, and the page is 40%
+  shorter on a phone (10,467 to about 6,200 px). Three paths (on Overleaf, with a
+  coding agent, building locally) replace "Three ways to work", the template list
+  and the install steps; the agent session example moved to the agent guide. The
+  terminal example shows its final frame on narrow screens and with reduced motion
+  instead of starting as an empty panel. The guide's start page has the same three
+  paths.
 - Title lookups ask CrossRef first, and dblp only about the entries CrossRef did not
   find. dblp's SPARQL service (used while its search API is behind a bot wall) takes
   one query a second and two per title. In the live benchmark this cut dblp queries
