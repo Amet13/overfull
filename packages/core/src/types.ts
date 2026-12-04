@@ -89,10 +89,19 @@ export interface Report {
     profile: string;
     bib: string[];
   };
-  /** `skipped`: every check was skipped, so nothing was checked (never a pass). */
-  status: CheckStatus;
+  /**
+   * `skipped`: every check was skipped, so nothing was checked. `incomplete`: some
+   * checks ran, but none of the document checks (no log, no PDF). Neither is a pass.
+   */
+  status: ReportStatus;
   checks: CheckResult[];
 }
+
+/** A check status, or `incomplete` (see `reportStatus`). */
+export type ReportStatus = CheckStatus | 'incomplete';
+
+/** The checks that read the built document (the log and the PDF). */
+export const DOCUMENT_CHECKS: readonly CheckId[] = ['build', 'output', 'accessibility'];
 
 /** Documentation for one rule. Drives `overfull explain`, the website and the agent skills. */
 export interface RuleInfo {
@@ -117,11 +126,16 @@ export function statusOf(problems: Problem[]): Exclude<CheckStatus, 'skipped'> {
 
 /**
  * Computes the overall report status. Skipped checks are ignored, unless every check
- * was skipped: then nothing was checked and the status is `skipped`, not `pass`.
+ * was skipped: then nothing was checked and the status is `skipped`, not `pass`. When
+ * the document checks that were asked for were all skipped (no log, no PDF), the
+ * status is `incomplete` instead of `pass` or `warn`; a failure still reads `fail`.
  */
-export function reportStatus(checks: CheckResult[]): Report['status'] {
-  if (checks.length > 0 && checks.every((c) => c.status === 'skipped')) return 'skipped';
+export function reportStatus(checks: CheckResult[]): ReportStatus {
+  const skipped = (c: CheckResult) => c.status === 'skipped';
+  if (checks.length > 0 && checks.every(skipped)) return 'skipped';
   if (checks.some((c) => c.status === 'fail')) return 'fail';
+  const document = checks.filter((c) => DOCUMENT_CHECKS.includes(c.check));
+  if (document.length > 0 && document.every(skipped)) return 'incomplete';
   if (checks.some((c) => c.status === 'warn')) return 'warn';
   return 'pass';
 }

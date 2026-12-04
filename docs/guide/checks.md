@@ -38,9 +38,14 @@ Every problem has a severity:
 Each check gets a status: `fail` if it has any error, `warn` if it has any
 warning, `pass` otherwise, and `skipped` (with a reason) when its inputs are
 missing, for example no PDF yet, `--offline`, or `accessibility: off` in the
-profile. The report's overall status is the worst of the checks that ran.
+profile. The report's overall status is the worst of the checks that ran, with two
+exceptions that are never a pass: `skipped` when every check was skipped, and
+`incomplete` when the build, output and accessibility checks that were asked for
+were all skipped (no log and no PDF yet), so the document itself was not looked at.
+A failure in another check still reads `fail`. To check only the sources of an
+unbuilt project, ask for those checks: `overfull check --checks references,venue`.
 
-`overfull check` exits with 1 on `fail`. With `--fail-on warning` it also exits
+`overfull check` exits with 1 on `fail`, `skipped` and `incomplete`. With `--fail-on warning` it also exits
 with 1 on `warn`. Every rule has an id; `overfull explain <rule>` describes it
 and `overfull explain --list` lists them all. The ids below are the real ones.
 

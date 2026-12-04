@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- **A check that never saw the document no longer says PASS.** When the build, output
+  and accessibility checks that were asked for are all skipped (no log and no PDF yet)
+  and other checks ran, the report status is the new `incomplete` (headline
+  `INCOMPLETE`, with the reason) and `check` exits with 1, as it does for `skipped`.
+  A failure elsewhere still reads `fail`. Before, an unbuilt project printed PASS and
+  exited 0. To check only the sources, ask for those checks:
+  `overfull check --checks references,venue` (Action: `checks: references,venue`).
+  JSON readers: `status` has one more value; read an unknown one as not a pass.
+
 ### Fixed
 
 - A project folder with a big Python environment or data folder no longer hides the

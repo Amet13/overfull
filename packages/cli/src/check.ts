@@ -798,10 +798,11 @@ export function sarifFallbackFile(
   }
 }
 
-/** Exit code for a report: 1 when it fails the `failOn` threshold or nothing was checked. */
+/** Exit code for a report: 1 when it fails the `failOn` threshold, or nothing or not the document was checked. */
 export function exitCodeFor(report: Report, failOn: 'error' | 'warning' | 'never'): number {
   if (failOn === 'never') return 0;
-  if (report.status === 'fail' || report.status === 'skipped') return 1;
+  if (report.status === 'fail' || report.status === 'skipped' || report.status === 'incomplete')
+    return 1;
   if (failOn === 'warning' && report.status === 'warn') return 1;
   return 0;
 }

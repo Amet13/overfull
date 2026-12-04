@@ -421,7 +421,7 @@ client. See [Using Overfull over MCP](./mcp.md).
 | Code | Meaning |
 | --- | --- |
 | 0 | Success. For `check`: pass, or warnings without `--fail-on warning`; always 0 with `--fail-on never`. `doctor`: 0 when something can build the document and the config is valid. |
-| 1 | Problems found. For `check`: at least one error (or warning with `--fail-on warning`), or nothing was checked (report `status: "skipped"`, for example no log, PDF or `.bib` file was found). For `build`: the build failed. For `cite`: no confident match, or an ambiguous title. For `pages` and `diff`: rendering or building the PDF failed, or the diff PDF is incomplete. For `doctor`: nothing can build the document, or the config file is invalid or missing. |
+| 1 | Problems found. For `check`: at least one error (or warning with `--fail-on warning`), or nothing was checked (report `status: "skipped"`, for example no log, PDF or `.bib` file was found), or the document was not checked (`status: "incomplete"`: no log and no PDF, but other checks ran). For `build`: the build failed. For `cite`: no confident match, or an ambiguous title. For `pages` and `diff`: rendering or building the PDF failed, or the diff PDF is incomplete. For `doctor`: nothing can build the document, or the config file is invalid or missing. |
 | 2 | Usage error: a bad flag, a missing file, an unknown rule or profile, an invalid `overfull.yml`, or a missing tool such as git for `guard --staged`. |
 | 70 | Internal error: a bug in Overfull (`EX_SOFTWARE`). Set `OVERFULL_DEBUG=1` for a stack trace and report it. Until 4.0 this was 2. |
 
@@ -515,7 +515,7 @@ a real report has one entry per check that ran.
 | `schema_version` | number | Major version of the JSON shapes: `1`. Added in 3.3; a change to an existing field raises it. |
 | `target` | string? | The PDF that was checked, or the main file when there is no PDF. |
 | `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. |
-| `status` | `pass` \| `warn` \| `fail` \| `skipped` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why); `check` then exits with 1, whatever `--fail-on` (except `never`). |
+| `status` | `pass` \| `warn` \| `fail` \| `skipped` \| `incomplete` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why). `incomplete` means other checks ran but the document checks that were asked for (`build`, `output`, `accessibility`) were all skipped: there was no log and no PDF. A `fail` still reads `fail`. On `skipped` and `incomplete`, `check` exits with 1, whatever `--fail-on` (except `never`). Added in 4.1; read an unknown value as not a pass. |
 | `checks[].check` | string | `build`, `output`, `references`, `accessibility`, `venue`. |
 | `checks[].status` | `pass` \| `warn` \| `fail` \| `skipped` | `skipped` has `skippedReason`. |
 | `checks[].summary` | string? | Short human summary. |

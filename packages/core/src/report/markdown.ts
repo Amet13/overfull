@@ -4,7 +4,7 @@ import {
   codeSpans,
   formatLocation,
   neutralizeWorkflowCommands,
-  nothingCheckedLine,
+  notCheckedLine,
   oneLine,
   sortedProblems,
   tally,
@@ -48,7 +48,7 @@ export function formatMarkdown(report: Report): string {
   const target = report.target ? ` — ${escapeMarkdown(report.target)}` : '';
   const word = report.status === 'skipped' ? 'NOTHING CHECKED' : report.status.toUpperCase();
   out.push(`## Overfull preflight: ${word}${target}`, '');
-  const why = nothingCheckedLine(report);
+  const why = notCheckedLine(report);
   if (why) out.push(inline(why), '');
   out.push('| Check | Status | Summary |', '| --- | --- | --- |');
   for (const c of report.checks) {

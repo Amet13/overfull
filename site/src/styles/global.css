@@ -623,6 +623,9 @@ section.block::after {
 .stamp-skipped {
   color: var(--ink-2);
 }
+.stamp-incomplete {
+  color: var(--warn);
+}
 .sheet-check {
   border-bottom: 1px solid var(--hair);
   padding: 0.8rem 1.1rem 0.6rem;

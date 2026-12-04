@@ -30,7 +30,8 @@ error (a bad flag or config: fix the command), 70 internal error (a bug in Overf
 report it, do not work around it); with `--json`, errors are also JSON on stdout
 (`{"error": {"code", "message"}}`).
 
-The report has `checks[]` (`build`, `output`, `references`, `accessibility`,
+A report `status` of `incomplete` means the PDF and log were not checked: build
+first. The report has `checks[]` (`build`, `output`, `references`, `accessibility`,
 `venue`; status `pass`, `warn`, `fail` or `skipped`) with `problems[]`: `rule`,
 `severity`, `message`, `location` (`file`, `line`, `page`), `fix`, `data`.
 `overfull explain <rule>` explains a rule; `--checks build,output` runs a subset.

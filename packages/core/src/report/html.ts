@@ -1,9 +1,9 @@
-import type { CheckStatus, Problem, Report, Severity } from '../types.js';
+import type { CheckStatus, Problem, Report, ReportStatus, Severity } from '../types.js';
 import {
   checkLine,
   codeSpans,
   formatLocation,
-  nothingCheckedLine,
+  notCheckedLine,
   sortProblems,
   stripUnsafe,
   tally,
@@ -18,11 +18,12 @@ const inline = (s: string) =>
     .map((span) => (span.code ? `<code>${esc(span.text)}</code>` : esc(span.text)))
     .join('');
 
-const STATUS_WORD: Record<CheckStatus, string> = {
+const STATUS_WORD: Record<ReportStatus, string> = {
   pass: 'Pass',
   warn: 'To review',
   fail: 'To fix',
   skipped: 'Nothing checked',
+  incomplete: 'Incomplete',
 };
 const CHECK_WORD: Record<CheckStatus, string> = {
   pass: 'pass',
@@ -45,7 +46,7 @@ border-bottom:2px solid var(--ink);padding-bottom:16px}
 h1{font-size:28px;line-height:1.2;margin:0;overflow-wrap:anywhere}
 .stamp{font:600 13px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;
 border:2px solid currentColor;padding:8px 12px;transform:rotate(-2deg)}
-.s-fail{color:var(--fail)}.s-warn{color:var(--warn)}.s-pass{color:var(--pass)}.s-skipped{color:var(--dim)}
+.s-fail{color:var(--fail)}.s-warn{color:var(--warn)}.s-pass{color:var(--pass)}.s-skipped{color:var(--dim)}.s-incomplete{color:var(--warn)}
 .meta,.tally{color:var(--dim);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;margin:12px 0 0}
 table{width:100%;border-collapse:collapse;margin:28px 0 8px;font:15px/1.4 ui-sans-serif,system-ui,sans-serif}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -98,7 +99,7 @@ export function formatHtml(report: Report): string {
     .filter((c) => c.problems.length > 0)
     .map((c) => `<h2>${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join('')}`)
     .join('');
-  const why = nothingCheckedLine(report);
+  const why = notCheckedLine(report);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

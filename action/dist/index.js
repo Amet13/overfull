@@ -768,17 +768,21 @@ function statusOf(problems) {
   return "pass";
 }
 function reportStatus(checks) {
-  if (checks.length > 0 && checks.every((c) => c.status === "skipped")) return "skipped";
+  const skipped3 = (c) => c.status === "skipped";
+  if (checks.length > 0 && checks.every(skipped3)) return "skipped";
   if (checks.some((c) => c.status === "fail")) return "fail";
+  const document2 = checks.filter((c) => DOCUMENT_CHECKS.includes(c.check));
+  if (document2.length > 0 && document2.every(skipped3)) return "incomplete";
   if (checks.some((c) => c.status === "warn")) return "warn";
   return "pass";
 }
-var CHECK_IDS, JSON_SCHEMA_VERSION;
+var CHECK_IDS, JSON_SCHEMA_VERSION, DOCUMENT_CHECKS;
 var init_types = __esm({
   "../packages/core/src/types.ts"() {
     "use strict";
     CHECK_IDS = ["build", "output", "references", "accessibility", "venue"];
     JSON_SCHEMA_VERSION = 1;
+    DOCUMENT_CHECKS = ["build", "output", "accessibility"];
   }
 });
 
@@ -7946,10 +7950,16 @@ function checkLine(c) {
   if (n === 0) return "no problems";
   return `${n} problem${n === 1 ? "" : "s"}`;
 }
-function nothingCheckedLine(report) {
-  if (report.status !== "skipped") return void 0;
-  const reason = report.checks.find((c) => c.skippedReason)?.skippedReason;
-  return `Nothing was checked${reason ? `: ${reason}` : ""}.`;
+function notCheckedLine(report) {
+  if (report.status === "skipped") {
+    const reason2 = report.checks.find((c) => c.skippedReason)?.skippedReason;
+    return `Nothing was checked${reason2 ? `: ${reason2}` : ""}.`;
+  }
+  if (report.status !== "incomplete") return void 0;
+  const reason = report.checks.find(
+    (c) => DOCUMENT_CHECKS.includes(c.check) && c.skippedReason
+  )?.skippedReason;
+  return `The PDF and the log were not checked${reason ? `: ${reason}` : ""}. To check only the sources, run the references and venue checks alone.`;
 }
 function tallyLine(t) {
   const parts = [`${t.errors} to fix`, `${t.warnings} to review`];
@@ -8081,7 +8091,7 @@ function formatHtml(report) {
     (c) => `<tr><th scope="row">${esc(c.check)}</th><td class="st s-${c.status}">${CHECK_WORD[c.status]}</td><td>${inline(checkLine(c))}</td></tr>`
   ).join("");
   const sections = report.checks.filter((c) => c.problems.length > 0).map((c) => `<h2>${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join("")}`).join("");
-  const why2 = nothingCheckedLine(report);
+  const why2 = notCheckedLine(report);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8108,7 +8118,8 @@ var init_html = __esm({
       pass: "Pass",
       warn: "To review",
       fail: "To fix",
-      skipped: "Nothing checked"
+      skipped: "Nothing checked",
+      incomplete: "Incomplete"
     };
     CHECK_WORD = {
       pass: "pass",
@@ -8130,7 +8141,7 @@ border-bottom:2px solid var(--ink);padding-bottom:16px}
 h1{font-size:28px;line-height:1.2;margin:0;overflow-wrap:anywhere}
 .stamp{font:600 13px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;
 border:2px solid currentColor;padding:8px 12px;transform:rotate(-2deg)}
-.s-fail{color:var(--fail)}.s-warn{color:var(--warn)}.s-pass{color:var(--pass)}.s-skipped{color:var(--dim)}
+.s-fail{color:var(--fail)}.s-warn{color:var(--warn)}.s-pass{color:var(--pass)}.s-skipped{color:var(--dim)}.s-incomplete{color:var(--warn)}
 .meta,.tally{color:var(--dim);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;margin:12px 0 0}
 table{width:100%;border-collapse:collapse;margin:28px 0 8px;font:15px/1.4 ui-sans-serif,system-ui,sans-serif}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -8175,11 +8186,18 @@ function formatHuman(report, opts = {}) {
     pass: c.green,
     warn: c.yellow,
     fail: c.red,
-    skipped: c.dim
+    skipped: c.dim,
+    incomplete: c.yellow
   };
   const sevPaint = { error: c.red, warning: c.yellow, info: c.cyan };
   const lines = [];
-  const statusWord = { pass: "PASS", warn: "WARN", fail: "FAIL", skipped: "NOTHING CHECKED" }[report.status];
+  const statusWord = {
+    pass: "PASS",
+    warn: "WARN",
+    fail: "FAIL",
+    skipped: "NOTHING CHECKED",
+    incomplete: "INCOMPLETE"
+  }[report.status];
   const target = report.target ? ` ${oneLine(report.target)}` : "";
   lines.push(`${c.bold(`overfull${target}`)}  ${statusPaint[report.status](c.bold(statusWord))}`);
   const nameWidth = Math.max(...report.checks.map((ch2) => ch2.check.length), 5) + 2;
@@ -8201,7 +8219,7 @@ function formatHuman(report, opts = {}) {
       lines.push(...problemLines(p, locWidth, opts.verbose ?? false, c, sevPaint));
   }
   lines.push("");
-  const why2 = nothingCheckedLine(report);
+  const why2 = notCheckedLine(report);
   if (why2) lines.push(why2);
   lines.push(tallyLine(tally(report)));
   if (!opts.verbose && problems.some((p) => p.fix || p.detail)) {
@@ -8316,7 +8334,7 @@ function formatMarkdown(report) {
   const target = report.target ? ` \u2014 ${escapeMarkdown(report.target)}` : "";
   const word = report.status === "skipped" ? "NOTHING CHECKED" : report.status.toUpperCase();
   out.push(`## Overfull preflight: ${word}${target}`, "");
-  const why2 = nothingCheckedLine(report);
+  const why2 = notCheckedLine(report);
   if (why2) out.push(inline2(why2), "");
   out.push("| Check | Status | Summary |", "| --- | --- | --- |");
   for (const c of report.checks) {
@@ -10240,6 +10258,14 @@ var init_rules3 = __esm({
         title: "Source file not read",
         summary: "A .tex/.sty/.cls file in the project was not read for the venue checks: it is not a regular file (a pipe, socket or device) or it is larger than 20 MB.",
         fix: "Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size."
+      },
+      {
+        id: "project-files-truncated",
+        check: "venue",
+        severity: "warning",
+        title: "Project folder too large to read completely",
+        summary: "The project folder has more than 20000 files and folders, not counting version control, `node_modules`, Python environments and caches. Overfull reads the folders nearest the top first and stops there, so sources deeper down may not be checked.",
+        fix: "Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper."
       },
       {
         id: "review-records-in-source",
@@ -18082,50 +18108,58 @@ import {
   constants as constants2,
   existsSync as existsSync2,
   fstatSync,
-  lstatSync as lstatSync3,
   openSync as openSync2,
   readdirSync,
   readFileSync as readFileSync2,
   realpathSync as realpathSync3,
   statSync
 } from "node:fs";
-import { join as join2, relative as relative3, sep as sep3 } from "node:path";
-function listFiles(root) {
-  const out = [];
+import { basename as basename2, join as join2, relative as relative3, sep as sep3 } from "node:path";
+function listProjectFiles(root, { maxEntries = MAX_ENTRIES } = {}) {
+  const files = [];
   let realRoot = root;
   try {
     realRoot = realpathSync3(root);
   } catch {
   }
-  const walk = (dir) => {
-    let entries;
-    try {
-      entries = readdirSync(dir);
-    } catch {
-      return;
+  let seen = 0;
+  const queue = [root];
+  for (let dir = queue.shift(); dir !== void 0; dir = queue.shift()) {
+    const entries = readEntries(dir);
+    if (dir !== root && isEnvironment(entries)) continue;
+    const dirs = [];
+    for (const entry of entries) {
+      if (++seen > maxEntries) return { files: files.sort(), truncated: true };
+      const full = join2(dir, entry.name);
+      const kind = kindOf(full, entry, realRoot);
+      if (kind === "dir" && !SKIP_DIRS.has(entry.name)) dirs.push(full);
+      else if (kind === "file") files.push(relative3(root, full).split(sep3).join("/"));
     }
-    for (const name of entries.sort()) {
-      if (out.length >= MAX_FILES) return;
-      const full = join2(dir, name);
-      let st;
-      try {
-        st = lstatSync3(full);
-        if (st.isSymbolicLink()) {
-          const target = statSync(full);
-          if (target.isDirectory()) continue;
-          if (!insideRootOrUndefined(realRoot, realpathSync3(full))) continue;
-          st = target;
-        }
-      } catch {
-        continue;
-      }
-      if (st.isDirectory()) {
-        if (!SKIP_DIRS.has(name)) walk(full);
-      } else out.push(relative3(root, full).split(sep3).join("/"));
-    }
-  };
-  walk(root);
-  return out;
+    const hidden = (p) => basename2(p).startsWith(".");
+    queue.push(...dirs.filter((d) => !hidden(d)), ...dirs.filter(hidden));
+  }
+  return { files: files.sort(), truncated: false };
+}
+function listFiles(root) {
+  return listProjectFiles(root).files;
+}
+function readEntries(dir) {
+  try {
+    return readdirSync(dir, { withFileTypes: true }).sort(
+      (a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0
+    );
+  } catch {
+    return [];
+  }
+}
+function kindOf(full, entry, realRoot) {
+  if (!entry.isSymbolicLink()) return entry.isDirectory() ? "dir" : "file";
+  try {
+    if (statSync(full).isDirectory()) return "skip";
+    return insideRootOrUndefined(realRoot, realpathSync3(full)) ? "file" : "skip";
+  } catch {
+    return "skip";
+  }
 }
 function isDiffArtifact(path) {
   const name = path.split("/").pop() ?? path;
@@ -18247,7 +18281,7 @@ function ambiguousMainError(candidates) {
 Say which is the main file: \`overfull check --main ${first3}\`, or set \`main: ${first3}\` in overfull.yml.`
   );
 }
-var SKIP_DIRS, MAX_FILES, MAX_TEX_BYTES;
+var SKIP_DIRS, MAX_ENTRIES, isEnvironment, MAX_TEX_BYTES;
 var init_project = __esm({
   "../packages/cli/src/project.ts"() {
     "use strict";
@@ -18261,16 +18295,27 @@ var init_project = __esm({
       "dist",
       ".github",
       ".agents",
-      ".claude"
+      ".claude",
+      "__pycache__",
+      ".venv",
+      ".tox",
+      ".nox",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".ipynb_checkpoints",
+      ".Rproj.user",
+      ".direnv"
     ]);
-    MAX_FILES = 5e3;
+    MAX_ENTRIES = 2e4;
+    isEnvironment = (entries) => entries.some((e) => e.name === "pyvenv.cfg" || e.name === "conda-meta");
     MAX_TEX_BYTES = 20 * 1024 * 1024;
   }
 });
 
 // ../packages/cli/src/config.ts
 import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync3 } from "node:fs";
-import { basename as basename2, dirname as dirname4, isAbsolute as isAbsolute3, join as join3, relative as relative4, resolve as resolve2 } from "node:path";
+import { basename as basename3, dirname as dirname4, isAbsolute as isAbsolute3, join as join3, relative as relative4, resolve as resolve2 } from "node:path";
 function latexmkrcDirs(root) {
   const out = {};
   for (const name of [".latexmkrc", "latexmkrc"]) {
@@ -18524,7 +18569,7 @@ function loadConfig(cwd, explicit, env = {}, opts = {}) {
   const { main: main2, mainSource, mainCandidates } = chooseMain(root, raw, rc, opts.main);
   const jobnameSource = raw.jobname !== void 0 ? "overfull.yml" : rc.jobname ? ".latexmkrc" : "main file";
   const jobname = safeJobname(
-    raw.jobname ?? rc.jobname ?? basename2(main2).replace(/\.tex$/i, "")
+    raw.jobname ?? rc.jobname ?? basename3(main2).replace(/\.tex$/i, "")
   );
   const bib = raw.bib !== void 0 ? stringList(raw.bib, "bib", f) : discoverBib(root, main2);
   const { profile, venue: venue2 } = chooseProfile(raw, f);
@@ -18579,7 +18624,7 @@ var init_config = __esm({
     LEVELS = ["required", "recommended", "off"];
     ConfigError = class extends UsageError {
       constructor(file, message) {
-        super(`${basename2(file)}: ${message}`);
+        super(`${basename3(file)}: ${message}`);
       }
     };
     isObj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -119760,9 +119805,9 @@ import { existsSync as existsSync4, readFileSync as readFileSync5, statSync as s
 import { join as join5, posix, relative as relative7, resolve as resolve3 } from "node:path";
 function sourcesOf(inp) {
   if (!inp.sources) {
-    const files = listFiles(inp.root);
+    const { files, truncated } = listProjectFiles(inp.root);
     const skipped3 = [];
-    inp.sources = { files, texFiles: readTexFiles(inp.root, files, skipped3), skipped: skipped3 };
+    inp.sources = { files, truncated, texFiles: readTexFiles(inp.root, files, skipped3), skipped: skipped3 };
   }
   return inp.sources;
 }
@@ -120114,7 +120159,7 @@ function venue(inp) {
   const { config } = inp;
   if (!inp.facts && !existsSync4(join5(config.root, config.main)))
     return skipped2("venue", missingPdfReason(inp));
-  const { files, texFiles, skipped: skippedFiles } = sourcesOf(inp);
+  const { files, truncated, texFiles, skipped: skippedFiles } = sourcesOf(inp);
   const result = venueCheck(config.profile, {
     ...inp.facts ? { facts: inp.facts } : {},
     ...inp.aux !== void 0 ? { aux: inp.aux } : {},
@@ -120139,7 +120184,20 @@ function venue(inp) {
       )
     );
   }
+  if (truncated) {
+    result.problems.push(truncatedProblem());
+    result.status = statusOf(result.problems);
+  }
   return result;
+}
+function truncatedProblem() {
+  return {
+    rule: "project-files-truncated",
+    check: "venue",
+    severity: "warning",
+    message: `The project folder has more than ${MAX_ENTRIES} files and folders; Overfull read the ones nearest the top, so sources deeper down may not be checked`,
+    fix: "Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper"
+  };
 }
 async function locateSources(inp, results, opts, cwd) {
   if (opts.locator === null) return;
@@ -120246,7 +120304,8 @@ function sarifFallbackFile(cwd, env, configPath, main2) {
 }
 function exitCodeFor(report, failOn) {
   if (failOn === "never") return 0;
-  if (report.status === "fail" || report.status === "skipped") return 1;
+  if (report.status === "fail" || report.status === "skipped" || report.status === "incomplete")
+    return 1;
   if (failOn === "warning" && report.status === "warn") return 1;
   return 0;
 }

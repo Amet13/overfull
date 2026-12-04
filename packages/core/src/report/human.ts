@@ -1,9 +1,9 @@
-import type { CheckStatus, Problem, Report, Severity } from '../types.js';
+import type { CheckStatus, Problem, Report, ReportStatus, Severity } from '../types.js';
 import {
   checkLine,
   formatLocation,
   neutralizeWorkflowCommands,
-  nothingCheckedLine,
+  notCheckedLine,
   oneLine,
   safeLines,
   sortedProblems,
@@ -43,17 +43,22 @@ function pad(s: string, width: number): string {
 /** Terminal report: header, one line per check, sorted problems, tally. No emoji. */
 export function formatHuman(report: Report, opts: HumanOptions = {}): string {
   const c = palette(opts.color ?? false);
-  const statusPaint: Record<CheckStatus, Paint> = {
+  const statusPaint: Record<ReportStatus, Paint> = {
     pass: c.green,
     warn: c.yellow,
     fail: c.red,
     skipped: c.dim,
+    incomplete: c.yellow,
   };
   const sevPaint: Record<Severity, Paint> = { error: c.red, warning: c.yellow, info: c.cyan };
   const lines: string[] = [];
-  const statusWord = { pass: 'PASS', warn: 'WARN', fail: 'FAIL', skipped: 'NOTHING CHECKED' }[
-    report.status
-  ];
+  const statusWord = {
+    pass: 'PASS',
+    warn: 'WARN',
+    fail: 'FAIL',
+    skipped: 'NOTHING CHECKED',
+    incomplete: 'INCOMPLETE',
+  }[report.status];
   const target = report.target ? ` ${oneLine(report.target)}` : '';
   lines.push(`${c.bold(`overfull${target}`)}  ${statusPaint[report.status](c.bold(statusWord))}`);
   const nameWidth = Math.max(...report.checks.map((ch) => ch.check.length), 5) + 2;
@@ -75,7 +80,7 @@ export function formatHuman(report: Report, opts: HumanOptions = {}): string {
       lines.push(...problemLines(p, locWidth, opts.verbose ?? false, c, sevPaint));
   }
   lines.push('');
-  const why = nothingCheckedLine(report);
+  const why = notCheckedLine(report);
   if (why) lines.push(why);
   lines.push(tallyLine(tally(report)));
   if (!opts.verbose && problems.some((p) => p.fix || p.detail)) {
