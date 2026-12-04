@@ -12,7 +12,7 @@ export function toMarkdown(r) {
   const lines = [];
   lines.push(`## Reference check benchmark, ${r.date.slice(0, 10)}`, '');
   lines.push(
-    `Overfull ${r.overfullVersion}, mode ${r.mode}${r.partial ? ' (partial: --limit was used, do not publish)' : ''}. ` +
+    `Overfull ${r.overfullVersion}, mode ${r.mode}${r.partial ? ` (partial: ${r.dark?.length ? `${r.dark.join(', ')} failed every request` : '--limit was used'}; do not publish)` : ''}. ` +
       `${r.datasets.real.entries} real and ${r.datasets.fabricated.entries} fabricated entries.`,
     '',
   );
@@ -44,6 +44,18 @@ export function toMarkdown(r) {
   lines.push(
     `| Unverifiable, all entries | ${pct(m.unverifiable.all)} | ${frac(m.unverifiable.all)} |`,
   );
+  for (const [path, p] of Object.entries(m.byPath ?? {})) {
+    const label = path === 'title' ? 'title only' : 'DOI or other identifier';
+    lines.push(
+      `| False "not found" on real works, ${label} | ${pct(p.falseNotFoundOnReal)} | ${frac(p.falseNotFoundOnReal)} |`,
+      `| Unverifiable, real works, ${label} | ${pct(p.unverifiableOnReal)} | ${frac(p.unverifiableOnReal)} |`,
+    );
+  }
+  for (const c of CLASSES)
+    if (m.ambiguous?.[c]?.k)
+      lines.push(
+        `| reference-ambiguous warnings, ${c} | ${pct(m.ambiguous[c])} | ${frac(m.ambiguous[c])} |`,
+      );
   lines.push(
     `| Seconds per entry, median / p95 | ${secs(m.secondsPerEntry.median)} / ${secs(m.secondsPerEntry.p95)} | ${m.secondsPerEntry.n} |`,
     `| Total time | ${secs(m.secondsPerEntry.total)} s | |`,

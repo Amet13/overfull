@@ -24,4 +24,4 @@ const bib = await import(pathToFileURL(join(src, 'bib', 'index.ts')).href);
 const refs = await import(pathToFileURL(join(src, 'refs', 'index.ts')).href);
 
 export const { parseBib, formatBibEntry } = bib;
-export const { verifyEntries, lookup } = refs;
+export const { verifyEntries, lookup, identifiersOf } = refs;

@@ -32,6 +32,7 @@ const STAMP: Record<Report['status'], string> = {
   warn: 'OK with corrections',
   fail: 'Revised proof required',
   skipped: 'Nothing to proof',
+  incomplete: 'Partly proofed: no PDF',
 };
 
 const STATUS_WORD: Record<string, string> = {

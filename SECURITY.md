@@ -89,7 +89,10 @@ printed as text, never run.
 - The release job that creates the tag and moves the major tag (`v4`) runs in the `release`
   environment, so the maintainer can require an approval for every publish
   (MAINTAINING.md).
-- Overfull is not published to npm. Release downloads and the Docker image
+- Overfull is not published to npm or any other package registry, and never will
+  be: a package named `overfull` there is someone else's code. The agent
+  instructions (`AGENTS.md`) tell agents not to run `npx overfull` or
+  `npm install overfull`. Release downloads and the Docker image
   carry GitHub build provenance attestations:
   `gh attestation verify overfull-linux-x64 --repo amet13/overfull` or
   `gh attestation verify oci://ghcr.io/amet13/overfull:4-slim --repo amet13/overfull`.

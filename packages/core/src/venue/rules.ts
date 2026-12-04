@@ -7,7 +7,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'error',
     title: 'Page limit exceeded',
     summary:
-      'The document (or its main text, up to the end label) is longer than the venue allows.',
+      'The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.',
     fix: 'Shorten the main text, or move material to an appendix if the venue does not count it.',
   },
   {
@@ -16,7 +16,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'warning',
     title: 'Page-limit end label not found',
     summary:
-      'The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label, so all pages were counted.',
+      'The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label. Overfull then counts up to the first References, Bibliography or appendix heading it finds in the PDF or the table of contents; without one it cannot tell where the main text ends and checks nothing more than this warning.',
     fix: 'Put `\\label{overfull:main-end}` right after the last paragraph of the main text and rebuild.',
   },
   {
@@ -208,6 +208,15 @@ export const venueRules: RuleInfo[] = [
     summary:
       'A .tex/.sty/.cls file in the project was not read for the venue checks: it is not a regular file (a pipe, socket or device) or it is larger than 20 MB.',
     fix: 'Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size.',
+  },
+  {
+    id: 'project-files-truncated',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Project folder too large to read completely',
+    summary:
+      'The project folder has more than 20000 files and folders, not counting version control, `node_modules`, Python environments and caches. Overfull reads the folders nearest the top first and stops there, so sources deeper down may not be checked.',
+    fix: 'Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper.',
   },
   {
     id: 'review-records-in-source',

@@ -176,7 +176,7 @@ describe('MCP tools', () => {
     expect(byName.explain?.openWorldHint).toBe(false);
   });
 
-  it('check on the fixture project returns the same Report as --json', async () => {
+  it('check on the fixture project returns the --json --max-problems 20 Report, without evidence', async () => {
     const dir = tempCopy('project');
     // No tools on PATH: whether Docker answers within its timeout (slow on Windows
     // runners) decides the veraPDF severity, so both runs must see the same answer.
@@ -192,14 +192,18 @@ describe('MCP tools', () => {
     expect(res.structuredContent).toEqual(report);
     const cli = await (async () => {
       const out: string[] = [];
-      await main(['check', '--json', '--offline'], {
+      await main(['check', '--json', '--offline', '--max-problems', '20'], {
         cwd: dir,
         env: { ...env, NO_COLOR: '1' },
         isTTY: false,
         stdout: (s) => out.push(s),
         stderr: () => {},
       });
-      return JSON.parse(out.join('')) as unknown;
+      // The tool leaves out evidence (raw log lines and .bib entries).
+      const json = JSON.parse(out.join('')) as { checks: { problems: object[] }[] };
+      for (const c of json.checks)
+        c.problems = c.problems.map(({ evidence: _e, ...p }: { evidence?: unknown }) => p);
+      return json;
     })();
     expect(report).toEqual(cli);
     // Reads the PDF with pdf.js twice; slow on shared Windows runners.

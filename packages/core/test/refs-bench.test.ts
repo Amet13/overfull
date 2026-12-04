@@ -94,10 +94,16 @@ describe('real references (51 entries)', () => {
   it('produces a check with an honest summary', async () => {
     const { results } = await run('real.bib');
     const check = refsCheck(results);
-    // Only notes remain (entries that cannot be checked automatically).
-    expect(check.status).toBe('pass');
+    // No errors. One warning: with dblp walled, the indexes return only other works titled
+    // "Generative Adversarial Nets" for this entry without a DOI (reference-ambiguous, the
+    // price of catching wrong authors and years; live, dblp finds it). The rest are notes.
+    expect(check.status).toBe('warn');
     expect(check.summary).toMatch(/^44 of 51 references verified/);
     expect(check.problems.some((p) => p.severity === 'error')).toBe(false);
+    const warnings = check.problems.filter((p) => p.severity === 'warning');
+    expect(warnings.map((p) => [p.rule, p.message.split(':')[0]])).toEqual([
+      ['reference-ambiguous', '`goodfellow2014generative`'],
+    ]);
   });
 });
 

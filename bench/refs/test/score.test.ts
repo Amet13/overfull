@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toMarkdown } from '../report.mjs';
-import { isDetected, score } from '../score.mjs';
+import { darkSources, isDetected, score } from '../score.mjs';
 
 const item = (key: string, cls: string, status: string, seconds = 1, extra = {}) => ({
   key,
@@ -116,6 +116,62 @@ describe('score', () => {
   it('handles an empty class without dividing by zero', () => {
     const t = score(real);
     expect(t.metrics.detection.invented).toMatchObject({ k: 0, n: 0, rate: null });
+  });
+});
+
+describe('score by lookup path', () => {
+  // The real misses of the 2026-12 run were all title-only entries: the pooled rate hid
+  // that the title path is the weak one.
+  const items = [
+    item('a', 'real', 'verified', 1, { path: 'identifier' }),
+    item('b', 'real', 'verified', 1, { path: 'identifier' }),
+    item('c', 'real', 'verified', 1, { path: 'title' }),
+    item('d', 'real', 'not-found', 1, { path: 'title' }),
+    item('e', 'real', 'unverifiable', 1, { path: 'title' }),
+    item('f', 'wrong-metadata', 'unverifiable', 1, { path: 'title', ambiguous: true }),
+    item('g', 'wrong-metadata', 'mismatch', 1, { path: 'identifier' }),
+  ];
+  const s = score(items);
+
+  it('splits the real-work rates and the detection by path', () => {
+    expect(s.metrics.byPath.identifier.falseNotFoundOnReal).toMatchObject({ k: 0, n: 2 });
+    expect(s.metrics.byPath.title.falseNotFoundOnReal).toMatchObject({ k: 1, n: 3 });
+    expect(s.metrics.byPath.title.unverifiableOnReal).toMatchObject({ k: 1, n: 3 });
+    expect(s.metrics.byPath.identifier.detection['wrong-metadata']).toMatchObject({ k: 1, n: 1 });
+    expect(s.metrics.byPath.title.detection['wrong-metadata']).toMatchObject({ k: 0, n: 1 });
+  });
+
+  it('counts reference-ambiguous warnings apart from detection', () => {
+    expect(s.metrics.ambiguous.real).toMatchObject({ k: 0, n: 5 });
+    expect(s.metrics.ambiguous['wrong-metadata']).toMatchObject({ k: 1, n: 2 });
+    expect(s.metrics.detection['wrong-metadata']).toMatchObject({ k: 1, n: 2 });
+  });
+
+  it('leaves byPath out for results without paths', () => {
+    expect(score(real).metrics.byPath).toBeUndefined();
+  });
+});
+
+describe('darkSources', () => {
+  it('names a source that failed every request', () => {
+    expect(
+      darkSources([
+        { host: 'api.crossref.org', requests: 10, failures: 0 },
+        { host: 'api.openalex.org', requests: 4, failures: 4 },
+        { host: 'api.semanticscholar.org', requests: 0, failures: 0 },
+      ]),
+    ).toEqual(['api.openalex.org']);
+  });
+
+  it('does not count the dblp search API when its SPARQL endpoint answered', () => {
+    const dblp = { host: 'dblp.org', requests: 1, failures: 1 };
+    expect(darkSources([dblp, { host: 'sparql.dblp.org', requests: 186, failures: 0 }])).toEqual(
+      [],
+    );
+    expect(darkSources([dblp, { host: 'sparql.dblp.org', requests: 3, failures: 3 }])).toEqual([
+      'dblp.org',
+      'sparql.dblp.org',
+    ]);
   });
 });
 

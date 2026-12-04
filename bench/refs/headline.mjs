@@ -45,6 +45,18 @@ export function headline(r) {
   };
 }
 
+/** The title-only path, where the misses are: real entries without a DOI or other identifier. */
+function titleOnlyLines(r) {
+  const t = r.metrics.byPath?.title;
+  if (!t?.falseNotFoundOnReal?.n) return [];
+  const share = (p) => `${pct(p.rate)} (${p.k} of ${p.n})`;
+  return [
+    `- Of the real works with no DOI or other identifier (looked up by title only),`,
+    `  **${share(t.falseNotFoundOnReal)}** were reported as not found and`,
+    `  **${share(t.unverifiableOnReal)}** could not be checked.`,
+  ];
+}
+
 /** The README block (markers included). */
 export function readmeBlock(r) {
   const h = headline(r);
@@ -56,6 +68,7 @@ export function readmeBlock(r) {
         `  (95% CI ${pct(h.falseNotFound.low)} to ${pct(h.falseNotFound.high)}).`,
         `- **${h.detected.text}** of fabricated entries were reported`,
         `  (95% CI ${pct(h.detected.low)} to ${pct(h.detected.high)}).`,
+        ...titleOnlyLines(r),
         '',
         'Each class, the undecided entries, the time per entry and the method are in',
         '[How accurate is the reference check](https://amet13.github.io/overfull/docs/accuracy/).',

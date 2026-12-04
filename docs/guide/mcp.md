@@ -89,7 +89,7 @@ it is done, configure the client by hand as shown here.
 
 | Tool | What it does | Arguments |
 | --- | --- | --- |
-| `check` | The report of `overfull check --json`. | `checks` (list), `profile`, `offline`, `main` |
+| `check` | The report of `overfull check --json --max-problems 20`, without `evidence`: at most 20 problems of each rule, with the rest counted in each check's `omitted`. A long draft's full report is more than an agent can read. | `checks` (list), `profile`, `offline`, `main`, `maxProblems` (default 20; 0 for every problem) |
 | `cite` | The result of `overfull cite --json`: looks the work up and appends a verified entry to the project bibliography. | `query` (required), `key`, `author`, `year`, `dryRun` |
 | `explain` | What a rule id means and how to fix it; without `rule`, every rule id. | `rule` |
 | `pages` | Renders PDF pages to PNG under `.overfull/pages` and returns the paths, with the images for up to five small pages. | `range` (required) |

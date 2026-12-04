@@ -768,17 +768,21 @@ function statusOf(problems) {
   return "pass";
 }
 function reportStatus(checks) {
-  if (checks.length > 0 && checks.every((c) => c.status === "skipped")) return "skipped";
+  const skipped3 = (c) => c.status === "skipped";
+  if (checks.length > 0 && checks.every(skipped3)) return "skipped";
   if (checks.some((c) => c.status === "fail")) return "fail";
+  const document2 = checks.filter((c) => DOCUMENT_CHECKS.includes(c.check));
+  if (document2.length > 0 && document2.every(skipped3)) return "incomplete";
   if (checks.some((c) => c.status === "warn")) return "warn";
   return "pass";
 }
-var CHECK_IDS, JSON_SCHEMA_VERSION;
+var CHECK_IDS, JSON_SCHEMA_VERSION, DOCUMENT_CHECKS;
 var init_types = __esm({
   "../packages/core/src/types.ts"() {
     "use strict";
     CHECK_IDS = ["build", "output", "references", "accessibility", "venue"];
     JSON_SCHEMA_VERSION = 1;
+    DOCUMENT_CHECKS = ["build", "output", "accessibility"];
   }
 });
 
@@ -6787,13 +6791,13 @@ async function titleSearch(ctx, q, visit) {
       outcome.failures.push({ source: "openalex", reason: failureReason(err) });
     }
   }
-  const plainTitle = q.isTex ? texToPlain(q.title) : q.title;
+  const plainTitle2 = q.isTex ? texToPlain(q.title) : q.title;
   const fallbacks = [
     [
       "semanticscholar",
-      () => semanticScholarSearch(ctx.client, plainTitle, ctx.opts.semanticScholarKey)
+      () => semanticScholarSearch(ctx.client, plainTitle2, ctx.opts.semanticScholarKey)
     ],
-    ["europepmc", () => europepmcSearch(ctx.client, plainTitle)]
+    ["europepmc", () => europepmcSearch(ctx.client, plainTitle2)]
   ];
   for (const [source, run3] of fallbacks) {
     if (outcome.searched.length >= MAX_TITLE_ANSWERS) break;
@@ -7233,9 +7237,14 @@ function noMatch(ctx, base, entry, kind, ids, ev) {
   }
   const sameTitle = ev.assessments.find((a) => a.titleScore >= STRONG_TITLE);
   if (sameTitle) {
+    const year = sameTitle.record.years[0];
     return {
       ...withSearched,
       status: "unverifiable",
+      ambiguous: {
+        title: stripTags(sameTitle.record.title),
+        ...year !== void 0 ? { year } : {}
+      },
       reason: `other works share this title (such as \u201C${stripTags(sameTitle.record.title)}\u201D, ${sameTitle.record.years[0] ?? "year unknown"}), and the indexes did not single out this one; add its DOI or arXiv id to check it`
     };
   }
@@ -7558,6 +7567,18 @@ function problemFor(r, entry, requireProvenance = false) {
       };
     }
     case "unverifiable": {
+      if (r.ambiguous) {
+        const other = `\u201C${r.ambiguous.title}\u201D, ${r.ambiguous.year ?? "year unknown"}`;
+        return {
+          ...common,
+          ...evidence2,
+          rule: "reference-ambiguous",
+          severity: "warning",
+          message: `\`${r.key}\`: the indexes have a work with this title by other authors or from another year (${other}) and did not find this entry`,
+          detail: "A short or common title is shared by many works, and the search may rank the cited one lower; or the authors or year in the entry are wrong.",
+          fix: `Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with \`${citeHint(r, entry)}\`.`
+        };
+      }
       const why2 = withoutLookupNote(r.reason);
       const lines = failureLines(r);
       return {
@@ -7807,6 +7828,14 @@ var init_check = __esm({
         fix: "Check these entries by hand. Add a DOI or ISBN where one exists."
       },
       {
+        id: "reference-ambiguous",
+        check: "references",
+        severity: "warning",
+        title: "Another work has this title",
+        summary: "An index has a work with this title but other authors or another year, and no index found the entry itself. A common title can rank the cited work lower; more often the authors or year in the entry are wrong (in the benchmark, most entries with wrong metadata end here and no real entry did).",
+        fix: "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
+      },
+      {
         id: "reference-lookup-failed",
         check: "references",
         severity: "warning",
@@ -7930,11 +7959,15 @@ function codeSpans(s) {
   return out;
 }
 function tally(report) {
-  const all = report.checks.flatMap((c) => c.problems);
+  const all = report.checks.flatMap((c) => [
+    ...c.problems.map((p) => ({ severity: p.severity, count: 1 })),
+    ...c.omitted ?? []
+  ]);
+  const count = (s) => all.filter((p) => p.severity === s).reduce((n, p) => n + p.count, 0);
   return {
-    errors: all.filter((p) => p.severity === "error").length,
-    warnings: all.filter((p) => p.severity === "warning").length,
-    infos: all.filter((p) => p.severity === "info").length,
+    errors: count("error"),
+    warnings: count("warning"),
+    infos: count("info"),
     passed: report.checks.filter((c) => c.status === "pass").length,
     skipped: report.checks.filter((c) => c.status === "skipped").length
   };
@@ -7946,10 +7979,16 @@ function checkLine(c) {
   if (n === 0) return "no problems";
   return `${n} problem${n === 1 ? "" : "s"}`;
 }
-function nothingCheckedLine(report) {
-  if (report.status !== "skipped") return void 0;
-  const reason = report.checks.find((c) => c.skippedReason)?.skippedReason;
-  return `Nothing was checked${reason ? `: ${reason}` : ""}.`;
+function notCheckedLine(report) {
+  if (report.status === "skipped") {
+    const reason2 = report.checks.find((c) => c.skippedReason)?.skippedReason;
+    return `Nothing was checked${reason2 ? `: ${reason2}` : ""}.`;
+  }
+  if (report.status !== "incomplete") return void 0;
+  const reason = report.checks.find(
+    (c) => DOCUMENT_CHECKS.includes(c.check) && c.skippedReason
+  )?.skippedReason;
+  return `The PDF and the log were not checked${reason ? `: ${reason}` : ""}. To check only the sources, run the references and venue checks alone.`;
 }
 function tallyLine(t) {
   const parts = [`${t.errors} to fix`, `${t.warnings} to review`];
@@ -8081,7 +8120,7 @@ function formatHtml(report) {
     (c) => `<tr><th scope="row">${esc(c.check)}</th><td class="st s-${c.status}">${CHECK_WORD[c.status]}</td><td>${inline(checkLine(c))}</td></tr>`
   ).join("");
   const sections = report.checks.filter((c) => c.problems.length > 0).map((c) => `<h2>${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join("")}`).join("");
-  const why2 = nothingCheckedLine(report);
+  const why2 = notCheckedLine(report);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8108,7 +8147,8 @@ var init_html = __esm({
       pass: "Pass",
       warn: "To review",
       fail: "To fix",
-      skipped: "Nothing checked"
+      skipped: "Nothing checked",
+      incomplete: "Incomplete"
     };
     CHECK_WORD = {
       pass: "pass",
@@ -8130,7 +8170,7 @@ border-bottom:2px solid var(--ink);padding-bottom:16px}
 h1{font-size:28px;line-height:1.2;margin:0;overflow-wrap:anywhere}
 .stamp{font:600 13px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;
 border:2px solid currentColor;padding:8px 12px;transform:rotate(-2deg)}
-.s-fail{color:var(--fail)}.s-warn{color:var(--warn)}.s-pass{color:var(--pass)}.s-skipped{color:var(--dim)}
+.s-fail{color:var(--fail)}.s-warn{color:var(--warn)}.s-pass{color:var(--pass)}.s-skipped{color:var(--dim)}.s-incomplete{color:var(--warn)}
 .meta,.tally{color:var(--dim);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;margin:12px 0 0}
 table{width:100%;border-collapse:collapse;margin:28px 0 8px;font:15px/1.4 ui-sans-serif,system-ui,sans-serif}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -8151,6 +8191,16 @@ summary{cursor:pointer;color:var(--dim);font:13px/1.4 ui-sans-serif,system-ui,sa
 footer{margin-top:48px;color:var(--dim);font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
 @media print{body{background:#fff}.p{break-inside:avoid}}
 `;
+  }
+});
+
+// ../packages/core/src/report/limit.ts
+function omittedLines(check2, code3) {
+  return (check2.omitted ?? []).map((o) => `${o.count} more ${code3(o.rule)} in ${check2.check}`);
+}
+var init_limit = __esm({
+  "../packages/core/src/report/limit.ts"() {
+    "use strict";
   }
 });
 
@@ -8175,11 +8225,18 @@ function formatHuman(report, opts = {}) {
     pass: c.green,
     warn: c.yellow,
     fail: c.red,
-    skipped: c.dim
+    skipped: c.dim,
+    incomplete: c.yellow
   };
   const sevPaint = { error: c.red, warning: c.yellow, info: c.cyan };
   const lines = [];
-  const statusWord = { pass: "PASS", warn: "WARN", fail: "FAIL", skipped: "NOTHING CHECKED" }[report.status];
+  const statusWord = {
+    pass: "PASS",
+    warn: "WARN",
+    fail: "FAIL",
+    skipped: "NOTHING CHECKED",
+    incomplete: "INCOMPLETE"
+  }[report.status];
   const target = report.target ? ` ${oneLine(report.target)}` : "";
   lines.push(`${c.bold(`overfull${target}`)}  ${statusPaint[report.status](c.bold(statusWord))}`);
   const nameWidth = Math.max(...report.checks.map((ch2) => ch2.check.length), 5) + 2;
@@ -8200,8 +8257,13 @@ function formatHuman(report, opts = {}) {
     for (const p of problems)
       lines.push(...problemLines(p, locWidth, opts.verbose ?? false, c, sevPaint));
   }
+  const omitted = report.checks.flatMap((ch2) => omittedLines(ch2, (rule) => rule));
+  if (omitted.length > 0) {
+    lines.push("");
+    for (const l of omitted) lines.push(c.dim(`  \u2026 ${l} (--max-problems)`));
+  }
   lines.push("");
-  const why2 = nothingCheckedLine(report);
+  const why2 = notCheckedLine(report);
   if (why2) lines.push(why2);
   lines.push(tallyLine(tally(report)));
   if (!opts.verbose && problems.some((p) => p.fix || p.detail)) {
@@ -8231,6 +8293,7 @@ var STATUS_GLYPH, SEVERITY_GLYPH;
 var init_human = __esm({
   "../packages/core/src/report/human.ts"() {
     "use strict";
+    init_limit();
     init_shared();
     STATUS_GLYPH = { pass: "\u2713", warn: "!", fail: "\u2715", skipped: "\u2013" };
     SEVERITY_GLYPH = { error: "\u2715", warning: "!", info: "i" };
@@ -8271,9 +8334,19 @@ function problem(p) {
   return o;
 }
 function check(c) {
-  const o = ordered(c, ["check", "status", "summary", "skippedReason", "stats", "problems"]);
+  const o = ordered(c, [
+    "check",
+    "status",
+    "summary",
+    "skippedReason",
+    "stats",
+    "problems",
+    "omitted"
+  ]);
   if (c.stats) o.stats = sortKeys(c.stats);
   o.problems = c.problems.map((p) => problem(p));
+  if (c.omitted)
+    o.omitted = c.omitted.map((x) => ordered(x, ["rule", "severity", "count"]));
   return o;
 }
 function formatJson(report) {
@@ -8316,7 +8389,7 @@ function formatMarkdown(report) {
   const target = report.target ? ` \u2014 ${escapeMarkdown(report.target)}` : "";
   const word = report.status === "skipped" ? "NOTHING CHECKED" : report.status.toUpperCase();
   out.push(`## Overfull preflight: ${word}${target}`, "");
-  const why2 = nothingCheckedLine(report);
+  const why2 = notCheckedLine(report);
   if (why2) out.push(inline2(why2), "");
   out.push("| Check | Status | Summary |", "| --- | --- | --- |");
   for (const c of report.checks) {
@@ -8326,13 +8399,15 @@ function formatMarkdown(report) {
   const problems = sortedProblems(report);
   for (const c of report.checks) {
     const mine = problems.filter((p) => p.check === c.check);
-    if (mine.length === 0) continue;
+    const more = omittedLines(c, (rule) => `\`${rule}\``);
+    if (mine.length === 0 && more.length === 0) continue;
     const open = mine.some((p) => p.severity === "error") ? " open" : "";
     out.push(
       `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`,
       ""
     );
     for (const p of mine) out.push(problemItem(p));
+    for (const l of more) out.push(`- \u2026 ${l}`);
     out.push("", "</details>", "");
   }
   return `${neutralizeWorkflowCommands(out.join("\n").trimEnd())}
@@ -8342,6 +8417,7 @@ var STATUS_TEXT;
 var init_markdown = __esm({
   "../packages/core/src/report/markdown.ts"() {
     "use strict";
+    init_limit();
     init_shared();
     STATUS_TEXT = { pass: "pass", warn: "warn", fail: "fail", skipped: "skipped" };
   }
@@ -9159,12 +9235,94 @@ var init_margins = __esm({
   }
 });
 
+// ../packages/core/src/venue/main-end.ts
+function inferMainTextEnd(ctx) {
+  const pages2 = ctx.facts?.pages ?? [];
+  const running = runningLines(pages2);
+  const candidates = [
+    ...fromPdfText(pages2, running),
+    ...fromToc(ctx.aux ?? "", pages2, running)
+  ].filter((c) => c.page >= 1);
+  return candidates.sort((a, b) => a.page - b.page)[0];
+}
+function contentLines(page, running) {
+  if (!page) return [];
+  return page.text.split("\n").map((l) => l.trim()).filter((l) => l !== "" && !running.has(l) && !PAGE_NUMBER.test(l));
+}
+function runningLines(pages2) {
+  const withText = pages2.filter((p) => p.text.trim() !== "");
+  if (withText.length < 3) return /* @__PURE__ */ new Set();
+  const counts = /* @__PURE__ */ new Map();
+  for (const p of withText) {
+    const top = new Set(contentLines(p, /* @__PURE__ */ new Set()).slice(0, 2));
+    for (const l of top) counts.set(l, (counts.get(l) ?? 0) + 1);
+  }
+  return new Set([...counts].filter(([, n]) => n * 2 >= withText.length).map(([l]) => l));
+}
+function fromPdfText(pages2, running) {
+  for (const p of pages2) {
+    if (p.number < 2) continue;
+    const lines = contentLines(p, running);
+    const at = lines.findIndex((l) => BACK_MATTER_LINE.test(l));
+    if (at < 0) continue;
+    const heading = BACK_MATTER_LINE.exec(lines[at])?.[1];
+    return [{ page: at === 0 ? p.number - 1 : p.number, heading, headingPage: p.number }];
+  }
+  return [];
+}
+function fromToc(aux, pages2, running) {
+  for (const line of aux.split("\n")) {
+    const m = TOC_LINE.exec(line);
+    if (!m) continue;
+    let i = m[0].length;
+    while (line[i] === " ") i++;
+    const title = readGroup(line, i);
+    if (!title) continue;
+    i = title.end;
+    while (line[i] === " ") i++;
+    const page = readGroup(line, i);
+    if (!page || !/^\d+$/.test(page.value.trim())) continue;
+    const number = /\\numberline\s*\{([^}]*)\}/.exec(title.value)?.[1]?.trim() ?? "";
+    const heading = plainTitle(title.value);
+    if (!BACK_MATTER_TITLE.test(heading) && !/^[A-Z]$/.test(number)) continue;
+    const headingPage = Number(page.value.trim());
+    const first3 = contentLines(pages2[headingPage - 1], running)[0];
+    const opens = first3 === void 0 || first3.toLowerCase().includes(heading.toLowerCase());
+    return [{ page: opens ? headingPage - 1 : headingPage, heading, headingPage }];
+  }
+  return [];
+}
+function plainTitle(tex) {
+  return tex.replace(/\\numberline\s*\{[^}]*\}/g, "").replace(/\\[a-zA-Z@]+\*?\s*/g, "").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+}
+var BACK_MATTER_WORD, BACK_MATTER_LINE, BACK_MATTER_TITLE, TOC_LINE, PAGE_NUMBER;
+var init_main_end = __esm({
+  "../packages/core/src/venue/main-end.ts"() {
+    "use strict";
+    init_tex2();
+    BACK_MATTER_WORD = "References|REFERENCES|Bibliography|BIBLIOGRAPHY|Literature Cited|LITERATURE CITED|Appendices|APPENDICES|Appendix(?: [A-Z](?:[.:] .+)?)?|APPENDIX(?: [A-Z])?";
+    BACK_MATTER_LINE = new RegExp(
+      `^(?:\\d{1,4}\\s+)*(?:(?:\\d+(?:\\.\\d+)*|[A-Z])\\.?\\s+)?(${BACK_MATTER_WORD})(?:\\s+\\d{1,4})*$`
+    );
+    BACK_MATTER_TITLE = /^(?:References|Bibliography|Literature Cited|Appendix|Appendices)\b/i;
+    TOC_LINE = /^\s*\\@writefile\{toc\}\{\\contentsline\s*\{(?:part|chapter|section)\}/;
+    PAGE_NUMBER = /^(?:\d{1,4}|[ivxlcdm]{1,8})$/i;
+  }
+});
+
 // ../packages/core/src/venue/pages.ts
+function endLabelPage(endLabel, ctx) {
+  if (!endLabel || !ctx.aux) return {};
+  const entry = parseAuxLabels(ctx.aux).get(endLabel);
+  if (!entry) return {};
+  return /^\d+$/.test(entry.page) ? { entry, page: Number(entry.page) } : { entry };
+}
 function mainTextPages(profile, ctx) {
   const endLabel = profile.pageLimit?.endLabel;
-  if (!endLabel || !ctx.aux) return void 0;
-  const entry = parseAuxLabels(ctx.aux).get(endLabel);
-  return entry && /^\d+$/.test(entry.page) ? Number(entry.page) : void 0;
+  if (!endLabel) return void 0;
+  const { page } = endLabelPage(endLabel, ctx);
+  if (page !== void 0) return page;
+  return ctx.facts ? inferMainTextEnd(ctx)?.page : void 0;
 }
 function pageLimitText(profile, ctx) {
   const max = profile.pageLimit?.max;
@@ -9175,60 +9333,91 @@ function pageLimitText(profile, ctx) {
     return `main text ${pages(main2)}, limit ${max}${total !== void 0 ? ` (${total} in total)` : ""}`;
   return total !== void 0 ? `${pages(total)}, limit ${max}` : void 0;
 }
+function mainTextExceeded(page, max, ctx, end) {
+  return {
+    rule: "page-limit-exceeded",
+    check: "venue",
+    severity: "error",
+    message: `The main text is ${pages(page)}; the limit is ${max}${ctx.facts?.pageCount !== void 0 ? ` (${ctx.facts.pageCount} pages in total)` : ""}`,
+    location: { page },
+    detail: end.detail,
+    fix: `Cut ${page - max === 1 ? "about a page" : `about ${page - max} pages`} before ${end.before}, or move material to the appendix`,
+    data: { pages: page, max }
+  };
+}
+function withoutEndLabel(endLabel, max, ctx, entry) {
+  const total = ctx.facts.pageCount;
+  const why2 = entry ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number` : `\\label{${endLabel}} not found in the .aux`;
+  const missing = (message) => ({
+    rule: "page-limit-label-missing",
+    check: "venue",
+    severity: "warning",
+    message,
+    fix: `Put \`\\label{${endLabel}}\` right after the last line of the main text (before references/appendix) and rebuild`,
+    data: { endLabel }
+  });
+  const end = inferMainTextEnd(ctx);
+  if (end) {
+    const where = `\u201C${end.heading}\u201D on page ${end.headingPage}`;
+    const problems = [missing(`${why2}; counted ${pages(end.page)} of main text, up to ${where}`)];
+    if (end.page > max)
+      problems.push(
+        mainTextExceeded(end.page, max, ctx, {
+          detail: `No \`\\label{${endLabel}}\` in the .aux, so the main text was taken to end before ${where}. Partial pages count as full pages.`,
+          before: where
+        })
+      );
+    return problems;
+  }
+  if (total > max)
+    return [
+      missing(
+        `${why2}, and Overfull could not tell where the main text ends (no References or appendix heading); the paper is ${pages(total)} in total, the limit for the main text is ${max}`
+      )
+    ];
+  return [missing(`${why2}; counted all pages`)];
+}
 function pageLimitProblems(profile, ctx) {
   const limit = profile.pageLimit;
   if (!limit) return [];
-  const problems = [];
   const { max, endLabel } = limit;
   if (endLabel) {
-    const entry = ctx.aux ? parseAuxLabels(ctx.aux).get(endLabel) : void 0;
-    if (entry && /^\d+$/.test(entry.page)) {
-      const page = Number(entry.page);
-      if (page > max) {
-        problems.push({
-          rule: "page-limit-exceeded",
-          check: "venue",
-          severity: "error",
-          message: `The main text is ${pages(page)}; the limit is ${max}${ctx.facts?.pageCount !== void 0 ? ` (${ctx.facts.pageCount} pages in total)` : ""}`,
-          location: { page },
-          detail: `Counted up to \`\\label{${endLabel}}\`. Partial pages count as full pages.`,
-          fix: `Cut ${page - max === 1 ? "about a page" : `about ${page - max} pages`} before \`\\label{${endLabel}}\`, or move material to the appendix`,
-          data: { pages: page, max, endLabel }
-        });
-      }
-      problems.push(...floatsAfterEnd(ctx.aux ?? "", page, endLabel));
-      return problems;
+    const { entry, page } = endLabelPage(endLabel, ctx);
+    if (page !== void 0) {
+      const end = {
+        detail: `Counted up to \`\\label{${endLabel}}\`. Partial pages count as full pages.`,
+        before: `\`\\label{${endLabel}}\``
+      };
+      return [
+        ...page > max ? [mainTextExceeded(page, max, ctx, end)] : [],
+        ...floatsAfterEnd(ctx.aux ?? "", page, endLabel)
+      ];
     }
-    if (ctx.facts)
-      problems.push({
-        rule: "page-limit-label-missing",
-        check: "venue",
-        severity: "warning",
-        message: entry ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number; counted all pages` : `\\label{${endLabel}} not found in the .aux; counted all pages`,
-        fix: `Put \`\\label{${endLabel}}\` right after the last line of the main text (before references/appendix) and rebuild`,
-        data: { endLabel }
-      });
+    if (ctx.facts) return withoutEndLabel(endLabel, max, { ...ctx, facts: ctx.facts }, entry);
   }
   const total = ctx.facts?.pageCount;
   if (total === void 0) {
-    problems.push({
-      rule: "page-limit-unchecked",
-      check: "venue",
-      severity: "info",
-      message: `Page limit (${max}) not checked: no PDF`,
-      fix: "Build the PDF first: `overfull build` locally, or an earlier step of your CI workflow"
-    });
-  } else if (total > max) {
-    problems.push({
+    return [
+      {
+        rule: "page-limit-unchecked",
+        check: "venue",
+        severity: "info",
+        message: `Page limit (${max}) not checked: no PDF`,
+        fix: "Build the PDF first: `overfull build` locally, or an earlier step of your CI workflow"
+      }
+    ];
+  }
+  if (total <= max) return [];
+  return [
+    {
       rule: "page-limit-exceeded",
       check: "venue",
       severity: "error",
       message: `The paper is ${pages(total)}; the limit is ${max} (all pages counted)`,
-      fix: endLabel ? `Cut ${total - max} page(s), or fix \`\\label{${endLabel}}\` so only the main text is counted` : `Cut ${total - max} page(s), or set \`venue.pageLimit.endLabel\` if references/appendix do not count`,
+      fix: `Cut ${total - max} page(s), or set \`venue.pageLimit.endLabel\` if references/appendix do not count`,
       data: { pages: total, max }
-    });
-  }
-  return problems;
+    }
+  ];
 }
 function floatsAfterEnd(aux, endPage, endLabel) {
   const labels = parseAuxLabels(aux);
@@ -9288,6 +9477,7 @@ var init_pages = __esm({
   "../packages/core/src/venue/pages.ts"() {
     "use strict";
     init_aux_file();
+    init_main_end();
     PAPER = {
       a4: { w: 210, h: 297, label: "A4 (210 \xD7 297 mm)" },
       letter: { w: 215.9, h: 279.4, label: "US Letter (8.5 \xD7 11 in)" }
@@ -10054,7 +10244,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "error",
         title: "Page limit exceeded",
-        summary: "The document (or its main text, up to the end label) is longer than the venue allows.",
+        summary: "The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.",
         fix: "Shorten the main text, or move material to an appendix if the venue does not count it."
       },
       {
@@ -10062,7 +10252,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "warning",
         title: "Page-limit end label not found",
-        summary: "The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label, so all pages were counted.",
+        summary: "The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label. Overfull then counts up to the first References, Bibliography or appendix heading it finds in the PDF or the table of contents; without one it cannot tell where the main text ends and checks nothing more than this warning.",
         fix: "Put `\\label{overfull:main-end}` right after the last paragraph of the main text and rebuild."
       },
       {
@@ -10240,6 +10430,14 @@ var init_rules3 = __esm({
         title: "Source file not read",
         summary: "A .tex/.sty/.cls file in the project was not read for the venue checks: it is not a regular file (a pipe, socket or device) or it is larger than 20 MB.",
         fix: "Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size."
+      },
+      {
+        id: "project-files-truncated",
+        check: "venue",
+        severity: "warning",
+        title: "Project folder too large to read completely",
+        summary: "The project folder has more than 20000 files and folders, not counting version control, `node_modules`, Python environments and caches. Overfull reads the folders nearest the top first and stops there, so sources deeper down may not be checked.",
+        fix: "Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper."
       },
       {
         id: "review-records-in-source",
@@ -18082,50 +18280,58 @@ import {
   constants as constants2,
   existsSync as existsSync2,
   fstatSync,
-  lstatSync as lstatSync3,
   openSync as openSync2,
   readdirSync,
   readFileSync as readFileSync2,
   realpathSync as realpathSync3,
   statSync
 } from "node:fs";
-import { join as join2, relative as relative3, sep as sep3 } from "node:path";
-function listFiles(root) {
-  const out = [];
+import { basename as basename2, join as join2, relative as relative3, sep as sep3 } from "node:path";
+function listProjectFiles(root, { maxEntries = MAX_ENTRIES } = {}) {
+  const files = [];
   let realRoot = root;
   try {
     realRoot = realpathSync3(root);
   } catch {
   }
-  const walk = (dir) => {
-    let entries;
-    try {
-      entries = readdirSync(dir);
-    } catch {
-      return;
+  let seen = 0;
+  const queue = [root];
+  for (let dir = queue.shift(); dir !== void 0; dir = queue.shift()) {
+    const entries = readEntries(dir);
+    if (dir !== root && isEnvironment(entries)) continue;
+    const dirs = [];
+    for (const entry of entries) {
+      if (++seen > maxEntries) return { files: files.sort(), truncated: true };
+      const full = join2(dir, entry.name);
+      const kind = kindOf(full, entry, realRoot);
+      if (kind === "dir" && !SKIP_DIRS.has(entry.name)) dirs.push(full);
+      else if (kind === "file") files.push(relative3(root, full).split(sep3).join("/"));
     }
-    for (const name of entries.sort()) {
-      if (out.length >= MAX_FILES) return;
-      const full = join2(dir, name);
-      let st;
-      try {
-        st = lstatSync3(full);
-        if (st.isSymbolicLink()) {
-          const target = statSync(full);
-          if (target.isDirectory()) continue;
-          if (!insideRootOrUndefined(realRoot, realpathSync3(full))) continue;
-          st = target;
-        }
-      } catch {
-        continue;
-      }
-      if (st.isDirectory()) {
-        if (!SKIP_DIRS.has(name)) walk(full);
-      } else out.push(relative3(root, full).split(sep3).join("/"));
-    }
-  };
-  walk(root);
-  return out;
+    const hidden = (p) => basename2(p).startsWith(".");
+    queue.push(...dirs.filter((d) => !hidden(d)), ...dirs.filter(hidden));
+  }
+  return { files: files.sort(), truncated: false };
+}
+function listFiles(root) {
+  return listProjectFiles(root).files;
+}
+function readEntries(dir) {
+  try {
+    return readdirSync(dir, { withFileTypes: true }).sort(
+      (a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0
+    );
+  } catch {
+    return [];
+  }
+}
+function kindOf(full, entry, realRoot) {
+  if (!entry.isSymbolicLink()) return entry.isDirectory() ? "dir" : "file";
+  try {
+    if (statSync(full).isDirectory()) return "skip";
+    return insideRootOrUndefined(realRoot, realpathSync3(full)) ? "file" : "skip";
+  } catch {
+    return "skip";
+  }
 }
 function isDiffArtifact(path) {
   const name = path.split("/").pop() ?? path;
@@ -18247,7 +18453,7 @@ function ambiguousMainError(candidates) {
 Say which is the main file: \`overfull check --main ${first3}\`, or set \`main: ${first3}\` in overfull.yml.`
   );
 }
-var SKIP_DIRS, MAX_FILES, MAX_TEX_BYTES;
+var SKIP_DIRS, MAX_ENTRIES, isEnvironment, MAX_TEX_BYTES;
 var init_project = __esm({
   "../packages/cli/src/project.ts"() {
     "use strict";
@@ -18261,16 +18467,27 @@ var init_project = __esm({
       "dist",
       ".github",
       ".agents",
-      ".claude"
+      ".claude",
+      "__pycache__",
+      ".venv",
+      ".tox",
+      ".nox",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".ipynb_checkpoints",
+      ".Rproj.user",
+      ".direnv"
     ]);
-    MAX_FILES = 5e3;
+    MAX_ENTRIES = 2e4;
+    isEnvironment = (entries) => entries.some((e) => e.name === "pyvenv.cfg" || e.name === "conda-meta");
     MAX_TEX_BYTES = 20 * 1024 * 1024;
   }
 });
 
 // ../packages/cli/src/config.ts
 import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync3 } from "node:fs";
-import { basename as basename2, dirname as dirname4, isAbsolute as isAbsolute3, join as join3, relative as relative4, resolve as resolve2 } from "node:path";
+import { basename as basename3, dirname as dirname4, isAbsolute as isAbsolute3, join as join3, relative as relative4, resolve as resolve2 } from "node:path";
 function latexmkrcDirs(root) {
   const out = {};
   for (const name of [".latexmkrc", "latexmkrc"]) {
@@ -18524,7 +18741,7 @@ function loadConfig(cwd, explicit, env = {}, opts = {}) {
   const { main: main2, mainSource, mainCandidates } = chooseMain(root, raw, rc, opts.main);
   const jobnameSource = raw.jobname !== void 0 ? "overfull.yml" : rc.jobname ? ".latexmkrc" : "main file";
   const jobname = safeJobname(
-    raw.jobname ?? rc.jobname ?? basename2(main2).replace(/\.tex$/i, "")
+    raw.jobname ?? rc.jobname ?? basename3(main2).replace(/\.tex$/i, "")
   );
   const bib = raw.bib !== void 0 ? stringList(raw.bib, "bib", f) : discoverBib(root, main2);
   const { profile, venue: venue2 } = chooseProfile(raw, f);
@@ -18579,7 +18796,7 @@ var init_config = __esm({
     LEVELS = ["required", "recommended", "off"];
     ConfigError = class extends UsageError {
       constructor(file, message) {
-        super(`${basename2(file)}: ${message}`);
+        super(`${basename3(file)}: ${message}`);
       }
     };
     isObj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -119760,9 +119977,9 @@ import { existsSync as existsSync4, readFileSync as readFileSync5, statSync as s
 import { join as join5, posix, relative as relative7, resolve as resolve3 } from "node:path";
 function sourcesOf(inp) {
   if (!inp.sources) {
-    const files = listFiles(inp.root);
+    const { files, truncated } = listProjectFiles(inp.root);
     const skipped3 = [];
-    inp.sources = { files, texFiles: readTexFiles(inp.root, files, skipped3), skipped: skipped3 };
+    inp.sources = { files, truncated, texFiles: readTexFiles(inp.root, files, skipped3), skipped: skipped3 };
   }
   return inp.sources;
 }
@@ -120114,7 +120331,7 @@ function venue(inp) {
   const { config } = inp;
   if (!inp.facts && !existsSync4(join5(config.root, config.main)))
     return skipped2("venue", missingPdfReason(inp));
-  const { files, texFiles, skipped: skippedFiles } = sourcesOf(inp);
+  const { files, truncated, texFiles, skipped: skippedFiles } = sourcesOf(inp);
   const result = venueCheck(config.profile, {
     ...inp.facts ? { facts: inp.facts } : {},
     ...inp.aux !== void 0 ? { aux: inp.aux } : {},
@@ -120139,7 +120356,20 @@ function venue(inp) {
       )
     );
   }
+  if (truncated) {
+    result.problems.push(truncatedProblem());
+    result.status = statusOf(result.problems);
+  }
   return result;
+}
+function truncatedProblem() {
+  return {
+    rule: "project-files-truncated",
+    check: "venue",
+    severity: "warning",
+    message: `The project folder has more than ${MAX_ENTRIES} files and folders; Overfull read the ones nearest the top, so sources deeper down may not be checked`,
+    fix: "Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper"
+  };
 }
 async function locateSources(inp, results, opts, cwd) {
   if (opts.locator === null) return;
@@ -120246,7 +120476,8 @@ function sarifFallbackFile(cwd, env, configPath, main2) {
 }
 function exitCodeFor(report, failOn) {
   if (failOn === "never") return 0;
-  if (report.status === "fail" || report.status === "skipped") return 1;
+  if (report.status === "fail" || report.status === "skipped" || report.status === "incomplete")
+    return 1;
   if (failOn === "warning" && report.status === "warn") return 1;
   return 0;
 }

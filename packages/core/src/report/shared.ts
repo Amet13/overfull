@@ -1,6 +1,7 @@
 import {
   CHECK_IDS,
   type CheckResult,
+  DOCUMENT_CHECKS,
   type Location,
   type Problem,
   type Report,
@@ -81,11 +82,17 @@ export interface Tally {
 }
 
 export function tally(report: Report): Tally {
-  const all = report.checks.flatMap((c) => c.problems);
+  // Problems left out by --max-problems still count.
+  const all = report.checks.flatMap((c) => [
+    ...c.problems.map((p) => ({ severity: p.severity, count: 1 })),
+    ...(c.omitted ?? []),
+  ]);
+  const count = (s: Severity) =>
+    all.filter((p) => p.severity === s).reduce((n, p) => n + p.count, 0);
   return {
-    errors: all.filter((p) => p.severity === 'error').length,
-    warnings: all.filter((p) => p.severity === 'warning').length,
-    infos: all.filter((p) => p.severity === 'info').length,
+    errors: count('error'),
+    warnings: count('warning'),
+    infos: count('info'),
     passed: report.checks.filter((c) => c.status === 'pass').length,
     skipped: report.checks.filter((c) => c.status === 'skipped').length,
   };
@@ -101,13 +108,20 @@ export function checkLine(c: CheckResult): string {
 }
 
 /**
- * When every check was skipped, one sentence that says so and why (the first check's
- * reason), so "nothing was checked" is never mistaken for a pass. Undefined otherwise.
+ * When every check was skipped, or the document checks were (status `incomplete`), one
+ * sentence that says so and why (the first skipped check's reason), so a run that did
+ * not look at the document is never mistaken for a pass. Undefined otherwise.
  */
-export function nothingCheckedLine(report: Report): string | undefined {
-  if (report.status !== 'skipped') return undefined;
-  const reason = report.checks.find((c) => c.skippedReason)?.skippedReason;
-  return `Nothing was checked${reason ? `: ${reason}` : ''}.`;
+export function notCheckedLine(report: Report): string | undefined {
+  if (report.status === 'skipped') {
+    const reason = report.checks.find((c) => c.skippedReason)?.skippedReason;
+    return `Nothing was checked${reason ? `: ${reason}` : ''}.`;
+  }
+  if (report.status !== 'incomplete') return undefined;
+  const reason = report.checks.find(
+    (c) => DOCUMENT_CHECKS.includes(c.check) && c.skippedReason,
+  )?.skippedReason;
+  return `The PDF and the log were not checked${reason ? `: ${reason}` : ''}. To check only the sources, run the references and venue checks alone.`;
 }
 
 export function tallyLine(t: Tally): string {

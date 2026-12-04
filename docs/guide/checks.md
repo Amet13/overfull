@@ -38,9 +38,14 @@ Every problem has a severity:
 Each check gets a status: `fail` if it has any error, `warn` if it has any
 warning, `pass` otherwise, and `skipped` (with a reason) when its inputs are
 missing, for example no PDF yet, `--offline`, or `accessibility: off` in the
-profile. The report's overall status is the worst of the checks that ran.
+profile. The report's overall status is the worst of the checks that ran, with two
+exceptions that are never a pass: `skipped` when every check was skipped, and
+`incomplete` when the build, output and accessibility checks that were asked for
+were all skipped (no log and no PDF yet), so the document itself was not looked at.
+A failure in another check still reads `fail`. To check only the sources of an
+unbuilt project, ask for those checks: `overfull check --checks references,venue`.
 
-`overfull check` exits with 1 on `fail`. With `--fail-on warning` it also exits
+`overfull check` exits with 1 on `fail`, `skipped` and `incomplete`. With `--fail-on warning` it also exits
 with 1 on `warn`. Every rule has an id; `overfull explain <rule>` describes it
 and `overfull explain --list` lists them all. The ids below are the real ones.
 
@@ -105,8 +110,8 @@ CrossRef, DBLP, arXiv, OpenAlex, Semantic Scholar and Europe PMC. Which service
 receives what: [What leaves your machine](./references.md#what-leaves-your-machine). Each entry ends up
 `verified`, `mismatch`, `not-found`, `unverifiable` or, if the lookup itself
 failed, `error`. The rule ids are `reference-not-found`,
-`reference-metadata-mismatch`, `reference-unverifiable` and
-`reference-lookup-failed`. The check also reports `citation-key-missing` (cited
+`reference-metadata-mismatch`, `reference-ambiguous`, `reference-unverifiable`
+and `reference-lookup-failed`. The check also reports `citation-key-missing` (cited
 key not in any `.bib` file) and `bib-parse-error` (malformed entry). See
 [References](./references.md) for details.
 
@@ -150,6 +155,12 @@ Applies the rules of the profile in `overfull.yml`:
   biblatex `.bbl` format
   (`arxiv-absolute-path`, `arxiv-filename-space`, `arxiv-eps-pdflatex`,
   `arxiv-shell-escape`, `arxiv-missing-bbl`, `arxiv-bbl-version`).
+
+The source rules read the `.tex`, `.sty` and `.cls` files of the project folder.
+Version control, `node_modules`, Python environments (any folder with a
+`pyvenv.cfg`) and tool caches are skipped. Overfull looks at up to 20000 files
+and folders, the ones nearest the top first; past that it stops and warns
+(`project-files-truncated`), because sources deeper down were not read.
 
 It cannot read a venue's call for papers. The rules are what you configure. It
 cannot detect every way to de-anonymise a paper, such as links to your own

@@ -149,12 +149,21 @@ Put a label where the counted part ends:
 
 and set `endLabel: overfull:main-end`. Overfull reads the page of that label
 from the `.aux` file and compares it with `max`. A partial page counts as a full
-page. Without `endLabel`, every page counts. If the label is not in the `.aux`,
-the check reports `page-limit-label-missing` (warning) and counts every page.
+page. Without `endLabel`, every page counts.
+
+If the label is not in the `.aux`, the check reports `page-limit-label-missing`
+(warning) and looks for where the main text ends: the first References,
+Bibliography or appendix heading, in the PDF text or the `.aux` table of
+contents. The main text ends on the page before that heading when the heading
+opens its page, else on the heading's page. When it finds no such heading, it
+cannot tell where the main text ends and reports nothing more than the warning:
+counting every page against a limit for the main text would be a false error.
+The label is still the reliable way; `overfull init --here` prints the line to add.
+
 Going over the limit is `page-limit-exceeded` (error). The venue line of the
-report shows the count as "main text N of M pages (T total)": N pages up to the
-label, a limit of M, and T pages in the whole PDF. Without `endLabel` it reads
-"T of M pages".
+report shows the count as "main text N pages, limit M (T in total)": N pages of
+main text, a limit of M, and T pages in the whole PDF. Without `endLabel` it
+reads "T pages, limit M".
 
 If you are over, fix the content. Changing fonts, margins or spacing usually
 breaks the venue's formatting rules and can get a paper desk-rejected. The

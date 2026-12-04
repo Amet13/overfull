@@ -49,7 +49,7 @@ Uses -lualatex unless the project has a .latexmkrc (then latexmk follows it).
 Output goes to build.outDir from overfull.yml (passed as -outdir/-auxdir), else
 the $out_dir of a .latexmkrc, else the project directory.
 Only build projects you trust: a .latexmkrc is Perl code that latexmk runs.
-Exit codes: 0 built, 1 build failed, 2 usage error.
+Exit codes: 0 built, 1 build failed, 2 usage error, 70 internal error.
 `;
 
 /**

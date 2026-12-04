@@ -183,6 +183,17 @@ function cliMessage(r: CliRun, what: string, allowBuild = false): string {
 }
 
 /** A check report with its skip reasons reworded for the client (see forClient). */
+/**
+ * Problems of each rule the `check` tool returns unless asked for more: a thesis draft
+ * with 1,600 undefined references gave 1.5 MB of JSON, more than an agent can read.
+ */
+export const MCP_MAX_PROBLEMS = 20;
+
+/**
+ * The report as the client sees it: skip reasons that fit this server (it may not
+ * build), and no `evidence` (raw log lines and .bib entries, the bulk of a long
+ * report; `overfull check --json` still has them).
+ */
 function reportForClient(report: Json, allowBuild: boolean): Json {
   const checks = Array.isArray(report.checks) ? report.checks : undefined;
   if (!checks) return report;
@@ -190,9 +201,20 @@ function reportForClient(report: Json, allowBuild: boolean): Json {
     ...report,
     checks: checks.map((c) => {
       const o = asObject(c);
-      return o && typeof o.skippedReason === 'string'
-        ? { ...o, skippedReason: forClient(o.skippedReason, allowBuild) }
-        : c;
+      if (!o) return c;
+      const problems = Array.isArray(o.problems)
+        ? o.problems.map((p) => {
+            const { evidence: _evidence, ...rest } = asObject(p) ?? {};
+            return rest;
+          })
+        : o.problems;
+      return {
+        ...o,
+        problems,
+        ...(typeof o.skippedReason === 'string'
+          ? { skippedReason: forClient(o.skippedReason, allowBuild) }
+          : {}),
+      };
     }),
   };
 }
@@ -285,6 +307,12 @@ export function createTools(ctx: ToolContext): ToolDef[] {
           description:
             'Main .tex file, relative to the project. Default: from overfull.yml or detected.',
         },
+        maxProblems: {
+          type: 'integer',
+          minimum: 0,
+          maximum: 100000,
+          description: `At most this many problems of each rule (the first ones); each check's \`omitted\` counts the rest, and the status still counts all. Default ${MCP_MAX_PROBLEMS}; 0 returns every problem.`,
+        },
       },
       additionalProperties: false,
     },
@@ -311,6 +339,8 @@ export function createTools(ctx: ToolContext): ToolDef[] {
         }
         argv.push(`--main=${main}`);
       }
+      const max = typeof args.maxProblems === 'number' ? args.maxProblems : MCP_MAX_PROBLEMS;
+      if (max > 0) argv.push(`--max-problems=${max}`);
       const r = await cli(ctx, argv);
       // Exit 1 is a report with failures: a result, not a tool error.
       const report = asObject(r.json);

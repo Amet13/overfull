@@ -1,6 +1,6 @@
 import { type Dirent, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { formatHuman, type RefResult } from '@overfull/core';
+import { formatHuman, limitProblems, type RefResult } from '@overfull/core';
 import { list, type Parsed, parse, str } from '../args.js';
 import { exitCodeFor, runCheck } from '../check.js';
 import { loadConfig, locateProject, parseChecks } from '../config.js';
@@ -43,6 +43,9 @@ Options:
                       html or gcc. Repeat it to get several formats from one run, e.g.
                       --write json=report.json --write markdown=summary.md
                       A relative file must stay inside the project and not be a symlink.
+  --max-problems N    Show at most N problems of each rule (the first ones) and how
+                      many more there are; the status and exit code still count all.
+                      For agents: --json --max-problems 20
   --verbose, -v       Show why and how to fix each problem
   --watch             Check again whenever the log, PDF, .aux or a .bib file changes
                       (references are looked up again only when a .bib changed;
@@ -63,7 +66,8 @@ Options:
   --config file       Config file (default overfull.yml)
   -h, --help          Show this help
 
-Exit codes: 0 pass (or warnings without --fail-on warning), 1 fail, 2 usage error.
+Exit codes: 0 pass (or warnings without --fail-on warning), 1 fail, 2 usage error,
+70 internal error.
 `;
 
 interface FileArgs {
@@ -145,6 +149,14 @@ function writeTargets(
   });
 }
 
+/** `--max-problems N`: a whole number of at least 1, or undefined when not given. */
+function maxProblemsOf(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^[1-9]\d{0,5}$/.test(value))
+    throw new UsageError(`--max-problems takes a whole number of at least 1, got "${value}"`);
+  return Number(value);
+}
+
 export async function checkCommand(args: string[], io: Io): Promise<number> {
   const { values, positionals } = parse(
     args,
@@ -155,6 +167,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       refresh: { type: 'boolean' },
       'project-cache': { type: 'boolean' },
       'fail-on': { type: 'string' },
+      'max-problems': { type: 'string' },
       json: { type: 'boolean' },
       markdown: { type: 'boolean' },
       annotations: { type: 'boolean' },
@@ -186,6 +199,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
   if (!['error', 'warning', 'never'].includes(failOn)) {
     throw new UsageError(`--fail-on must be error, warning or never, got "${failOn}"`);
   }
+  const maxProblems = maxProblemsOf(str(values['max-problems']));
   const formats = REPORT_FORMATS.filter((f) => values[f]);
   if (formats.length > 1)
     throw new UsageError(
@@ -244,8 +258,9 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       );
     }
     const configPath = str(values.config);
+    const shown = maxProblems ? limitProblems(report, maxProblems) : report;
     const render = (format: ReportFormat): string =>
-      renderReport(report, format, {
+      renderReport(shown, format, {
         cwd,
         env: io.env,
         ...(configPath ? { configPath } : {}),
@@ -254,7 +269,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
     for (const w of writes) writeReport(w.target, render(w.format));
     const stdoutFormat = formats[0];
     if (stdoutFormat) io.stdout(render(stdoutFormat));
-    else io.stdout(formatHuman(report, { color: useColor(io), verbose: values.verbose === true }));
+    else io.stdout(formatHuman(shown, { color: useColor(io), verbose: values.verbose === true }));
     return exitCodeFor(report, failOn as 'error' | 'warning' | 'never');
   };
   const offline = values.offline === true;

@@ -1,5 +1,6 @@
 import type { Problem } from '../types.js';
-import { parseAuxLabels } from './aux-file.js';
+import { type AuxLabel, parseAuxLabels } from './aux-file.js';
+import { inferMainTextEnd } from './main-end.js';
 import type { VenueContext, VenueProfile } from './types.js';
 
 const PAPER = {
@@ -8,12 +9,27 @@ const PAPER = {
 } as const;
 const TOLERANCE_MM = 3;
 
-/** Last page of the main text: the page of the end label from the .aux, when it is a number. */
+/** The end label's entry in the .aux, and its page when that is a number. */
+function endLabelPage(
+  endLabel: string | undefined,
+  ctx: VenueContext,
+): { entry?: AuxLabel; page?: number } {
+  if (!endLabel || !ctx.aux) return {};
+  const entry = parseAuxLabels(ctx.aux).get(endLabel);
+  if (!entry) return {};
+  return /^\d+$/.test(entry.page) ? { entry, page: Number(entry.page) } : { entry };
+}
+
+/**
+ * Last page of the main text: the page of the end label, or, when the profile has an
+ * end label that the .aux lacks, where the back matter starts (`inferMainTextEnd`).
+ */
 function mainTextPages(profile: VenueProfile, ctx: VenueContext): number | undefined {
   const endLabel = profile.pageLimit?.endLabel;
-  if (!endLabel || !ctx.aux) return undefined;
-  const entry = parseAuxLabels(ctx.aux).get(endLabel);
-  return entry && /^\d+$/.test(entry.page) ? Number(entry.page) : undefined;
+  if (!endLabel) return undefined;
+  const { page } = endLabelPage(endLabel, ctx);
+  if (page !== undefined) return page;
+  return ctx.facts ? inferMainTextEnd(ctx)?.page : undefined;
 }
 
 const pages = (n: number) => `${n} page${n === 1 ? '' : 's'}`;
@@ -32,66 +48,113 @@ export function pageLimitText(profile: VenueProfile, ctx: VenueContext): string 
   return total !== undefined ? `${pages(total)}, limit ${max}` : undefined;
 }
 
-/** Page-limit problems. Counts all pages, or up to the page of the end label. */
+/** `page-limit-exceeded` for a main text that ends on `page`. */
+function mainTextExceeded(
+  page: number,
+  max: number,
+  ctx: VenueContext,
+  end: { detail: string; before: string },
+): Problem {
+  return {
+    rule: 'page-limit-exceeded',
+    check: 'venue',
+    severity: 'error',
+    message: `The main text is ${pages(page)}; the limit is ${max}${ctx.facts?.pageCount !== undefined ? ` (${ctx.facts.pageCount} pages in total)` : ''}`,
+    location: { page },
+    detail: end.detail,
+    fix: `Cut ${page - max === 1 ? 'about a page' : `about ${page - max} pages`} before ${end.before}, or move material to the appendix`,
+    data: { pages: page, max },
+  };
+}
+
+/**
+ * The end label is missing (or not on a numbered page) and there is a PDF: count up to
+ * the back matter when it can be found, and never count every page against a limit
+ * that is only for the main text.
+ */
+function withoutEndLabel(
+  endLabel: string,
+  max: number,
+  ctx: VenueContext & { facts: NonNullable<VenueContext['facts']> },
+  entry: AuxLabel | undefined,
+): Problem[] {
+  const total = ctx.facts.pageCount;
+  const why = entry
+    ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number`
+    : `\\label{${endLabel}} not found in the .aux`;
+  const missing = (message: string): Problem => ({
+    rule: 'page-limit-label-missing',
+    check: 'venue',
+    severity: 'warning',
+    message,
+    fix: `Put \`\\label{${endLabel}}\` right after the last line of the main text (before references/appendix) and rebuild`,
+    data: { endLabel },
+  });
+  const end = inferMainTextEnd(ctx);
+  if (end) {
+    const where = `“${end.heading}” on page ${end.headingPage}`;
+    const problems = [missing(`${why}; counted ${pages(end.page)} of main text, up to ${where}`)];
+    if (end.page > max)
+      problems.push(
+        mainTextExceeded(end.page, max, ctx, {
+          detail: `No \`\\label{${endLabel}}\` in the .aux, so the main text was taken to end before ${where}. Partial pages count as full pages.`,
+          before: where,
+        }),
+      );
+    return problems;
+  }
+  if (total > max)
+    return [
+      missing(
+        `${why}, and Overfull could not tell where the main text ends (no References or appendix heading); the paper is ${pages(total)} in total, the limit for the main text is ${max}`,
+      ),
+    ];
+  return [missing(`${why}; counted all pages`)];
+}
+
+/** Page-limit problems. Counts all pages, or the main text up to the end label. */
 export function pageLimitProblems(profile: VenueProfile, ctx: VenueContext): Problem[] {
   const limit = profile.pageLimit;
   if (!limit) return [];
-  const problems: Problem[] = [];
   const { max, endLabel } = limit;
   if (endLabel) {
-    const entry = ctx.aux ? parseAuxLabels(ctx.aux).get(endLabel) : undefined;
-    if (entry && /^\d+$/.test(entry.page)) {
-      const page = Number(entry.page);
-      if (page > max) {
-        problems.push({
-          rule: 'page-limit-exceeded',
-          check: 'venue',
-          severity: 'error',
-          message: `The main text is ${pages(page)}; the limit is ${max}${ctx.facts?.pageCount !== undefined ? ` (${ctx.facts.pageCount} pages in total)` : ''}`,
-          location: { page },
-          detail: `Counted up to \`\\label{${endLabel}}\`. Partial pages count as full pages.`,
-          fix: `Cut ${page - max === 1 ? 'about a page' : `about ${page - max} pages`} before \`\\label{${endLabel}}\`, or move material to the appendix`,
-          data: { pages: page, max, endLabel },
-        });
-      }
-      problems.push(...floatsAfterEnd(ctx.aux ?? '', page, endLabel));
-      return problems;
+    const { entry, page } = endLabelPage(endLabel, ctx);
+    if (page !== undefined) {
+      const end = {
+        detail: `Counted up to \`\\label{${endLabel}}\`. Partial pages count as full pages.`,
+        before: `\`\\label{${endLabel}}\``,
+      };
+      return [
+        ...(page > max ? [mainTextExceeded(page, max, ctx, end)] : []),
+        ...floatsAfterEnd(ctx.aux ?? '', page, endLabel),
+      ];
     }
     // Only say pages were counted when there was a PDF to count them in.
-    if (ctx.facts)
-      problems.push({
-        rule: 'page-limit-label-missing',
-        check: 'venue',
-        severity: 'warning',
-        message: entry
-          ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number; counted all pages`
-          : `\\label{${endLabel}} not found in the .aux; counted all pages`,
-        fix: `Put \`\\label{${endLabel}}\` right after the last line of the main text (before references/appendix) and rebuild`,
-        data: { endLabel },
-      });
+    if (ctx.facts) return withoutEndLabel(endLabel, max, { ...ctx, facts: ctx.facts }, entry);
   }
   const total = ctx.facts?.pageCount;
   if (total === undefined) {
-    problems.push({
-      rule: 'page-limit-unchecked',
-      check: 'venue',
-      severity: 'info',
-      message: `Page limit (${max}) not checked: no PDF`,
-      fix: 'Build the PDF first: `overfull build` locally, or an earlier step of your CI workflow',
-    });
-  } else if (total > max) {
-    problems.push({
+    return [
+      {
+        rule: 'page-limit-unchecked',
+        check: 'venue',
+        severity: 'info',
+        message: `Page limit (${max}) not checked: no PDF`,
+        fix: 'Build the PDF first: `overfull build` locally, or an earlier step of your CI workflow',
+      },
+    ];
+  }
+  if (total <= max) return [];
+  return [
+    {
       rule: 'page-limit-exceeded',
       check: 'venue',
       severity: 'error',
       message: `The paper is ${pages(total)}; the limit is ${max} (all pages counted)`,
-      fix: endLabel
-        ? `Cut ${total - max} page(s), or fix \`\\label{${endLabel}}\` so only the main text is counted`
-        : `Cut ${total - max} page(s), or set \`venue.pageLimit.endLabel\` if references/appendix do not count`,
+      fix: `Cut ${total - max} page(s), or set \`venue.pageLimit.endLabel\` if references/appendix do not count`,
       data: { pages: total, max },
-    });
-  }
-  return problems;
+    },
+  ];
 }
 
 const FLOAT_LABEL = /^(fig|figure|tab|table):/i;

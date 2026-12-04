@@ -6,6 +6,75 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- The reference benchmark reports each rate per lookup path, identifier or title
+  only, and counts `reference-ambiguous` warnings per class. The README shows the
+  title-only numbers, where the misses are: 2 of 40 real works not found and 5 of 40
+  undecided, against 0 of 84 with an identifier. A run in which an index failed every
+  request is now partial (and not published), like a `--limit` run; the published
+  2026-12-04 results gained these fields from their own inputs, with no new lookups.
+
+- `overfull check --max-problems N` shows at most `N` problems of each rule, and says
+  how many more there are (`checks[].omitted` in JSON, a closing line in the terminal
+  and Markdown). The status, counts and exit code still include every problem. A
+  thesis draft gave a 1.5 MB JSON report (1,604 undefined references), more than an
+  agent can read; the project `AGENTS.md` now runs `check --json --max-problems 20`.
+
+### Changed
+
+- The MCP `check` tool returns at most 20 problems of each rule and leaves out
+  `evidence` (raw log lines and .bib entries); `maxProblems: 0` returns every problem.
+
+- **New rule `reference-ambiguous` (warning).** When an index has a work with the
+  entry's title but other authors or another year, and no index found the entry, the
+  check said "could not be checked" as an info note, so the run passed. In the live
+  benchmark 22 of the 30 entries with wrong authors or year ended there, and none of
+  the 124 real entries did. It is now a warning that names the other work. A real
+  paper with a common title and no DOI can still land here when dblp is unreachable;
+  add its DOI or arXiv id. The other outcomes of `reference-unverifiable` are
+  unchanged.
+
+- **Page limits without `\label{overfull:main-end}` no longer count every page.** A
+  NeurIPS-style paper with 9 pages of main text plus references and an appendix
+  failed its 9-page limit when the label was missing. The venue check now finds where
+  the main text ends, from the first References, Bibliography or appendix heading in
+  the PDF text or the `.aux` table of contents, and counts up to it (with the
+  `page-limit-label-missing` warning, which says where it counted to). When nothing
+  tells where the main text ends, the warning is all it reports, never an error over
+  the total. `overfull init --here` prints the label line to add when the detected
+  venue counts only the main text.
+
+- **A check that never saw the document no longer says PASS.** When the build, output
+  and accessibility checks that were asked for are all skipped (no log and no PDF yet)
+  and other checks ran, the report status is the new `incomplete` (headline
+  `INCOMPLETE`, with the reason) and `check` exits with 1, as it does for `skipped`.
+  A failure elsewhere still reads `fail`. Before, an unbuilt project printed PASS and
+  exited 0. To check only the sources, ask for those checks:
+  `overfull check --checks references,venue` (Action: `checks: references,venue`).
+  JSON readers: `status` has one more value; read an unknown one as not a pass.
+
+- The `AGENTS.md` that projects get tells agents never to run `npx overfull` or
+  `npm install overfull`. Overfull is not on npm and will not be, so a package of
+  that name there is someone else's code; the install guide and `SECURITY.md` say
+  so too. A test keeps every guide, skill, template and manifest in the repository
+  from suggesting either.
+
+### Fixed
+
+- A project folder with a big Python environment or data folder no longer hides the
+  paper from the venue checks. The file walk stopped after 5000 files in name order,
+  so a `.venv` (which sorts before `main.tex`) could use them all up: no source was
+  read and the check passed. Python environments (any folder with a `pyvenv.cfg`)
+  and tool caches are now skipped, the walk reads the folders nearest the top first,
+  and when it stops early (past 20000 files and folders) the venue check warns
+  (`project-files-truncated`).
+- The `AGENTS.md` that projects get said exit code 2 meant "usage or internal error";
+  since 4.0 an internal error is 70. It now names 70, and `overfull check --help` and
+  `overfull build --help` list it too. A test holds every statement of exit codes (help,
+  agent files, skills, guide) to the table in the CLI reference. The Beamer note, left
+  over from the removed slides template, is gone from `AGENTS.md`.
+
 ## [v4.0.1] - 2026-12-02
 
 Changes merged since v4.0.0, each after the full test suite and the template

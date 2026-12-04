@@ -143,8 +143,9 @@ merged. Adding the tap or the bucket clones this repository.
 
 Each release includes a single-file `overfull` download on
 [GitHub Releases](https://github.com/amet13/overfull/releases). Put it on your
-`PATH` and run `overfull doctor`. There is no npm package, so `npx overfull` and
-`npm install` do not work.
+`PATH` and run `overfull doctor`. Overfull is not on npm and never will be: a
+package named `overfull` on npm or any other registry is not this project, so do
+not run `npx overfull` or `npm install overfull`.
 
 `overfull build` uses a local `latexmk` if one is installed and falls back to
 Docker otherwise. Force one with `--engine local` or `--engine docker`.

@@ -36,9 +36,19 @@ function problem(p: Problem): Partial<Problem> {
 }
 
 function check(c: CheckResult): Partial<CheckResult> {
-  const o = ordered(c, ['check', 'status', 'summary', 'skippedReason', 'stats', 'problems']);
+  const o = ordered(c, [
+    'check',
+    'status',
+    'summary',
+    'skippedReason',
+    'stats',
+    'problems',
+    'omitted',
+  ]);
   if (c.stats) o.stats = sortKeys(c.stats) as Record<string, number>;
   o.problems = c.problems.map((p) => problem(p) as Problem);
+  if (c.omitted)
+    o.omitted = c.omitted.map((x) => ordered(x, ['rule', 'severity', 'count']) as typeof x);
   return o;
 }
 

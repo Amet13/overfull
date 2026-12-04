@@ -48,7 +48,9 @@ describe('main file detection without config', () => {
     const dir = project({ 'paper.tex': DOC });
     const io = memIo(dir);
     const code = await main(['check', '--offline'], io);
-    expect(code).toBe(0);
+    // Not built: the log and PDF were not checked, so the run is incomplete (exit 1).
+    expect(code).toBe(1);
+    expect(io.stdoutText()).toContain('INCOMPLETE');
     expect(io.stdoutText()).toContain('overfull paper.tex');
     expect(io.stdoutText()).toContain('paper.log');
     expect(io.stderrText()).toContain('assuming main paper.tex');
@@ -68,7 +70,8 @@ describe('main file detection without config', () => {
     const dir = project({ 'a.tex': DOC, 'b.tex': DOC });
     const io = memIo(dir);
     const code = await main(['check', '--offline', '--main', 'b.tex'], io);
-    expect(code).toBe(0);
+    expect(code).toBe(1);
+    expect(io.stdoutText()).toContain('INCOMPLETE');
     expect(io.stdoutText()).toContain('b.log');
   });
 

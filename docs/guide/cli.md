@@ -13,8 +13,8 @@ overfull build [main.tex] [--engine auto|local|docker] [--image name] [--verbose
                [--json] [--config file]
 overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offline] [--refresh]
                [--project-cache] [--watch] [--fail-on error|warning|never]
-               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--verbose]
-               [--write format=file ...]
+               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--max-problems N]
+               [--verbose] [--write format=file ...]
                [--pdf file] [--log file] [--aux file] [--synctex file] [--bib a.bib,b.bib]
                [--mailto address] [--no-verapdf] [--engine auto|local|docker] [--image name]
                [--config file]
@@ -146,7 +146,7 @@ Only build projects you trust: a `.latexmkrc` is Perl code that `latexmk` runs.
 
 Without `--image`, the image is `$OVERFULL_IMAGE` if set, else `build.image`
 from `overfull.yml`, else `ghcr.io/amet13/overfull:4-slim`. Exit codes: 0 built,
-1 build failed, 2 usage error. With `--json`, a build that fails before LaTeX
+1 build failed, 2 usage error, 70 internal error. With `--json`, a build that fails before LaTeX
 writes a log prints `{"error": {"code": "build-failed", "message", "exitCode"}}`.
 
 ## check
@@ -196,6 +196,7 @@ those files. Any other extension is a usage error (exit 2).
 | `--html` | Print the report as one self-contained HTML page (light and dark, printable, no scripts): to keep, attach to a CI run or send to a co-author. |
 | `--gcc` | Print one line per problem in the format compilers use, `file:line:col: error\|warning\|note: message [rule]`, errors first. Editors read it without an extension: a VS Code task (`init --here --vscode`), Vim's quickfix (`:set makeprg=overfull\ check\ --gcc`), Emacs `M-x compile`. The column is always 1, and the line is 1 for a problem in a whole file. A problem in no file (a PDF page, the bibliography as a whole) starts with `overfull:` instead, which editors show in the output but do not attach to a file. |
 | `--write format=file` | Also write the report to a file, in `json`, `markdown`, `annotations`, `sarif`, `html` or `gcc`. Repeat it for several formats from one run: `--write json=report.json --write html=report.html`. A relative path (or an absolute one inside the project) must stay inside the project and must not be a symlink; an absolute path outside the project, such as `$GITHUB_STEP_SUMMARY`, is fine. |
+| `--max-problems N` | Show at most `N` problems of each rule, the first ones, in every output format. Each check's `omitted` (JSON) or a closing line (terminal, Markdown) says how many more there are. The status, the counts and the exit code still include them. For agents: `--json --max-problems 20`. |
 | `--verbose`, `-v` | Show why each problem happened and how to fix it. |
 | `--pdf file` | PDF to check (default `<jobname>.pdf`). |
 | `--log file` | Build log (default `<jobname>.log`). |
@@ -421,7 +422,7 @@ client. See [Using Overfull over MCP](./mcp.md).
 | Code | Meaning |
 | --- | --- |
 | 0 | Success. For `check`: pass, or warnings without `--fail-on warning`; always 0 with `--fail-on never`. `doctor`: 0 when something can build the document and the config is valid. |
-| 1 | Problems found. For `check`: at least one error (or warning with `--fail-on warning`), or nothing was checked (report `status: "skipped"`, for example no log, PDF or `.bib` file was found). For `build`: the build failed. For `cite`: no confident match, or an ambiguous title. For `pages` and `diff`: rendering or building the PDF failed, or the diff PDF is incomplete. For `doctor`: nothing can build the document, or the config file is invalid or missing. |
+| 1 | Problems found. For `check`: at least one error (or warning with `--fail-on warning`), or nothing was checked (report `status: "skipped"`, for example no log, PDF or `.bib` file was found), or the document was not checked (`status: "incomplete"`: no log and no PDF, but other checks ran). For `build`: the build failed. For `cite`: no confident match, or an ambiguous title. For `pages` and `diff`: rendering or building the PDF failed, or the diff PDF is incomplete. For `doctor`: nothing can build the document, or the config file is invalid or missing. |
 | 2 | Usage error: a bad flag, a missing file, an unknown rule or profile, an invalid `overfull.yml`, or a missing tool such as git for `guard --staged`. |
 | 70 | Internal error: a bug in Overfull (`EX_SOFTWARE`). Set `OVERFULL_DEBUG=1` for a stack trace and report it. Until 4.0 this was 2. |
 
@@ -515,12 +516,13 @@ a real report has one entry per check that ran.
 | `schema_version` | number | Major version of the JSON shapes: `1`. Added in 3.3; a change to an existing field raises it. |
 | `target` | string? | The PDF that was checked, or the main file when there is no PDF. |
 | `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. |
-| `status` | `pass` \| `warn` \| `fail` \| `skipped` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why); `check` then exits with 1, whatever `--fail-on` (except `never`). |
+| `status` | `pass` \| `warn` \| `fail` \| `skipped` \| `incomplete` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why). `incomplete` means other checks ran but the document checks that were asked for (`build`, `output`, `accessibility`) were all skipped: there was no log and no PDF. A `fail` still reads `fail`. On `skipped` and `incomplete`, `check` exits with 1, whatever `--fail-on` (except `never`). Added in 4.1; read an unknown value as not a pass. |
 | `checks[].check` | string | `build`, `output`, `references`, `accessibility`, `venue`. |
 | `checks[].status` | `pass` \| `warn` \| `fail` \| `skipped` | `skipped` has `skippedReason`. |
 | `checks[].summary` | string? | Short human summary. |
 | `checks[].skippedReason` | string? | Present when `status` is `skipped`. |
 | `checks[].stats` | object? | Counters. |
+| `checks[].omitted` | `[{ rule, severity, count }]`? | With `--max-problems` (and from the MCP `check` tool): problems left out of `problems`, per rule. The status still counts them. Added in 4.1. |
 | `problems[].rule` | string | Stable kebab-case id. See `overfull explain --list`. |
 | `problems[].check` | string | The check that reported it. |
 | `problems[].severity` | `error` \| `warning` \| `info` | |

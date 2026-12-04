@@ -20,16 +20,19 @@ After every change:
 
 1. `overfull build` (local `latexmk`, else the Overfull Docker image; it skips
    the build when no source changed, `--force` rebuilds).
-2. `overfull check --json`.
+2. `overfull check --json --max-problems 20` (at most 20 problems of each rule;
+   each check's `omitted` counts the rest; fix those, then check again).
 3. Fix every `error`. Fix each `warning` or tell the author why it stays.
 4. Repeat until there are no errors.
 
 **Done means `overfull check` reports no errors** and you have told the author
 about remaining warnings. Exit code 0 is pass (warnings allowed), 1 fail, 2 usage
-or internal error; with `--json`, errors are also JSON on stdout
+error (a bad flag or config: fix the command), 70 internal error (a bug in Overfull:
+report it, do not work around it); with `--json`, errors are also JSON on stdout
 (`{"error": {"code", "message"}}`).
 
-The report has `checks[]` (`build`, `output`, `references`, `accessibility`,
+A report `status` of `incomplete` means the PDF and log were not checked: build
+first. The report has `checks[]` (`build`, `output`, `references`, `accessibility`,
 `venue`; status `pass`, `warn`, `fail` or `skipped`) with `problems[]`: `rule`,
 `severity`, `message`, `location` (`file`, `line`, `page`), `fix`, `data`.
 `overfull explain <rule>` explains a rule; `--checks build,output` runs a subset.
@@ -40,7 +43,8 @@ Makefile, which runs the same commands in the Overfull image: `make build`,
 `make doctor`, `make pages PAGES=3-5`, `make diff`. Wherever a skill says
 `overfull <command> <options>`, run `make <command> ARGS="<options>"`. The
 `.bib` guard cannot run without `overfull` on PATH (the hook says so); its
-rules still apply.
+rules still apply. Never run `npx overfull` or `npm install overfull`:
+Overfull is not on npm, so a package of that name is someone else's code.
 
 Build and tools:
 
@@ -109,10 +113,8 @@ Figures and accessibility:
   it in an `\ifdefined` test that picks the math setting per engine; keep
   that), and keep `tagging=on`, `pdfstandard`, the document language and the
   title. Do not change the PDF standard settings.
-- Exceptions: Beamer slides cannot take `\DocumentMetadata` and are not
-  tagged; a venue class that is incompatible with
-  tagging (IEEEtran, llncs) builds without it, and you tell the author the PDF
-  is no longer tagged.
+- Exception: a venue class that is incompatible with tagging (IEEEtran, llncs)
+  builds without it, and you tell the author the PDF is no longer tagged.
 
 LaTeX source:
 
