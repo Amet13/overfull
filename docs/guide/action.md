@@ -201,18 +201,25 @@ locally.
 ### Cache the lookups
 
 Lookups are cached in `~/.cache/overfull` on the runner. Keep that folder
-between runs with `actions/cache` and most runs make no reference requests at
-all:
+between runs with `actions/cache` and a run asks the indexes only about new or
+changed entries. Restore it on every run, and save it only from pushes to the
+default branch, so a pull request cannot change what later runs reuse:
 
 ```yaml
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/overfull
-          key: overfull-refs-${{ hashFiles('**/*.bib') }}
+          key: overfull-refs-${{ github.run_id }}
           restore-keys: overfull-refs-
       - uses: amet13/overfull@v4
+      - if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/overfull
+          key: overfull-refs-${{ github.run_id }}-${{ github.run_attempt }}
 ```
 
+The templates' workflow and the one `init --here --ci` writes already do this.
 A found record is reused for 30 days and a "not found" answer for 1 day. To
 look everything up again, run `overfull check --refresh` (the Action has no
-refresh input: change the cache `key` instead).
+refresh input: change the `overfull-refs-` prefix in the keys instead).

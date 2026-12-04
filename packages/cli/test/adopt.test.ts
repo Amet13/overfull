@@ -155,6 +155,45 @@ describe('adopt: generated files', () => {
     expect(String(rc?.content)).toContain('$pdf_mode = 1;');
   });
 
+  it('the workflows reuse reference lookups, saved only from pushes to the default branch', () => {
+    const generated = renderWorkflow(detectProject(tempCopy('adopt/thesis')));
+    for (const [name, wf] of [
+      ['generated', generated],
+      [
+        'paper',
+        readFileSync(join(repo, 'templates/paper/.github/workflows/preflight.yml'), 'utf8'),
+      ],
+      [
+        'thesis',
+        readFileSync(join(repo, 'templates/thesis/.github/workflows/preflight.yml'), 'utf8'),
+      ],
+    ] as const) {
+      const restore = wf.indexOf('uses: actions/cache/restore@');
+      const check = wf.indexOf('run: overfull check --annotations');
+      const save = wf.indexOf('uses: actions/cache/save@');
+      expect(restore, name).toBeGreaterThan(0);
+      expect(restore, name).toBeLessThan(check);
+      expect(save, name).toBeGreaterThan(check);
+      expect(wf, name).toContain('restore-keys: overfull-refs-\n');
+      expect(wf.match(/path: ~\/\.cache\/overfull\n/g), name).toHaveLength(2);
+      // The save step runs after a failed check too, and only on the default branch.
+      expect(wf, name).toMatch(
+        /if: \$\{\{ !cancelled\(\) && github\.event_name == 'push' && github\.ref_name == github\.event\.repository\.default_branch \}\}\n {8}uses: actions\/cache\/save@/,
+      );
+    }
+  });
+
+  it('the generated workflow pins the same action versions as the templates', () => {
+    const pins = (wf: string) =>
+      new Map([...wf.matchAll(/uses: ([\w./-]+)@([0-9a-f]{40})/g)].map((m) => [m[1], m[2]]));
+    const generated = pins(renderWorkflow(detectProject(tempCopy('adopt/thesis'))));
+    const template = pins(
+      readFileSync(join(repo, 'templates/paper/.github/workflows/preflight.yml'), 'utf8'),
+    );
+    expect(generated.size).toBeGreaterThan(3);
+    for (const [action, sha] of generated) expect(template.get(action), action).toBe(sha);
+  });
+
   it('the workflow is called preflight, and the Makefile has the agent targets', () => {
     const d = detectProject(tempCopy('adopt/thesis'));
     const wf = renderWorkflow(d);

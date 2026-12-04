@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- The templates' CI workflow and the one `init --here --ci` writes keep reference
+  lookups between runs: they restore the lookup cache on every run and save it only
+  from pushes to the default branch, so a pull request re-checks only the entries
+  that are new or changed since, and cannot change what later runs reuse. The
+  Action guide's cache recipe now does the same.
 - `overfull guard --after`, a hook that runs after every tool call of Claude Code,
   Gemini CLI or Codex, closes the shell gap of the agent guard: a `.bib` entry that a
   shell command, a script or a download wrote (`cat >> refs.bib`), and that no
