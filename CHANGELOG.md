@@ -6,7 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `overfull check --max-problems N` shows at most `N` problems of each rule, and says
+  how many more there are (`checks[].omitted` in JSON, a closing line in the terminal
+  and Markdown). The status, counts and exit code still include every problem. A
+  thesis draft gave a 1.5 MB JSON report (1,604 undefined references), more than an
+  agent can read; the project `AGENTS.md` now runs `check --json --max-problems 20`.
+
 ### Changed
+
+- The MCP `check` tool returns at most 20 problems of each rule and leaves out
+  `evidence` (raw log lines and .bib entries); `maxProblems: 0` returns every problem.
 
 - **New rule `reference-ambiguous` (warning).** When an index has a work with the
   entry's title but other authors or another year, and no index found the entry, the

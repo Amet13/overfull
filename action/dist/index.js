@@ -7959,11 +7959,15 @@ function codeSpans(s) {
   return out;
 }
 function tally(report) {
-  const all = report.checks.flatMap((c) => c.problems);
+  const all = report.checks.flatMap((c) => [
+    ...c.problems.map((p) => ({ severity: p.severity, count: 1 })),
+    ...c.omitted ?? []
+  ]);
+  const count = (s) => all.filter((p) => p.severity === s).reduce((n, p) => n + p.count, 0);
   return {
-    errors: all.filter((p) => p.severity === "error").length,
-    warnings: all.filter((p) => p.severity === "warning").length,
-    infos: all.filter((p) => p.severity === "info").length,
+    errors: count("error"),
+    warnings: count("warning"),
+    infos: count("info"),
     passed: report.checks.filter((c) => c.status === "pass").length,
     skipped: report.checks.filter((c) => c.status === "skipped").length
   };
@@ -8190,6 +8194,16 @@ footer{margin-top:48px;color:var(--dim);font:13px/1.5 ui-sans-serif,system-ui,sa
   }
 });
 
+// ../packages/core/src/report/limit.ts
+function omittedLines(check2, code3) {
+  return (check2.omitted ?? []).map((o) => `${o.count} more ${code3(o.rule)} in ${check2.check}`);
+}
+var init_limit = __esm({
+  "../packages/core/src/report/limit.ts"() {
+    "use strict";
+  }
+});
+
 // ../packages/core/src/report/human.ts
 function palette(color) {
   const wrap = (open, close) => (s) => color ? `\x1B[${open}m${s}\x1B[${close}m` : s;
@@ -8243,6 +8257,11 @@ function formatHuman(report, opts = {}) {
     for (const p of problems)
       lines.push(...problemLines(p, locWidth, opts.verbose ?? false, c, sevPaint));
   }
+  const omitted = report.checks.flatMap((ch2) => omittedLines(ch2, (rule) => rule));
+  if (omitted.length > 0) {
+    lines.push("");
+    for (const l of omitted) lines.push(c.dim(`  \u2026 ${l} (--max-problems)`));
+  }
   lines.push("");
   const why2 = notCheckedLine(report);
   if (why2) lines.push(why2);
@@ -8274,6 +8293,7 @@ var STATUS_GLYPH, SEVERITY_GLYPH;
 var init_human = __esm({
   "../packages/core/src/report/human.ts"() {
     "use strict";
+    init_limit();
     init_shared();
     STATUS_GLYPH = { pass: "\u2713", warn: "!", fail: "\u2715", skipped: "\u2013" };
     SEVERITY_GLYPH = { error: "\u2715", warning: "!", info: "i" };
@@ -8314,9 +8334,19 @@ function problem(p) {
   return o;
 }
 function check(c) {
-  const o = ordered(c, ["check", "status", "summary", "skippedReason", "stats", "problems"]);
+  const o = ordered(c, [
+    "check",
+    "status",
+    "summary",
+    "skippedReason",
+    "stats",
+    "problems",
+    "omitted"
+  ]);
   if (c.stats) o.stats = sortKeys(c.stats);
   o.problems = c.problems.map((p) => problem(p));
+  if (c.omitted)
+    o.omitted = c.omitted.map((x) => ordered(x, ["rule", "severity", "count"]));
   return o;
 }
 function formatJson(report) {
@@ -8369,13 +8399,15 @@ function formatMarkdown(report) {
   const problems = sortedProblems(report);
   for (const c of report.checks) {
     const mine = problems.filter((p) => p.check === c.check);
-    if (mine.length === 0) continue;
+    const more = omittedLines(c, (rule) => `\`${rule}\``);
+    if (mine.length === 0 && more.length === 0) continue;
     const open = mine.some((p) => p.severity === "error") ? " open" : "";
     out.push(
       `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`,
       ""
     );
     for (const p of mine) out.push(problemItem(p));
+    for (const l of more) out.push(`- \u2026 ${l}`);
     out.push("", "</details>", "");
   }
   return `${neutralizeWorkflowCommands(out.join("\n").trimEnd())}
@@ -8385,6 +8417,7 @@ var STATUS_TEXT;
 var init_markdown = __esm({
   "../packages/core/src/report/markdown.ts"() {
     "use strict";
+    init_limit();
     init_shared();
     STATUS_TEXT = { pass: "pass", warn: "warn", fail: "fail", skipped: "skipped" };
   }

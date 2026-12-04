@@ -1,4 +1,5 @@
 import type { Problem, Report } from '../types.js';
+import { omittedLines } from './limit.js';
 import {
   checkLine,
   codeSpans,
@@ -58,13 +59,15 @@ export function formatMarkdown(report: Report): string {
   const problems = sortedProblems(report);
   for (const c of report.checks) {
     const mine = problems.filter((p) => p.check === c.check);
-    if (mine.length === 0) continue;
+    const more = omittedLines(c, (rule) => `\`${rule}\``);
+    if (mine.length === 0 && more.length === 0) continue;
     const open = mine.some((p) => p.severity === 'error') ? ' open' : '';
     out.push(
       `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? '' : 's'}</summary>`,
       '',
     );
     for (const p of mine) out.push(problemItem(p));
+    for (const l of more) out.push(`- … ${l}`);
     out.push('', '</details>', '');
   }
   return `${neutralizeWorkflowCommands(out.join('\n').trimEnd())}\n`;

@@ -82,11 +82,17 @@ export interface Tally {
 }
 
 export function tally(report: Report): Tally {
-  const all = report.checks.flatMap((c) => c.problems);
+  // Problems left out by --max-problems still count.
+  const all = report.checks.flatMap((c) => [
+    ...c.problems.map((p) => ({ severity: p.severity, count: 1 })),
+    ...(c.omitted ?? []),
+  ]);
+  const count = (s: Severity) =>
+    all.filter((p) => p.severity === s).reduce((n, p) => n + p.count, 0);
   return {
-    errors: all.filter((p) => p.severity === 'error').length,
-    warnings: all.filter((p) => p.severity === 'warning').length,
-    infos: all.filter((p) => p.severity === 'info').length,
+    errors: count('error'),
+    warnings: count('warning'),
+    infos: count('info'),
     passed: report.checks.filter((c) => c.status === 'pass').length,
     skipped: report.checks.filter((c) => c.status === 'skipped').length,
   };

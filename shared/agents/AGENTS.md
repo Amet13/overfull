@@ -20,7 +20,8 @@ After every change:
 
 1. `overfull build` (local `latexmk`, else the Overfull Docker image; it skips
    the build when no source changed, `--force` rebuilds).
-2. `overfull check --json`.
+2. `overfull check --json --max-problems 20` (at most 20 problems of each rule;
+   each check's `omitted` counts the rest; fix those, then check again).
 3. Fix every `error`. Fix each `warning` or tell the author why it stays.
 4. Repeat until there are no errors.
 

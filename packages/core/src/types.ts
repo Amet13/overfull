@@ -73,6 +73,11 @@ export interface CheckResult {
   skippedReason?: string;
   /** Counters for summaries, e.g. { verified: 28, notFound: 1 }. */
   stats?: Record<string, number>;
+  /**
+   * Problems left out of `problems` by `--max-problems` (`limitProblems`): per rule,
+   * how many and their severity. The status still counts them.
+   */
+  omitted?: { rule: string; severity: Severity; count: number }[];
 }
 
 export interface Report {
