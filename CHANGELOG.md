@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `overfull guard --after`, a hook that runs after every tool call of Claude Code,
+  Gemini CLI or Codex, closes the shell gap of the agent guard: a `.bib` entry that a
+  shell command, a script or a download wrote (`cat >> refs.bib`), and that no
+  `overfull cite` added, is reported to the agent once by file, line and key, with
+  what to do. It compares the `.bib` files with a snapshot kept in the user cache,
+  reads a file only when its size or time changed, and takes about 0.1 s. The kit's
+  hook settings and the Claude Code plugin add it; `init --here --agents` merges it
+  into existing settings.
 - `overfull check --rule <id>` shows only the problems of that rule (repeat it or use
   commas for several); the others are counted in `checks[].omitted`, and the status
   and exit code still include them. In the terminal, a rule with more than 20

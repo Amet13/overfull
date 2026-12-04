@@ -28,14 +28,15 @@ overfull explain --list [--json]
 overfull doctor [--json] [--config file]
 overfull guard --staged [--offline] [--json]
 overfull guard --hook [claude|gemini|codex]
+overfull guard --after [claude|gemini|codex]
 overfull mcp [--cwd dir] [--allow-build]
 ```
 
 `overfull --version` prints the version (for example `3.1.0`). `overfull <command> --help` (or
 `-h`) prints the options of one command.
 
-Every command except `mcp` (and `guard --hook`, which answers in its harness's
-own format) takes `--json` and then prints JSON on stdout. See
+Every command except `mcp` (and `guard --hook` and `guard --after`, which answer in
+their harness's own format) takes `--json` and then prints JSON on stdout. See
 [JSON output](#json-output) for the shape of each one.
 
 Commands read `overfull.yml` (or `overfull.yaml`) for the main file, job name,
@@ -379,6 +380,7 @@ tools only limit what can run, and the exit code stays 0. `--json` prints
 overfull guard --staged            # git pre-commit hook
 overfull guard --staged --offline
 overfull guard --hook              # agent pre-tool-use hook, reads JSON on stdin
+overfull guard --after             # agent post-tool-use hook, reads JSON on stdin
 ```
 
 Blocks hand-written bibliography entries when they happen. `--staged` reads the
@@ -390,16 +392,19 @@ Removed entries and whitespace or field-order changes pass. Otherwise
 the commit is refused and the file, key and the `overfull cite` command to use
 are printed. It works before the first commit. `--hook` answers an AI agent's
 hook and denies direct writes to `.bib` files by the agent's file tools; anything
-it does not recognise is allowed. See [Guard](./with-an-agent.md#guard).
+it does not recognise is allowed. `--after` runs after every tool call and reports
+new `.bib` entries that no `overfull cite` added, such as one a shell command
+appended. See [Guard](./with-an-agent.md#guard).
 
 | Flag | Effect |
 | --- | --- |
 | `--staged` | Check the staged `.bib` changes. |
 | `--hook [claude\|gemini\|codex]` | Answer a hook payload from stdin: Claude Code, Gemini CLI or Codex CLI. Without a name, the harness is detected from the payload. |
+| `--after [claude\|gemini\|codex]` | Answer a post-tool hook payload from stdin: tell the agent about new `.bib` entries not added by `overfull cite`. |
 | `--offline` | With `--staged`: do not ask the indexes. |
 | `--json` | With `--staged`: print `{status, files, checked, passed, blocked}`. |
 
-Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error. `--hook` always exits 0.
+Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error. `--hook` and `--after` always exit 0.
 
 ## mcp
 

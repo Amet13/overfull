@@ -166,7 +166,8 @@ file, and every other tool and file, is allowed. The hook acts only in an Overfu
 project: when no `overfull.yml` is found in the file's folder or a folder above it
 (up to the Git root), it allows the call, so the Claude Code plugin does not get in
 the way of other projects. The template ships the hook settings for
-three agents; the formats were read from their documentation on 2026-11-10.
+three agents; the formats were read from their documentation on 2026-11-10, and the
+after-tool formats below on 2026-12-04.
 
 | Agent | Settings file | Event and tools | Documentation |
 | --- | --- | --- | --- |
@@ -197,9 +198,28 @@ It uses a POSIX shell, so on Windows it needs Git Bash or WSL. An unreadable or
 unknown payload is always allowed: a broken guard must not stop the agent's
 other tools.
 
-A shell command that writes a `.bib` file, such as `echo ... >> refs.bib`, is
-not detected. Overfull does not try to parse shell. The pre-commit guard and
-`overfull check` catch it.
+**After every tool call.** The hook above sees only the file tools. A shell
+command, a script or a download can still write a `.bib` file (`cat >> refs.bib`),
+and Overfull does not try to parse shell. So a second hook, `overfull guard --after`,
+runs after every tool call and looks at the files instead. It keeps a snapshot of
+the project's `.bib` files (those `overfull.yml` names and any in the project
+folder) in the user cache directory, outside the project. A file whose size and
+modification time did not change is not read. In one that changed, every entry
+that is new since the last tool call and was not added by `overfull cite` is
+reported to the agent once, by file, line and key, with the instruction to remove
+it and use `overfull cite`, or, if the author added it, to leave it and say so.
+The tool's own result is not hidden. The first call in a project only takes the
+snapshot.
+
+| Agent | Settings file | Event | How the agent is told |
+| --- | --- | --- | --- |
+| Claude Code | `.claude/settings.json` | `PostToolUse`, every tool | `decision: "block"` with the reason, shown next to the tool result |
+| Gemini CLI | `.gemini/settings.json` | `AfterTool`, every tool | `additionalContext`, added to the tool result |
+| Codex CLI | `.codex/hooks.json` | `PostToolUse`, every tool | `additionalContext`, added as developer context |
+
+It runs only in a folder with `overfull.yml` and with `overfull` on `PATH`, and
+takes about a tenth of a second. It reports and never undoes a write: the
+pre-commit guard below still decides what is committed.
 
 **At commit time.** `overfull guard --staged` compares the staged `.bib` files
 with `HEAD`, entry by entry. A new or changed entry passes when it was added by
@@ -247,8 +267,8 @@ The repository is also a Claude Code plugin and a plugin marketplace
 (`.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, read from
 <https://code.claude.com/docs/en/plugins-reference> and
 <https://code.claude.com/docs/en/plugin-marketplaces> on 2026-11-10). The plugin
-loads the ten skills from `skills/` (the same files the templates carry) and the
-guard hook. It needs the `overfull` command on `PATH`. In a shell:
+loads the ten skills from `skills/` (the same files the templates carry) and both
+guard hooks. It needs the `overfull` command on `PATH`. In a shell:
 
 ```sh
 claude plugin marketplace add amet13/overfull
