@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- **Page limits without `\label{overfull:main-end}` no longer count every page.** A
+  NeurIPS-style paper with 9 pages of main text plus references and an appendix
+  failed its 9-page limit when the label was missing. The venue check now finds where
+  the main text ends, from the first References, Bibliography or appendix heading in
+  the PDF text or the `.aux` table of contents, and counts up to it (with the
+  `page-limit-label-missing` warning, which says where it counted to). When nothing
+  tells where the main text ends, the warning is all it reports, never an error over
+  the total. `overfull init --here` prints the label line to add when the detected
+  venue counts only the main text.
+
 - **A check that never saw the document no longer says PASS.** When the build, output
   and accessibility checks that were asked for are all skipped (no log and no PDF yet)
   and other checks ran, the report status is the new `incomplete` (headline

@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { profilesForStyleFile } from '@overfull/core';
+import { profilesForStyleFile, resolveProfile } from '@overfull/core';
 import { DEFAULT_IMAGE, latexmkrcDirs } from './config.js';
 import { VSCODE_TASKS } from './gcc.js';
 import { HOOK_SETTINGS_FILES, mergeHookSettings } from './guard/settings.js';
@@ -44,6 +44,8 @@ export interface Detected {
   profileHow: string;
   /** Style and class files that were looked up in the venue data. */
   styleFiles: string[];
+  /** The profile counts pages up to this label, and no source has it yet. */
+  endLabel?: string;
 }
 
 /** Maps a latexmk/TeX engine word to an engine; undefined for anything else (`latex`, `tex`). */
@@ -276,8 +278,26 @@ export function detectProject(root: string, opts: DetectOptions = {}): Detected 
     ...bib,
     ...detectBackend(all, bib.bib.length > 0),
     documentClass,
-    ...detectProfile(root, all, documentClass, opts.styleLookup ?? profilesForStyleFile),
+    ...withEndLabel(
+      detectProfile(root, all, documentClass, opts.styleLookup ?? profilesForStyleFile),
+      all,
+    ),
   };
+}
+
+/** Adds `endLabel` when the profile's page limit counts up to a label the sources lack. */
+function withEndLabel<T extends { profile: string }>(
+  found: T,
+  all: string,
+): T & Partial<Pick<Detected, 'endLabel'>> {
+  let endLabel: string | undefined;
+  try {
+    endLabel = resolveProfile(found.profile).pageLimit?.endLabel;
+  } catch {
+    return found;
+  }
+  if (!endLabel || all.includes(`\\label{${endLabel}}`)) return found;
+  return { ...found, endLabel };
 }
 
 const plain = (s: string) => (/^[A-Za-z0-9._/-]+$/.test(s) ? s : JSON.stringify(s));

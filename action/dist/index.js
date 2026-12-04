@@ -6791,13 +6791,13 @@ async function titleSearch(ctx, q, visit) {
       outcome.failures.push({ source: "openalex", reason: failureReason(err) });
     }
   }
-  const plainTitle = q.isTex ? texToPlain(q.title) : q.title;
+  const plainTitle2 = q.isTex ? texToPlain(q.title) : q.title;
   const fallbacks = [
     [
       "semanticscholar",
-      () => semanticScholarSearch(ctx.client, plainTitle, ctx.opts.semanticScholarKey)
+      () => semanticScholarSearch(ctx.client, plainTitle2, ctx.opts.semanticScholarKey)
     ],
-    ["europepmc", () => europepmcSearch(ctx.client, plainTitle)]
+    ["europepmc", () => europepmcSearch(ctx.client, plainTitle2)]
   ];
   for (const [source, run3] of fallbacks) {
     if (outcome.searched.length >= MAX_TITLE_ANSWERS) break;
@@ -9177,12 +9177,94 @@ var init_margins = __esm({
   }
 });
 
+// ../packages/core/src/venue/main-end.ts
+function inferMainTextEnd(ctx) {
+  const pages2 = ctx.facts?.pages ?? [];
+  const running = runningLines(pages2);
+  const candidates = [
+    ...fromPdfText(pages2, running),
+    ...fromToc(ctx.aux ?? "", pages2, running)
+  ].filter((c) => c.page >= 1);
+  return candidates.sort((a, b) => a.page - b.page)[0];
+}
+function contentLines(page, running) {
+  if (!page) return [];
+  return page.text.split("\n").map((l) => l.trim()).filter((l) => l !== "" && !running.has(l) && !PAGE_NUMBER.test(l));
+}
+function runningLines(pages2) {
+  const withText = pages2.filter((p) => p.text.trim() !== "");
+  if (withText.length < 3) return /* @__PURE__ */ new Set();
+  const counts = /* @__PURE__ */ new Map();
+  for (const p of withText) {
+    const top = new Set(contentLines(p, /* @__PURE__ */ new Set()).slice(0, 2));
+    for (const l of top) counts.set(l, (counts.get(l) ?? 0) + 1);
+  }
+  return new Set([...counts].filter(([, n]) => n * 2 >= withText.length).map(([l]) => l));
+}
+function fromPdfText(pages2, running) {
+  for (const p of pages2) {
+    if (p.number < 2) continue;
+    const lines = contentLines(p, running);
+    const at = lines.findIndex((l) => BACK_MATTER_LINE.test(l));
+    if (at < 0) continue;
+    const heading = BACK_MATTER_LINE.exec(lines[at])?.[1];
+    return [{ page: at === 0 ? p.number - 1 : p.number, heading, headingPage: p.number }];
+  }
+  return [];
+}
+function fromToc(aux, pages2, running) {
+  const re = /\\@writefile\{toc\}\{\\contentsline\s*\{(?:part|chapter|section)\}/g;
+  for (let m = re.exec(aux); m; m = re.exec(aux)) {
+    const line = aux.slice(m.index + m[0].length, m.index + m[0].length + MAX_TOC_LINE);
+    let i = 0;
+    while (line[i] === " ") i++;
+    const title = readGroup(line, i);
+    if (!title) continue;
+    i = title.end;
+    while (line[i] === " ") i++;
+    const page = readGroup(line, i);
+    if (!page || !/^\d+$/.test(page.value.trim())) continue;
+    const number = /\\numberline\s*\{([^}]*)\}/.exec(title.value)?.[1]?.trim() ?? "";
+    const heading = plainTitle(title.value);
+    if (!BACK_MATTER_TITLE.test(heading) && !/^[A-Z]$/.test(number)) continue;
+    const headingPage = Number(page.value.trim());
+    const first3 = contentLines(pages2[headingPage - 1], running)[0];
+    const opens = first3 === void 0 || first3.toLowerCase().includes(heading.toLowerCase());
+    return [{ page: opens ? headingPage - 1 : headingPage, heading, headingPage }];
+  }
+  return [];
+}
+function plainTitle(tex) {
+  return tex.replace(/\\numberline\s*\{[^}]*\}/g, "").replace(/\\[a-zA-Z@]+\*?\s*/g, "").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
+}
+var BACK_MATTER_WORD, BACK_MATTER_LINE, BACK_MATTER_TITLE, MAX_TOC_LINE, PAGE_NUMBER;
+var init_main_end = __esm({
+  "../packages/core/src/venue/main-end.ts"() {
+    "use strict";
+    init_tex2();
+    BACK_MATTER_WORD = "References|REFERENCES|Bibliography|BIBLIOGRAPHY|Literature Cited|LITERATURE CITED|Appendices|APPENDICES|Appendix(?: [A-Z](?:[.:] .+)?)?|APPENDIX(?: [A-Z])?";
+    BACK_MATTER_LINE = new RegExp(
+      `^(?:\\d{1,4}\\s+)*(?:(?:\\d+(?:\\.\\d+)*|[A-Z])\\.?\\s+)?(${BACK_MATTER_WORD})(?:\\s+\\d{1,4})*$`
+    );
+    BACK_MATTER_TITLE = /^(?:References|Bibliography|Literature Cited|Appendix|Appendices)\b/i;
+    MAX_TOC_LINE = 2e3;
+    PAGE_NUMBER = /^(?:\d{1,4}|[ivxlcdm]{1,8})$/i;
+  }
+});
+
 // ../packages/core/src/venue/pages.ts
+function endLabelPage(endLabel, ctx) {
+  if (!endLabel || !ctx.aux) return {};
+  const entry = parseAuxLabels(ctx.aux).get(endLabel);
+  if (!entry) return {};
+  return /^\d+$/.test(entry.page) ? { entry, page: Number(entry.page) } : { entry };
+}
 function mainTextPages(profile, ctx) {
   const endLabel = profile.pageLimit?.endLabel;
-  if (!endLabel || !ctx.aux) return void 0;
-  const entry = parseAuxLabels(ctx.aux).get(endLabel);
-  return entry && /^\d+$/.test(entry.page) ? Number(entry.page) : void 0;
+  if (!endLabel) return void 0;
+  const { page } = endLabelPage(endLabel, ctx);
+  if (page !== void 0) return page;
+  return ctx.facts ? inferMainTextEnd(ctx)?.page : void 0;
 }
 function pageLimitText(profile, ctx) {
   const max = profile.pageLimit?.max;
@@ -9193,60 +9275,91 @@ function pageLimitText(profile, ctx) {
     return `main text ${pages(main2)}, limit ${max}${total !== void 0 ? ` (${total} in total)` : ""}`;
   return total !== void 0 ? `${pages(total)}, limit ${max}` : void 0;
 }
+function mainTextExceeded(page, max, ctx, end) {
+  return {
+    rule: "page-limit-exceeded",
+    check: "venue",
+    severity: "error",
+    message: `The main text is ${pages(page)}; the limit is ${max}${ctx.facts?.pageCount !== void 0 ? ` (${ctx.facts.pageCount} pages in total)` : ""}`,
+    location: { page },
+    detail: end.detail,
+    fix: `Cut ${page - max === 1 ? "about a page" : `about ${page - max} pages`} before ${end.before}, or move material to the appendix`,
+    data: { pages: page, max }
+  };
+}
+function withoutEndLabel(endLabel, max, ctx, entry) {
+  const total = ctx.facts.pageCount;
+  const why2 = entry ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number` : `\\label{${endLabel}} not found in the .aux`;
+  const missing = (message) => ({
+    rule: "page-limit-label-missing",
+    check: "venue",
+    severity: "warning",
+    message,
+    fix: `Put \`\\label{${endLabel}}\` right after the last line of the main text (before references/appendix) and rebuild`,
+    data: { endLabel }
+  });
+  const end = inferMainTextEnd(ctx);
+  if (end) {
+    const where = `\u201C${end.heading}\u201D on page ${end.headingPage}`;
+    const problems = [missing(`${why2}; counted ${pages(end.page)} of main text, up to ${where}`)];
+    if (end.page > max)
+      problems.push(
+        mainTextExceeded(end.page, max, ctx, {
+          detail: `No \`\\label{${endLabel}}\` in the .aux, so the main text was taken to end before ${where}. Partial pages count as full pages.`,
+          before: where
+        })
+      );
+    return problems;
+  }
+  if (total > max)
+    return [
+      missing(
+        `${why2}, and Overfull could not tell where the main text ends (no References or appendix heading); the paper is ${pages(total)} in total, the limit for the main text is ${max}`
+      )
+    ];
+  return [missing(`${why2}; counted all pages`)];
+}
 function pageLimitProblems(profile, ctx) {
   const limit = profile.pageLimit;
   if (!limit) return [];
-  const problems = [];
   const { max, endLabel } = limit;
   if (endLabel) {
-    const entry = ctx.aux ? parseAuxLabels(ctx.aux).get(endLabel) : void 0;
-    if (entry && /^\d+$/.test(entry.page)) {
-      const page = Number(entry.page);
-      if (page > max) {
-        problems.push({
-          rule: "page-limit-exceeded",
-          check: "venue",
-          severity: "error",
-          message: `The main text is ${pages(page)}; the limit is ${max}${ctx.facts?.pageCount !== void 0 ? ` (${ctx.facts.pageCount} pages in total)` : ""}`,
-          location: { page },
-          detail: `Counted up to \`\\label{${endLabel}}\`. Partial pages count as full pages.`,
-          fix: `Cut ${page - max === 1 ? "about a page" : `about ${page - max} pages`} before \`\\label{${endLabel}}\`, or move material to the appendix`,
-          data: { pages: page, max, endLabel }
-        });
-      }
-      problems.push(...floatsAfterEnd(ctx.aux ?? "", page, endLabel));
-      return problems;
+    const { entry, page } = endLabelPage(endLabel, ctx);
+    if (page !== void 0) {
+      const end = {
+        detail: `Counted up to \`\\label{${endLabel}}\`. Partial pages count as full pages.`,
+        before: `\`\\label{${endLabel}}\``
+      };
+      return [
+        ...page > max ? [mainTextExceeded(page, max, ctx, end)] : [],
+        ...floatsAfterEnd(ctx.aux ?? "", page, endLabel)
+      ];
     }
-    if (ctx.facts)
-      problems.push({
-        rule: "page-limit-label-missing",
-        check: "venue",
-        severity: "warning",
-        message: entry ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number; counted all pages` : `\\label{${endLabel}} not found in the .aux; counted all pages`,
-        fix: `Put \`\\label{${endLabel}}\` right after the last line of the main text (before references/appendix) and rebuild`,
-        data: { endLabel }
-      });
+    if (ctx.facts) return withoutEndLabel(endLabel, max, { ...ctx, facts: ctx.facts }, entry);
   }
   const total = ctx.facts?.pageCount;
   if (total === void 0) {
-    problems.push({
-      rule: "page-limit-unchecked",
-      check: "venue",
-      severity: "info",
-      message: `Page limit (${max}) not checked: no PDF`,
-      fix: "Build the PDF first: `overfull build` locally, or an earlier step of your CI workflow"
-    });
-  } else if (total > max) {
-    problems.push({
+    return [
+      {
+        rule: "page-limit-unchecked",
+        check: "venue",
+        severity: "info",
+        message: `Page limit (${max}) not checked: no PDF`,
+        fix: "Build the PDF first: `overfull build` locally, or an earlier step of your CI workflow"
+      }
+    ];
+  }
+  if (total <= max) return [];
+  return [
+    {
       rule: "page-limit-exceeded",
       check: "venue",
       severity: "error",
       message: `The paper is ${pages(total)}; the limit is ${max} (all pages counted)`,
-      fix: endLabel ? `Cut ${total - max} page(s), or fix \`\\label{${endLabel}}\` so only the main text is counted` : `Cut ${total - max} page(s), or set \`venue.pageLimit.endLabel\` if references/appendix do not count`,
+      fix: `Cut ${total - max} page(s), or set \`venue.pageLimit.endLabel\` if references/appendix do not count`,
       data: { pages: total, max }
-    });
-  }
-  return problems;
+    }
+  ];
 }
 function floatsAfterEnd(aux, endPage, endLabel) {
   const labels = parseAuxLabels(aux);
@@ -9306,6 +9419,7 @@ var init_pages = __esm({
   "../packages/core/src/venue/pages.ts"() {
     "use strict";
     init_aux_file();
+    init_main_end();
     PAPER = {
       a4: { w: 210, h: 297, label: "A4 (210 \xD7 297 mm)" },
       letter: { w: 215.9, h: 279.4, label: "US Letter (8.5 \xD7 11 in)" }
@@ -10072,7 +10186,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "error",
         title: "Page limit exceeded",
-        summary: "The document (or its main text, up to the end label) is longer than the venue allows.",
+        summary: "The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.",
         fix: "Shorten the main text, or move material to an appendix if the venue does not count it."
       },
       {
@@ -10080,7 +10194,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "warning",
         title: "Page-limit end label not found",
-        summary: "The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label, so all pages were counted.",
+        summary: "The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label. Overfull then counts up to the first References, Bibliography or appendix heading it finds in the PDF or the table of contents; without one it cannot tell where the main text ends and checks nothing more than this warning.",
         fix: "Put `\\label{overfull:main-end}` right after the last paragraph of the main text and rebuild."
       },
       {

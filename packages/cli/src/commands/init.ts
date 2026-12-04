@@ -396,6 +396,13 @@ async function adoptHere(
     lines.push('', 'Skipped:');
     for (const s of result.skipped) lines.push(`  ${s.path}  (${s.reason})`);
   }
+  if (detected.endLabel)
+    lines.push(
+      '',
+      `The ${detected.profile} page limit counts only the main text. Put this line right after its last paragraph (before the references and appendix):`,
+      '',
+      `  \\label{${detected.endLabel}}`,
+    );
   if (result.makefileLines) {
     lines.push('', 'Your Makefile was not changed. To add the check, put these lines in it:', '');
     for (const l of result.makefileLines.trimEnd().split('\n')) lines.push(`  ${l}`);

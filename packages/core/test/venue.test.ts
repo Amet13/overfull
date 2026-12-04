@@ -124,12 +124,14 @@ describe('page limit', () => {
     expect(venueRules.some((x) => x.id === 'float-after-main-end')).toBe(true);
   });
 
-  it('falls back to total pages when the label is missing', () => {
+  it('without the label and without a back-matter heading, warns instead of counting every page', () => {
+    // 12 pages may be 9 of main text plus references: no error over the total.
     const r = venueCheck(profile, { facts: facts(12), aux: '\\relax' });
-    expect(rules(r)).toEqual(['page-limit-label-missing', 'page-limit-exceeded']);
-    expect(r.problems[1]?.message).toBe(
-      'The paper is 12 pages; the limit is 9 (all pages counted)',
+    expect(rules(r)).toEqual(['page-limit-label-missing']);
+    expect(r.problems[0]?.message).toBe(
+      '\\label{overfull:main-end} not found in the .aux, and Overfull could not tell where the main text ends (no References or appendix heading); the paper is 12 pages in total, the limit for the main text is 9',
     );
+    expect(r.status).toBe('warn');
     expect(r.summary).toContain('12 pages, limit 9');
   });
 

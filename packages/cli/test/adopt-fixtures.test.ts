@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, readlinkSync, writeFileSync } fr
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { main } from '../src/main.js';
-import { memIo, tempCopy } from './helpers.js';
+import { memIo, tempCopy, tempDir } from './helpers.js';
 
 /** Every file under dir with a hash (symlinks as their target), for before/after comparison. */
 function snapshot(dir: string, base = dir): Record<string, string> {
@@ -146,5 +146,29 @@ describe('init --here: Makefile and flags', () => {
     const init = memIo(tempCopy('adopt/neurips-style'));
     await main(['init', '--help'], init);
     expect(init.stdoutText()).toContain('alias: overfull adopt');
+  });
+});
+
+describe('init --here: the page-limit end label', () => {
+  const neurips = (body: string) => {
+    const dir = tempDir();
+    writeFileSync(
+      join(dir, 'main.tex'),
+      `\\documentclass{article}\n\\usepackage{neurips_2026}\n\\begin{document}\n${body}\n\\end{document}\n`,
+    );
+    return dir;
+  };
+
+  it('prints the line to add when the venue counts only the main text', async () => {
+    const io = memIo(neurips('Text.\n\\bibliography{refs}'));
+    expect(await main(['init', '--here'], io)).toBe(0);
+    expect(io.stdoutText()).toContain('profile        neurips-2026');
+    expect(io.stdoutText()).toContain('\\label{overfull:main-end}');
+  });
+
+  it('says nothing when the label is already there', async () => {
+    const io = memIo(neurips('Text.\n\\label{overfull:main-end}\n\\bibliography{refs}'));
+    expect(await main(['init', '--here'], io)).toBe(0);
+    expect(io.stdoutText()).not.toContain('\\label{overfull:main-end}');
   });
 });

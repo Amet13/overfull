@@ -7,7 +7,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'error',
     title: 'Page limit exceeded',
     summary:
-      'The document (or its main text, up to the end label) is longer than the venue allows.',
+      'The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.',
     fix: 'Shorten the main text, or move material to an appendix if the venue does not count it.',
   },
   {
@@ -16,7 +16,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'warning',
     title: 'Page-limit end label not found',
     summary:
-      'The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label, so all pages were counted.',
+      'The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label. Overfull then counts up to the first References, Bibliography or appendix heading it finds in the PDF or the table of contents; without one it cannot tell where the main text ends and checks nothing more than this warning.',
     fix: 'Put `\\label{overfull:main-end}` right after the last paragraph of the main text and rebuild.',
   },
   {
