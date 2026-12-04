@@ -54,6 +54,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   `overfull check --checks references,venue` (Action: `checks: references,venue`).
   JSON readers: `status` has one more value; read an unknown one as not a pass.
 
+- The `AGENTS.md` that projects get tells agents never to run `npx overfull` or
+  `npm install overfull`. Overfull is not on npm and will not be, so a package of
+  that name there is someone else's code; the install guide and `SECURITY.md` say
+  so too. A test keeps every guide, skill, template and manifest in the repository
+  from suggesting either.
+
 ### Fixed
 
 - A project folder with a big Python environment or data folder no longer hides the

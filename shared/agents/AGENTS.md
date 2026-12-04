@@ -43,7 +43,8 @@ Makefile, which runs the same commands in the Overfull image: `make build`,
 `make doctor`, `make pages PAGES=3-5`, `make diff`. Wherever a skill says
 `overfull <command> <options>`, run `make <command> ARGS="<options>"`. The
 `.bib` guard cannot run without `overfull` on PATH (the hook says so); its
-rules still apply.
+rules still apply. Never run `npx overfull` or `npm install overfull`:
+Overfull is not on npm, so a package of that name is someone else's code.
 
 Build and tools:
 
