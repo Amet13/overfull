@@ -1,11 +1,12 @@
 import { type Dirent, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { formatHuman, limitProblems, type RefResult } from '@overfull/core';
+import { formatHuman, limitProblems, onlyRules, type RefResult } from '@overfull/core';
 import { list, type Parsed, parse, str } from '../args.js';
 import { exitCodeFor, runCheck } from '../check.js';
-import { loadConfig, locateProject, parseChecks } from '../config.js';
+import { closest, loadConfig, locateProject, parseChecks } from '../config.js';
 import { type Io, noteProject, progressLine, UsageError, useColor } from '../io.js';
 import { REPORT_FORMATS, type ReportFormat, renderReport } from '../report.js';
+import { everyRule } from '../rules.js';
 import { isCI, type ReportTarget, reportTarget, writeReport } from '../safety.js';
 
 const checkHelp = `Usage: overfull check [file...] [options]
@@ -46,6 +47,10 @@ Options:
   --max-problems N    Show at most N problems of each rule (the first ones) and how
                       many more there are; the status and exit code still count all.
                       For agents: --json --max-problems 20
+  --rule id           Show only the problems of this rule (repeat it or use commas for
+                      several); the status and exit code still count all. In the
+                      terminal, a rule with more than 20 problems shows its first 10
+                      unless --rule, --max-problems or --verbose is given
   --verbose, -v       Show why and how to fix each problem
   --watch             Check again whenever the log, PDF, .aux or a .bib file changes
                       (references are looked up again only when a .bib changed;
@@ -149,6 +154,33 @@ function writeTargets(
   });
 }
 
+/** The terminal report shows the first 10 problems of a rule that has more than 20. */
+const COLLAPSE_KEEP = 10;
+const COLLAPSE_ABOVE = 20;
+
+/** `--rule id` (repeatable, or comma-separated): known rule ids, or undefined when not given. */
+function rulesOf(value: unknown): string[] | undefined {
+  const values = Array.isArray(value)
+    ? value.map(String)
+    : typeof value === 'string'
+      ? [value]
+      : [];
+  if (!values.length) return undefined;
+  const ids = values
+    .flatMap((v) => v.split(','))
+    .map((v) => v.trim())
+    .filter(Boolean);
+  const known = everyRule().map((r) => r.id);
+  for (const id of ids) {
+    if (known.includes(id)) continue;
+    const hint = closest(id, known);
+    throw new UsageError(
+      `Unknown rule "${id}"${hint ? `; did you mean "${hint}"?` : ''}. \`overfull explain\` lists them`,
+    );
+  }
+  return ids;
+}
+
 /** `--max-problems N`: a whole number of at least 1, or undefined when not given. */
 function maxProblemsOf(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
@@ -168,6 +200,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       'project-cache': { type: 'boolean' },
       'fail-on': { type: 'string' },
       'max-problems': { type: 'string' },
+      rule: { type: 'string', multiple: true },
       json: { type: 'boolean' },
       markdown: { type: 'boolean' },
       annotations: { type: 'boolean' },
@@ -200,6 +233,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
     throw new UsageError(`--fail-on must be error, warning or never, got "${failOn}"`);
   }
   const maxProblems = maxProblemsOf(str(values['max-problems']));
+  const onlyRuleIds = rulesOf(values.rule);
   const formats = REPORT_FORMATS.filter((f) => values[f]);
   if (formats.length > 1)
     throw new UsageError(
@@ -258,7 +292,8 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       );
     }
     const configPath = str(values.config);
-    const shown = maxProblems ? limitProblems(report, maxProblems) : report;
+    const view = onlyRuleIds ? onlyRules(report, onlyRuleIds) : report;
+    const shown = maxProblems ? limitProblems(view, maxProblems) : view;
     const render = (format: ReportFormat): string =>
       renderReport(shown, format, {
         cwd,
@@ -269,7 +304,13 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
     for (const w of writes) writeReport(w.target, render(w.format));
     const stdoutFormat = formats[0];
     if (stdoutFormat) io.stdout(render(stdoutFormat));
-    else io.stdout(formatHuman(shown, { color: useColor(io), verbose: values.verbose === true }));
+    else {
+      // A rule repeated hundreds of times (undefined references in a draft) would bury
+      // the rest: the terminal shows its first ones and how to list them all.
+      const all = maxProblems || onlyRuleIds || values.verbose === true;
+      const human = all ? shown : limitProblems(shown, COLLAPSE_KEEP, { above: COLLAPSE_ABOVE });
+      io.stdout(formatHuman(human, { color: useColor(io), verbose: values.verbose === true }));
+    }
     return exitCodeFor(report, failOn as 'error' | 'warning' | 'never');
   };
   const offline = values.offline === true;

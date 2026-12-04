@@ -13,7 +13,7 @@ overfull build [main.tex] [--engine auto|local|docker] [--image name] [--verbose
                [--json] [--config file]
 overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offline] [--refresh]
                [--project-cache] [--watch] [--fail-on error|warning|never]
-               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--max-problems N]
+               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--max-problems N] [--rule id]
                [--verbose] [--write format=file ...]
                [--pdf file] [--log file] [--aux file] [--synctex file] [--bib a.bib,b.bib]
                [--mailto address] [--no-verapdf] [--engine auto|local|docker] [--image name]
@@ -201,6 +201,7 @@ those files. Any other extension is a usage error (exit 2).
 | `--gcc` | Print one line per problem in the format compilers use, `file:line:col: error\|warning\|note: message [rule]`, errors first. Editors read it without an extension: a VS Code task (`init --here --vscode`), Vim's quickfix (`:set makeprg=overfull\ check\ --gcc`), Emacs `M-x compile`. The column is always 1, and the line is 1 for a problem in a whole file. A problem in no file (a PDF page, the bibliography as a whole) starts with `overfull:` instead, which editors show in the output but do not attach to a file. |
 | `--write format=file` | Also write the report to a file, in `json`, `markdown`, `annotations`, `sarif`, `html` or `gcc`. Repeat it for several formats from one run: `--write json=report.json --write html=report.html`. A relative path (or an absolute one inside the project) must stay inside the project and must not be a symlink; an absolute path outside the project, such as `$GITHUB_STEP_SUMMARY`, is fine. |
 | `--max-problems N` | Show at most `N` problems of each rule, the first ones, in every output format. Each check's `omitted` (JSON) or a closing line (terminal, Markdown) says how many more there are. The status, the counts and the exit code still include them. For agents: `--json --max-problems 20`. |
+| `--rule id` | Show only the problems of this rule; repeat it, or separate ids with commas, for several. The others are counted in `omitted` (JSON) or a closing line, and the status, the counts and the exit code still include them. An unknown id is a usage error (exit 2). In the terminal, without `--rule`, `--max-problems` or `--verbose`, a rule with more than 20 problems in a check shows its first 10 and a line such as `… 1594 more undefined-reference in output (--rule undefined-reference)`. |
 | `--verbose`, `-v` | Show why each problem happened and how to fix it. |
 | `--pdf file` | PDF to check (default `<jobname>.pdf`). |
 | `--log file` | Build log (default `<jobname>.log`). |
@@ -526,7 +527,7 @@ a real report has one entry per check that ran.
 | `checks[].summary` | string? | Short human summary. |
 | `checks[].skippedReason` | string? | Present when `status` is `skipped`. |
 | `checks[].stats` | object? | Counters. |
-| `checks[].omitted` | `[{ rule, severity, count }]`? | With `--max-problems` (and from the MCP `check` tool): problems left out of `problems`, per rule. The status still counts them. Added in 4.1. |
+| `checks[].omitted` | `[{ rule, severity, count }]`? | With `--max-problems` or `--rule` (and from the MCP `check` tool): problems left out of `problems`, per rule. The status still counts them. Added in 4.1. |
 | `problems[].rule` | string | Stable kebab-case id. See `overfull explain --list`. |
 | `problems[].check` | string | The check that reported it. |
 | `problems[].severity` | `error` \| `warning` \| `info` | |

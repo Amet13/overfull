@@ -57,6 +57,64 @@ describe('check --max-problems', () => {
   });
 });
 
+describe('check --rule and the terminal report', () => {
+  const human = ['check', '--offline', '--checks', 'build,output'];
+
+  it('shows the first 10 of a rule with more than 20 in the terminal', async () => {
+    const io = memIo(draft(30));
+    const code = await main(human, io);
+    const lines = io.stdoutText().split('\n');
+    expect(
+      lines.filter((l) => l.includes('undefined-reference') && l.includes('fig:')),
+    ).toHaveLength(10);
+    expect(io.stdoutText()).toContain(
+      '… 20 more undefined-reference in output (--rule undefined-reference)',
+    );
+    expect(code).toBe(await main([...args], memIo(draft(30))));
+  });
+
+  it('shows every problem with --verbose or --rule, and 20 or fewer as they are', async () => {
+    const count = (io: ReturnType<typeof memIo>) =>
+      io
+        .stdoutText()
+        .split('\n')
+        .filter((l) => /fig:\d+/.test(l) && l.trimEnd().endsWith('undefined-reference')).length;
+    const verbose = memIo(draft(30));
+    await main([...human, '--verbose'], verbose);
+    expect(count(verbose)).toBe(30);
+    const rule = memIo(draft(30));
+    await main([...human, '--rule', 'undefined-reference'], rule);
+    expect(count(rule)).toBe(30);
+    const twenty = memIo(draft(20));
+    await main(human, twenty);
+    expect(count(twenty)).toBe(20);
+  });
+
+  it('--rule keeps only that rule in JSON, counts the others and exits the same', async () => {
+    const dir = draft(5);
+    const full = memIo(dir);
+    const fullCode = await main(args, full);
+    const all = JSON.parse(full.stdoutText()) as Report;
+    const io = memIo(dir);
+    expect(await main([...args, '--rule', 'undefined-reference'], io)).toBe(fullCode);
+    const only = JSON.parse(io.stdoutText()) as Report;
+    expect(only.status).toBe(all.status);
+    const rules = new Set(only.checks.flatMap((c) => c.problems.map((p) => p.rule)));
+    expect([...rules]).toEqual(['undefined-reference']);
+    const others = all.checks
+      .flatMap((c) => c.problems)
+      .filter((p) => p.rule !== 'undefined-reference');
+    const omitted = only.checks.flatMap((c) => c.omitted ?? []).reduce((n, o) => n + o.count, 0);
+    expect(omitted).toBe(others.length);
+  });
+
+  it('an unknown rule is a usage error that suggests the closest one', async () => {
+    const io = memIo(draft(1));
+    expect(await main([...human, '--rule', 'undefined-refrence'], io)).toBe(2);
+    expect(io.stderrText()).toContain('did you mean "undefined-reference"');
+  });
+});
+
 describe('MCP check', () => {
   async function call(dir: string, a: Record<string, unknown> = {}) {
     const server = createMcpServer({

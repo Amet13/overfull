@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `overfull check --rule <id>` shows only the problems of that rule (repeat it or use
+  commas for several); the others are counted in `checks[].omitted`, and the status
+  and exit code still include them. In the terminal, a rule with more than 20
+  problems in a check now shows its first 10 and a line such as
+  `… 1594 more undefined-reference in output (--rule undefined-reference)`, so a
+  draft with hundreds of undefined references no longer buries everything else.
+  `--verbose`, `--rule` and `--max-problems` show them all as asked; JSON, SARIF and
+  the other formats are unchanged.
+
 ### Changed
 
 - **`check` without `overfull.yml` checks the paper against its venue.** It used the
