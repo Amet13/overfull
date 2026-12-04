@@ -26,8 +26,8 @@ files by hand; a test checks that they are exactly what the generator writes.
 
 Every release also attaches `overfull.rb` and `overfull.json` as release files.
 
-The MCP Registry entry is published only by hand, with the `mcp-registry`
-workflow (see MAINTAINING.md).
+The daily `mcp-registry` workflow lists the version in `server.json` in the MCP
+Registry once it is on `main` and not listed yet (see MAINTAINING.md).
 
 Generate them by hand:
 

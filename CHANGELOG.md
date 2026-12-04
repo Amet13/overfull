@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Overfull is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/)
+  as `io.github.Amet13/overfull` (the check image running `overfull mcp`). A daily
+  workflow lists each release about a day after it is out; nobody has to start it.
+
 - The reference benchmark reports each rate per lookup path, identifier or title
   only, and counts `reference-ambiguous` warnings per class. The README shows the
   title-only numbers, where the misses are: 2 of 40 real works not found and 5 of 40
