@@ -26,9 +26,13 @@ export function profilesForStyleFile(
 /** Classes of long documents: with `\chapter`, a thesis rather than a paper. */
 const THESIS_CLASSES = new Set(['report', 'book', 'memoir', 'scrreprt', 'scrbook']);
 
-/** The class `\documentclass` loads in `source` (comments removed), or null. */
+/**
+ * The class `\documentclass` loads in `source` (comments removed), or null. The option and
+ * name parts cannot contain their own opening bracket, so a run of `\documentclass[` is
+ * read in linear time.
+ */
 export function documentClassName(source: string): string | null {
-  return /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(source)?.[1]?.trim() ?? null;
+  return /\\documentclass(?:\[[^[\]]*\])?\{([^{}]+)\}/.exec(source)?.[1]?.trim() ?? null;
 }
 
 /** The venue profile a project points to, and why. */
@@ -55,7 +59,7 @@ export function guessVenue(
   const { sources, documentClass } = input;
   const names = new Set<string>();
   for (const f of input.fileNames ?? []) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
-  for (const m of sources.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g))
+  for (const m of sources.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^[\]]*\])?\{([^{}]+)\}/g))
     for (const p of (m[1] as string).split(',')) names.add(`${p.trim()}.sty`);
   if (documentClass) names.add(`${documentClass}.cls`);
   const styleFiles = [...names].sort().filter((n) => lookup(n).length > 0);

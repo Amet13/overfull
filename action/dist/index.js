@@ -10574,13 +10574,13 @@ function profilesForStyleFile(fileName, profiles = venueProfileData) {
   return Object.values(profiles).filter((p) => p.styleFiles?.some((f) => baseName3(f.name) === want)).map((p) => p.id).sort();
 }
 function documentClassName(source) {
-  return /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(source)?.[1]?.trim() ?? null;
+  return /\\documentclass(?:\[[^[\]]*\])?\{([^{}]+)\}/.exec(source)?.[1]?.trim() ?? null;
 }
 function guessVenue(input2, lookup2 = profilesForStyleFile) {
   const { sources, documentClass } = input2;
   const names = /* @__PURE__ */ new Set();
   for (const f of input2.fileNames ?? []) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
-  for (const m of sources.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g))
+  for (const m of sources.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^[\]]*\])?\{([^{}]+)\}/g))
     for (const p of m[1].split(",")) names.add(`${p.trim()}.sty`);
   if (documentClass) names.add(`${documentClass}.cls`);
   const styleFiles = [...names].sort().filter((n) => lookup2(n).length > 0);
