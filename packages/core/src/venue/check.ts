@@ -11,6 +11,24 @@ import { pastEditionLimits, staleProfileProblems } from './stale.js';
 import { styleFileProblems } from './style-file.js';
 import type { VenueContext, VenueProfile } from './types.js';
 
+/**
+ * True when the profile sets something a venue rule checks: a page limit, a paper size,
+ * anonymity, a disclosure, arXiv rules, style files or a text block. Generic and Thesis set
+ * none, so their venue check has nothing to pass: it is reported as not checked unless
+ * a rule every profile runs (`review-records-in-source`) found something.
+ */
+export function hasVenueRules(profile: VenueProfile): boolean {
+  return Boolean(
+    profile.pageLimit ||
+      (profile.paper && profile.paper !== 'any') ||
+      profile.anonymous ||
+      (profile.disclosure && profile.disclosure !== 'off') ||
+      profile.arxiv ||
+      profile.styleFiles?.length ||
+      profile.textBlock,
+  );
+}
+
 /** Runs the venue rules a profile enables. */
 export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResult {
   if (!ctx.facts && !ctx.texFiles?.length && !ctx.aux) {
@@ -39,6 +57,15 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
   const stats: Record<string, number> = {};
   if (ctx.facts) stats.pages = ctx.facts.pageCount;
   if (profile.pageLimit) stats.pageLimit = profile.pageLimit.max;
+  if (!problems.length && !hasVenueRules(profile)) {
+    return {
+      check: 'venue',
+      status: 'skipped',
+      problems: [],
+      skippedReason: `The ${profile.name} profile sets no page limit, paper size, anonymity, disclosure or style file to check: choose a venue profile`,
+      stats,
+    };
+  }
   const errors = problems.filter((p) => p.severity === 'error').length;
   const warnings = problems.filter((p) => p.severity === 'warning').length;
   const parts = [`profile ${profile.id}`];

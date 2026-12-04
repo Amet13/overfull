@@ -11,6 +11,7 @@ import {
   type CheckResult,
   citedKeys,
   citesAll,
+  hasVenueRules,
   isReviewRoundFile,
   type Locator,
   locateProblems,
@@ -656,7 +657,9 @@ function venue(inp: Inputs): CheckResult {
     ...reviewRounds(config, files),
     ...(config.profile.anonymous ? { repoOwners: gitRemoteOwners(config.root) } : {}),
   });
-  if (result.status === 'skipped' && !inp.facts) return skipped('venue', missingPdfReason(inp));
+  // A profile without venue rules says so; building the PDF would not change that.
+  if (result.status === 'skipped' && !inp.facts && hasVenueRules(config.profile))
+    return skipped('venue', missingPdfReason(inp));
   if (skippedFiles.length) {
     result.problems.push(
       ...skippedFiles.map(

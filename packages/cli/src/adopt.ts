@@ -13,7 +13,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { profilesForStyleFile, resolveProfile } from '@overfull/core';
+import {
+  documentClassName,
+  guessVenue,
+  profilesForStyleFile,
+  resolveProfile,
+} from '@overfull/core';
 import { DEFAULT_IMAGE, latexmkrcDirs } from './config.js';
 import { VSCODE_TASKS } from './gcc.js';
 import { HOOK_SETTINGS_FILES, mergeHookSettings } from './guard/settings.js';
@@ -99,8 +104,6 @@ function readSources(root: string): Source[] {
   }
   return out;
 }
-
-const THESIS_CLASSES = new Set(['report', 'book', 'memoir', 'scrreprt', 'scrbook']);
 
 export interface DetectOptions {
   /** `--main`: use this file instead of detecting one. */
@@ -220,47 +223,14 @@ function detectProfile(
   documentClass: string | null,
   lookup: (fileName: string) => string[],
 ): Pick<Detected, 'profile' | 'profileHow' | 'styleFiles'> {
-  const names = new Set<string>();
-  for (const f of listFiles(root)) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
-  for (const m of all.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g))
-    for (const p of (m[1] as string).split(',')) names.add(`${p.trim()}.sty`);
-  if (documentClass) names.add(`${documentClass}.cls`);
-  const styleFiles = [...names].sort();
-  const profiles = new Set<string>();
-  for (const n of styleFiles) for (const id of lookup(n)) profiles.add(id);
-  const known = styleFiles.filter((n) => lookup(n).length > 0);
-  const result = (profile: string, profileHow: string) => ({
-    profile,
-    profileHow,
-    styleFiles: known,
-  });
-  if (profiles.size === 1) {
-    const only = [...profiles][0] as string;
-    return result(only, `the project uses a style file of the "${only}" venue`);
-  }
-  if (profiles.size > 1)
-    return result(
-      'generic',
-      `style files match several venues (${[...profiles].sort().join(', ')}): choose one`,
-    );
-  const looksLikeThesis =
-    documentClass &&
-    ((THESIS_CLASSES.has(documentClass) && /\\chapter\b/.test(all)) ||
-      /thesis|dissertation/i.test(documentClass));
-  if (looksLikeThesis)
-    return result(
-      'thesis',
-      `no known venue style file; class "${documentClass}" with chapters looks like a thesis`,
-    );
-  return result('generic', 'no known venue style file found, so no venue rules are assumed');
+  const g = guessVenue({ sources: all, fileNames: listFiles(root), documentClass }, lookup);
+  return { profile: g.profile, profileHow: g.how, styleFiles: g.styleFiles };
 }
 
 /** The class of `\documentclass` in the main file, or in any source when the main file has none. */
 function documentClassOf(sources: Source[], main: string, all: string): string | null {
   const mainSrc = sources.find((s) => s.path === main);
-  return (
-    /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(mainSrc?.text ?? all)?.[1]?.trim() ?? null
-  );
+  return documentClassName(mainSrc?.text ?? all);
 }
 
 /**

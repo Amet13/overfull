@@ -25,12 +25,23 @@ overfull check --profile arxiv
 | --- | --- | --- |
 | `generic` | Any LaTeX document | Accessibility `recommended`, disclosure `off` |
 | `thesis` | Theses and dissertations | Accessibility `required` (PDF/UA output), disclosure `off`, no page limit |
-| `paper` | Conference and journal papers | Disclosure and accessibility `recommended` |
+| `paper` | Conference and journal papers | Disclosure `recommended`, accessibility `required` |
 | `arxiv` | Source packages for arXiv | arXiv packaging rules on, accessibility `recommended`, disclosure `off` |
 | `double-blind` | Anonymous review | Anonymity checks on, disclosure and accessibility `recommended` |
 
 No profile sets a page limit, and all of them accept any paper size. Set
 `pageLimit` and `paper` under `venue:`. All profiles run all five checks.
+
+`generic` and `thesis` set no venue rule: no page limit, paper size, anonymity,
+disclosure or style file. Under them the venue check reports *not checked* (choose a
+venue profile), not a pass, unless a rule every profile runs, such as
+`review-records-in-source`, finds something.
+
+Without `overfull.yml`, `overfull check` uses the profile `init --here` would write:
+the venue whose style or class file the project has or loads (`\usepackage{iclr2027_conference}`
+gives `iclr-2027`), `thesis` for a report-like class with chapters, else `generic`.
+The browser check does the same with its default, "Detect from the files", and names
+the venue it found under the menu.
 
 Fields under `venue:` in `overfull.yml` override the profile.
 

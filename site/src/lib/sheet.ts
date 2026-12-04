@@ -35,6 +35,25 @@ const STAMP: Record<Report['status'], string> = {
   incomplete: 'Partly proofed: no PDF',
 };
 
+/** The stamp when References is the only check that ran (a .bib or .aux checked alone). */
+const REFERENCES_STAMP: Record<string, string> = {
+  pass: 'References OK',
+  warn: 'References: corrections',
+  fail: 'References: revise',
+};
+
+/**
+ * The overall stamp. When only the references were checked, the stamp is about them, not
+ * "Partly proofed": the other checks had nothing to read, and each says so below.
+ */
+export function stampOf(report: Report): { status: string; text: string } {
+  const ran = report.checks.filter((c) => c.status !== 'skipped');
+  const only = ran.length === 1 ? ran[0] : undefined;
+  if (only?.check === 'references' && REFERENCES_STAMP[only.status])
+    return { status: only.status, text: REFERENCES_STAMP[only.status] as string };
+  return { status: report.status, text: STAMP[report.status] };
+}
+
 const STATUS_WORD: Record<string, string> = {
   pass: 'pass',
   warn: 'warn',
@@ -115,13 +134,14 @@ export function renderSheet(report: Report, opts: SheetOptions = {}): string {
 </section>`;
     })
     .join('\n');
+  const stamp = stampOf(report);
   return `<div class="sheet" data-status="${esc(report.status)}">
   <header class="sheet-head">
     <div class="sheet-title">
       <span class="sheet-kicker">Overfull report</span>
       <span class="sheet-target">${esc(report.target ?? 'untitled')}</span>
     </div>
-    <div class="sheet-stamp stamp-${esc(report.status)}"><span class="sr-only">Overall: </span>${esc(STAMP[report.status])}</div>
+    <div class="sheet-stamp stamp-${esc(stamp.status)}"><span class="sr-only">Overall: </span>${esc(stamp.text)}</div>
     <div class="sheet-tool">overfull ${esc(report.version)}</div>
   </header>
   ${checks}

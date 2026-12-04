@@ -630,6 +630,26 @@ try {
     if (!/empty\.log: the file is empty/.test(emptyMsg) || /0 checks/.test(emptyMsg))
       fail(`check page: empty log reported as: ${emptyMsg}`);
 
+    // A .tex that loads a venue's style: the venue is detected and named. The profile
+    // overfull.yml chose above no longer applies to these files.
+    await page.click('#clear');
+    await page.evaluate(() => {
+      document.querySelector('#progress').textContent = '';
+    });
+    await page.setInputFiles('#file-input', {
+      name: 'main.tex',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(
+        '\\documentclass{article}\n\\usepackage{iclr2027_conference}\n\\begin{document}\nText.\n\\end{document}\n',
+      ),
+    });
+    await waitDone();
+    if ((await page.inputValue('#profile')) !== 'auto')
+      fail('check page: the menu is not back on "Detect from the files"');
+    const detected = (await page.textContent('#profile-note')) ?? '';
+    if (!(await page.isVisible('#profile-note')) || !/Detected: ICLR 2027/.test(detected))
+      fail(`check page: venue not detected from \\usepackage: ${detected}`);
+
     const axeZip = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();

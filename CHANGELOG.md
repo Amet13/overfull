@@ -21,8 +21,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   refuses some of those requests. The templates' workflow and the one
   `init --here --ci` writes pass `OVERFULL_MAILTO` from a repository variable and
   `OPENALEX_API_KEY` from a secret to `overfull check`; either can stay unset.
+- The browser check detects the venue from the uploaded sources, as `overfull check`
+  does without `overfull.yml`: "Detect from the files" is the profile menu's new
+  default, and the venue it found is named under the menu (`Detected: ICLR 2027 (the
+  project uses a style file of the "iclr-2027" venue)`). When a `.bib` is checked
+  alone, the result's stamp and status line are about the references
+  (`References: corrections`) instead of "Partly proofed: no PDF".
 
 ### Changed
+
+- **The venue check no longer passes when there is nothing to check.** Under a profile
+  that sets no venue rule (`generic`, `thesis`: no page limit, paper size, anonymity,
+  disclosure or style file), it is now skipped with the reason "The Generic profile
+  sets no page limit, paper size, anonymity, disclosure or style file to check: choose
+  a venue profile", in the terminal, JSON and the browser alike. A run whose only
+  passing check was that venue check is now `NOTHING CHECKED` instead of
+  `INCOMPLETE`; the exit code (1) is the same.
 
 - **`check` without `overfull.yml` checks the paper against its venue.** It used the
   `generic` profile, which checks almost nothing, so an ICLR paper without its AI-use
