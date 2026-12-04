@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v4.1.0] - 2026-12-04
+
+Changes merged since v4.0.1, each after the full test suite and the template
+builds passed. Released automatically by autorelease.yml.
+
 ### Added
 
 - Overfull is listed in the official [MCP Registry](https://registry.modelcontextprotocol.io/)
@@ -63,6 +68,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   that name there is someone else's code; the install guide and `SECURITY.md` say
   so too. A test keeps every guide, skill, template and manifest in the repository
   from suggesting either.
+- MCP Registry: list each release on a daily schedule
+- docs-no-npm test: compare repository paths with / separators
+- Agents: never npx overfull; Overfull stays off npm
+- Page limit: read the .aux table of contents line by line
+- Benchmark: rates per lookup path, ambiguous counts, partial on dark sources
+- check --max-problems: bounded reports for agents; MCP check caps by default
+- References: reference-ambiguous warning for a title shared with other works
+- Page limit: find where the main text ends when the end label is missing
+- Report status incomplete: an unbuilt project no longer says PASS
+- Project walk: never hide the paper behind a big folder
+- Agent files: exit code 70 for internal errors, drift test for exit codes
+- Enforce engineering principles with checks, split the longest functions
+- Benchmark results (2026-12-04) (#167)
+- Package manifests for v4.0.1 (#166)
 
 ### Fixed
 
