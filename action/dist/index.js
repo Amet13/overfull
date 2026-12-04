@@ -9271,10 +9271,10 @@ function fromPdfText(pages2, running) {
   return [];
 }
 function fromToc(aux, pages2, running) {
-  const re = /\\@writefile\{toc\}\{\\contentsline\s*\{(?:part|chapter|section)\}/g;
-  for (let m = re.exec(aux); m; m = re.exec(aux)) {
-    const line = aux.slice(m.index + m[0].length, m.index + m[0].length + MAX_TOC_LINE);
-    let i = 0;
+  for (const line of aux.split("\n")) {
+    const m = TOC_LINE.exec(line);
+    if (!m) continue;
+    let i = m[0].length;
     while (line[i] === " ") i++;
     const title = readGroup(line, i);
     if (!title) continue;
@@ -9295,7 +9295,7 @@ function fromToc(aux, pages2, running) {
 function plainTitle(tex) {
   return tex.replace(/\\numberline\s*\{[^}]*\}/g, "").replace(/\\[a-zA-Z@]+\*?\s*/g, "").replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
 }
-var BACK_MATTER_WORD, BACK_MATTER_LINE, BACK_MATTER_TITLE, MAX_TOC_LINE, PAGE_NUMBER;
+var BACK_MATTER_WORD, BACK_MATTER_LINE, BACK_MATTER_TITLE, TOC_LINE, PAGE_NUMBER;
 var init_main_end = __esm({
   "../packages/core/src/venue/main-end.ts"() {
     "use strict";
@@ -9305,7 +9305,7 @@ var init_main_end = __esm({
       `^(?:\\d{1,4}\\s+)*(?:(?:\\d+(?:\\.\\d+)*|[A-Z])\\.?\\s+)?(${BACK_MATTER_WORD})(?:\\s+\\d{1,4})*$`
     );
     BACK_MATTER_TITLE = /^(?:References|Bibliography|Literature Cited|Appendix|Appendices)\b/i;
-    MAX_TOC_LINE = 2e3;
+    TOC_LINE = /^\s*\\@writefile\{toc\}\{\\contentsline\s*\{(?:part|chapter|section)\}/;
     PAGE_NUMBER = /^(?:\d{1,4}|[ivxlcdm]{1,8})$/i;
   }
 });

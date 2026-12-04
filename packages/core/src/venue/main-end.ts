@@ -23,8 +23,8 @@ const BACK_MATTER_LINE = new RegExp(
   `^(?:\\d{1,4}\\s+)*(?:(?:\\d+(?:\\.\\d+)*|[A-Z])\\.?\\s+)?(${BACK_MATTER_WORD})(?:\\s+\\d{1,4})*$`,
 );
 const BACK_MATTER_TITLE = /^(?:References|Bibliography|Literature Cited|Appendix|Appendices)\b/i;
-/** Longest table-of-contents line read. */
-const MAX_TOC_LINE = 2000;
+/** The start of a table-of-contents line in the .aux, for a part, chapter or section. */
+const TOC_LINE = /^\s*\\@writefile\{toc\}\{\\contentsline\s*\{(?:part|chapter|section)\}/;
 const PAGE_NUMBER = /^(?:\d{1,4}|[ivxlcdm]{1,8})$/i;
 
 /**
@@ -82,12 +82,11 @@ function fromPdfText(pages: PdfPage[], running: Set<string>): MainTextEnd[] {
  * appendix (numbered with a capital letter after `\appendix`).
  */
 function fromToc(aux: string, pages: PdfPage[], running: Set<string>): MainTextEnd[] {
-  const re = /\\@writefile\{toc\}\{\\contentsline\s*\{(?:part|chapter|section)\}/g;
-  for (let m = re.exec(aux); m; m = re.exec(aux)) {
-    // One toc line is short: read its groups from a bounded slice, so an unclosed
-    // brace in a crafted .aux cannot make every match scan to the end of the file.
-    const line = aux.slice(m.index + m[0].length, m.index + m[0].length + MAX_TOC_LINE);
-    let i = 0;
+  // LaTeX writes one `\@writefile` per line: reading each line once keeps this linear.
+  for (const line of aux.split('\n')) {
+    const m = TOC_LINE.exec(line);
+    if (!m) continue;
+    let i = m[0].length;
     while (line[i] === ' ') i++;
     const title = readGroup(line, i);
     if (!title) continue;
