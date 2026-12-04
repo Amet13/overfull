@@ -63,7 +63,8 @@ Options:
   --config file       Config file (default overfull.yml)
   -h, --help          Show this help
 
-Exit codes: 0 pass (or warnings without --fail-on warning), 1 fail, 2 usage error.
+Exit codes: 0 pass (or warnings without --fail-on warning), 1 fail, 2 usage error,
+70 internal error.
 `;
 
 interface FileArgs {

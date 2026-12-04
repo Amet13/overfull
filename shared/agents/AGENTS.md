@@ -26,7 +26,8 @@ After every change:
 
 **Done means `overfull check` reports no errors** and you have told the author
 about remaining warnings. Exit code 0 is pass (warnings allowed), 1 fail, 2 usage
-or internal error; with `--json`, errors are also JSON on stdout
+error (a bad flag or config: fix the command), 70 internal error (a bug in Overfull:
+report it, do not work around it); with `--json`, errors are also JSON on stdout
 (`{"error": {"code", "message"}}`).
 
 The report has `checks[]` (`build`, `output`, `references`, `accessibility`,
@@ -109,10 +110,8 @@ Figures and accessibility:
   it in an `\ifdefined` test that picks the math setting per engine; keep
   that), and keep `tagging=on`, `pdfstandard`, the document language and the
   title. Do not change the PDF standard settings.
-- Exceptions: Beamer slides cannot take `\DocumentMetadata` and are not
-  tagged; a venue class that is incompatible with
-  tagging (IEEEtran, llncs) builds without it, and you tell the author the PDF
-  is no longer tagged.
+- Exception: a venue class that is incompatible with tagging (IEEEtran, llncs)
+  builds without it, and you tell the author the PDF is no longer tagged.
 
 LaTeX source:
 

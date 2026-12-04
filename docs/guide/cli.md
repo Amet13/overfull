@@ -146,7 +146,7 @@ Only build projects you trust: a `.latexmkrc` is Perl code that `latexmk` runs.
 
 Without `--image`, the image is `$OVERFULL_IMAGE` if set, else `build.image`
 from `overfull.yml`, else `ghcr.io/amet13/overfull:4-slim`. Exit codes: 0 built,
-1 build failed, 2 usage error. With `--json`, a build that fails before LaTeX
+1 build failed, 2 usage error, 70 internal error. With `--json`, a build that fails before LaTeX
 writes a log prints `{"error": {"code": "build-failed", "message", "exitCode"}}`.
 
 ## check

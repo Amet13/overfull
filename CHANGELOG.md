@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Fixed
+
+- The `AGENTS.md` that projects get said exit code 2 meant "usage or internal error";
+  since 4.0 an internal error is 70. It now names 70, and `overfull check --help` and
+  `overfull build --help` list it too. A test holds every statement of exit codes (help,
+  agent files, skills, guide) to the table in the CLI reference. The Beamer note, left
+  over from the removed slides template, is gone from `AGENTS.md`.
+
 ## [v4.0.1] - 2026-12-02
 
 Changes merged since v4.0.0, each after the full test suite and the template
