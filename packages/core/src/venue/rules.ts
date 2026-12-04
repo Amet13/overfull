@@ -7,7 +7,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'error',
     title: 'Page limit exceeded',
     summary:
-      'The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.',
+      'The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows. A warning instead of an error when the profile is for a past edition (30 days after its deadline): the next edition may allow more.',
     fix: 'Shorten the main text, or move material to an appendix if the venue does not count it.',
   },
   {

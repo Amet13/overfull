@@ -88,7 +88,10 @@ A profile whose `checkedOn` is more than 14 months old adds an info note,
 
 The same note appears when the profile's `deadline` passed more than 30 days ago:
 the profile describes that edition, and the next one may have other rules. For a
-camera-ready version, follow the venue's final instructions.
+camera-ready version, follow the venue's final instructions. A page limit over
+the past edition's limit is then a warning, not an error, and says which
+edition the limit is from; paper size, anonymity and style-file rules keep their
+severity.
 
 ## Venues included
 

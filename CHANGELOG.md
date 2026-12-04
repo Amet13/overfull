@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   venue class hides it, or the PDF metadata), or when the text calls it the
   authors' own ("our code", "we release"). Each warning says which. With no git
   remote and no names to compare with, every such link is still reported.
+- A page limit over a past edition's limit is a warning, not an error. Thirty days
+  after a profile's deadline (the `venue-profile-stale` note), `page-limit-exceeded`
+  says which edition the limit is from and to check the current call; the next
+  edition may allow more. Paper size, anonymity and style-file rules keep their
+  severity.
 
 ## [v4.1.0] - 2026-12-04
 

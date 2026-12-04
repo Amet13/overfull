@@ -115,6 +115,45 @@ describe('venue-profile-stale', () => {
   });
 });
 
+describe('page limit of a past edition', () => {
+  const p = resolveProfile(
+    { extends: 'example-test-venue', year: 2026, deadline: '2026-05-01', pageLimit: { max: 8 } },
+    venues,
+  );
+  const facts = { pageCount: 10, pages: [], info: {}, xmp: {}, fonts: [] } as never;
+  const exceeded = (now: string) =>
+    venueCheck(p, {
+      texFiles: [tex('x')],
+      facts,
+      aux: '\\newlabel{overfull:main-end}{{1}{10}}\n',
+      now: new Date(now),
+    }).problems.filter((x) => x.rule === 'page-limit-exceeded');
+
+  it('is an error until 30 days after the deadline', () => {
+    expect(exceeded('2026-05-31T12:00:00Z').map((x) => x.severity)).toEqual(['error']);
+  });
+
+  it('is a warning afterwards, naming the edition', () => {
+    const [x] = exceeded('2026-06-01T12:00:00Z');
+    expect(x?.severity).toBe('warning');
+    expect(x?.message).toMatch(
+      /the limit is 8 .*That is the limit of the 2026 edition, whose deadline \(2026-05-01\) has passed: check the current call for papers$/,
+    );
+  });
+
+  it('leaves the other rules of a past edition as they are', () => {
+    const anon = resolveProfile(
+      { extends: 'example-test-venue', deadline: '2026-05-01', anonymous: true },
+      venues,
+    );
+    const r = venueCheck(anon, {
+      texFiles: [tex('\\author{Jane Doe}')],
+      now: new Date('2027-01-01T00:00:00Z'),
+    });
+    expect(r.problems.find((x) => x.rule === 'anonymity-author-named')?.severity).toBe('error');
+  });
+});
+
 describe('scripts/build-venues.mjs', () => {
   const run = (...a: string[]) => spawnSync('node', [script, ...a], { encoding: 'utf8' });
 
