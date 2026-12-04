@@ -6,12 +6,14 @@
  * registry must be a warning against it. The MCP Registry entry must name the image.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const self = fileURLToPath(import.meta.url);
+/** A repository path with `/` separators, as on Linux and in the docs (Windows uses `\`). */
+const rel = (path: string) => relative(repo, path).split(sep).join('/');
+const SELF = 'packages/cli/test/docs-no-npm.test.ts';
 
 const SKIP_DIRS = new Set([
   '.git',
@@ -40,7 +42,7 @@ function files(dir: string, out: string[] = []): string[] {
     const path = join(dir, e.name);
     if (e.isDirectory()) {
       if (!SKIP_DIRS.has(e.name)) files(path, out);
-    } else if (e.isFile() && TEXT.test(e.name) && !SKIP_FILES.has(e.name) && path !== self) {
+    } else if (e.isFile() && TEXT.test(e.name) && !SKIP_FILES.has(e.name) && rel(path) !== SELF) {
       if (statSync(path).size <= 1_000_000) out.push(path);
     }
   }
@@ -62,7 +64,7 @@ describe('no registry install of overfull', () => {
   const all = files(repo);
 
   it('scans the guide, the agent files, the skills and the templates', () => {
-    const rel = all.map((f) => relative(repo, f));
+    const paths = all.map(rel);
     for (const f of [
       'README.md',
       'docs/guide/install.md',
@@ -70,9 +72,10 @@ describe('no registry install of overfull', () => {
       'templates/paper/AGENTS.md',
       'server.json',
     ]) {
-      expect(rel).toContain(f);
+      expect(paths).toContain(f);
     }
-    expect(rel.some((f) => f.startsWith('skills/'))).toBe(true);
+    expect(paths.some((f) => f.startsWith('skills/'))).toBe(true);
+    expect(paths).not.toContain(SELF);
   });
 
   it('mentions `npx overfull` or `npm install overfull` only to warn against it', () => {
@@ -83,7 +86,7 @@ describe('no registry install of overfull', () => {
         for (const m of text.matchAll(pattern)) {
           if (NEGATION.test(sentenceBefore(text, m.index))) continue;
           const line = text.slice(0, m.index).split('\n').length;
-          offending.push(`${relative(repo, file)}:${line}: ${m[0]}`);
+          offending.push(`${rel(file)}:${line}: ${m[0]}`);
         }
       }
     }
