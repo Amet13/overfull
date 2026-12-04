@@ -4377,11 +4377,11 @@ function parsePdffonts(text2) {
     const tokens = line.trim().split(/\s+/);
     const n = tokens.length;
     if (n < 6) continue;
-    const flag = (i) => tokens[n - i] === "yes";
+    const flag2 = (i) => tokens[n - i] === "yes";
     const overflow = line.length > typeStart && line[typeStart - 1] !== " ";
     const name = overflow ? tokens[0] ?? "" : line.slice(0, typeStart).trim();
     const type = overflow ? "" : line.slice(typeStart, encStart).trim();
-    fonts.push({ name, type, embedded: flag(5), subset: flag(4), unicode: flag(3) });
+    fonts.push({ name, type, embedded: flag2(5), subset: flag2(4), unicode: flag2(3) });
   }
   return fonts;
 }
@@ -10450,8 +10450,8 @@ function userCacheDir(env, platform = process.platform) {
     return join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "overfull");
   return join(env.XDG_CACHE_HOME || join(home, ".cache"), "overfull");
 }
-function refsCacheMode(flag, env) {
-  if (flag) return "project";
+function refsCacheMode(flag2, env) {
+  if (flag2) return "project";
   return env.OVERFULL_REFS_CACHE?.trim().toLowerCase() === "project" ? "project" : "user";
 }
 function refsCachePath(root, mode, env) {
@@ -18409,97 +18409,91 @@ function discoverBib(root, main2) {
     return [];
   }
 }
-function loadConfig(cwd, explicit, env = {}, opts = {}) {
-  let file;
+function configFileIn(cwd, explicit) {
   if (explicit) {
-    file = resolve2(cwd, explicit);
+    const file = resolve2(cwd, explicit);
     if (!existsSync3(file)) throw new UsageError(`Config file not found: ${explicit}`);
-  } else if (existsSync3(join3(cwd, CONFIG_FILE))) {
-    file = join3(cwd, CONFIG_FILE);
-  } else if (existsSync3(join3(cwd, "overfull.yaml"))) {
-    file = join3(cwd, "overfull.yaml");
+    return file;
   }
-  const root = file ? dirname4(file) : cwd;
-  let raw = {};
-  if (file) {
-    let data;
-    try {
-      data = (0, import_yaml.parse)(readFileSync3(file, "utf8"));
-    } catch (err) {
-      throw new ConfigError(
-        file,
-        // The whole message: its first line ends with "at line 2, column 5:" and the
-        // lines after it show where.
-        `invalid YAML: ${err instanceof Error ? err.message.trimEnd() : String(err)}`
-      );
-    }
-    if (data !== null && data !== void 0 && !isObj2(data))
-      throw new ConfigError(file, "must be a mapping of keys to values");
-    raw = data ?? {};
-    checkKeys(raw, TOP_KEYS, "", file);
+  for (const name of [CONFIG_FILE, "overfull.yaml"]) {
+    if (existsSync3(join3(cwd, name))) return join3(cwd, name);
   }
-  const f = file ?? join3(root, CONFIG_FILE);
-  if (raw.main !== void 0 && typeof raw.main !== "string")
-    throw new ConfigError(f, "`main` must be a file name");
-  if (raw.jobname !== void 0 && typeof raw.jobname !== "string")
-    throw new ConfigError(f, "`jobname` must be a string");
-  const rc = latexmkrcDirs(root);
-  let main2;
-  let mainSource;
-  let mainCandidates;
-  if (opts.main !== void 0) {
-    main2 = safeRelPath(opts.main);
-    mainSource = "--main";
-    if (!existsSync3(join3(root, main2))) throw new UsageError(`Main file not found: ${opts.main}`);
-  } else if (raw.main !== void 0) {
-    main2 = safeRelPath(raw.main);
-    mainSource = "overfull.yml";
-  } else {
-    const found = detectMain(root, [
-      .../* @__PURE__ */ new Set([".", rc.outDir ?? ".", rc.auxDir ?? rc.outDir ?? "."])
-    ]);
-    if (found.main) {
-      main2 = found.main;
-      mainSource = found.how === "main.tex" ? "main.tex" : "detected";
-    } else {
-      main2 = "main.tex";
-      mainSource = "default";
-      if (found.candidates.length > 1) mainCandidates = found.candidates;
-    }
+  return void 0;
+}
+function readRaw(file) {
+  if (!file) return {};
+  let data;
+  try {
+    data = (0, import_yaml.parse)(readFileSync3(file, "utf8"));
+  } catch (err) {
+    throw new ConfigError(
+      file,
+      // The whole message: its first line ends with "at line 2, column 5:" and the
+      // lines after it show where.
+      `invalid YAML: ${err instanceof Error ? err.message.trimEnd() : String(err)}`
+    );
   }
-  const jobnameSource = raw.jobname !== void 0 ? "overfull.yml" : rc.jobname ? ".latexmkrc" : "main file";
-  const jobname = safeJobname(
-    raw.jobname ?? rc.jobname ?? basename2(main2).replace(/\.tex$/i, "")
-  );
-  const bib = raw.bib !== void 0 ? stringList(raw.bib, "bib", f) : discoverBib(root, main2);
+  if (data !== null && data !== void 0 && !isObj2(data))
+    throw new ConfigError(file, "must be a mapping of keys to values");
+  const raw = data ?? {};
+  checkKeys(raw, TOP_KEYS, "", file);
+  return raw;
+}
+function chooseMain(root, raw, rc, flag2) {
+  if (flag2 !== void 0) {
+    const main2 = safeRelPath(flag2);
+    if (!existsSync3(join3(root, main2))) throw new UsageError(`Main file not found: ${flag2}`);
+    return { main: main2, mainSource: "--main" };
+  }
+  if (raw.main !== void 0)
+    return { main: safeRelPath(raw.main), mainSource: "overfull.yml" };
+  const found = detectMain(root, [
+    .../* @__PURE__ */ new Set([".", rc.outDir ?? ".", rc.auxDir ?? rc.outDir ?? "."])
+  ]);
+  if (found.main)
+    return { main: found.main, mainSource: found.how === "main.tex" ? "main.tex" : "detected" };
+  return {
+    main: "main.tex",
+    mainSource: "default",
+    ...found.candidates.length > 1 ? { mainCandidates: found.candidates } : {}
+  };
+}
+function chooseProfile(raw, f) {
   let inline3 = {};
   let profileName = "generic";
   if (typeof raw.profile === "string") profileName = raw.profile;
   else if (isObj2(raw.profile)) inline3 = validateVenue(raw.profile, f);
   else if (raw.profile !== void 0) throw new ConfigError(f, "`profile` must be a profile name");
   if (raw.venue !== void 0) inline3 = { ...inline3, ...validateVenue(raw.venue, f) };
-  let profile;
   try {
-    profile = resolveProfile({ extends: inline3.extends ?? profileName, ...inline3 });
+    return {
+      profile: resolveProfile({ extends: inline3.extends ?? profileName, ...inline3 }),
+      venue: inline3
+    };
   } catch (err) {
     if (err instanceof UnknownProfileError) throw new ConfigError(f, err.message);
     throw err;
   }
-  const checks = raw.checks !== void 0 ? parseChecks(raw.checks, f) : profile.checks ?? [...CHECK_IDS];
+}
+function flag(obj, key, where, f) {
+  if (obj[key] !== void 0 && typeof obj[key] !== "boolean")
+    throw new ConfigError(f, `\`${where}${key}\` must be true or false`);
+  return obj[key] === true;
+}
+function readReferences(raw, f, env) {
   const refs = raw.references ?? {};
   if (!isObj2(refs)) throw new ConfigError(f, "`references` must be a mapping");
   checkKeys(refs, ["mailto", "ignore", "cache", "requireCite", "reportUncited"], "references.", f);
   const cache2 = refs.cache ?? "user";
   if (cache2 !== "user" && cache2 !== "project")
     throw new ConfigError(f, "`references.cache` must be user or project");
-  if (refs.requireCite !== void 0 && typeof refs.requireCite !== "boolean")
-    throw new ConfigError(f, "`references.requireCite` must be true or false");
-  const requireCite = refs.requireCite === true;
-  if (refs.reportUncited !== void 0 && typeof refs.reportUncited !== "boolean")
-    throw new ConfigError(f, "`references.reportUncited` must be true or false");
-  const reportUncited = refs.reportUncited === true;
+  const requireCite = flag(refs, "requireCite", "references.", f);
+  const reportUncited = flag(refs, "reportUncited", "references.", f);
   const mailto = (typeof refs.mailto === "string" ? refs.mailto : void 0) ?? env.OVERFULL_MAILTO;
   const ignore = refs.ignore !== void 0 ? stringList(refs.ignore, "references.ignore", f) : [];
+  return { ...mailto ? { mailto } : {}, ignore, cache: cache2, requireCite, reportUncited };
+}
+function readBuild(raw, f, env, rc) {
   const build2 = raw.build ?? {};
   if (!isObj2(build2)) throw new ConfigError(f, "`build` must be a mapping");
   checkKeys(build2, ["engine", "image", "outDir"], "build.", f);
@@ -18511,11 +18505,30 @@ function loadConfig(cwd, explicit, env = {}, opts = {}) {
   const image = env.OVERFULL_IMAGE ? safeImage(env.OVERFULL_IMAGE, "OVERFULL_IMAGE") : build2.image ? safeImage(build2.image, "build.image in overfull.yml") : DEFAULT_IMAGE;
   if (build2.outDir !== void 0 && typeof build2.outDir !== "string")
     throw new ConfigError(f, "`build.outDir` must be a directory name");
-  const norm = (d) => d === "." || d === "./" ? "." : d.replace(/^\.\//, "").replace(/\/+$/, "");
-  const outDir = norm(
+  const outDir = normDir(
     safeRelPath(build2.outDir ?? rc.outDir ?? ".", "output directory")
   );
-  const auxDir = build2.outDir !== void 0 ? outDir : norm(safeRelPath(rc.auxDir ?? outDir, "aux directory"));
+  const auxDir = build2.outDir !== void 0 ? outDir : normDir(safeRelPath(rc.auxDir ?? outDir, "aux directory"));
+  return { engine, image, outDir, auxDir, outDirFromConfig: build2.outDir !== void 0 };
+}
+function loadConfig(cwd, explicit, env = {}, opts = {}) {
+  const file = configFileIn(cwd, explicit);
+  const root = file ? dirname4(file) : cwd;
+  const raw = readRaw(file);
+  const f = file ?? join3(root, CONFIG_FILE);
+  if (raw.main !== void 0 && typeof raw.main !== "string")
+    throw new ConfigError(f, "`main` must be a file name");
+  if (raw.jobname !== void 0 && typeof raw.jobname !== "string")
+    throw new ConfigError(f, "`jobname` must be a string");
+  const rc = latexmkrcDirs(root);
+  const { main: main2, mainSource, mainCandidates } = chooseMain(root, raw, rc, opts.main);
+  const jobnameSource = raw.jobname !== void 0 ? "overfull.yml" : rc.jobname ? ".latexmkrc" : "main file";
+  const jobname = safeJobname(
+    raw.jobname ?? rc.jobname ?? basename2(main2).replace(/\.tex$/i, "")
+  );
+  const bib = raw.bib !== void 0 ? stringList(raw.bib, "bib", f) : discoverBib(root, main2);
+  const { profile, venue: venue2 } = chooseProfile(raw, f);
+  const checks = raw.checks !== void 0 ? parseChecks(raw.checks, f) : profile.checks ?? [...CHECK_IDS];
   const config = {
     root,
     main: main2,
@@ -18527,10 +18540,10 @@ function loadConfig(cwd, explicit, env = {}, opts = {}) {
     jobnameFromConfig: jobnameSource !== "main file",
     jobnameSource,
     profile,
-    venue: inline3,
+    venue: venue2,
     checks,
-    references: { ...mailto ? { mailto } : {}, ignore, cache: cache2, requireCite, reportUncited },
-    build: { engine, image, outDir, auxDir, outDirFromConfig: build2.outDir !== void 0 }
+    references: readReferences(raw, f, env),
+    build: readBuild(raw, f, env, rc)
   };
   if (file) config.file = file;
   return config;
@@ -18538,7 +18551,7 @@ function loadConfig(cwd, explicit, env = {}, opts = {}) {
 function requireMain(config) {
   if (config.mainCandidates) throw ambiguousMainError(config.mainCandidates);
 }
-var import_yaml, DEFAULT_IMAGE, CONFIG_FILE, TOP_KEYS, VENUE_KEYS, LEVELS, ConfigError, isObj2;
+var import_yaml, DEFAULT_IMAGE, CONFIG_FILE, TOP_KEYS, VENUE_KEYS, LEVELS, ConfigError, isObj2, normDir;
 var init_config = __esm({
   "../packages/cli/src/config.ts"() {
     "use strict";
@@ -18570,6 +18583,7 @@ var init_config = __esm({
       }
     };
     isObj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+    normDir = (d) => d === "." || d === "./" ? "." : d.replace(/^\.\//, "").replace(/\/+$/, "");
   }
 });
 
@@ -46749,13 +46763,13 @@ var init_pdf_worker = __esm({
         pos += instructionLength;
         const flags = [];
         for (let i = 0; i < numberOfPt; pos++, i++) {
-          let flag = glyf.getUint8(pos);
-          flags.push(flag);
-          if (flag & REPEAT_FLAG) {
+          let flag2 = glyf.getUint8(pos);
+          flags.push(flag2);
+          if (flag2 & REPEAT_FLAG) {
             const count = glyf.getUint8(++pos);
-            flag ^= REPEAT_FLAG;
+            flag2 ^= REPEAT_FLAG;
             for (let m = 0; m < count; m++) {
-              flags.push(flag);
+              flags.push(flag2);
             }
             i += count;
           }
@@ -46768,12 +46782,12 @@ var init_pdf_worker = __esm({
         let endPtsOfContoursIndex = 0;
         let lastCoordinate = 0;
         for (let i = 0; i < numberOfPt; i++) {
-          const flag = flags[i];
-          if (flag & X_SHORT_VECTOR) {
+          const flag2 = flags[i];
+          if (flag2 & X_SHORT_VECTOR) {
             const x = glyf.getUint8(pos++);
-            lastCoordinate += flag & X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR ? x : -x;
+            lastCoordinate += flag2 & X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR ? x : -x;
             xCoordinates.push(lastCoordinate);
-          } else if (flag & X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR) {
+          } else if (flag2 & X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR) {
             xCoordinates.push(lastCoordinate);
           } else {
             lastCoordinate += glyf.getInt16(pos);
@@ -46789,19 +46803,19 @@ var init_pdf_worker = __esm({
         lastCoordinate = 0;
         endPtsOfContoursIndex = 0;
         for (let i = 0; i < numberOfPt; i++) {
-          const flag = flags[i];
-          if (flag & Y_SHORT_VECTOR) {
+          const flag2 = flags[i];
+          if (flag2 & Y_SHORT_VECTOR) {
             const y = glyf.getUint8(pos++);
-            lastCoordinate += flag & Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR ? y : -y;
+            lastCoordinate += flag2 & Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR ? y : -y;
             yCoordinates.push(lastCoordinate);
-          } else if (flag & Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR) {
+          } else if (flag2 & Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR) {
             yCoordinates.push(lastCoordinate);
           } else {
             lastCoordinate += glyf.getInt16(pos);
             pos += 2;
             yCoordinates.push(lastCoordinate);
           }
-          pointFlags.push(flag & ON_CURVE_POINT | flag & OVERLAP_SIMPLE);
+          pointFlags.push(flag2 & ON_CURVE_POINT | flag2 & OVERLAP_SIMPLE);
           if (endPtsOfContours[endPtsOfContoursIndex] === i) {
             xCoordinates = allXCoordinates[endPtsOfContoursIndex];
             endPtsOfContoursIndex++;
@@ -46855,16 +46869,16 @@ var init_pdf_worker = __esm({
         let lastY = 0;
         for (const contour of this.contours) {
           for (let i = 0, ii = contour.xCoordinates.length; i < ii; i++) {
-            let flag = contour.flags[i];
+            let flag2 = contour.flags[i];
             const x = contour.xCoordinates[i];
             let delta = x - lastX;
             if (delta === 0) {
-              flag |= X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR;
+              flag2 |= X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR;
               xCoordinates.push(0);
             } else {
               const abs = Math.abs(delta);
               if (abs <= 255) {
-                flag |= delta >= 0 ? X_SHORT_VECTOR | X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR : X_SHORT_VECTOR;
+                flag2 |= delta >= 0 ? X_SHORT_VECTOR | X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR : X_SHORT_VECTOR;
                 xCoordinates.push(abs);
               } else {
                 xCoordinates.push(delta);
@@ -46874,19 +46888,19 @@ var init_pdf_worker = __esm({
             const y = contour.yCoordinates[i];
             delta = y - lastY;
             if (delta === 0) {
-              flag |= Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR;
+              flag2 |= Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR;
               yCoordinates.push(0);
             } else {
               const abs = Math.abs(delta);
               if (abs <= 255) {
-                flag |= delta >= 0 ? Y_SHORT_VECTOR | Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR : Y_SHORT_VECTOR;
+                flag2 |= delta >= 0 ? Y_SHORT_VECTOR | Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR : Y_SHORT_VECTOR;
                 yCoordinates.push(abs);
               } else {
                 yCoordinates.push(delta);
               }
             }
             lastY = y;
-            flags.push(flag);
+            flags.push(flag2);
           }
           buf.setUint16(pos, xCoordinates.length - 1);
           pos += 2;
@@ -46897,25 +46911,25 @@ var init_pdf_worker = __esm({
           new Uint8Array(buf.buffer, 0, buf.buffer.byteLength).set(this.instructions, pos);
           pos += this.instructions.length;
         }
-        for (const flag of flags) {
-          buf.setUint8(pos++, flag);
+        for (const flag2 of flags) {
+          buf.setUint8(pos++, flag2);
         }
         for (let i = 0, ii = xCoordinates.length; i < ii; i++) {
           const x = xCoordinates[i];
-          const flag = flags[i];
-          if (flag & X_SHORT_VECTOR) {
+          const flag2 = flags[i];
+          if (flag2 & X_SHORT_VECTOR) {
             buf.setUint8(pos++, x);
-          } else if (!(flag & X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR)) {
+          } else if (!(flag2 & X_IS_SAME_OR_POSITIVE_X_SHORT_VECTOR)) {
             buf.setInt16(pos, x);
             pos += 2;
           }
         }
         for (let i = 0, ii = yCoordinates.length; i < ii; i++) {
           const y = yCoordinates[i];
-          const flag = flags[i];
-          if (flag & Y_SHORT_VECTOR) {
+          const flag2 = flags[i];
+          if (flag2 & Y_SHORT_VECTOR) {
             buf.setUint8(pos++, y);
-          } else if (!(flag & Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR)) {
+          } else if (!(flag2 & Y_IS_SAME_OR_POSITIVE_Y_SHORT_VECTOR)) {
             buf.setInt16(pos, y);
             pos += 2;
           }
@@ -52192,25 +52206,25 @@ var init_pdf_worker = __esm({
           const instructionsEnd = j;
           let coordinatesLength = 0;
           for (i = 0; i < flagsCount; i++) {
-            const flag = glyf[j++];
-            if (flag & 192) {
-              glyf[j - 1] = flag & 63;
+            const flag2 = glyf[j++];
+            if (flag2 & 192) {
+              glyf[j - 1] = flag2 & 63;
             }
             let xLength = 2;
-            if (flag & 2) {
+            if (flag2 & 2) {
               xLength = 1;
-            } else if (flag & 16) {
+            } else if (flag2 & 16) {
               xLength = 0;
             }
             let yLength = 2;
-            if (flag & 4) {
+            if (flag2 & 4) {
               yLength = 1;
-            } else if (flag & 32) {
+            } else if (flag2 & 32) {
               yLength = 0;
             }
             const xyLength = xLength + yLength;
             coordinatesLength += xyLength;
-            if (flag & 8) {
+            if (flag2 & 8) {
               const repeat = glyf[j++];
               if (repeat === 0) {
                 glyf[j - 1] ^= 8;
@@ -75862,8 +75876,8 @@ var init_pdf_worker = __esm({
           separateCanvas: false
         };
       }
-      _hasFlag(flags, flag) {
-        return !!(flags & flag);
+      _hasFlag(flags, flag2) {
+        return !!(flags & flag2);
       }
       _buildFlags(noView, noPrint) {
         let {
@@ -75946,8 +75960,8 @@ var init_pdf_worker = __esm({
           this.flags ^= AnnotationFlag.INVISIBLE;
         }
       }
-      hasFlag(flag) {
-        return this._hasFlag(this.flags, flag);
+      hasFlag(flag2) {
+        return this._hasFlag(this.flags, flag2);
       }
       setRectangle(rectangle) {
         this.rectangle = lookupNormalRect(rectangle, [0, 0, 0, 0]);
@@ -76613,8 +76627,8 @@ var init_pdf_worker = __esm({
         }
         return null;
       }
-      hasFieldFlag(flag) {
-        return !!(this.data.fieldFlags & flag);
+      hasFieldFlag(flag2) {
+        return !!(this.data.fieldFlags & flag2);
       }
       _isViewable(flags) {
         return true;

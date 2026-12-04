@@ -33,4 +33,7 @@ A template change must still build in the slim image and pass its own check
 ## Style
 
 Plain, short English in docs, messages and comments. Biome formats the code
-(`pnpm fmt`). See `CONTRIBUTING.md` for the rest.
+(`pnpm fmt`). Biome also caps cognitive complexity in `packages/*/src` and
+`action/src` (`maxAllowedComplexity` in `biome.json`): split a long function into
+named steps instead of raising the cap, and lower the cap when you bring the
+maximum down. `packages/core` must not use Node APIs; its typecheck enforces it. See `CONTRIBUTING.md` for the rest.

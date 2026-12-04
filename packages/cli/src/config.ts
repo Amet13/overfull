@@ -295,108 +295,121 @@ export function locateProject(cwd: string, explicit?: string): ProjectLocation {
   };
 }
 
-/** Finds overfull.yml in `cwd` (or uses `explicit`) and returns the validated config with defaults. */
-export function loadConfig(
-  cwd: string,
-  explicit?: string,
-  env: Record<string, string | undefined> = {},
-  opts: { main?: string } = {},
-): Config {
-  let file: string | undefined;
+/** The config file: `explicit` (which must exist), else overfull.yml or overfull.yaml in `cwd`. */
+function configFileIn(cwd: string, explicit?: string): string | undefined {
   if (explicit) {
-    file = resolve(cwd, explicit);
+    const file = resolve(cwd, explicit);
     if (!existsSync(file)) throw new UsageError(`Config file not found: ${explicit}`);
-  } else if (existsSync(join(cwd, CONFIG_FILE))) {
-    file = join(cwd, CONFIG_FILE);
-  } else if (existsSync(join(cwd, 'overfull.yaml'))) {
-    file = join(cwd, 'overfull.yaml');
+    return file;
   }
-  const root = file ? dirname(file) : cwd;
-  let raw: Obj = {};
-  if (file) {
-    let data: unknown;
-    try {
-      data = parseYaml(readFileSync(file, 'utf8'));
-    } catch (err) {
-      throw new ConfigError(
-        file,
-        // The whole message: its first line ends with "at line 2, column 5:" and the
-        // lines after it show where.
-        `invalid YAML: ${err instanceof Error ? err.message.trimEnd() : String(err)}`,
-      );
-    }
-    if (data !== null && data !== undefined && !isObj(data))
-      throw new ConfigError(file, 'must be a mapping of keys to values');
-    raw = (data as Obj | null) ?? {};
-    checkKeys(raw, TOP_KEYS, '', file);
+  for (const name of [CONFIG_FILE, 'overfull.yaml']) {
+    if (existsSync(join(cwd, name))) return join(cwd, name);
   }
-  const f = file ?? join(root, CONFIG_FILE);
-  if (raw.main !== undefined && typeof raw.main !== 'string')
-    throw new ConfigError(f, '`main` must be a file name');
-  if (raw.jobname !== undefined && typeof raw.jobname !== 'string')
-    throw new ConfigError(f, '`jobname` must be a string');
-  const rc = latexmkrcDirs(root);
-  let main: string;
-  let mainSource: Config['mainSource'];
-  let mainCandidates: string[] | undefined;
-  if (opts.main !== undefined) {
-    main = safeRelPath(opts.main);
-    mainSource = '--main';
-    if (!existsSync(join(root, main))) throw new UsageError(`Main file not found: ${opts.main}`);
-  } else if (raw.main !== undefined) {
-    main = safeRelPath(raw.main as string);
-    mainSource = 'overfull.yml';
-  } else {
-    const found = detectMain(root, [
-      ...new Set(['.', rc.outDir ?? '.', rc.auxDir ?? rc.outDir ?? '.']),
-    ]);
-    if (found.main) {
-      main = found.main;
-      mainSource = found.how === 'main.tex' ? 'main.tex' : 'detected';
-    } else {
-      main = 'main.tex';
-      mainSource = 'default';
-      if (found.candidates.length > 1) mainCandidates = found.candidates;
-    }
-  }
-  const jobnameSource: Config['jobnameSource'] =
-    raw.jobname !== undefined ? 'overfull.yml' : rc.jobname ? '.latexmkrc' : 'main file';
-  const jobname = safeJobname(
-    (raw.jobname as string | undefined) ?? rc.jobname ?? basename(main).replace(/\.tex$/i, ''),
-  );
-  const bib = raw.bib !== undefined ? stringList(raw.bib, 'bib', f) : discoverBib(root, main);
+  return undefined;
+}
 
+/** The top-level mapping of `file`, with only known keys; `{}` without a file. */
+function readRaw(file: string | undefined): Obj {
+  if (!file) return {};
+  let data: unknown;
+  try {
+    data = parseYaml(readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new ConfigError(
+      file,
+      // The whole message: its first line ends with "at line 2, column 5:" and the
+      // lines after it show where.
+      `invalid YAML: ${err instanceof Error ? err.message.trimEnd() : String(err)}`,
+    );
+  }
+  if (data !== null && data !== undefined && !isObj(data))
+    throw new ConfigError(file, 'must be a mapping of keys to values');
+  const raw = (data as Obj | null) ?? {};
+  checkKeys(raw, TOP_KEYS, '', file);
+  return raw;
+}
+
+type MainChoice = Pick<Config, 'main' | 'mainSource' | 'mainCandidates'>;
+
+/** The main file: `--main`, then `main` in overfull.yml, then detection, then main.tex. */
+function chooseMain(
+  root: string,
+  raw: Obj,
+  rc: ReturnType<typeof latexmkrcDirs>,
+  flag?: string,
+): MainChoice {
+  if (flag !== undefined) {
+    const main = safeRelPath(flag);
+    if (!existsSync(join(root, main))) throw new UsageError(`Main file not found: ${flag}`);
+    return { main, mainSource: '--main' };
+  }
+  if (raw.main !== undefined)
+    return { main: safeRelPath(raw.main as string), mainSource: 'overfull.yml' };
+  const found = detectMain(root, [
+    ...new Set(['.', rc.outDir ?? '.', rc.auxDir ?? rc.outDir ?? '.']),
+  ]);
+  if (found.main)
+    return { main: found.main, mainSource: found.how === 'main.tex' ? 'main.tex' : 'detected' };
+  return {
+    main: 'main.tex',
+    mainSource: 'default',
+    ...(found.candidates.length > 1 ? { mainCandidates: found.candidates } : {}),
+  };
+}
+
+/** `profile` (a name or an inline mapping) and `venue` overrides, resolved to one profile. */
+function chooseProfile(raw: Obj, f: string): { profile: VenueProfile; venue: InlineProfile } {
   let inline: InlineProfile = {};
   let profileName = 'generic';
   if (typeof raw.profile === 'string') profileName = raw.profile;
   else if (isObj(raw.profile)) inline = validateVenue(raw.profile, f);
   else if (raw.profile !== undefined) throw new ConfigError(f, '`profile` must be a profile name');
   if (raw.venue !== undefined) inline = { ...inline, ...validateVenue(raw.venue, f) };
-  let profile: VenueProfile;
   try {
-    profile = resolveProfile({ extends: inline.extends ?? profileName, ...inline });
+    return {
+      profile: resolveProfile({ extends: inline.extends ?? profileName, ...inline }),
+      venue: inline,
+    };
   } catch (err) {
     if (err instanceof UnknownProfileError) throw new ConfigError(f, err.message);
     throw err;
   }
-  const checks =
-    raw.checks !== undefined ? parseChecks(raw.checks, f) : (profile.checks ?? [...CHECK_IDS]);
+}
 
+/** An optional boolean key of `obj`: false when absent. */
+function flag(obj: Obj, key: string, where: string, f: string): boolean {
+  if (obj[key] !== undefined && typeof obj[key] !== 'boolean')
+    throw new ConfigError(f, `\`${where}${key}\` must be true or false`);
+  return obj[key] === true;
+}
+
+function readReferences(
+  raw: Obj,
+  f: string,
+  env: Record<string, string | undefined>,
+): Config['references'] {
   const refs = raw.references ?? {};
   if (!isObj(refs)) throw new ConfigError(f, '`references` must be a mapping');
   checkKeys(refs, ['mailto', 'ignore', 'cache', 'requireCite', 'reportUncited'], 'references.', f);
   const cache = refs.cache ?? 'user';
   if (cache !== 'user' && cache !== 'project')
     throw new ConfigError(f, '`references.cache` must be user or project');
-  if (refs.requireCite !== undefined && typeof refs.requireCite !== 'boolean')
-    throw new ConfigError(f, '`references.requireCite` must be true or false');
-  const requireCite = refs.requireCite === true;
-  if (refs.reportUncited !== undefined && typeof refs.reportUncited !== 'boolean')
-    throw new ConfigError(f, '`references.reportUncited` must be true or false');
-  const reportUncited = refs.reportUncited === true;
+  const requireCite = flag(refs, 'requireCite', 'references.', f);
+  const reportUncited = flag(refs, 'reportUncited', 'references.', f);
   const mailto = (typeof refs.mailto === 'string' ? refs.mailto : undefined) ?? env.OVERFULL_MAILTO;
   const ignore = refs.ignore !== undefined ? stringList(refs.ignore, 'references.ignore', f) : [];
+  return { ...(mailto ? { mailto } : {}), ignore, cache, requireCite, reportUncited };
+}
 
+const normDir = (d: string) =>
+  d === '.' || d === './' ? '.' : d.replace(/^\.\//, '').replace(/\/+$/, '');
+
+function readBuild(
+  raw: Obj,
+  f: string,
+  env: Record<string, string | undefined>,
+  rc: ReturnType<typeof latexmkrcDirs>,
+): Config['build'] {
   const build = raw.build ?? {};
   if (!isObj(build)) throw new ConfigError(f, '`build` must be a mapping');
   checkKeys(build, ['engine', 'image', 'outDir'], 'build.', f);
@@ -412,13 +425,42 @@ export function loadConfig(
       : DEFAULT_IMAGE;
   if (build.outDir !== undefined && typeof build.outDir !== 'string')
     throw new ConfigError(f, '`build.outDir` must be a directory name');
-  const norm = (d: string) =>
-    d === '.' || d === './' ? '.' : d.replace(/^\.\//, '').replace(/\/+$/, '');
-  const outDir = norm(
+  const outDir = normDir(
     safeRelPath((build.outDir as string | undefined) ?? rc.outDir ?? '.', 'output directory'),
   );
   const auxDir =
-    build.outDir !== undefined ? outDir : norm(safeRelPath(rc.auxDir ?? outDir, 'aux directory'));
+    build.outDir !== undefined
+      ? outDir
+      : normDir(safeRelPath(rc.auxDir ?? outDir, 'aux directory'));
+  return { engine, image, outDir, auxDir, outDirFromConfig: build.outDir !== undefined };
+}
+
+/** Finds overfull.yml in `cwd` (or uses `explicit`) and returns the validated config with defaults. */
+export function loadConfig(
+  cwd: string,
+  explicit?: string,
+  env: Record<string, string | undefined> = {},
+  opts: { main?: string } = {},
+): Config {
+  const file = configFileIn(cwd, explicit);
+  const root = file ? dirname(file) : cwd;
+  const raw = readRaw(file);
+  const f = file ?? join(root, CONFIG_FILE);
+  if (raw.main !== undefined && typeof raw.main !== 'string')
+    throw new ConfigError(f, '`main` must be a file name');
+  if (raw.jobname !== undefined && typeof raw.jobname !== 'string')
+    throw new ConfigError(f, '`jobname` must be a string');
+  const rc = latexmkrcDirs(root);
+  const { main, mainSource, mainCandidates } = chooseMain(root, raw, rc, opts.main);
+  const jobnameSource: Config['jobnameSource'] =
+    raw.jobname !== undefined ? 'overfull.yml' : rc.jobname ? '.latexmkrc' : 'main file';
+  const jobname = safeJobname(
+    (raw.jobname as string | undefined) ?? rc.jobname ?? basename(main).replace(/\.tex$/i, ''),
+  );
+  const bib = raw.bib !== undefined ? stringList(raw.bib, 'bib', f) : discoverBib(root, main);
+  const { profile, venue } = chooseProfile(raw, f);
+  const checks =
+    raw.checks !== undefined ? parseChecks(raw.checks, f) : (profile.checks ?? [...CHECK_IDS]);
 
   const config: Config = {
     root,
@@ -431,10 +473,10 @@ export function loadConfig(
     jobnameFromConfig: jobnameSource !== 'main file',
     jobnameSource,
     profile,
-    venue: inline,
+    venue,
     checks,
-    references: { ...(mailto ? { mailto } : {}), ignore, cache, requireCite, reportUncited },
-    build: { engine, image, outDir, auxDir, outDirFromConfig: build.outDir !== undefined },
+    references: readReferences(raw, f, env),
+    build: readBuild(raw, f, env, rc),
   };
   if (file) config.file = file;
   return config;
