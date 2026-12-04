@@ -1,6 +1,9 @@
 # Lists the released MCP server (server.json on main) in the official MCP Registry
-# (registry.modelcontextprotocol.io). Started by hand only: Actions → mcp-registry → Run
-# workflow. Nothing runs it on its own; the maintainer decides whether and when.
+# (registry.modelcontextprotocol.io). Runs daily: when the version in server.json is not
+# listed yet (the registry answers 404 for it), it publishes it; otherwise it does nothing.
+# server.json names a new version only after that version is released (the release's
+# package-manifests pull request), so each release is listed about a day later. A manual
+# run (Actions → mcp-registry → Run workflow) is a dry run unless "dry-run" is unticked.
 #
 # No account and no secret: mcp-publisher signs in with this workflow's GitHub OIDC token
 # (`id-token: write`), which grants the io.github.Amet13/* names. The registry then checks
@@ -11,6 +14,8 @@
 name: mcp-registry
 
 on:
+  schedule:
+    - cron: "47 9 * * *"
   workflow_dispatch:
     inputs:
       dry-run:
@@ -40,7 +45,20 @@ jobs:
         with:
           persist-credentials: false
           ref: main
+      - name: Is this version listed yet?
+        id: need
+        run: |
+          name="$(jq -r .name server.json)"
+          version="$(jq -r .version server.json)"
+          code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 \
+            "https://registry.modelcontextprotocol.io/v0.1/servers/$(jq -rn --arg n "$name" '$n|@uri')/versions/$version")"
+          case "$code" in
+            200) echo "$name $version is already listed."; echo "due=false" >> "$GITHUB_OUTPUT" ;;
+            404) echo "$name $version is not listed yet."; echo "due=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::The MCP Registry answered HTTP $code for $name $version"; exit 1 ;;
+          esac
       - name: server.json names a released version and its labelled image
+        if: steps.need.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -55,8 +73,10 @@ jobs:
           [ "$label" = "$name" ] ||
             { echo "::error::$image has io.modelcontextprotocol.server.name=\"$label\", server.json says \"$name\""; exit 1; }
           echo "v$version, $image, label $label"
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - if: steps.need.outputs.due == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Download and verify mcp-publisher
+        if: steps.need.outputs.due == 'true'
         run: |
           set -euo pipefail
           archive="mcp-publisher_linux_amd64.tar.gz"
@@ -70,7 +90,7 @@ jobs:
             "$RUNNER_TEMP/$archive"
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" mcp-publisher
       - name: Sign in with GitHub OIDC and publish
-        if: ${{ !inputs.dry-run }}
+        if: steps.need.outputs.due == 'true' && (github.event_name == 'schedule' || inputs.dry-run == false)
         run: |
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
           "$RUNNER_TEMP/mcp-publisher" publish

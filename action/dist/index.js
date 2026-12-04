@@ -18076,7 +18076,7 @@ var VERSION;
 var init_version = __esm({
   "../packages/cli/src/version.ts"() {
     "use strict";
-    VERSION = true ? "4.0.1" : readVersion();
+    VERSION = true ? "4.1.0" : readVersion();
   }
 });
 

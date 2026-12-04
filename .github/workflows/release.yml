@@ -10,8 +10,8 @@ name: release
 #   - overfull.intoto.jsonl             the same provenance as an in-toto DSSE envelope (SLSA)
 #   - overfull.rb, overfull.json        Homebrew formula and Scoop manifest
 # After the release, a pull request updates Formula/, bucket/, flake.nix and server.json
-# (package-manifests). Listing in the MCP Registry is a separate, manual workflow
-# (mcp-registry.yml).
+# (package-manifests). Once that is merged, the daily mcp-registry.yml lists the new
+# version in the MCP Registry.
 #
 # Two ways to release the version in package.json (bump it first with
 # scripts/bump-version.mjs):

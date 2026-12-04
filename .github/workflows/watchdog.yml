@@ -23,6 +23,7 @@ on:
       - maintenance
       - autorelease
       - automerge
+      - mcp-registry
       - OpenSSF Scorecard
     types: [completed]
   schedule:

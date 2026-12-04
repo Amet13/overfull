@@ -81,9 +81,9 @@ elsewhere; it has no `build` tool.
 `io.github.Amet13/overfull`: the check-only image of each release, started as
 above. Clients that read the registry can then offer to install it. The check
 image carries the label `io.modelcontextprotocol.server.name` with that name,
-which is how the registry checks that the image belongs to the entry. Publishing
-to the registry is a manual step for the maintainer (see `MAINTAINING.md`); until
-it is done, configure the client by hand as shown here.
+which is how the registry checks that the image belongs to the entry. A daily
+workflow lists each release there about a day after it is out; a client that does
+not read the registry is configured by hand as shown here.
 
 ## Tools
 
