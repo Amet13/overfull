@@ -37,6 +37,7 @@ import {
   venueCheck,
   verifyEntries,
 } from '@overfull/core';
+import { detectVenue } from './adopt.js';
 import { FileCache, MemoryCache, refsCacheMode, refsCachePath, symlinkOnPath } from './cache.js';
 import { type Config, DEFAULT_IMAGE, loadConfig, requireMain } from './config.js';
 import { gitRemoteOwners } from './git-remote.js';
@@ -733,6 +734,20 @@ async function locateSources(
   }
 }
 
+/**
+ * Without overfull.yml, the venue profile `init --here` would choose: from the venue's
+ * style or class files in the project, so a NeurIPS paper is checked as one and not as
+ * `generic`, which checks almost nothing. Returns how it was chosen, for the report.
+ */
+function assumeVenue(config: Config): string {
+  const found = detectVenue(config.root, config.main);
+  if (found.profile !== config.profile.id) {
+    config.profile = resolveProfile({ ...config.venue, extends: found.profile });
+    config.checks = config.profile.checks ?? [...CHECK_IDS];
+  }
+  return found.how;
+}
+
 /** Runs the selected checks on a project and returns the Report. Used by `overfull check` and the Action. */
 export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
   const cwd = opts.cwd ?? process.cwd();
@@ -746,6 +761,7 @@ export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
       throw err;
     }
   }
+  const profileHow = config.file || opts.profile ? undefined : assumeVenue(config);
   const selected = opts.checks ?? config.checks;
   const wanted = new Set(selected);
   // A references-only run reads .bib files and does not need to know the main file.
@@ -774,6 +790,7 @@ export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
             mainSource: config.mainSource,
             jobname: config.jobname,
             profile: config.profile.id,
+            ...(profileHow ? { profileHow } : {}),
             bib: config.bib,
           },
         }),

@@ -254,7 +254,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
     } else if (!machine && report.assumed) {
       const a = report.assumed;
       io.stderr(
-        `No overfull.yml: assuming main ${a.main}${a.mainSource === 'detected' ? ' (the only document here)' : ''}, profile ${a.profile}. Run \`overfull init --here\` to save these settings.\n`,
+        `No overfull.yml: assuming main ${a.main}${a.mainSource === 'detected' ? ' (the only document here)' : ''}, profile ${a.profile}${a.profileHow ? ` (${a.profileHow})` : ''}. Run \`overfull init --here\` to save these settings.\n`,
       );
     }
     const configPath = str(values.config);

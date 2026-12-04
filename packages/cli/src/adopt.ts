@@ -255,6 +255,30 @@ function detectProfile(
   return result('generic', 'no known venue style file found, so no venue rules are assumed');
 }
 
+/** The class of `\documentclass` in the main file, or in any source when the main file has none. */
+function documentClassOf(sources: Source[], main: string, all: string): string | null {
+  const mainSrc = sources.find((s) => s.path === main);
+  return (
+    /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(mainSrc?.text ?? all)?.[1]?.trim() ?? null
+  );
+}
+
+/**
+ * The venue profile `init --here` would write, and how it was found: from the venue's style
+ * or class files, `thesis` for a report-like class with chapters, else `generic`. Used by
+ * `check` when there is no overfull.yml.
+ */
+export function detectVenue(
+  root: string,
+  main: string,
+  lookup: (fileName: string) => string[] = profilesForStyleFile,
+): { profile: string; how: string } {
+  const sources = readSources(root);
+  const all = sources.map((s) => s.text).join('\n');
+  const found = detectProfile(root, all, documentClassOf(sources, main, all), lookup);
+  return { profile: found.profile, how: found.profileHow };
+}
+
 /** Reads the project in `root` and returns what overfull.yml will say. Never writes. */
 export function detectProject(root: string, opts: DetectOptions = {}): Detected {
   const rc = latexmkrcDirs(root);
@@ -266,8 +290,7 @@ export function detectProject(root: string, opts: DetectOptions = {}): Detected 
   const jobnameHow = rc.jobname
     ? '`$jobname` in .latexmkrc'
     : 'the main file name, which is what latexmk uses';
-  const documentClass =
-    /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(mainSrc?.text ?? all)?.[1]?.trim() ?? null;
+  const documentClass = documentClassOf(sources, main, all);
   const bib = detectBib(root, main, sources);
   return {
     main,

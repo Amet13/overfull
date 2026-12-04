@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- **`check` without `overfull.yml` checks the paper against its venue.** It used the
+  `generic` profile, which checks almost nothing, so an ICLR paper without its AI-use
+  statement passed. It now assumes the profile `init --here` would choose: the venue
+  whose style or class file the project uses, `thesis` for a report-like class with
+  chapters, else `generic`. The stderr line says which and why
+  (`profile iclr-2027 (the project uses a style file of the "iclr-2027" venue)`), and
+  the JSON `assumed` object gains `profileHow`. `--profile` and `overfull.yml` still
+  decide when given.
+
 - **`anonymity-link` reports the authors' links, not every repository.** A
   double-blind paper that linked to `github.com/pytorch/pytorch` or
   `github.com/huggingface/transformers` got a warning for each. A link is now

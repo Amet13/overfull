@@ -169,10 +169,14 @@ exists. Otherwise it is the one `.tex` file in the project folder (not in
 subfolders) with an uncommented `\documentclass`; the jobname is its name without
 `.tex`. If several files qualify, the one with a matching `.log` or `.pdf` is
 used; if that does not decide it, `check` exits with 2 and lists the candidates.
-Pick one with `--main file.tex` or set `main:` in `overfull.yml`. When there is
-no `overfull.yml`, `check` prints one line on stderr (not with `--json`,
-`--markdown` or `--annotations`) saying which main file and profile it assumed,
-and the JSON report gains an `assumed` object.
+Pick one with `--main file.tex` or set `main:` in `overfull.yml`. Without
+`overfull.yml` and `--profile`, the profile is the one `init --here` would choose:
+the venue whose style or class file the project uses (`\usepackage{neurips_2026}`
+checks the paper as `neurips-2026`), `thesis` for a report-like class with
+chapters, else `generic`. When there is no `overfull.yml`, `check` prints one line
+on stderr (not with `--json`, `--markdown` or `--annotations`) saying which main
+file and profile it assumed and why, and the JSON report gains an `assumed`
+object.
 
 Files can be given as arguments. A `.tex` file is the main file (like `--main`);
 `.bib`, `.log`, `.pdf` and `.aux` files work like `--bib`, `--log`, `--pdf` and
@@ -515,7 +519,7 @@ a real report has one entry per check that ran.
 | `version` | string | Overfull version. |
 | `schema_version` | number | Major version of the JSON shapes: `1`. Added in 3.3; a change to an existing field raises it. |
 | `target` | string? | The PDF that was checked, or the main file when there is no PDF. |
-| `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. |
+| `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, profileHow?, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. `profileHow` says how the profile was chosen (left out with `--profile`). |
 | `status` | `pass` \| `warn` \| `fail` \| `skipped` \| `incomplete` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why). `incomplete` means other checks ran but the document checks that were asked for (`build`, `output`, `accessibility`) were all skipped: there was no log and no PDF. A `fail` still reads `fail`. On `skipped` and `incomplete`, `check` exits with 1, whatever `--fail-on` (except `never`). Added in 4.1; read an unknown value as not a pass. |
 | `checks[].check` | string | `build`, `output`, `references`, `accessibility`, `venue`. |
 | `checks[].status` | `pass` \| `warn` \| `fail` \| `skipped` | `skipped` has `skippedReason`. |

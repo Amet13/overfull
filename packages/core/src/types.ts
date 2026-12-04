@@ -92,6 +92,8 @@ export interface Report {
     mainSource: string;
     jobname: string;
     profile: string;
+    /** How the profile was chosen: from the venue's style files, a thesis class, or neither. */
+    profileHow?: string;
     bib: string[];
   };
   /**
