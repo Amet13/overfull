@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- **New rule `reference-ambiguous` (warning).** When an index has a work with the
+  entry's title but other authors or another year, and no index found the entry, the
+  check said "could not be checked" as an info note, so the run passed. In the live
+  benchmark 22 of the 30 entries with wrong authors or year ended there, and none of
+  the 124 real entries did. It is now a warning that names the other work. A real
+  paper with a common title and no DOI can still land here when dblp is unreachable;
+  add its DOI or arXiv id. The other outcomes of `reference-unverifiable` are
+  unchanged.
+
 - **Page limits without `\label{overfull:main-end}` no longer count every page.** A
   NeurIPS-style paper with 9 pages of main text plus references and an appendix
   failed its 9-page limit when the label was missing. The venue check now finds where

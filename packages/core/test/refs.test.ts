@@ -853,6 +853,32 @@ describe('provenance guardrail', () => {
     const [r] = await verifyEntries(parseBib(bib), { fetch: f.fetch, ...fast });
     expect(r?.status).toBe('unverifiable');
     expect(r?.reason).toMatch(/other works share this title/);
+    expect(r?.ambiguous).toEqual({ title: 'Generative Adversarial Nets', year: 2023 });
+  });
+
+  it('reports a title shared with other works as reference-ambiguous, a warning', async () => {
+    // In the benchmark most entries with wrong authors or year end here (the index has the
+    // title, by other authors), and no real entry did: an info note let them pass.
+    const other = {
+      results: [
+        {
+          display_name: 'Attention Is All You Need',
+          publication_year: 2017,
+          type: 'article',
+          authorships: [{ author: { display_name: 'Ashish Vaswani' } }],
+        },
+      ],
+    };
+    const f = router({ ...dblpWall, 'api.openalex.org': () => json(other) });
+    const bib = `@inproceedings{v, author = {Smith, John},
+  title = {Attention Is All You Need}, booktitle = {ICML}, year = {2019}}`;
+    const entries = parseBib(bib);
+    const results = await verifyEntries(entries, { fetch: f.fetch, ...fast });
+    const p = refsCheck(results, { entries }).problems.find((x) => x.message.includes('`v`'));
+    expect(p).toMatchObject({ rule: 'reference-ambiguous', severity: 'warning' });
+    expect(p?.message).toContain('“Attention Is All You Need”, 2017');
+    expect(p?.fix).toMatch(/DOI or arXiv id/);
+    expect(refsRules.find((x) => x.id === 'reference-ambiguous')?.severity).toBe('warning');
   });
 
   it('needs CrossRef and one more general index for not-found', () => {

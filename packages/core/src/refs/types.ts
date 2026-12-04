@@ -59,6 +59,12 @@ export interface RefResult {
    */
   wrongWork?: { field: 'doi' | 'eprint'; id: string; title: string };
   /**
+   * For `unverifiable`: an index has a work with (nearly) this title but other authors
+   * or another year, and none matched the entry (rule `reference-ambiguous`). The entry
+   * may be right and ranked lower, or its authors or year may be wrong.
+   */
+  ambiguous?: { title: string; year?: number };
+  /**
    * With `requireProvenance`: the entry is not verified and was not added with
    * `overfull cite` (no `x-overfull` field). Reported as `reference-unproven`.
    */

@@ -7237,9 +7237,14 @@ function noMatch(ctx, base, entry, kind, ids, ev) {
   }
   const sameTitle = ev.assessments.find((a) => a.titleScore >= STRONG_TITLE);
   if (sameTitle) {
+    const year = sameTitle.record.years[0];
     return {
       ...withSearched,
       status: "unverifiable",
+      ambiguous: {
+        title: stripTags(sameTitle.record.title),
+        ...year !== void 0 ? { year } : {}
+      },
       reason: `other works share this title (such as \u201C${stripTags(sameTitle.record.title)}\u201D, ${sameTitle.record.years[0] ?? "year unknown"}), and the indexes did not single out this one; add its DOI or arXiv id to check it`
     };
   }
@@ -7562,6 +7567,18 @@ function problemFor(r, entry, requireProvenance = false) {
       };
     }
     case "unverifiable": {
+      if (r.ambiguous) {
+        const other = `\u201C${r.ambiguous.title}\u201D, ${r.ambiguous.year ?? "year unknown"}`;
+        return {
+          ...common,
+          ...evidence2,
+          rule: "reference-ambiguous",
+          severity: "warning",
+          message: `\`${r.key}\`: the indexes have a work with this title by other authors or from another year (${other}) and did not find this entry`,
+          detail: "A short or common title is shared by many works, and the search may rank the cited one lower; or the authors or year in the entry are wrong.",
+          fix: `Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with \`${citeHint(r, entry)}\`.`
+        };
+      }
       const why2 = withoutLookupNote(r.reason);
       const lines = failureLines(r);
       return {
@@ -7809,6 +7826,14 @@ var init_check = __esm({
         title: "Reference could not be checked automatically",
         summary: "Websites, software, standards, books and theses are often not in scholarly indexes, so their existence cannot be confirmed automatically.",
         fix: "Check these entries by hand. Add a DOI or ISBN where one exists."
+      },
+      {
+        id: "reference-ambiguous",
+        check: "references",
+        severity: "warning",
+        title: "Another work has this title",
+        summary: "An index has a work with this title but other authors or another year, and no index found the entry itself. A common title can rank the cited work lower; more often the authors or year in the entry are wrong (in the benchmark, most entries with wrong metadata end here and no real entry did).",
+        fix: "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
       },
       {
         id: "reference-lookup-failed",

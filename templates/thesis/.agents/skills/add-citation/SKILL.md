@@ -80,6 +80,10 @@ author can add those entries by hand. Check reports them as
   arXiv id belongs to a different paper. Do not re-add from that identifier.
   Ask the author for the right one, or search by exact title with
   `overfull cite "<title>"`.
+- `reference-ambiguous` (warning): an index has a work with this title by other
+  authors or from another year, and none found this entry. Show the author the
+  other work the message names and ask for the entry's DOI or arXiv id; do not
+  change the authors or year to match the other work.
 - `reference-lookup-failed` (warning): too few indexes answered; not evidence
   against the entry. Ask the author for its DOI or arXiv id (those are checked
   directly), or rerun later.

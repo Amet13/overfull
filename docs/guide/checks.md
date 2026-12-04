@@ -110,8 +110,8 @@ CrossRef, DBLP, arXiv, OpenAlex, Semantic Scholar and Europe PMC. Which service
 receives what: [What leaves your machine](./references.md#what-leaves-your-machine). Each entry ends up
 `verified`, `mismatch`, `not-found`, `unverifiable` or, if the lookup itself
 failed, `error`. The rule ids are `reference-not-found`,
-`reference-metadata-mismatch`, `reference-unverifiable` and
-`reference-lookup-failed`. The check also reports `citation-key-missing` (cited
+`reference-metadata-mismatch`, `reference-ambiguous`, `reference-unverifiable`
+and `reference-lookup-failed`. The check also reports `citation-key-missing` (cited
 key not in any `.bib` file) and `bib-parse-error` (malformed entry). See
 [References](./references.md) for details.
 

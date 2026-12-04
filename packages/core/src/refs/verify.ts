@@ -466,9 +466,14 @@ function noMatch(
   // works). That is no evidence of absence.
   const sameTitle = ev.assessments.find((a) => a.titleScore >= STRONG_TITLE);
   if (sameTitle) {
+    const year = sameTitle.record.years[0];
     return {
       ...withSearched,
       status: 'unverifiable',
+      ambiguous: {
+        title: stripTags(sameTitle.record.title),
+        ...(year !== undefined ? { year } : {}),
+      },
       reason: `other works share this title (such as “${stripTags(sameTitle.record.title)}”, ${sameTitle.record.years[0] ?? 'year unknown'}), and the indexes did not single out this one; add its DOI or arXiv id to check it`,
     };
   }
