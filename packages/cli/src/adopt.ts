@@ -73,9 +73,11 @@ function engineFromLatexmkrc(root: string): { engine: TexEngine; how: string } |
   return undefined;
 }
 
+type Source = { path: string; raw: string; text: string };
+
 /** All project .tex files, comments removed, with their paths. */
-function readSources(root: string): { path: string; raw: string; text: string }[] {
-  const out: { path: string; raw: string; text: string }[] = [];
+function readSources(root: string): Source[] {
+  const out: Source[] = [];
   for (const path of listFiles(root)) {
     if (!/\.tex$/i.test(path)) continue;
     // Size check and read go through one descriptor, so the file cannot be
@@ -105,186 +107,176 @@ export interface DetectOptions {
   styleLookup?: (fileName: string) => string[];
 }
 
-/** Reads the project in `root` and returns what overfull.yml will say. Never writes. */
-export function detectProject(root: string, opts: DetectOptions = {}): Detected {
-  const rc = latexmkrcDirs(root);
-  // main file
-  let main: string;
-  let mainHow: string;
-  if (opts.main !== undefined) {
-    main = safeRelPath(opts.main);
-    if (!existsSync(join(root, main))) throw new UsageError(`Main file not found: ${opts.main}`);
-    mainHow = 'given with --main';
-  } else {
-    const found = detectMain(root, [
-      ...new Set(['.', rc.outDir ?? '.', rc.auxDir ?? rc.outDir ?? '.']),
-    ]);
-    if (found.main) {
-      main = found.main;
-      mainHow =
-        found.how === 'main.tex'
-          ? 'the file is named main.tex'
-          : found.how === 'matching build output'
-            ? 'the only .tex file with \\documentclass that has a matching .log or .pdf'
-            : 'the only .tex file here with \\documentclass';
-    } else if (found.candidates.length > 1) {
-      throw ambiguousMainError(found.candidates);
-    } else {
-      throw new UsageError(
-        'No .tex file with \\documentclass found in this folder. Run this in the folder of your LaTeX project, or name the file with `--main path/to/main.tex`.',
-      );
-    }
+/** The main file and how it was found: `--main`, or the one detection is sure of. */
+function findMainFile(root: string, rc: ReturnType<typeof latexmkrcDirs>, given?: string) {
+  if (given !== undefined) {
+    const main = safeRelPath(given);
+    if (!existsSync(join(root, main))) throw new UsageError(`Main file not found: ${given}`);
+    return { main, mainHow: 'given with --main' };
   }
+  const found = detectMain(root, [
+    ...new Set(['.', rc.outDir ?? '.', rc.auxDir ?? rc.outDir ?? '.']),
+  ]);
+  if (found.main) {
+    const mainHow =
+      found.how === 'main.tex'
+        ? 'the file is named main.tex'
+        : found.how === 'matching build output'
+          ? 'the only .tex file with \\documentclass that has a matching .log or .pdf'
+          : 'the only .tex file here with \\documentclass';
+    return { main: found.main, mainHow };
+  }
+  if (found.candidates.length > 1) throw ambiguousMainError(found.candidates);
+  throw new UsageError(
+    'No .tex file with \\documentclass found in this folder. Run this in the folder of your LaTeX project, or name the file with `--main path/to/main.tex`.',
+  );
+}
 
-  const sources = readSources(root);
-  const all = sources.map((s) => s.text).join('\n');
-  const rawAll = sources.map((s) => s.raw).join('\n');
-  const mainSrc = sources.find((s) => s.path === main);
-
-  // jobname
-  const jobname = safeJobname(rc.jobname ?? (main.split('/').pop() ?? main).replace(/\.tex$/i, ''));
-  const jobnameHow = rc.jobname
-    ? '`$jobname` in .latexmkrc'
-    : 'the main file name, which is what latexmk uses';
-
-  // engine
-  let engine: TexEngine = 'pdflatex';
-  let engineHow = 'no engine setting found: pdfLaTeX is the LaTeX default';
-  let fromRc = false;
+/** The engine: .latexmkrc, then a `% !TEX program` line, then what the packages need. */
+function detectEngine(
+  root: string,
+  mainRaw: string,
+  all: string,
+): Pick<Detected, 'engine' | 'engineHow' | 'engineFromLatexmkrc'> {
   const viaRc = engineFromLatexmkrc(root);
-  const magic = /^\s*%\s*!T[eE]X\s+(?:TS-)?program\s*=\s*([A-Za-z]+)/m.exec(
-    mainSrc?.raw ?? rawAll,
-  )?.[1];
+  if (viaRc) return { engine: viaRc.engine, engineHow: viaRc.how, engineFromLatexmkrc: true };
+  const magic = /^\s*%\s*!T[eE]X\s+(?:TS-)?program\s*=\s*([A-Za-z]+)/m.exec(mainRaw)?.[1];
   const magicEngine = magic ? engineWord(magic) : undefined;
-  if (viaRc) {
-    engine = viaRc.engine;
-    engineHow = viaRc.how;
-    fromRc = true;
-  } else if (magicEngine) {
-    engine = magicEngine;
-    engineHow = `\`% !TEX program = ${magic}\` line`;
-  } else if (
+  const pick = (engine: TexEngine, engineHow: string) => ({
+    engine,
+    engineHow,
+    engineFromLatexmkrc: false,
+  });
+  if (magicEngine) return pick(magicEngine, `\`% !TEX program = ${magic}\` line`);
+  if (
     /\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{[^}]*\b(?:fontspec|unicode-math)\b/.test(all)
   ) {
     // fontspec and unicode-math run only on LuaLaTeX or XeLaTeX.
     const xe = /\\XeTeX|\\usepackage(?:\[[^\]]*\])?\{[^}]*\b(?:xeCJK|xltxtra|xunicode)\b/.test(all);
-    engine = xe ? 'xelatex' : 'lualatex';
-    engineHow = xe
-      ? 'fontspec or unicode-math is loaded together with XeTeX-only commands'
-      : 'fontspec or unicode-math is loaded, which needs LuaLaTeX or XeLaTeX';
-  } else if (/\\DocumentMetadata\b/.test(all) && /\\directlua|luacode|luatex|lualatex/i.test(all)) {
-    engine = 'lualatex';
-    engineHow = '\\DocumentMetadata is used together with LuaTeX commands';
+    return xe
+      ? pick('xelatex', 'fontspec or unicode-math is loaded together with XeTeX-only commands')
+      : pick('lualatex', 'fontspec or unicode-math is loaded, which needs LuaLaTeX or XeLaTeX');
   }
+  if (/\\DocumentMetadata\b/.test(all) && /\\directlua|luacode|luatex|lualatex/i.test(all))
+    return pick('lualatex', '\\DocumentMetadata is used together with LuaTeX commands');
+  return pick('pdflatex', 'no engine setting found: pdfLaTeX is the LaTeX default');
+}
 
-  // document class and packages
-  const documentClass =
-    /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(mainSrc?.text ?? all)?.[1]?.trim() ?? null;
-  const packages: string[] = [];
-  for (const m of all.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g))
-    for (const p of (m[1] as string).split(',')) packages.push(p.trim());
-
-  // bibliography
+/** The .bib files the sources name (relative to the main file), else every .bib in `root`. */
+function detectBib(
+  root: string,
+  main: string,
+  sources: Source[],
+): Pick<Detected, 'bib' | 'bibHow'> {
   const mainDir = dirname(main);
-  const found: string[] = [];
-  const how: string[] = [];
-  for (const s of sources) {
-    for (const m of s.text.matchAll(/\\addbibresource(?:\[[^\]]*\])?\{([^}]+)\}/g)) {
-      found.push((m[1] as string).trim());
-      how.push(`\\addbibresource in ${s.path}`);
-    }
-    for (const m of s.text.matchAll(/\\bibliography\{([^}]+)\}/g)) {
-      for (const b of (m[1] as string).split(',')) {
-        const name = b.trim();
-        if (!name) continue;
-        found.push(name.endsWith('.bib') ? name : `${name}.bib`);
-        how.push(`\\bibliography in ${s.path}`);
-      }
-    }
-  }
   const bib: string[] = [];
   const bibWhere = new Set<string>();
-  found.forEach((f, i) => {
+  const add = (f: string, how: string) => {
     if (/^[a-z]+:\/\//i.test(f) || f.startsWith('/') || f.split(/[\\/]/).includes('..')) return;
     const p = mainDir === '.' ? f : join(mainDir, f).split('\\').join('/');
     if (!bib.includes(p)) bib.push(p);
-    bibWhere.add(how[i] as string);
-  });
-  let bibHow = `${[...bibWhere].join(', ')}`;
-  if (bib.length === 0) {
-    const root_bibs = readdirSync(root)
-      .filter((f) => f.endsWith('.bib'))
-      .sort();
-    bib.push(...root_bibs);
-    bibHow = root_bibs.length
+    bibWhere.add(how);
+  };
+  for (const s of sources) {
+    for (const m of s.text.matchAll(/\\addbibresource(?:\[[^\]]*\])?\{([^}]+)\}/g))
+      add((m[1] as string).trim(), `\\addbibresource in ${s.path}`);
+    for (const m of s.text.matchAll(/\\bibliography\{([^}]+)\}/g)) {
+      for (const b of (m[1] as string).split(',')) {
+        const name = b.trim();
+        if (name) add(name.endsWith('.bib') ? name : `${name}.bib`, `\\bibliography in ${s.path}`);
+      }
+    }
+  }
+  if (bib.length) return { bib, bibHow: [...bibWhere].join(', ') };
+  const rootBibs = readdirSync(root)
+    .filter((f) => f.endsWith('.bib'))
+    .sort();
+  return {
+    bib: rootBibs,
+    bibHow: rootBibs.length
       ? 'no \\bibliography or \\addbibresource found; every .bib file in this folder'
-      : 'no \\bibliography, \\addbibresource or .bib file found';
-  }
+      : 'no \\bibliography, \\addbibresource or .bib file found',
+  };
+}
 
-  // backend
+function detectBackend(all: string, hasBib: boolean): Pick<Detected, 'backend' | 'backendHow'> {
   const biblatex = /\\(?:usepackage|RequirePackage)(?:\[([^\]]*)\])?\{[^}]*\bbiblatex\b/.exec(all);
-  let backend: BibBackend;
-  let backendHow: string;
   if (biblatex) {
-    const viaBibtex = /backend\s*=\s*bibtex/i.test(biblatex[1] ?? '');
-    backend = viaBibtex ? 'bibtex' : 'biber';
-    backendHow = viaBibtex
-      ? 'biblatex is loaded with backend=bibtex'
-      : 'biblatex is loaded without backend=bibtex';
-  } else if (bib.length > 0 || /\\bibliographystyle\b/.test(all)) {
-    backend = 'bibtex';
-    backendHow = 'no biblatex; \\bibliography with BibTeX';
-  } else {
-    backend = 'none';
-    backendHow = 'no bibliography found';
+    return /backend\s*=\s*bibtex/i.test(biblatex[1] ?? '')
+      ? { backend: 'bibtex', backendHow: 'biblatex is loaded with backend=bibtex' }
+      : { backend: 'biber', backendHow: 'biblatex is loaded without backend=bibtex' };
   }
+  if (hasBib || /\\bibliographystyle\b/.test(all))
+    return { backend: 'bibtex', backendHow: 'no biblatex; \\bibliography with BibTeX' };
+  return { backend: 'none', backendHow: 'no bibliography found' };
+}
 
-  // venue profile
-  const lookup = opts.styleLookup ?? profilesForStyleFile;
+/** The venue profile: from a venue style file, else thesis for a chaptered thesis class, else generic. */
+function detectProfile(
+  root: string,
+  all: string,
+  documentClass: string | null,
+  lookup: (fileName: string) => string[],
+): Pick<Detected, 'profile' | 'profileHow' | 'styleFiles'> {
   const names = new Set<string>();
   for (const f of listFiles(root)) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
-  for (const p of packages) names.add(`${p}.sty`);
+  for (const m of all.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g))
+    for (const p of (m[1] as string).split(',')) names.add(`${p.trim()}.sty`);
   if (documentClass) names.add(`${documentClass}.cls`);
   const styleFiles = [...names].sort();
   const profiles = new Set<string>();
   for (const n of styleFiles) for (const id of lookup(n)) profiles.add(id);
-  const hasChapters = /\\chapter\b/.test(all);
-  let profile: string;
-  let profileHow: string;
+  const known = styleFiles.filter((n) => lookup(n).length > 0);
+  const result = (profile: string, profileHow: string) => ({
+    profile,
+    profileHow,
+    styleFiles: known,
+  });
   if (profiles.size === 1) {
-    profile = [...profiles][0] as string;
-    profileHow = `the project uses a style file of the "${profile}" venue`;
-  } else if (profiles.size > 1) {
-    profile = 'generic';
-    profileHow = `style files match several venues (${[...profiles].sort().join(', ')}): choose one`;
-  } else if (
-    documentClass &&
-    ((THESIS_CLASSES.has(documentClass) && hasChapters) ||
-      /thesis|dissertation/i.test(documentClass))
-  ) {
-    profile = 'thesis';
-    profileHow = `no known venue style file; class "${documentClass}" with chapters looks like a thesis`;
-  } else {
-    profile = 'generic';
-    profileHow = 'no known venue style file found, so no venue rules are assumed';
+    const only = [...profiles][0] as string;
+    return result(only, `the project uses a style file of the "${only}" venue`);
   }
+  if (profiles.size > 1)
+    return result(
+      'generic',
+      `style files match several venues (${[...profiles].sort().join(', ')}): choose one`,
+    );
+  const looksLikeThesis =
+    documentClass &&
+    ((THESIS_CLASSES.has(documentClass) && /\\chapter\b/.test(all)) ||
+      /thesis|dissertation/i.test(documentClass));
+  if (looksLikeThesis)
+    return result(
+      'thesis',
+      `no known venue style file; class "${documentClass}" with chapters looks like a thesis`,
+    );
+  return result('generic', 'no known venue style file found, so no venue rules are assumed');
+}
 
+/** Reads the project in `root` and returns what overfull.yml will say. Never writes. */
+export function detectProject(root: string, opts: DetectOptions = {}): Detected {
+  const rc = latexmkrcDirs(root);
+  const { main, mainHow } = findMainFile(root, rc, opts.main);
+  const sources = readSources(root);
+  const all = sources.map((s) => s.text).join('\n');
+  const mainSrc = sources.find((s) => s.path === main);
+  const jobname = safeJobname(rc.jobname ?? (main.split('/').pop() ?? main).replace(/\.tex$/i, ''));
+  const jobnameHow = rc.jobname
+    ? '`$jobname` in .latexmkrc'
+    : 'the main file name, which is what latexmk uses';
+  const documentClass =
+    /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(mainSrc?.text ?? all)?.[1]?.trim() ?? null;
+  const bib = detectBib(root, main, sources);
   return {
     main,
     mainHow,
     jobname,
     jobnameHow,
-    engine,
-    engineHow,
-    engineFromLatexmkrc: fromRc,
-    bib,
-    bibHow,
-    backend,
-    backendHow,
+    ...detectEngine(root, mainSrc?.raw ?? sources.map((s) => s.raw).join('\n'), all),
+    ...bib,
+    ...detectBackend(all, bib.bib.length > 0),
     documentClass,
-    profile,
-    profileHow,
-    styleFiles: styleFiles.filter((n) => lookup(n).length > 0),
+    ...detectProfile(root, all, documentClass, opts.styleLookup ?? profilesForStyleFile),
   };
 }
 
@@ -612,17 +604,93 @@ function lstatOrUndefined(p: string): ReturnType<typeof lstatSync> | undefined {
   }
 }
 
+type ApplyOpts = { force: boolean; dryRun: boolean };
+
+/**
+ * Handles a planned file whose path already exists. Records what happened in `result`
+ * and returns true, or returns false when the file should be (over)written.
+ */
+function handleExisting(
+  f: PlannedFile,
+  p: string,
+  st: NonNullable<ReturnType<typeof lstatOrUndefined>>,
+  d: Detected,
+  opts: ApplyOpts,
+  result: AdoptResult,
+): boolean {
+  const skip = (reason: string) => {
+    result.skipped.push({ path: f.path, reason });
+    return true;
+  };
+  if (st.isSymbolicLink()) return skip('is a symbolic link; left alone');
+  if (!st.isFile()) return skip('exists and is not a regular file');
+  const content = typeof f.content === 'string' ? Buffer.from(f.content) : f.content;
+  if (readFileSync(p).equals(content)) return skip('already there, unchanged');
+  if (f.mergeHooks) {
+    const merged = mergeHookSettings(readFileSync(p, 'utf8'), content.toString('utf8'));
+    if (merged.error) return skip(merged.error);
+    if (merged.text === undefined) return skip('already has the Overfull hook');
+    if (!opts.dryRun) writeFileSync(p, merged.text);
+    result.written.push({
+      path: f.path,
+      note: 'Overfull hook added; your other settings are kept',
+    });
+    return true;
+  }
+  if (f.neverOverwrite) {
+    if (f.path === 'Makefile') result.makefileLines = makefileSnippet(d);
+    return skip(
+      f.path === '.vscode/tasks.json'
+        ? 'exists; left untouched (add the task from the CLI guide by hand)'
+        : 'exists; left untouched',
+    );
+  }
+  return opts.force ? false : skip('exists; use --force to overwrite');
+}
+
+/** Creates the `.claude/skills` link (or a copy where links are not allowed) unless something is there. */
+function applyLink(
+  root: string,
+  link: NonNullable<Plan['link']>,
+  p: string,
+  dryRun: boolean,
+  result: AdoptResult,
+): void {
+  const st = lstatOrUndefined(p);
+  if (st?.isSymbolicLink() && readlinkSync(p) === link.target) {
+    result.skipped.push({ path: link.path, reason: 'already there, unchanged' });
+    return;
+  }
+  if (st) {
+    result.skipped.push({
+      path: link.path,
+      reason: st.isSymbolicLink()
+        ? 'is a link to somewhere else; left alone'
+        : 'exists; left alone',
+    });
+    return;
+  }
+  if (!dryRun) {
+    mkdirSync(dirname(p), { recursive: true });
+    try {
+      symlinkSync(link.target, p, 'dir');
+    } catch {
+      // No symlink rights (Windows without developer mode): copy, as `overfull init` does.
+      cpSync(join(root, link.copyFrom), p, { recursive: true });
+    }
+  }
+  result.written.push({
+    path: link.path,
+    note: `link to ${link.target}, for Claude Code; a copy where links are not allowed`,
+  });
+}
+
 /**
  * Applies a plan under `root`. Nothing is overwritten without `force`, no file
  * is removed, every path is checked to stay inside the project before the
  * first write, and `dryRun` writes nothing (the result lists what would be written).
  */
-export function applyPlan(
-  root: string,
-  plan: Plan,
-  d: Detected,
-  opts: { force: boolean; dryRun: boolean },
-): AdoptResult {
+export function applyPlan(root: string, plan: Plan, d: Detected, opts: ApplyOpts): AdoptResult {
   // Resolve every target first: one path that escapes the project stops the run before any write.
   const abs = new Map<string, string>();
   for (const f of plan.files) abs.set(f.path, insideRootForWrite(root, join(root, f.path), f.path));
@@ -633,89 +701,13 @@ export function applyPlan(
   for (const f of plan.files) {
     const p = abs.get(f.path) as string;
     const st = lstatOrUndefined(p);
-    if (st) {
-      if (st.isSymbolicLink()) {
-        result.skipped.push({ path: f.path, reason: 'is a symbolic link; left alone' });
-        continue;
-      }
-      if (!st.isFile()) {
-        result.skipped.push({ path: f.path, reason: 'exists and is not a regular file' });
-        continue;
-      }
-      const same = readFileSync(p).equals(
-        typeof f.content === 'string' ? Buffer.from(f.content) : f.content,
-      );
-      if (same) {
-        result.skipped.push({ path: f.path, reason: 'already there, unchanged' });
-        continue;
-      }
-      if (f.mergeHooks) {
-        const merged = mergeHookSettings(
-          readFileSync(p, 'utf8'),
-          typeof f.content === 'string' ? f.content : f.content.toString('utf8'),
-        );
-        if (merged.error) result.skipped.push({ path: f.path, reason: merged.error });
-        else if (merged.text === undefined)
-          result.skipped.push({ path: f.path, reason: 'already has the Overfull hook' });
-        else {
-          if (!opts.dryRun) writeFileSync(p, merged.text);
-          result.written.push({
-            path: f.path,
-            note: 'Overfull hook added; your other settings are kept',
-          });
-        }
-        continue;
-      }
-      if (f.neverOverwrite) {
-        result.skipped.push({
-          path: f.path,
-          reason:
-            f.path === '.vscode/tasks.json'
-              ? 'exists; left untouched (add the task from the CLI guide by hand)'
-              : 'exists; left untouched',
-        });
-        if (f.path === 'Makefile') result.makefileLines = makefileSnippet(d);
-        continue;
-      }
-      if (!opts.force) {
-        result.skipped.push({ path: f.path, reason: 'exists; use --force to overwrite' });
-        continue;
-      }
-    }
+    if (st && handleExisting(f, p, st, d, opts, result)) continue;
     if (!opts.dryRun) {
       mkdirSync(dirname(p), { recursive: true });
       writeFileSync(p, f.content);
     }
     result.written.push({ path: f.path, note: st ? `${f.note} (overwritten)` : f.note });
   }
-
-  if (plan.link) {
-    const p = abs.get(plan.link.path) as string;
-    const st = lstatOrUndefined(p);
-    if (st?.isSymbolicLink() && readlinkSync(p) === plan.link.target) {
-      result.skipped.push({ path: plan.link.path, reason: 'already there, unchanged' });
-    } else if (st) {
-      result.skipped.push({
-        path: plan.link.path,
-        reason: st.isSymbolicLink()
-          ? 'is a link to somewhere else; left alone'
-          : 'exists; left alone',
-      });
-    } else {
-      if (!opts.dryRun) {
-        mkdirSync(dirname(p), { recursive: true });
-        try {
-          symlinkSync(plan.link.target, p, 'dir');
-        } catch {
-          // No symlink rights (Windows without developer mode): copy, as `overfull init` does.
-          cpSync(join(root, plan.link.copyFrom), p, { recursive: true });
-        }
-      }
-      result.written.push({
-        path: plan.link.path,
-        note: `link to ${plan.link.target}, for Claude Code; a copy where links are not allowed`,
-      });
-    }
-  }
+  if (plan.link) applyLink(root, plan.link, abs.get(plan.link.path) as string, opts.dryRun, result);
   return result;
 }

@@ -14,6 +14,26 @@ Product principles:
 - **Never "fake".** A reference is verified, differs from its record, is not found,
   or could not be checked. Absence is claimed only when enough indexes agree.
 
+Engineering principles, each held by a check rather than by convention:
+
+- **Clear boundaries.** `@overfull/core` runs in the browser, so it has no Node
+  APIs: its `tsconfig.json` loads no Node types (`"types": []`), and `pnpm typecheck`
+  fails on `process`, `Buffer` or a `node:` import there. Dependencies point one way:
+  the CLI and the Action use the core, never the reverse.
+- **Small, deep functions.** A long function is split into named steps, one per
+  decision (see `loadConfig` and `detectProject`). Biome's
+  `noExcessiveCognitiveComplexity` caps the shipped code (`packages/*/src`,
+  `action/src`) at the score of the most complex function left; when you split
+  that one, lower `maxAllowedComplexity` in `biome.json` to the new maximum. New
+  code aims for 25 or less. The cap never goes up.
+- **Fail fast, with a fix.** Unknown config keys, bad values and usage errors stop
+  the run with a message that names the key and suggests the right one.
+- **Tested behaviour.** Coverage floors in `vitest.config.ts`; every behaviour
+  change comes with a test; a test is never skipped or loosened to get green.
+- **Pinned supply chain.** Actions are pinned by commit SHA, workflows start with
+  least-privilege `permissions`, pnpm installs only versions at least 7 days old,
+  and releases carry build provenance.
+
 ## Repository layout
 
 ```text
