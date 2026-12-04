@@ -36,8 +36,19 @@ say how every entry was obtained.
   or the kind of entry is not indexed.
 - **Time** per entry (median and 95th percentile) and in total, and which
   indexes were reachable during the run.
+- **By lookup path.** The real-work rates and the detection again, split
+  between entries with a DOI or other identifier (looked up directly) and
+  entries looked up by title only. In the 2026-12-04 run every real miss was
+  title-only: 2 of 40 not found and 5 of 40 undecided, against 0 of 84 with an
+  identifier. Adding the DOI or arXiv id is the most effective fix.
+- **`reference-ambiguous` warnings** per class: entries whose title an index
+  knows from other works. They are counted apart from detection, which counts
+  only `reference-not-found`, mismatches and wrong DOIs.
 
-Each number comes with its count and a 95% confidence interval.
+Each number comes with its count and a 95% confidence interval. A run is
+**partial**, and never published, when it used `--limit` or when an index
+failed every request it got (the dblp search API does not count when dblp's
+SPARQL endpoint answered): it did not measure what that index adds.
 
 ## Run it yourself
 

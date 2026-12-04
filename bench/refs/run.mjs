@@ -19,10 +19,10 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parseBib, repoRoot, verifyEntries } from './lib/core.mjs';
+import { identifiersOf, parseBib, repoRoot, verifyEntries } from './lib/core.mjs';
 import { rng } from './lib/rng.mjs';
 import { toMarkdown } from './report.mjs';
-import { CLASSES, score } from './score.mjs';
+import { CLASSES, darkSources, score } from './score.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { values } = parseArgs({
@@ -73,8 +73,8 @@ const datasets = {
     entries: items.filter((i) => i.cls !== 'real').length,
   },
 };
-const partial = values.limit !== undefined;
-if (partial) {
+const limited = values.limit !== undefined;
+if (limited) {
   const n = Number(values.limit);
   if (!(n > 0)) fail('--limit needs a positive number');
   const taken = Object.fromEntries(CLASSES.map((c) => [c, 0]));
@@ -209,12 +209,20 @@ if (results.length !== items.length || seconds.length !== items.length)
     1,
   );
 
+/** How the check looks an entry up: by an identifier it can resolve, or by title alone. */
+const pathOf = (entry) => {
+  const ids = identifiersOf(entry);
+  return ids.doi || ids.arxivId || ids.aclId || ids.pmid || ids.pmcid ? 'identifier' : 'title';
+};
+
 const scored = items.map((it, i) => {
   const r = results[i];
   return {
     key: it.entry.key,
     class: it.cls,
+    path: pathOf(it.entry),
     status: r.status,
+    ...(r.ambiguous ? { ambiguous: true } : {}),
     seconds: values.replay ? null : seconds[i],
     ...(r.source ? { source: r.source } : {}),
     ...(r.wrongWork ? { wrongWork: r.wrongWork } : {}),
@@ -247,6 +255,10 @@ const sources = [...hostStats.values()]
     ).length,
   }));
 
+// A source that failed every request was not measured: the run is partial, like --limit.
+const dark = darkSources(sources);
+const partial = limited || dark.length > 0;
+
 const pkg = JSON.parse(readFileSync(join(repoRoot, 'packages', 'cli', 'package.json'), 'utf8'));
 const out = {
   schema: 1,
@@ -254,6 +266,7 @@ const out = {
   overfullVersion: pkg.version,
   mode: values.replay ? 'replay' : 'live',
   partial,
+  ...(dark.length ? { dark } : {}),
   seed: Number(values.seed),
   datasets,
   sources,

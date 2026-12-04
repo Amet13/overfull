@@ -113,6 +113,9 @@ Measured on 2026-12-04 against the live indexes, with 124 real and 90 fabricated
   (95% CI 0.4% to 5.7%).
 - **73.3% (66 of 90)** of fabricated entries were reported
   (95% CI 63.4% to 81.4%).
+- Of the real works with no DOI or other identifier (looked up by title only),
+  **5.0% (2 of 40)** were reported as not found and
+  **12.5% (5 of 40)** could not be checked.
 
 Each class, the undecided entries, the time per entry and the method are in
 [How accurate is the reference check](https://amet13.github.io/overfull/docs/accuracy/).

@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- The reference benchmark reports each rate per lookup path, identifier or title
+  only, and counts `reference-ambiguous` warnings per class. The README shows the
+  title-only numbers, where the misses are: 2 of 40 real works not found and 5 of 40
+  undecided, against 0 of 84 with an identifier. A run in which an index failed every
+  request is now partial (and not published), like a `--limit` run; the published
+  2026-12-04 results gained these fields from their own inputs, with no new lookups.
+
 - `overfull check --max-problems N` shows at most `N` problems of each rule, and says
   how many more there are (`checks[].omitted` in JSON, a closing line in the terminal
   and Markdown). The status, counts and exit code still include every problem. A
