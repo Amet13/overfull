@@ -62,8 +62,11 @@ receives what, for the command line and the browser check:
 
 ## Does Overfull use AI?
 
-No. All checks are deterministic: log parsing, PDF analysis, index lookups and
-rules. It is designed to check work that AI agents (or people) produced.
+No. No model decides anything: the checks are log parsing, PDF analysis, index
+lookups and fixed rules. The log, PDF and venue checks give the same report for
+the same files; the reference verdicts depend on what the indexes answer, which
+can change when an index is down or adds a work. It is designed to check work
+that AI agents (or people) produced.
 
 ## Will a passing check get my paper accepted?
 

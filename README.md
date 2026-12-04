@@ -28,7 +28,9 @@ three questions in plain language, with the file and line:
   rules. Profiles for NeurIPS, ICLR, ICML, CVPR, ECCV, AISTATS, AAAI, ACL, EMNLP,
   IEEE and ACM conferences and Springer LNCS, each with its source and the date it was checked.
 
-The checks are deterministic and need no AI. They work the same whether you
+No model decides anything: the checks are fixed rules over the log, the PDF and
+the sources, plus lookups whose verdicts depend only on what the indexes answer.
+They work the same whether you
 write by hand or with a coding agent. Overfull never writes research content and
 never calls a reference "fake": an entry is verified, differs from its record,
 was not found, or could not be checked.

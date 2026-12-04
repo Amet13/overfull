@@ -9,7 +9,9 @@ Product principles:
 - **Verification, not generation.** Overfull never writes research content. Every
   check adds information the author or their coding agent does not have: whether a
   reference exists, what the PDF really contains, what the venue requires.
-- **Deterministic and explainable.** No model decides anything. Every finding has a
+- **No model, and explainable.** No model decides anything: the log, PDF and venue
+  checks are deterministic, and the reference verdicts depend only on what the
+  indexes answer. Every finding has a
   stable rule id, a file and line or page, and a fix (`overfull explain <rule>`).
 - **Never "fake".** A reference is verified, differs from its record, is not found,
   or could not be checked. Absence is claimed only when enough indexes agree.
