@@ -56,6 +56,19 @@ executables before every release. Nothing is merged on a red or missing check.
 - **Agent evals.** They cost money and run only when you start them
   (`evals/README.md`).
 
+## Release policy
+
+- **At most one minor release a month.** `autorelease.yml` proposes one on the 1st:
+  a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump. Its
+  notes are the CHANGELOG entries each pull request adds by hand, not generated text.
+- **No major release before 2027-06.** The automation never proposes one.
+- **The v4 contract takes additions only:** rule ids, check ids, commands, exit codes,
+  the JSON report's fields, MCP tool names and arguments, and the Action's inputs and
+  outputs. `packages/cli/test/contract-v4.test.ts` fails when an item of
+  `packages/cli/test/fixtures/contract-v4.json` (written at 4.1.0) disappears. A rule
+  that is retired stays as an alias that `overfull explain` resolves until v5. Never
+  remove an item from that file to make the test pass.
+
 ## Repository settings this needs
 
 Set these once; the workflows cannot set them:

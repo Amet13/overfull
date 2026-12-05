@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- A release policy in MAINTAINING.md (at most one minor release a month, no major
+  release before 2027-06) and a test that holds the v4 contract to additions only:
+  rule ids, check ids, commands, exit codes, MCP tools and their arguments, and the
+  Action's inputs and outputs, against a baseline written at 4.1.0.
 - The templates' CI workflow and the one `init --here --ci` writes keep reference
   lookups between runs: they restore the lookup cache on every run and save it only
   from pushes to the default branch, so a pull request re-checks only the entries
