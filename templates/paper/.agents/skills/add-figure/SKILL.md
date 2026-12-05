@@ -1,6 +1,6 @@
 ---
 name: add-figure
-description: Add a reproducible figure to the document, either a data-driven pgfplots plot from figures/data or an image file, with meaningful alt text, sensible float placement, a caption, a label and a \cref reference. Use when the author asks for a plot, chart, diagram or image, or when check reports a figure without alt text.
+description: Add a reproducible figure (a pgfplots plot from figures/data, or an image) with alt text, caption, label and a \cref. Use when the author asks for a plot, chart, diagram or image, or check reports missing alt text.
 ---
 
 # Add a figure

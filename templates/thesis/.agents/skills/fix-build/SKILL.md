@@ -1,6 +1,6 @@
 ---
 name: fix-build
-description: Diagnose and fix LaTeX build failures and problems that reach the PDF (TeX errors, undefined references or citations, missing files, overfull boxes, duplicate labels) using `overfull build` and `overfull check --json`. Use when the build fails, the PDF shows ?? or [?], or the build or output check reports errors or warnings.
+description: Fix LaTeX build failures and problems that reach the PDF (TeX errors, undefined references or citations, missing files, overfull boxes, duplicate labels). Use when the build fails, the PDF shows ?? or [?], or the build or output check fails.
 ---
 
 # Fix the build

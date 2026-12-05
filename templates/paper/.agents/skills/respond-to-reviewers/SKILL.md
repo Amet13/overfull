@@ -1,6 +1,6 @@
 ---
 name: respond-to-reviewers
-description: Turn reviewer or advisor comments into a tracked revision, mapping each comment to a change in the LaTeX source, keeping the response letter, and verifying with `overfull check` and `overfull diff`. Uses proofback when it is installed (annotated or marked-up PDFs, emailed notes, Word comments), else keeps notes/reviews.md and notes/response.md by hand. Use when the author shares reviews, an annotated PDF or a reviewer's marked-up draft, a rebuttal or revision is due, or an advisor returns comments on a thesis draft.
+description: Turn reviewer or advisor comments into a tracked revision, mapping each comment to a change, keeping a response letter and verifying with check and diff. Use when the author shares reviews or an annotated PDF, or a revision is due.
 ---
 
 # Respond to reviewers

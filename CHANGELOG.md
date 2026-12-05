@@ -52,6 +52,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- The agent kit's always-loaded text is 42% shorter (1,795 to 1,039 words with
+  Claude Code): `AGENTS.md` keeps the check loop and states its guardrails
+  positively (references only from `overfull cite`, claims from `notes/` or the
+  author, the venue's rules only on the author's word, the PDF kept accessible, the
+  build kept as it is), and the ten skill descriptions are at most 40 words. It now
+  says that where `overfull explain` suggests `note = {overfull: …}` (advice for the
+  author), the agent asks the author instead. The skills' steps are unchanged. A test
+  holds every skill's frontmatter to valid YAML, its folder's name and 40 words.
 - `install.sh` installs `overfull.cjs` (2.6 MB) and a two-line launcher when Node.js
   22 or newer is on `PATH`, instead of the 50 MB executable that carries its own
   Node.js: about a second to install. Without Node.js, with an older one, or with

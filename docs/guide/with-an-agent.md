@@ -14,7 +14,7 @@ agent tools for those facts and a clear definition of done.
 
 | File | Purpose |
 | --- | --- |
-| `AGENTS.md` | The rules: layout, build command, the check loop, hard rules on references and content. |
+| `AGENTS.md` | The rules, in about 600 words: layout, the check loop, and guardrails on references, content, venue settings, accessibility and the build. Each problem in `overfull check` carries its own fix, and `overfull explain <rule>` says more. |
 | `CLAUDE.md` | One line, `@AGENTS.md`, so Claude Code reads the same rules. |
 | `GEMINI.md` | `@AGENTS.md` for Gemini CLI. |
 | `.github/copilot-instructions.md` | A short pointer to `AGENTS.md` for GitHub Copilot. |

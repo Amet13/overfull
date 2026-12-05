@@ -1,6 +1,6 @@
 ---
 name: add-citation
-description: Add a verified reference to the bibliography with `overfull cite` and cite it in the LaTeX source. Use whenever a sentence needs a citation, the author gives a DOI, arXiv id or paper title, or `overfull check` reports an undefined citation or a not-found reference. Never write BibTeX by hand or from memory.
+description: Add a verified reference with `overfull cite` and cite it in the source. Use when a sentence needs a citation, the author gives a DOI, arXiv id or title, or check reports a reference problem. Never write BibTeX by hand.
 ---
 
 # Add a citation
