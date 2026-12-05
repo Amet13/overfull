@@ -4575,9 +4575,14 @@ function stripMarkup(s) {
 function foldText(plain2) {
   return plain2.toLowerCase().normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c);
 }
-function titleWords(title, isTex = true) {
-  const plain2 = isTex ? texToPlain(title) : stripMarkup(title);
+function wordsOf(plain2) {
   return foldText(plain2).replace(NO_SPACE_SCRIPTS, " $1 ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+}
+function titleWords(title, isTex = true) {
+  return wordsOf(isTex ? texToPlain(title) : stripMarkup(title));
+}
+function recordPlain(title) {
+  return stripMarkup(title).replace(MATH, (m) => texToPlain(`$${m.replace(/^\$+|\$+$/g, "")}$`));
 }
 function asciiNormalizeTitle(title) {
   return texToPlain(title).toLowerCase().replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -4604,15 +4609,22 @@ function mainTitle(plain2) {
   return m ? m[1] : plain2;
 }
 function titleSimilarity(bibTitle, recordTitle) {
-  const a = titleWords(bibTitle, true);
-  const b = titleWords(recordTitle, false);
+  const bibPlain = texToPlain(bibTitle);
+  const recPlain = recordPlain(recordTitle);
+  const a = wordsOf(bibPlain);
+  const b = wordsOf(recPlain);
   if (!a.length || !b.length) return 0;
   if (a.join(" ") === b.join(" ")) return 1;
   let score = dice(a, b);
-  const aMain = titleWords(mainTitle(texToPlain(bibTitle)), false);
-  const bMain = titleWords(mainTitle(stripMarkup(recordTitle)), false);
+  const aMain = wordsOf(stripMarkup(mainTitle(bibPlain)));
+  const bMain = wordsOf(mainTitle(recPlain));
   const subtitleMatch = aMain.length >= 2 && aMain.join(" ") === b.join(" ") && aMain.length < a.length || bMain.length >= 2 && bMain.join(" ") === a.join(" ") && bMain.length < b.length;
   if (subtitleMatch) score = Math.max(score, 0.92);
+  if (score < 1 && bibTitle.includes("$")) {
+    const aText = wordsOf(texToPlain(bibTitle.replace(MATH, " ")));
+    const bText = wordsOf(stripMarkup(recordTitle).replace(MATH, " "));
+    if (aText.length >= 4 && aText.length < a.length) score = Math.max(score, dice(aText, bText));
+  }
   return score;
 }
 function foldName(name) {
@@ -4630,7 +4642,7 @@ function namesMatch(a, b) {
   const [small, large] = sa.length <= sb.length ? [sa, sb] : [sb, sa];
   return small.every((w) => large.includes(w));
 }
-var GREEK_NAMES, FOLD, ENTITIES, NO_SPACE_SCRIPTS, PARTICLES;
+var GREEK_NAMES, FOLD, ENTITIES, NO_SPACE_SCRIPTS, MATH, PARTICLES;
 var init_normalize = __esm({
   "../packages/core/src/refs/normalize.ts"() {
     "use strict";
@@ -4683,6 +4695,7 @@ var init_normalize = __esm({
       nbsp: " "
     };
     NO_SPACE_SCRIPTS = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu;
+    MATH = /\$\$?[^$]+\$\$?/g;
     PARTICLES = /* @__PURE__ */ new Set([
       "van",
       "von",
@@ -5544,6 +5557,8 @@ function parseArxivFeed(xml) {
     if (arxivId) {
       record.arxivId = arxivId;
       record.url = `https://arxiv.org/abs/${arxivId}`;
+      const version = /v(\d+)$/.exec(idUrl)?.[1];
+      if (version) record.arxivVersion = Number(version);
     }
     const doi = tag(entry, "arxiv:doi");
     if (doi) record.doi = doi.toLowerCase();
@@ -5838,6 +5853,13 @@ function otherIdentifiers(entry, doi) {
   if (openreview) ids.openreviewId = openreview;
   return ids;
 }
+function versionNamed(text2, id) {
+  const lower = text2.toLowerCase();
+  const at = lower.indexOf(`${id.toLowerCase()}v`);
+  if (at < 0) return void 0;
+  const digits = /^\d+/.exec(lower.slice(at + id.length + 1))?.[0];
+  return digits ? Number(digits) : void 0;
+}
 function identifiersOf(entry) {
   const f = idFields(entry);
   const ids = {};
@@ -5859,6 +5881,11 @@ function identifiersOf(entry) {
     const id = c ? parseArxivId(c) : null;
     if (id) {
       ids.arxivId = id;
+      const version = versionNamed(
+        [f.eprint, f.url, f.journal, f.journaltitle, f.note, f.howpublished].join(" "),
+        id
+      );
+      if (version) ids.arxivVersion = version;
       break;
     }
   }
@@ -6693,6 +6720,22 @@ async function arxivByIdCached(ctx, id) {
   );
   return value.record;
 }
+async function arxivVersionCached(ctx, id, version) {
+  const value = await cached(
+    ctx.opts.cache,
+    `${arxivCacheKey(id)}v${version}`,
+    async () => {
+      const record = await arxivById(ctx.client, `${id}v${version}`);
+      return { record: record && { ...record, arxivVersion: version } };
+    },
+    {
+      isNegative: (v) => !v.record,
+      maxAge: cacheMaxAge(ctx.opts.cacheMaxAgeDays),
+      refresh: ctx.opts.refresh === true
+    }
+  );
+  return value.record;
+}
 async function openalexByDoiCached(ctx, doi) {
   const value = await cached(
     ctx.opts.cache,
@@ -7057,6 +7100,10 @@ function fromAssessment(base, a, ev) {
   if (a.verdict === "verified" && a.yearDiff === 1) {
     result.reason = "year differs by one (common between preprint, online and print versions)";
   }
+  const r = ev.retitled;
+  if (a.verdict === "verified" && r && a.record === r.record) {
+    result.reason = `the title of arXiv v${r.record.arxivVersion}; v${r.newest.arxivVersion} is titled \u201C${stripTags(r.newest.title)}\u201D`;
+  }
   return result;
 }
 async function checkDoi(ctx, doi, facts, ev) {
@@ -7101,7 +7148,24 @@ function sourceFailed(ctx, ev, source, err) {
   ev.failures.push({ source, reason: failureReason(err) });
   return null;
 }
-async function checkArxiv(ctx, id, facts, ev) {
+async function titledArxivVersion(ctx, id, facts, newest, cited) {
+  const last = newest.arxivVersion ?? 1;
+  if (!facts.title || last < 2 || titleSimilarity(facts.title, newest.title) >= STRONG_TITLE) {
+    return null;
+  }
+  const versions = cited ? cited < last ? [cited] : [] : [.../* @__PURE__ */ new Set([1, last - 1])];
+  for (const v of versions) {
+    try {
+      const record = await arxivVersionCached(ctx, id, v);
+      if (record && titleSimilarity(facts.title, record.title) >= STRONG_TITLE) return record;
+    } catch (err) {
+      if (ctx.opts.signal?.aborted) throw err;
+      return null;
+    }
+  }
+  return null;
+}
+async function checkArxiv(ctx, id, facts, ev, cited) {
   ev.queries.push(arxivCacheKey(id));
   try {
     const record = await arxivByIdCached(ctx, id);
@@ -7110,7 +7174,9 @@ async function checkArxiv(ctx, id, facts, ev) {
       ev.arxivMissing = true;
       return null;
     }
-    return assessIdentified(facts, record, ev, "eprint", id, "is");
+    const earlier = await titledArxivVersion(ctx, id, facts, record, cited);
+    if (earlier) ev.retitled = { record: earlier, newest: record };
+    return assessIdentified(facts, earlier ?? record, ev, "eprint", id, "is");
   } catch (err) {
     sourceFailed(ctx, ev, "arxiv", err);
     return checkOpenalexDoi(ctx, arxivDoi(id), facts, ev, "eprint", id);
@@ -7336,7 +7402,7 @@ async function verifyEntry(entry, ctx, ignore) {
     doiUnchecked: false,
     queries: []
   };
-  const viaId = (ids.doi && sourceAllowed(ctx.opts, "doi.org") ? await checkDoi(ctx, ids.doi, facts, ev) : null) ?? (ids.arxivId ? sourceAllowed(ctx.opts, "arxiv") ? await checkArxiv(ctx, ids.arxivId, facts, ev) : await checkArxivDoi(ctx, ids.arxivId, facts, ev) : null) ?? await checkOtherIds(ctx, ids, facts, ev);
+  const viaId = (ids.doi && sourceAllowed(ctx.opts, "doi.org") ? await checkDoi(ctx, ids.doi, facts, ev) : null) ?? (ids.arxivId ? sourceAllowed(ctx.opts, "arxiv") ? await checkArxiv(ctx, ids.arxivId, facts, ev, ids.arxivVersion) : await checkArxivDoi(ctx, ids.arxivId, facts, ev) : null) ?? await checkOtherIds(ctx, ids, facts, ev);
   const withQuery = (r) => ({ ...r, query: ev.queries[0] ?? "" });
   const found = (a) => withQuery(withBrokenIds(withUncheckedDoi(fromAssessment(base, a, ev), a, ids, ev), ids, ev));
   if (viaId) return found(viaId);

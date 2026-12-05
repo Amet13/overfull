@@ -20,11 +20,12 @@ import {
   STRONG_TITLE,
   sharesAnAuthor,
 } from './match.js';
-import { asciiNormalizeTitle, normalizeTitle, stripTags } from './normalize.js';
+import { asciiNormalizeTitle, normalizeTitle, stripTags, titleSimilarity } from './normalize.js';
 import { attachRetractions } from './retraction.js';
 import {
   aclByIdCached,
   arxivByIdCached,
+  arxivVersionCached,
   type Ctx,
   crossrefAuthorSearch,
   europepmcByIdCached,
@@ -93,6 +94,8 @@ interface Evidence {
   /** doi.org could not answer for the entry's DOI, and no other index confirmed it. */
   doiUnchecked: boolean;
   queries: string[];
+  /** The entry has the title of an earlier arXiv version than the newest. */
+  retitled?: { record: WorkRecord; newest: WorkRecord };
 }
 
 function isSkipped(entry: BibEntry, ignore: Set<string>): boolean {
@@ -118,6 +121,10 @@ function fromAssessment(base: RefResult, a: Assessment, ev: Evidence): RefResult
   }
   if (a.verdict === 'verified' && a.yearDiff === 1) {
     result.reason = 'year differs by one (common between preprint, online and print versions)';
+  }
+  const r = ev.retitled;
+  if (a.verdict === 'verified' && r && a.record === r.record) {
+    result.reason = `the title of arXiv v${r.record.arxivVersion}; v${r.newest.arxivVersion} is titled “${stripTags(r.newest.title)}”`;
   }
   return result;
 }
@@ -199,11 +206,42 @@ function sourceFailed(ctx: Ctx, ev: Evidence, source: RefSource, err: unknown): 
   return null;
 }
 
+/**
+ * arXiv answers with a paper's newest version, and papers get retitled. When the newest
+ * title is not the entry's, the version the entry names is asked for, or else v1 and the
+ * one before the newest: the version whose title the entry has, or null. A failure here
+ * leaves the newest version to decide, as before.
+ */
+async function titledArxivVersion(
+  ctx: Ctx,
+  id: string,
+  facts: BibFacts,
+  newest: WorkRecord,
+  cited: number | undefined,
+): Promise<WorkRecord | null> {
+  const last = newest.arxivVersion ?? 1;
+  if (!facts.title || last < 2 || titleSimilarity(facts.title, newest.title) >= STRONG_TITLE) {
+    return null;
+  }
+  const versions = cited ? (cited < last ? [cited] : []) : [...new Set([1, last - 1])];
+  for (const v of versions) {
+    try {
+      const record = await arxivVersionCached(ctx, id, v);
+      if (record && titleSimilarity(facts.title, record.title) >= STRONG_TITLE) return record;
+    } catch (err) {
+      if (ctx.opts.signal?.aborted) throw err;
+      return null;
+    }
+  }
+  return null;
+}
+
 async function checkArxiv(
   ctx: Ctx,
   id: string,
   facts: BibFacts,
   ev: Evidence,
+  cited?: number,
 ): Promise<Assessment | null> {
   ev.queries.push(arxivCacheKey(id));
   try {
@@ -213,7 +251,9 @@ async function checkArxiv(
       ev.arxivMissing = true;
       return null;
     }
-    return assessIdentified(facts, record, ev, 'eprint', id, 'is');
+    const earlier = await titledArxivVersion(ctx, id, facts, record, cited);
+    if (earlier) ev.retitled = { record: earlier, newest: record };
+    return assessIdentified(facts, earlier ?? record, ev, 'eprint', id, 'is');
   } catch (err) {
     sourceFailed(ctx, ev, 'arxiv', err);
     return checkOpenalexDoi(ctx, arxivDoi(id), facts, ev, 'eprint', id);
@@ -529,7 +569,7 @@ async function verifyEntry(entry: BibEntry, ctx: Ctx, ignore: Set<string>): Prom
       : null) ??
     (ids.arxivId
       ? sourceAllowed(ctx.opts, 'arxiv')
-        ? await checkArxiv(ctx, ids.arxivId, facts, ev)
+        ? await checkArxiv(ctx, ids.arxivId, facts, ev, ids.arxivVersion)
         : await checkArxivDoi(ctx, ids.arxivId, facts, ev)
       : null) ??
     (await checkOtherIds(ctx, ids, facts, ev));

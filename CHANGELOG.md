@@ -141,6 +141,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   edition may allow more. Paper size, anonymity and style-file rules keep their
   severity.
 
+### Fixed
+
+- Four correct references in HALLMARK's valid set were reported as wrong; each
+  kind is fixed:
+  - A paper retitled on arXiv after the version the entry cites is no longer
+    "another work". When the newest title differs, the check asks arXiv for the
+    version the entry names (`…v1` in its `url` or `eprint`), or else v1 and the
+    one before the newest. A match verifies the entry, noting the current title.
+  - TeX math in an index's title is read as TeX (Springer keeps
+    `$${\mathrm{…}}$$` in its metadata), and with math in the entry's title the
+    words outside it are compared too, so CrossRef writing `$\varepsilon$` as
+    "e" is not a different title.
+
 ## [v4.1.0] - 2026-12-04
 
 Changes merged since v4.0.1, each after the full test suite and the template

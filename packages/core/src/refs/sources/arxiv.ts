@@ -74,6 +74,8 @@ export function parseArxivFeed(xml: string): WorkRecord[] {
     if (arxivId) {
       record.arxivId = arxivId;
       record.url = `https://arxiv.org/abs/${arxivId}`;
+      const version = /v(\d+)$/.exec(idUrl)?.[1];
+      if (version) record.arxivVersion = Number(version);
     }
     const doi = tag(entry, 'arxiv:doi');
     if (doi) record.doi = doi.toLowerCase();

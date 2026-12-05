@@ -216,5 +216,7 @@ export interface WorkRecord {
   /** Index-specific type (`journal-article`, `proceedings-article`, `arxiv`, `Conference and Workshop Papers`…). */
   type?: string;
   arxivId?: string;
+  /** arXiv: the version the record describes (the newest, unless a version was asked for). */
+  arxivVersion?: number;
   citations?: number;
 }

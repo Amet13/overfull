@@ -182,6 +182,33 @@ describe('titleSimilarity', () => {
     expect(titleSimilarity('A {$\\beta$}-sheet', 'A <i>β</i>-sheet')).toBe(1);
   });
 
+  // Both from HALLMARK's valid entries, which Overfull reported as title mismatches.
+  it('reads TeX math in a record title, and lets an index spell a math symbol its own way', () => {
+    // Springer keeps the author's TeX in its metadata, with $$ for $.
+    expect(
+      titleSimilarity(
+        '${{\\mathrm {Latent}}Out}$: an unsupervised deep anomaly detection approach exploiting latent space distribution.',
+        '$${{\\mathrm {Latent}}Out}$$: an unsupervised deep anomaly detection approach exploiting latent space distribution',
+      ),
+    ).toBe(1);
+    // CrossRef's record of the NeurIPS paper writes ε as a plain "e".
+    expect(
+      titleSimilarity(
+        'Augmenting Online Algorithms with $\\varepsilon$-Accurate Predictions',
+        'Augmenting Online Algorithms with e-Accurate Predictions',
+      ),
+    ).toBeGreaterThanOrEqual(0.9);
+    // The words outside the math still have to agree.
+    expect(
+      titleSimilarity(
+        'Augmenting Online Algorithms with $\\varepsilon$-Accurate Predictions',
+        'Augmenting Offline Schedulers with e-Accurate Predictions',
+      ),
+    ).toBeLessThan(0.9);
+    // Too few words outside the math to say anything on their own.
+    expect(titleSimilarity('The $k$-means problem', 'The x-means problem')).toBeLessThan(0.9);
+  });
+
   it('accepts a missing or extra subtitle', () => {
     expect(
       titleSimilarity('Prospect Theory', 'Prospect Theory: An Analysis of Decision under Risk'),
@@ -338,6 +365,63 @@ describe('verifyEntries', () => {
       field: 'eprint',
       bib: '1799.99999',
       record: 'does not resolve',
+    });
+  });
+
+  describe('a paper retitled on arXiv after the version the entry cites', () => {
+    // From HALLMARK's valid entries: v1 had the entry's title, v2 renamed the paper.
+    const v = (n: number, title: string) => `<feed xmlns="http://www.w3.org/2005/Atom">
+<entry><id>http://arxiv.org/abs/2602.12250v${n}</id><published>2026-02-12T10:00:00Z</published>
+<title>${title}</title><author><name>Dalyapraz Manatova</name></author>
+<author><name>Pablo Moriano</name></author><author><name>L. Jean Camp</name></author></entry></feed>`;
+    const V1 = 'Community Concealment from Unsupervised Graph Learning-Based Clustering';
+    const V2 = 'Community Concealment from Graph Neural Networks';
+    const arxiv = (u: URL) => {
+      const id = u.searchParams.get('id_list');
+      if (id === '2602.12250v1') return atom(v(1, V1));
+      if (id === '2602.12250') return atom(v(2, V2));
+      return atom(emptyAtom);
+    };
+    const entry = (title: string, url = 'http://arxiv.org/abs/2602.12250v1') => `@article{a,
+  author = {Dalyapraz Manatova and Pablo Moriano and L. Jean Camp},
+  title = {${title}}, year = {2026},
+  doi = {10.48550/arXiv.2602.12250}, url = {${url}}}`;
+
+    it('is verified against the version it cites, and the newest title is named', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r?.status).toBe('verified');
+      expect(r?.wrongWork).toBeUndefined();
+      expect(r?.reason).toBe(`the title of arXiv v1; v2 is titled “${V2}”`);
+    });
+
+    it('asks for v1 when the entry names no version', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const bib = entry(V1, '').replace(', url = {}', '');
+      const [r] = await verifyEntries(parseBib(bib), { fetch: f.fetch, ...fast });
+      expect(r?.status).toBe('verified');
+      expect(f.calls.map((c) => new URL(c).searchParams.get('id_list'))).toEqual([
+        '2602.12250',
+        '2602.12250v1',
+      ]);
+    });
+
+    it('still reports another work when no version has the title', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const [r] = await verifyEntries(parseBib(entry('Spectral Methods for Graph Clustering')), {
+        fetch: f.fetch,
+        ...fast,
+      });
+      expect(r?.status).toBe('mismatch');
+      expect(r?.wrongWork).toMatchObject({ field: 'eprint', id: '2602.12250', title: V2 });
+    });
+
+    it('does not ask again when the entry cites the newest version', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const bib = entry(V1, 'http://arxiv.org/abs/2602.12250v2');
+      const [r] = await verifyEntries(parseBib(bib), { fetch: f.fetch, ...fast });
+      expect(r?.wrongWork).toMatchObject({ field: 'eprint', title: V2 });
+      expect(f.calls).toHaveLength(1);
     });
   });
 

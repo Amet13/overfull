@@ -121,6 +121,28 @@ export async function arxivByIdCached(ctx: Ctx, id: string): Promise<WorkRecord 
   return value.record;
 }
 
+/** The record of one version of an arXiv paper (cached apart from the newest version). */
+export async function arxivVersionCached(
+  ctx: Ctx,
+  id: string,
+  version: number,
+): Promise<WorkRecord | null> {
+  const value = await cached(
+    ctx.opts.cache,
+    `${arxivCacheKey(id)}v${version}`,
+    async () => {
+      const record = await arxivById(ctx.client, `${id}v${version}`);
+      return { record: record && { ...record, arxivVersion: version } };
+    },
+    {
+      isNegative: (v) => !v.record,
+      maxAge: cacheMaxAge(ctx.opts.cacheMaxAgeDays),
+      refresh: ctx.opts.refresh === true,
+    },
+  );
+  return value.record;
+}
+
 /**
  * The OpenAlex record for a DOI (cached); null when OpenAlex does not know it. One record
  * by id: without a key this does not use OpenAlex's daily search budget.
