@@ -247,9 +247,16 @@ the indexed record to the bibliography. Prints the citation key as its last
 line. What each service receives:
 [What leaves your machine](./references.md#what-leaves-your-machine).
 
-When the arXiv record of a preprint names the DOI of its published version (a
-journal or proceedings article with the same title), `cite` writes the published
-version and keeps the arXiv id in `eprint`, so you cite the version of record.
+`cite` writes the published version of a preprint, so you cite the version of
+record, and keeps the arXiv id in `eprint`. When the arXiv record names the DOI of
+the published version (a journal or proceedings article with the same title),
+that DOI's entry is written. Most conference papers' arXiv records name none
+(NeurIPS, ICLR, ICML): `cite` then searches CrossRef, DBLP and the other indexes
+(not arXiv) by title and first author for a journal or proceedings paper with the
+same title and an author in common. A title query gives the same entry as the
+arXiv id. When no index has a published version, the preprint is written
+(`@misc`). DBLP's short venue names are written in full: `NIPS` becomes
+`Advances in Neural Information Processing Systems`.
 
 | Flag | Effect |
 | --- | --- |

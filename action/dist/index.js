@@ -6317,6 +6317,16 @@ function dblpPerson(text2) {
   if (!name) return { family: clean2 };
   return name.given ? { given: name.given, family: name.family } : { family: name.family };
 }
+function arxivIdOf(info3) {
+  const fromDoi = /^10\.48550\/arxiv\.(.+)$/i.exec(info3.doi ?? "")?.[1];
+  if (fromDoi) return fromDoi;
+  const ees = Array.isArray(info3.ee) ? info3.ee : info3.ee ? [info3.ee] : [];
+  for (const ee of ees) {
+    const id = /^https?:\/\/arxiv\.org\/abs\/(.+?)(?:v\d+)?$/i.exec(ee)?.[1];
+    if (id) return id;
+  }
+  return void 0;
+}
 function fromDblp(info3) {
   if (!info3.title) return null;
   const authorField = info3.authors?.author;
@@ -6334,6 +6344,8 @@ function fromDblp(info3) {
   const ee = Array.isArray(info3.ee) ? info3.ee[0] : info3.ee;
   if (ee ?? info3.url) record.url = ee ?? info3.url;
   if (info3.type) record.type = info3.type;
+  const arxivId = arxivIdOf(info3);
+  if (arxivId) record.arxivId = arxivId;
   return record;
 }
 async function searchApi(client, title) {
@@ -6740,7 +6752,7 @@ function titleSources(ctx, q) {
   ];
   const key = opts.openalexKey;
   if (key) list2.push(["openalex", () => openalexSearch(client, plain2, key, opts.mailto)]);
-  return list2.filter(([source]) => sourceAllowed(opts, source));
+  return list2.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
 }
 async function searchOne(ctx, cacheKey, source, run3) {
   const cache2 = ctx.opts.cache;

@@ -7,7 +7,8 @@ description: Add a verified reference to the bibliography with `overfull cite` a
 
 References are where a model's memory is most often wrong. `overfull cite` looks
 the work up in the scholarly indexes and writes the entry from the indexed record
-(the published version when arXiv names one). You only choose where to cite it.
+(the published version of a preprint when an index has one, with the arXiv id
+kept). You only choose where to cite it.
 
 ## Steps
 

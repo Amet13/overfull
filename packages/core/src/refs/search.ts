@@ -75,6 +75,8 @@ export interface TitleSearch {
   year?: number;
   /** A user-supplied author hint narrows results, so it must be part of the cache key. */
   hinted?: boolean;
+  /** Indexes not to ask: the search for a preprint's published version skips arXiv. */
+  skip?: RefSource[];
 }
 
 /** Records per source, with the time each source's answer was stored. */
@@ -196,7 +198,7 @@ function titleSources(ctx: Ctx, q: TitleSearch): [RefSource, () => Promise<WorkR
   ];
   const key = opts.openalexKey;
   if (key) list.push(['openalex', () => openalexSearch(client, plain, key, opts.mailto)]);
-  return list.filter(([source]) => sourceAllowed(opts, source));
+  return list.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
 }
 
 const writes = new WeakMap<RefCache, Promise<void>>();

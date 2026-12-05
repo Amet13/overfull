@@ -52,6 +52,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- `overfull cite arXiv:<id>` writes the published version of a conference paper
+  whose arXiv record names no DOI (NeurIPS, ICLR, ICML and most others): it searches
+  CrossRef, DBLP and the other indexes (not arXiv) by title and first author for a
+  journal or proceedings paper with the same title and an author in common, and
+  keeps the arXiv id in `eprint`. `cite arXiv:1706.03762` now writes
+  `@inproceedings{vaswani2017attention, booktitle = {Advances in Neural Information
+  Processing Systems}, eprint = {1706.03762}, …}` instead of `@misc`, and the title
+  query gives the same entry, `eprint` included. A title query that matches a
+  preprint first also writes its published version. DBLP's short venue names are
+  written in full (`NIPS`, `ICLR`, `J. Mach. Learn. Res.` and 32 others), and DBLP's
+  copy of an arXiv preprint now carries its arXiv id.
 - The website's home page leads with what Overfull is for: "Catch invented
   references before the venue does." The main button, now "Check your references",
   sits right under the heading, above the fold on a phone, and the page is 40%
