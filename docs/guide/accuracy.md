@@ -72,10 +72,12 @@ difficulty. Overfull is run on its `dev_public` split (v1.2, at a pinned commit:
 501 valid and 618 hallucinated entries) with the same verification
 `overfull check` uses, against the live indexes, monthly with the benchmark above.
 
-A run is partial, and not published, under the rule above, with one difference: an
-index that refused every request for at most 1% of the entries does not make it
-partial. That is Semantic Scholar's rate limit without an API key, on the one or two
-entries that reach that fallback search; the table names the index and the count.
+A run is partial, and not published, when it used `--limit` or when an index left
+more than 1% of the entries without an answer: its requests for them failed, or were
+skipped after the check took the index out for the rest of the run. An index that is
+down, from the start or from halfway, does that. Fewer is published, and the table
+names the index and how many entries it left: usually Semantic Scholar's rate limit
+without an API key, on the one or two entries that reach that fallback search.
 
 An entry counts as flagged when the check gives it an error or a warning that says
 the entry is wrong: not found, a DOI or arXiv id of another work, metadata that

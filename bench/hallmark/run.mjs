@@ -114,27 +114,34 @@ if (limited) {
 }
 rows = rng(Number(values.seed)).shuffle(rows);
 
-// ---- HTTP, with per-host counters (see outages() for when failures make the run partial) ----
+// ---- HTTP, with per-host counters (see outages() for when they make the run partial) ----
 // One entry is verified at a time, so the requests between two progress calls are one
 // entry's: `entry` is the index of the entry being verified (arXiv's batch lookup before
 // the first counts as the first's; retraction checks after the last have index rows.length).
+// An entry is counted for a host when a request to it got no answer: it failed (seen here
+// and by the client) or was skipped because the client took the host out for the run.
 let entry = 0;
 const hostStats = new Map();
-const failedHosts = new Map(); // entry index → hosts that failed for it
+const failedHosts = new Map(); // entry index → hosts that left it without an answer
+const stats = (host) => {
+  if (!hostStats.has(host))
+    hostStats.set(host, { host, requests: 0, failures: 0, entries: new Set() });
+  return hostStats.get(host);
+};
+function noAnswer(host) {
+  if (entry >= rows.length) return;
+  stats(host).entries.add(entry);
+  if (!failedHosts.has(entry)) failedHosts.set(entry, new Set());
+  failedHosts.get(entry).add(host);
+}
 async function countingFetch(input, init = {}) {
   const url = String(input instanceof Request ? input.url : input);
   const host = new URL(url).host;
-  if (!hostStats.has(host))
-    hostStats.set(host, { host, requests: 0, failures: 0, entries: new Set() });
-  const s = hostStats.get(host);
+  const s = stats(host);
   s.requests++;
   const failed = () => {
     s.failures++;
-    if (entry < rows.length) {
-      s.entries.add(entry);
-      if (!failedHosts.has(entry)) failedHosts.set(entry, new Set());
-      failedHosts.get(entry).add(host);
-    }
+    noAnswer(host);
   };
   const accept = init.headers?.Accept ?? '*/*';
   let res;
@@ -163,6 +170,7 @@ const results = await verifyEntries(rows.map(toEntry), {
     : {}),
   concurrency: 1,
   timeoutMs: Number(values['timeout-ms']),
+  onUnavailable: noAnswer,
   onProgress: (done, total) => {
     entry = done;
     const now = Date.now();

@@ -5267,6 +5267,7 @@ var init_http = __esm({
       /** The single in-flight probe request of a host that is unproven or failing. */
       probing = /* @__PURE__ */ new Map();
       firstByteMs;
+      onUnavailable;
       constructor(opts) {
         const f = opts.fetch ?? globalThis.fetch;
         if (!f) throw new Error("no fetch available; pass opts.fetch");
@@ -5275,6 +5276,7 @@ var init_http = __esm({
         this.firstByteMs = Math.min(FIRST_BYTE_TIMEOUT_MS, this.timeoutMs);
         this.retryDelayMs = opts.retryDelayMs ?? 1e3;
         this.signal = opts.signal;
+        this.onUnavailable = opts.onUnavailable;
         const crossref = opts.mailto ? CROSSREF_POLITE : CROSSREF_PUBLIC;
         this.intervals = {
           "export.arxiv.org": opts.arxivIntervalMs ?? 3e3,
@@ -5303,14 +5305,19 @@ var init_http = __esm({
        */
       async get(url, accept, headers) {
         const host = new URL(url).host;
-        const release = await this.acquire(host);
-        let free;
         try {
-          free = await this.slot(host);
-          return await this.getOnce(url, accept, host, headers);
-        } finally {
-          free?.();
-          release();
+          const release = await this.acquire(host);
+          let free;
+          try {
+            free = await this.slot(host);
+            return await this.getOnce(url, accept, host, headers);
+          } finally {
+            free?.();
+            release();
+          }
+        } catch (err) {
+          if (err instanceof SourceUnavailableError) this.onUnavailable?.(host, err.message);
+          throw err;
         }
       }
       /** Waits until the host has room for one more request in flight (see `limits`). */

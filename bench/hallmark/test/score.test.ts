@@ -126,45 +126,71 @@ describe('when a run is partial', () => {
     failedEntries,
   });
 
-  it('an index that failed every request for many entries is an outage', () => {
+  it('an index that left many entries without an answer is an outage', () => {
     const sources = [host('api.crossref.org', 600, 600, 590), host('sparql.dblp.org', 900, 0, 0)];
     expect(outages(sources, 1119)).toEqual(['api.crossref.org']);
   });
 
-  it('a fallback refused for at most 1% of the entries is not', () => {
+  // A run on 2026-12-05: arXiv failed its first two requests, the client took it out for
+  // the rest of the run, and every later arXiv lookup was skipped without a request.
+  it('counts the entries a host was skipped for, not only its requests', () => {
+    expect(outages([host('export.arxiv.org', 2, 2, 150)], 1119)).toEqual(['export.arxiv.org']);
+    // Out from halfway, after answering at first: still an outage.
+    expect(outages([host('export.arxiv.org', 120, 2, 300)], 1119)).toEqual(['export.arxiv.org']);
+  });
+
+  it('a host that left at most 1% of the entries unanswered is not', () => {
     const s2 = (n: number) => [host('api.semanticscholar.org', 2 * n, 2 * n, n)];
-    expect(outages(s2(1), 1119)).toEqual([]);
+    expect(outages(s2(2), 1119)).toEqual([]);
     expect(outages(s2(11), 1119)).toEqual([]);
     expect(outages(s2(12), 1119)).toEqual(['api.semanticscholar.org']);
-    // A host that also answered is not dark at all.
-    expect(outages([host('doi.org', 400, 4, 4)], 1119)).toEqual([]);
+    expect(outages([host('doi.org', 405, 6, 6)], 1119)).toEqual([]);
   });
 
-  it('counts a host without per-entry counts as an outage', () => {
-    expect(outages([{ host: 'api.crossref.org', requests: 3, failures: 3 }], 1119)).toEqual([
-      'api.crossref.org',
-    ]);
+  it("does not count dblp's walled search API while its SPARQL endpoint answered", () => {
+    const walled = host('dblp.org', 1, 1, 600);
+    expect(outages([walled, host('sparql.dblp.org', 900, 0, 0)], 1119)).toEqual([]);
+    expect(outages([walled], 1119)).toEqual(['dblp.org']);
   });
 
-  it('names a host that failed for a few entries in the table caption', () => {
+  it('reads results without per-entry counts as before: a host that failed every request', () => {
+    const old = [
+      { host: 'api.crossref.org', requests: 3, failures: 3 },
+      { host: 'doi.org', requests: 3, failures: 1 },
+    ];
+    expect(outages(old, 1119)).toEqual(['api.crossref.org']);
+  });
+
+  it('names the hosts that left a few entries unanswered in the table caption', () => {
     const items = [
       { key: 'a', label: 'VALID', predicted: 'VALID', type: null, tier: null, reason: 'verified' },
     ];
     const run = {
       overfullVersion: '4.1.0',
       date: '2026-12-05T00:00:00Z',
-      dataset: { version: 'v1.2', split: 'dev_public', valid: 1, hallucinated: 0 },
+      dataset: { version: 'v1.2', split: 'dev_public', valid: 501, hallucinated: 618 },
       partial: false,
-      dark: ['api.semanticscholar.org'],
-      sources: [host('api.semanticscholar.org', 2, 2, 1)],
+      sources: [
+        host('sparql.dblp.org', 1083, 0, 0),
+        host('api.semanticscholar.org', 4, 4, 2),
+        host('doi.org', 405, 1, 1),
+        host('dblp.org', 1, 1, 1),
+      ],
       metrics: score(items),
     };
     const caption = toMarkdown(run).split('\n')[0];
-    expect(caption).toContain('; api.semanticscholar.org refused every request (1 entry).');
+    expect(caption).toContain(
+      '; api.semanticscholar.org did not answer for 2 entries, doi.org did not answer for 1 entry.',
+    );
     expect(caption).not.toContain('partial');
-    const outage = { ...run, partial: true, outages: ['api.semanticscholar.org'] };
+    const outage = {
+      ...run,
+      partial: true,
+      outages: ['export.arxiv.org'],
+      sources: [...run.sources, host('export.arxiv.org', 2, 2, 150)],
+    };
     expect(toMarkdown(outage).split('\n')[0]).toContain(
-      '**partial run: api.semanticscholar.org failed every request; do not publish**.',
+      '**partial run: export.arxiv.org did not answer for 150 entries; do not publish**',
     );
   });
 });

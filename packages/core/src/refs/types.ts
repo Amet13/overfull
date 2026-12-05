@@ -183,6 +183,12 @@ export interface RefsOptions {
     searched: RefSource[];
     failures: { source: RefSource; reason: string }[];
   }) => void;
+  /**
+   * Called each time a request gets no answer from its host: it failed (timeout, network
+   * error, 429, 5xx, bot wall) or was skipped because the host is out for the rest of the
+   * run. Benchmarks count with it which entries an unreachable index left unchecked.
+   */
+  onUnavailable?: (host: string, reason: string) => void;
 }
 
 export interface LookupHint {

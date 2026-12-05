@@ -10,18 +10,34 @@ import { proportion } from '../../evals/lib/stats.mjs';
 import { darkSources } from '../refs/score.mjs';
 
 /**
- * The hosts that make a run partial. A host that failed every request it got did not
- * measure what it adds (bench/refs' rule), and an index that is down fails for many
- * entries. Failing for at most 1% of the entries is not an outage: Semantic Scholar's
- * rate limit without a key, on the one or two entries that reach that fallback. Such a
- * run is published, and the page names the host and how many entries it failed for.
+ * The hosts that make a run partial: those that left more than 1% of the entries without
+ * an answer (`failedEntries` counts the entries for which a request to the host failed,
+ * or was skipped because the client took the host out for the rest of the run). An index
+ * that is down, from the start or from halfway, leaves many; Semantic Scholar's rate
+ * limit without a key leaves the one or two entries that reach that fallback, and such a
+ * run is published with the host and its count named on the page. The dblp search API
+ * does not count while dblp's SPARQL endpoint answered, as in bench/refs.
+ * Results written before `failedEntries` existed: every host that failed every request.
  * sources: { host, requests, failures, failedEntries }.
  */
 export function outages(sources, entryCount) {
-  return darkSources(sources).filter((host) => {
-    const failed = sources.find((s) => s.host === host)?.failedEntries;
-    return failed === undefined || failed > entryCount / 100;
-  });
+  if (sources.some((s) => s.failedEntries === undefined)) return darkSources(sources);
+  const sparqlAnswered = sources.some(
+    (s) => s.host === 'sparql.dblp.org' && s.requests > s.failures,
+  );
+  return sources
+    .filter((s) => s.failedEntries > entryCount / 100)
+    .filter((s) => !(s.host === 'dblp.org' && sparqlAnswered))
+    .map((s) => s.host);
+}
+
+/** Hosts that left some entries without an answer, but not enough to be an outage. */
+export function minorFailures(sources, entryCount) {
+  const out = outages(sources, entryCount);
+  return sources
+    .filter((s) => (s.failedEntries ?? 0) > 0 && !out.includes(s.host))
+    .filter((s) => !(s.host === 'dblp.org' && sources.some((x) => x.host === 'sparql.dblp.org')))
+    .map((s) => ({ host: s.host, entries: s.failedEntries }));
 }
 
 /** Overfull's answer for one entry → a HALLMARK prediction label. */
@@ -148,17 +164,21 @@ const frac = (p) => `${p.k}/${p.n}`;
 export function toMarkdown(r) {
   const m = r.metrics;
   // Runs written before `outages` existed: every dark host of a partial run was one.
+  // Runs written before `outages` existed: every dark host of a partial run was one.
   const outage = r.outages ?? (r.partial ? r.dark : undefined) ?? [];
-  const minor = (r.dark ?? [])
-    .filter((h) => !outage.includes(h))
-    .map((h) => {
-      const n = r.sources?.find((s) => s.host === h)?.failedEntries ?? 0;
-      return `${h} refused every request (${n} ${n === 1 ? 'entry' : 'entries'})`;
-    });
+  const silent = (host) => {
+    const n = r.sources?.find((s) => s.host === host)?.failedEntries;
+    return n === undefined
+      ? `${host} failed every request`
+      : `${host} did not answer for ${n} ${n === 1 ? 'entry' : 'entries'}`;
+  };
+  const minor = minorFailures(r.sources ?? [], r.dataset.valid + r.dataset.hallucinated)
+    .filter((m) => !outage.includes(m.host))
+    .map((m) => silent(m.host));
   const lines = [
     `Overfull ${r.overfullVersion} on HALLMARK ${r.dataset.version} \`${r.dataset.split}\` ` +
       `(${r.dataset.valid} valid, ${r.dataset.hallucinated} hallucinated entries), ` +
-      `${r.date.slice(0, 10)}${r.partial ? `, **partial run: ${outage.length ? `${outage.join(', ')} failed every request` : '--limit was used'}; do not publish**` : ''}` +
+      `${r.date.slice(0, 10)}${r.partial ? `, **partial run: ${outage.length ? outage.map(silent).join(', ') : '--limit was used'}; do not publish**` : ''}` +
       `${minor.length ? `; ${minor.join(', ')}` : ''}.`,
     '',
     '| Measure | Overfull | Count | Target |',

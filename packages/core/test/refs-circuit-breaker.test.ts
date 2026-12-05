@@ -86,6 +86,23 @@ describe('per-host circuit breaker', () => {
     expect(f.calls.filter((h) => h === 'dblp.org').length).toBeLessThanOrEqual(2);
   });
 
+  it('reports every unanswered request, the skipped ones too, to onUnavailable', async () => {
+    const f = fakeFetch({ 'export.arxiv.org': '503' });
+    const reports: string[] = [];
+    await verifyEntries(entries(10), {
+      fetch: f.fetch,
+      ...fast,
+      onUnavailable: (host, reason) => reports.push(`${host} ${reason}`),
+    });
+    const arxiv = reports.filter((r) => r.startsWith('export.arxiv.org '));
+    // Two requests answered 503; the client then skipped arXiv for the other entries.
+    expect(f.calls.filter((h) => h === 'export.arxiv.org').length).toBeLessThanOrEqual(2);
+    expect(arxiv).toHaveLength(10);
+    expect(arxiv.at(-1)).toContain('skipped for the rest of this run');
+    // A host that answered is never reported.
+    expect(reports.some((r) => r.startsWith('api.crossref.org '))).toBe(false);
+  });
+
   it('keeps asking a healthy host', async () => {
     const f = fakeFetch({});
     const results = await verifyEntries(entries(10), {

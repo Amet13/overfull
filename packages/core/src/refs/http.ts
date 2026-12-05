@@ -97,6 +97,7 @@ export class HttpClient {
   /** The single in-flight probe request of a host that is unproven or failing. */
   private readonly probing = new Map<string, Promise<void>>();
   private readonly firstByteMs: number;
+  private readonly onUnavailable: RefsOptions['onUnavailable'];
 
   constructor(opts: RefsOptions) {
     const f = opts.fetch ?? globalThis.fetch;
@@ -108,6 +109,7 @@ export class HttpClient {
     this.firstByteMs = Math.min(FIRST_BYTE_TIMEOUT_MS, this.timeoutMs);
     this.retryDelayMs = opts.retryDelayMs ?? 1000;
     this.signal = opts.signal;
+    this.onUnavailable = opts.onUnavailable;
     const crossref = opts.mailto ? CROSSREF_POLITE : CROSSREF_PUBLIC;
     this.intervals = {
       'export.arxiv.org': opts.arxivIntervalMs ?? 3000,
@@ -139,14 +141,19 @@ export class HttpClient {
    */
   async get(url: string, accept: string, headers?: Record<string, string>): Promise<HttpResponse> {
     const host = new URL(url).host;
-    const release = await this.acquire(host);
-    let free: (() => void) | undefined;
     try {
-      free = await this.slot(host);
-      return await this.getOnce(url, accept, host, headers);
-    } finally {
-      free?.();
-      release();
+      const release = await this.acquire(host);
+      let free: (() => void) | undefined;
+      try {
+        free = await this.slot(host);
+        return await this.getOnce(url, accept, host, headers);
+      } finally {
+        free?.();
+        release();
+      }
+    } catch (err) {
+      if (err instanceof SourceUnavailableError) this.onUnavailable?.(host, err.message);
+      throw err;
     }
   }
 
