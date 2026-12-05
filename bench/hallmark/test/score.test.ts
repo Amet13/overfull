@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { docsBlock } from '../docs.mjs';
-import { confidenceOf, labelOf, reasonOf, score, toMarkdown } from '../score.mjs';
+import { confidenceOf, labelOf, reasonOf, score, toMarkdown, toPredictions } from '../score.mjs';
 
 const item = (
   label: string,
@@ -65,6 +65,48 @@ describe('HALLMARK scoring', () => {
   it('rejects labels it does not know', () => {
     expect(() => score([item('MAYBE', 'VALID')])).toThrow(/unknown label/);
     expect(() => score([item('VALID', 'MAYBE')])).toThrow(/unknown prediction/);
+  });
+});
+
+describe('HALLMARK predictions', () => {
+  it("writes one line per entry in HALLMARK's format", () => {
+    const text = toPredictions({
+      entries: [
+        {
+          key: 'a1',
+          predicted: 'HALLUCINATED',
+          confidence: 0.9,
+          reason: 'not-found',
+          detail: 'Not found in CrossRef',
+          source: 'crossref',
+          seconds: 1.5,
+        },
+        {
+          key: 'b2',
+          predicted: 'UNCERTAIN',
+          confidence: 0.5,
+          reason: 'lookup-failed',
+          seconds: null,
+        },
+      ],
+    });
+    expect(text.endsWith('\n')).toBe(true);
+    expect(
+      text
+        .trimEnd()
+        .split('\n')
+        .map((l) => JSON.parse(l)),
+    ).toEqual([
+      {
+        bibtex_key: 'a1',
+        label: 'HALLUCINATED',
+        confidence: 0.9,
+        reason: 'Not found in CrossRef',
+        api_sources_queried: ['crossref'],
+        wall_clock_seconds: 1.5,
+      },
+      { bibtex_key: 'b2', label: 'UNCERTAIN', confidence: 0.5, reason: 'lookup-failed' },
+    ]);
   });
 });
 

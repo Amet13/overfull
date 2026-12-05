@@ -179,11 +179,9 @@ jobs:
       - name: Run HALLMARK dev_public (live network)
         timeout-minutes: 75
         run: |
-          node bench/hallmark/run.mjs --out "$RUNNER_TEMP/hallmark.json" \
-            --predictions "$RUNNER_TEMP/predictions-dev_public.jsonl" --summary "$GITHUB_STEP_SUMMARY"
+          node bench/hallmark/run.mjs --out "$RUNNER_TEMP/hallmark.json" --summary "$GITHUB_STEP_SUMMARY"
           if jq -e '.partial == false' "$RUNNER_TEMP/hallmark.json" > /dev/null; then
             cp "$RUNNER_TEMP/hallmark.json" bench/hallmark/results.json
-            cp "$RUNNER_TEMP/predictions-dev_public.jsonl" bench/hallmark/predictions-dev_public.jsonl
             node bench/hallmark/docs.mjs
           else
             echo "::warning::The HALLMARK run was partial: its numbers are not published this month."

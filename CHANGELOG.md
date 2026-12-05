@@ -12,8 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   hallucination detection (github.com/rpatrik96/hallmark, MIT): its `dev_public`
   split (501 valid and 618 hallucinated entries, pinned by commit and SHA-256),
   run monthly with the reference benchmark and shown on the accuracy page per
-  tier and per hallucination type. `bench/hallmark/run.mjs` also writes the
-  predictions in HALLMARK's format, so its own `hallmark evaluate` can score them.
+  tier and per hallucination type. `bench/hallmark/predictions.mjs` prints the
+  answers in HALLMARK's format, so its own `hallmark evaluate` can score them.
 - A release policy in MAINTAINING.md (at most one minor release a month, no major
   release before 2027-06) and a test that holds the v4 contract to additions only:
   rule ids, check ids, commands, exit codes, MCP tools and their arguments, and the

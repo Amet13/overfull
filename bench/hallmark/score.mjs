@@ -97,6 +97,26 @@ export function score(items) {
   };
 }
 
+/**
+ * results.json → HALLMARK's prediction format, one JSON object per line, for
+ * `hallmark evaluate --predictions <file> --split <split>`.
+ */
+export function toPredictions(results) {
+  return results.entries
+    .map((i) =>
+      JSON.stringify({
+        bibtex_key: i.key,
+        label: i.predicted,
+        confidence: i.confidence,
+        reason: i.detail ?? i.reason,
+        ...(i.source ? { api_sources_queried: [i.source] } : {}),
+        ...(typeof i.seconds === 'number' ? { wall_clock_seconds: i.seconds } : {}),
+      }),
+    )
+    .map((line) => `${line}\n`)
+    .join('');
+}
+
 /** The plan's targets: Tier 1 ≥ 95%, Tier 2 ≥ 70%, false positives ≤ 3%. */
 export const TARGETS = { tier1: 0.95, tier2: 0.7, falsePositiveRate: 0.03 };
 

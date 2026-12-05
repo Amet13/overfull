@@ -86,10 +86,10 @@ node bench/hallmark/run.mjs      # writes bench/hallmark/results.json
 node bench/hallmark/docs.mjs     # puts its table on this page
 ```
 
-The run also writes `bench/hallmark/predictions-dev_public.jsonl` in HALLMARK's
-format, so `hallmark evaluate --predictions bench/hallmark/predictions-dev_public.jsonl
---split dev_public` scores it with HALLMARK's own tool and compares it with the
-tools on its leaderboard. Overfull's confidence values are fixed per answer, not
+`node bench/hallmark/predictions.mjs > predictions.jsonl` prints the answers in
+HALLMARK's format, so `hallmark evaluate --predictions predictions.jsonl --split
+dev_public` scores them with HALLMARK's own tool and compares them with the tools
+on its leaderboard. Overfull's confidence values are fixed per answer, not
 calibrated.
 
 ## What the check cannot do
