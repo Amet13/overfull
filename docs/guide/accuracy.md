@@ -63,6 +63,35 @@ during the run that it was switched off, the entries it alone could settle end a
 "lookup incomplete", and the run measures the outage rather than the check: that
 pull request waits for a person instead of merging itself.
 
+## On HALLMARK, the public benchmark
+
+[HALLMARK](https://github.com/rpatrik96/hallmark) (MIT licence) is a public
+benchmark of citation hallucination detection, built by others: BibTeX entries
+labelled valid or hallucinated, with 14 kinds of hallucination in three tiers of
+difficulty. Overfull is run on its `dev_public` split (v1.2, at a pinned commit:
+501 valid and 618 hallucinated entries) with the same verification
+`overfull check` uses, against the live indexes, monthly with the benchmark above.
+
+An entry counts as flagged when the check gives it an error or a warning that says
+the entry is wrong: not found, a DOI or arXiv id of another work, metadata that
+differs from the record, or a title that an index knows only from other authors
+(`reference-ambiguous`). An entry the check could not decide (no index answered,
+or not indexed) counts as valid, as HALLMARK scores an undecided answer.
+
+<!-- hallmark:start (written by bench/hallmark/docs.mjs) -->
+<!-- hallmark:end -->
+
+```bash
+node bench/hallmark/run.mjs      # writes bench/hallmark/results.json
+node bench/hallmark/docs.mjs     # puts its table on this page
+```
+
+The run also writes `bench/hallmark/predictions-dev_public.jsonl` in HALLMARK's
+format, so `hallmark evaluate --predictions bench/hallmark/predictions-dev_public.jsonl
+--split dev_public` scores it with HALLMARK's own tool and compares it with the
+tools on its leaderboard. Overfull's confidence values are fixed per answer, not
+calibrated.
+
 ## What the check cannot do
 
 - It does not judge whether a cited work supports the sentence that cites it.

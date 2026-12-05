@@ -45,8 +45,8 @@ overfull check
 
 On Windows: `irm https://amet13.github.io/overfull/install.ps1 | iex`. The
 installer verifies the download against the release's `SHA256SUMS` and needs no
-administrator rights. With Node.js 22 or newer it installs the 2.6 MB
-`overfull.cjs`; without, an executable that carries its own Node.js. Or use a package manager:
+administrator rights. On Linux and macOS with Node.js 22 or newer it installs the
+2.6 MB `overfull.cjs`; otherwise an executable that carries its own Node.js. Or use a package manager:
 
 ```bash
 brew tap amet13/overfull https://github.com/Amet13/overfull && brew install amet13/overfull/overfull
