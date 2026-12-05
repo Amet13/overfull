@@ -5303,20 +5303,21 @@ var init_http = __esm({
        * (callers decide what 404 means); throws SourceUnavailableError when no
        * definitive answer was obtained.
        */
-      async get(url, accept, headers) {
+      async get(url, accept, headers, opts = {}) {
         const host = new URL(url).host;
         try {
           const release = await this.acquire(host);
           let free;
           try {
             free = await this.slot(host);
-            return await this.getOnce(url, accept, host, headers);
+            return await this.getOnce(url, accept, host, headers, opts);
           } finally {
             free?.();
             release();
           }
         } catch (err) {
-          if (err instanceof SourceUnavailableError) this.onUnavailable?.(host, err.message);
+          if (err instanceof SourceUnavailableError && !opts.bestEffort)
+            this.onUnavailable?.(host, err.message);
           throw err;
         }
       }
@@ -5338,19 +5339,22 @@ var init_http = __esm({
           this.waiting.get(host)?.shift()?.();
         };
       }
-      async getOnce(url, accept, host, headers) {
-        let res = await this.attempt(url, accept, host, headers);
+      async getOnce(url, accept, host, headers, opts) {
+        let res = await this.attempt(url, accept, host, headers, opts);
         if (res.status === 429 && /daily|budget|quota|per day|credits/i.test(res.body)) {
           const reason = `${host} answered HTTP 429: daily request budget used up`;
           this.markDown(host, reason);
           throw new SourceUnavailableError(host, reason);
+        }
+        if (opts.bestEffort && (res.status === 429 || res.status >= 500)) {
+          throw new SourceUnavailableError(host, `${host} answered HTTP ${res.status}`);
         }
         if (res.status >= 500) this.recordFailure(host, `${host} answered HTTP ${res.status}`);
         if (res.status === 429 || res.status >= 500) {
           const downReason = this.down.get(host);
           if (downReason) throw new SourceUnavailableError(host, downReason);
           await sleep(retryAfterMs(res.retryAfter, this.retryDelayMs), this.signal);
-          res = await this.attempt(url, accept, host, headers);
+          res = await this.attempt(url, accept, host, headers, opts);
         }
         if (res.status === 429 || res.status >= 500) {
           const reason = `${host} answered HTTP ${res.status}`;
@@ -5402,19 +5406,20 @@ var init_http = __esm({
         this.nextSlot.set(host, slot + interval);
         await sleep(slot - now, this.signal);
       }
-      async attempt(url, accept, host, headers) {
+      async attempt(url, accept, host, headers, opts = {}) {
         if (this.signal?.aborted) throw this.signal.reason ?? new Error("aborted");
         await this.throttle(host);
         const controller = new AbortController();
         const onAbort = () => controller.abort(this.signal?.reason);
         this.signal?.addEventListener("abort", onAbort, { once: true });
-        const firstByteMs = SLOW_FIRST_BYTE_HOSTS.has(host) ? this.timeoutMs : this.firstByteMs;
+        const totalMs = opts.timeoutMs ?? this.timeoutMs;
+        const firstByteMs = opts.timeoutMs !== void 0 || SLOW_FIRST_BYTE_HOSTS.has(host) ? totalMs : this.firstByteMs;
         let timedOutAfter = firstByteMs;
         const firstByte = setTimeout(() => controller.abort(new Error("timeout")), firstByteMs);
         const total = setTimeout(() => {
-          timedOutAfter = this.timeoutMs;
+          timedOutAfter = totalMs;
           controller.abort(new Error("timeout"));
-        }, this.timeoutMs);
+        }, totalMs);
         try {
           const res = await this.fetchFn(url, {
             headers: { Accept: accept, ...headers ?? {} },
@@ -5434,7 +5439,7 @@ var init_http = __esm({
           const timedOut = controller.signal.aborted;
           const why = timedOut ? `timed out after ${timedOutAfter} ms` : `network error (${err.message})`;
           const reason = `${host}: ${why}`;
-          this.recordFailure(host, reason);
+          if (!opts.bestEffort) this.recordFailure(host, reason);
           throw new SourceUnavailableError(host, reason);
         } finally {
           clearTimeout(firstByte);
@@ -5575,8 +5580,8 @@ function parseArxivFeed(xml) {
   }
   return records;
 }
-async function query(client, url) {
-  const res = await client.get(url, "application/atom+xml");
+async function query(client, url, opts) {
+  const res = await client.get(url, "application/atom+xml", void 0, opts);
   if (res.status !== 200 || !res.body.includes("<feed")) {
     throw new SourceUnavailableError(
       "export.arxiv.org",
@@ -5597,12 +5602,15 @@ async function arxivById(client, id) {
   const [record] = await query(client, arxivIdUrl(id));
   return record ?? null;
 }
+function batchRequest(ids) {
+  return { timeoutMs: Math.min(6e4, 3e3 * ids), bestEffort: true };
+}
 async function arxivByIds(client, ids) {
   const found = /* @__PURE__ */ new Map();
   for (let i = 0; i < ids.length; i += BATCH) {
     const chunk = ids.slice(i, i + BATCH);
     const url = `${API}?id_list=${chunk.map(encodeURIComponent).join(",")}&max_results=${chunk.length}`;
-    for (const record of await query(client, url)) {
+    for (const record of await query(client, url, batchRequest(chunk.length))) {
       if (record.arxivId) found.set(bare(record.arxivId), record);
     }
   }

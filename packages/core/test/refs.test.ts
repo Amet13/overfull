@@ -1247,4 +1247,31 @@ describe('arXiv ids are fetched in one request', () => {
     expect(results[0]?.status).toBe('verified');
     expect(f.calls.filter((c) => c.includes('id_list')).length).toBe(3);
   });
+
+  // arXiv answered batches of 50 ids in 15 to 45 s, or with 503 (2026-12-05). The batch
+  // and its retry counted as two failures, which took arXiv out for the whole run.
+  it('a failed batch does not take arXiv out: every id is still asked', async () => {
+    const titles = ['First', 'Second', 'Third'].map((t) => `${t} Paper About Batching Requests`);
+    const unavailable: string[] = [];
+    const f = router({
+      ...allEmpty,
+      'export.arxiv.org': (u) => {
+        const ids = u.searchParams.get('id_list')?.split(',') ?? [];
+        if (ids.length > 1) return new Response('busy', { status: 503 });
+        const n = Number(ids[0]?.slice(-1));
+        return atom(
+          `<feed xmlns="http://www.w3.org/2005/Atom">${feedEntry(`2001.0000${n}`, titles[n - 1] as string)}</feed>`,
+        );
+      },
+    });
+    const results = await verifyEntries(parseBib(bib), {
+      fetch: f.fetch,
+      ...fast,
+      onUnavailable: (host) => unavailable.push(host),
+    });
+    expect(results.map((r) => r.status)).toEqual(['verified', 'verified', 'verified']);
+    // One batch request (no retry), then one request per id.
+    expect(f.calls.filter((c) => c.includes('id_list')).length).toBe(4);
+    expect(unavailable).toEqual([]);
+  });
 });

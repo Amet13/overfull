@@ -143,6 +143,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- A slow arXiv batch no longer takes arXiv out for the whole check. arXiv took 15
+  to 45 s to answer a batch of 50 ids (or answered 503); the batch timed out after
+  4 s and, with its retry, counted as two failures, so the circuit breaker skipped
+  arXiv for every entry and arXiv ids were checked only through OpenAlex and
+  doi.org. A batch now waits as long as asking for its ids one by one would take
+  (at most a minute), is not retried, and its failure does not count: the ids are
+  then asked one by one as before.
 - Four correct references in HALLMARK's valid set were reported as wrong; each
   kind is fixed:
   - A paper retitled on arXiv after the version the entry cites is no longer
