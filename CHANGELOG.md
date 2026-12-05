@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   run monthly with the reference benchmark and shown on the accuracy page per
   tier and per hallucination type. `bench/hallmark/predictions.mjs` prints the
   answers in HALLMARK's format, so its own `hallmark evaluate` can score them.
+- The MCP `check` tool declares its report's shape as an `outputSchema`, and pages
+  through a long report: each `omitted` entry carries a `cursor`, and `check` with
+  that cursor returns the next problems of that rule with a `page` object
+  (`from`, `to`, `of`, `next`). Statuses and counts stay those of the whole run.
 - A threat model page: each way an invented or wrong reference can reach a paper
   (an agent's file tools, the shell, a self-vouched or forged entry, a commit that
   skips the hook, a repository that ships its own cache), which layer stops it,

@@ -11,6 +11,7 @@ import { CHECK_IDS } from '@overfull/core';
 import { parseRange } from '../commands/pages.js';
 import { type Io, UsageError } from '../io.js';
 import { insideRoot, safeRelPath } from '../safety.js';
+import { decodeCursor, pageOf, REPORT_OUTPUT_SCHEMA, withCursors } from './paging.js';
 
 type Json = Record<string, unknown>;
 
@@ -56,6 +57,8 @@ export interface ToolDef {
   title: string;
   description: string;
   inputSchema: InputSchema;
+  /** The JSON Schema `structuredContent` follows (MCP 2025-06-18 and later). */
+  outputSchema?: Json;
   annotations: {
     title: string;
     readOnlyHint: boolean;
@@ -182,7 +185,6 @@ function cliMessage(r: CliRun, what: string, allowBuild = false): string {
   return forClient(m, allowBuild);
 }
 
-/** A check report with its skip reasons reworded for the client (see forClient). */
 /**
  * Problems of each rule the `check` tool returns unless asked for more: a thesis draft
  * with 1,600 undefined references gave 1.5 MB of JSON, more than an agent can read.
@@ -278,7 +280,7 @@ export function createTools(ctx: ToolContext): ToolDef[] {
     name: 'check',
     title: 'Check the document',
     description:
-      'Checks the built LaTeX document (log, PDF, references, accessibility, venue rules) and returns the same report as `overfull check --json`. ' +
+      'Checks the built LaTeX document (log, PDF, references, accessibility, venue rules) and returns the same report as `overfull check --json`, with at most maxProblems problems of each rule: the `cursor` of an `omitted` entry pages through the rest. ' +
       (allowBuild
         ? 'It does not build: call build first after changing the sources.'
         : 'It does not build, and this server cannot: a person must build the document first, or start the server with --allow-build. Without a build, only references are checked.'),
@@ -313,9 +315,17 @@ export function createTools(ctx: ToolContext): ToolDef[] {
           maximum: 100000,
           description: `At most this many problems of each rule (the first ones); each check's \`omitted\` counts the rest, and the status still counts all. Default ${MCP_MAX_PROBLEMS}; 0 returns every problem.`,
         },
+        cursor: {
+          type: 'string',
+          maxLength: 200,
+          pattern: '^[A-Za-z0-9_-]+$',
+          description:
+            'The `cursor` of an `omitted` entry, or `page.next`: returns the next problems of that rule (maxProblems of them) and counts the others. Pass the same other arguments.',
+        },
       },
       additionalProperties: false,
     },
+    outputSchema: REPORT_OUTPUT_SCHEMA,
     annotations: {
       title: 'Check the document',
       readOnlyHint: true,
@@ -340,12 +350,22 @@ export function createTools(ctx: ToolContext): ToolDef[] {
         argv.push(`--main=${main}`);
       }
       const max = typeof args.maxProblems === 'number' ? args.maxProblems : MCP_MAX_PROBLEMS;
-      if (max > 0) argv.push(`--max-problems=${max}`);
+      const cursor =
+        str(args.cursor) === undefined ? undefined : decodeCursor(str(args.cursor) ?? '');
+      if (str(args.cursor) !== undefined && !cursor)
+        return failure(
+          '"cursor" is not one this server gave: pass an `omitted` entry\'s `cursor` or `page.next` unchanged.',
+        );
+      // A page of one rule: all of its problems, cut to the page here.
+      if (cursor) argv.push(`--rule=${cursor.rule}`);
+      else if (max > 0) argv.push(`--max-problems=${max}`);
       const r = await cli(ctx, argv);
       // Exit 1 is a report with failures: a result, not a tool error.
       const report = asObject(r.json);
-      if ((r.code === 0 || r.code === 1) && report)
-        return jsonResult(reportForClient(report, allowBuild));
+      if ((r.code === 0 || r.code === 1) && report) {
+        const client = reportForClient(report, allowBuild);
+        return jsonResult(cursor ? pageOf(client, cursor, max) : withCursors(client));
+      }
       return failure(message(r, 'check'));
     },
   };
