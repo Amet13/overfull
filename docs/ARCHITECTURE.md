@@ -227,8 +227,10 @@ automation only reports changes (see `MAINTAINING.md`).
 - **Executables** for Linux, macOS and Windows: a Node.js single-executable
   application (`scripts/build-standalone.mjs --sea`), about 150 MB, almost all of
   it the Node runtime; a gzip copy (about 50 MB) ships next to each. `overfull.cjs`
-  is the same program for an existing Node 22 or newer. `install.sh` and `install.ps1`
-  check downloads against `SHA256SUMS`. Homebrew and Scoop files are generated
+  is the same program (about 2.6 MB) for an existing Node 22 or newer: `install.sh`
+  installs it with a two-line launcher when Node 22+ is on `PATH`, and the executable
+  otherwise; `install.ps1` always installs the executable (a `.cmd` launcher would put
+  arguments through cmd.exe). Both check downloads against `SHA256SUMS`. Homebrew and Scoop files are generated
   per release. Releases carry build provenance.
 - **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:4-slim` (TeX Live's
   basic scheme plus LuaTeX, the recommended LaTeX packages and fonts, and what the

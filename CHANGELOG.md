@@ -52,6 +52,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- `install.sh` installs `overfull.cjs` (2.6 MB) and a two-line launcher when Node.js
+  22 or newer is on `PATH`, instead of the 50 MB executable that carries its own
+  Node.js: about a second to install. Without Node.js, with an older one, or with
+  `OVERFULL_NATIVE=1`, it installs the executable as before (and removes an
+  `overfull.cjs` left by an earlier install). With Node.js it also works where there
+  is no native build (FreeBSD, Linux on RISC-V). If Node.js later goes missing, the
+  launcher says what to do. `install.ps1` still installs the executable. The docs
+  and installer messages said `overfull.cjs` needs Node.js 26; it runs with 22 or
+  newer, as CI checks.
 - `overfull cite arXiv:<id>` writes the published version of a conference paper
   whose arXiv record names no DOI (NeurIPS, ICLR, ICML and most others): it searches
   CrossRef, DBLP and the other indexes (not arXiv) by title and first author for a

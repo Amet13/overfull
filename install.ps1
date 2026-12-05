@@ -37,7 +37,7 @@ function Test-GhAttestation {
 
 $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
 if ($arch -ne 'X64') {
-  Fail "no Windows build for $arch. Use overfull.cjs with Node.js 26 or Docker: https://github.com/amet13/overfull/releases"
+  Fail "no Windows build for $arch. Use overfull.cjs with Node.js 22 or newer, or Docker: https://github.com/amet13/overfull/releases"
 }
 $asset = 'overfull-win-x64.exe'
 

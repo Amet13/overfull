@@ -1,7 +1,7 @@
 name: release
 
 # Tag vX.Y.Z → GitHub release with:
-#   - overfull.cjs                      single-file CLI, runs with Node ≥ 26 on any OS
+#   - overfull.cjs                      single-file CLI, runs with Node ≥ 22 on any OS
 #   - overfull-<os>-<arch>[.exe]        native executables (Node single executable):
 #                                       linux-x64, linux-arm64, darwin-arm64, darwin-x64, win-x64
 #   - thesis.pdf, paper.pdf template PDFs built in the Docker image
