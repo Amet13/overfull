@@ -7,6 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Report } from '@overfull/core';
 import { describe, expect, it } from 'vitest';
+import { fullReportOf } from '../src/commands/check.js';
 import { main } from '../src/main.js';
 import { createMcpServer } from '../src/mcp/protocol.js';
 import { createTools } from '../src/mcp/tools.js';
@@ -163,5 +164,34 @@ describe('MCP check', () => {
       output(report)?.problems.filter((p) => p.rule === 'undefined-reference').length,
     ).toBeGreaterThanOrEqual(30);
     expect(output(report)?.omitted).toBeUndefined();
+  });
+});
+
+describe('check --markdown, the job summary', () => {
+  it('lists the first 20 problems of a rule and counts the rest', async () => {
+    const io = memIo(draft(40));
+    await main(['check', '--markdown', '--offline', '--checks', 'build,output'], io);
+    const md = io.stdoutText();
+    expect(md.match(/<sub>undefined-reference<\/sub>/g)).toHaveLength(20);
+    expect(md).toMatch(/\d+ more `undefined-reference` in output/);
+  });
+
+  it('names the other report the same run writes, for the items it leaves out', () => {
+    const dir = tempDir();
+    const target = (path: string) => ({ path: join(dir, path), inProject: true });
+    expect(
+      fullReportOf(
+        [
+          { format: 'markdown', target: { path: '/runner/summary', inProject: false } },
+          { format: 'json', target: target('out/report.json') },
+          { format: 'html', target: target('overfull-report.html') },
+        ],
+        dir,
+      ),
+    ).toBe('Every item is in `overfull-report.html`.');
+    expect(
+      fullReportOf([{ format: 'sarif', target: { path: '/tmp/o.sarif', inProject: false } }], dir),
+    ).toBe('Every item is in `/tmp/o.sarif`.');
+    expect(fullReportOf([{ format: 'markdown', target: target('s.md') }], dir)).toBeUndefined();
   });
 });

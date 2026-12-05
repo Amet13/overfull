@@ -1,5 +1,5 @@
 import { type Dirent, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { formatHuman, limitProblems, onlyRules, type RefResult } from '@overfull/core';
 import { list, type Parsed, parse, str } from '../args.js';
 import { exitCodeFor, runCheck } from '../check.js';
@@ -154,6 +154,22 @@ function writeTargets(
   });
 }
 
+/**
+ * Where the Markdown report sends a reader for the items it leaves out: another file the
+ * same run writes (`--write html=overfull-report.html` next to the job summary), else none.
+ */
+export function fullReportOf(
+  writes: { format: ReportFormat; target: ReportTarget }[],
+  cwd: string,
+): string | undefined {
+  const full = (['html', 'json', 'sarif'] as const)
+    .map((f) => writes.find((w) => w.format === f))
+    .find((w) => w !== undefined);
+  if (!full) return undefined;
+  const path = full.target.inProject ? relative(cwd, full.target.path) : full.target.path;
+  return `Every item is in \`${path.replace(/`/g, "'")}\`.`;
+}
+
 /** The terminal report shows the first 10 problems of a rule that has more than 20. */
 const COLLAPSE_KEEP = 10;
 const COLLAPSE_ABOVE = 20;
@@ -294,12 +310,14 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
     const configPath = str(values.config);
     const view = onlyRuleIds ? onlyRules(report, onlyRuleIds) : report;
     const shown = maxProblems ? limitProblems(view, maxProblems) : view;
+    const fullReport = fullReportOf(writes, cwd);
     const render = (format: ReportFormat): string =>
       renderReport(shown, format, {
         cwd,
         env: io.env,
         ...(configPath ? { configPath } : {}),
         ...(files.main ? { main: files.main } : {}),
+        ...(fullReport ? { fullReport } : {}),
       });
     for (const w of writes) writeReport(w.target, render(w.format));
     const stdoutFormat = formats[0];

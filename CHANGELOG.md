@@ -140,6 +140,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   says which edition the limit is from and to check the current call; the next
   edition may allow more. Paper size, anonymity and style-file rules keep their
   severity.
+- The Markdown report (`--markdown`, the Action's job summary) lists the first 20
+  problems of each rule and stops before 900 KB: GitHub shows nothing of a job
+  summary over 1 MiB, and a thesis draft already gave 630 KB. It says how many items
+  it left out and where they all are: the HTML, JSON or SARIF file the same run
+  writes, or the Action's JSON report.
 
 ### Fixed
 

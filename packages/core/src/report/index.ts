@@ -9,7 +9,13 @@ export { formatHtml } from './html.js';
 export { formatHuman, type HumanOptions } from './human.js';
 export { formatJson } from './json.js';
 export { limitProblems, onlyRules } from './limit.js';
-export { escapeMarkdown, formatMarkdown } from './markdown.js';
+export {
+  escapeMarkdown,
+  formatMarkdown,
+  MARKDOWN_MAX_BYTES,
+  MARKDOWN_PER_RULE,
+  type MarkdownOptions,
+} from './markdown.js';
 export { formatSarif, type SarifOptions } from './sarif.js';
 export {
   formatLocation,

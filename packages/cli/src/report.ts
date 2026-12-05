@@ -29,6 +29,11 @@ export interface RenderOptions {
   root?: string;
   /** At most this many annotations (GitHub shows 50 per step). */
   annotationLimit?: number;
+  /**
+   * Where every item can be read, for Markdown that lists only part of them: text whose
+   * `backtick` pairs are code.
+   */
+  fullReport?: string;
 }
 
 /** The report in one machine format, as the text to print or write. */
@@ -38,7 +43,7 @@ export function renderReport(report: Report, format: ReportFormat, opts: RenderO
     case 'json':
       return formatJson(report);
     case 'markdown':
-      return formatMarkdown(report);
+      return formatMarkdown(report, opts.fullReport ? { fullReport: opts.fullReport } : {});
     case 'html':
       return formatHtml(report);
     case 'gcc':

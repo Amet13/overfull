@@ -1977,17 +1977,17 @@ function engineFamily(firstLine) {
   return "unknown";
 }
 function utf8Bytes(text2) {
-  let bytes = 0;
+  let bytes2 = 0;
   for (let i = 0; i < text2.length; i++) {
     const code3 = text2.charCodeAt(i);
-    if (code3 < 128) bytes += 1;
-    else if (code3 < 2048) bytes += 2;
+    if (code3 < 128) bytes2 += 1;
+    else if (code3 < 2048) bytes2 += 2;
     else if (code3 >= 55296 && code3 <= 56319) {
-      bytes += 4;
+      bytes2 += 4;
       i++;
-    } else bytes += 3;
+    } else bytes2 += 3;
   }
-  return bytes;
+  return bytes2;
 }
 function isAscii(text2) {
   for (let i = 0; i < text2.length; i++) if (text2.charCodeAt(i) >= 128) return false;
@@ -2002,8 +2002,8 @@ function isFullWidth(line, engine) {
   const chars2 = [...line].length;
   if (engine === "xetex") return chars2 === MAX_PRINT_LINE;
   if (chars2 === MAX_PRINT_LINE) return true;
-  const bytes = utf8Bytes(line);
-  return bytes >= MAX_PRINT_LINE - 3 && bytes <= MAX_PRINT_LINE + 2 || line.endsWith("\uFFFD");
+  const bytes2 = utf8Bytes(line);
+  return bytes2 >= MAX_PRINT_LINE - 3 && bytes2 <= MAX_PRINT_LINE + 2 || line.endsWith("\uFFFD");
 }
 var MAX_PRINT_LINE, STARTS_FRESH, SPACED_FILE_LINE, LineReader;
 var init_lines = __esm({
@@ -8563,6 +8563,41 @@ var init_json = __esm({
 });
 
 // ../packages/core/src/report/limit.ts
+function limitProblems(report, max, opts = {}) {
+  if (!(max >= 1)) return report;
+  const above = opts.above ?? 0;
+  return {
+    ...report,
+    checks: report.checks.map((c) => {
+      const counts = countRules(c.problems);
+      return omit(c, (p, n) => n > max && (counts.get(p.rule) ?? 0) > above);
+    })
+  };
+}
+function countRules(problems) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const p of problems) counts.set(p.rule, (counts.get(p.rule) ?? 0) + 1);
+  return counts;
+}
+function omit(check2, drop) {
+  const seen = /* @__PURE__ */ new Map();
+  const kept = [];
+  const omitted = /* @__PURE__ */ new Map();
+  for (const p of check2.problems) {
+    const n = (seen.get(p.rule) ?? 0) + 1;
+    seen.set(p.rule, n);
+    if (!drop(p, n)) {
+      kept.push(p);
+      continue;
+    }
+    const o = omitted.get(p.rule) ?? { rule: p.rule, severity: p.severity, count: 0 };
+    o.count++;
+    omitted.set(p.rule, o);
+  }
+  if (omitted.size === 0) return check2;
+  const before = check2.omitted ?? [];
+  return { ...check2, problems: kept, omitted: [...before, ...omitted.values()] };
+}
 function omittedLines(check2, code3) {
   return (check2.omitted ?? []).map((o) => `${o.count} more ${code3(o.rule)} in ${check2.check}`);
 }
@@ -8602,7 +8637,15 @@ function vouchedLine(report) {
   const more = vouched.length - items.length;
   return `**Vouched for by the author, not verified (${vouched.length}):** ${items.join(", ")}${more > 0 ? `, and ${more} more` : ""}. Check them by hand before submission.`;
 }
-function formatMarkdown(report) {
+function problemCount(report) {
+  return report.checks.reduce(
+    (n, c) => n + c.problems.length + (c.omitted ?? []).reduce((m, o) => m + o.count, 0),
+    0
+  );
+}
+function formatMarkdown(report, opts = {}) {
+  const shown = limitProblems(report, opts.perRule ?? MARKDOWN_PER_RULE);
+  const budget = (opts.maxBytes ?? MARKDOWN_MAX_BYTES) - TAIL_BYTES;
   const out = [];
   const target2 = report.target ? ` \u2014 ${escapeMarkdown(report.target)}` : "";
   const word = report.status === "skipped" ? "NOTHING CHECKED" : report.status.toUpperCase();
@@ -8616,24 +8659,55 @@ function formatMarkdown(report) {
   out.push("", tallyLine(tally(report)), "");
   const vouched = vouchedLine(report);
   if (vouched) out.push(vouched, "");
-  const problems = sortedProblems(report);
-  for (const c of report.checks) {
+  let size = bytes(out.join("\n"));
+  const add = (line) => {
+    out.push(line);
+    size += bytes(line) + 1;
+  };
+  let told = 0;
+  let full = false;
+  const problems = sortedProblems(shown);
+  for (const c of shown.checks) {
     const mine = problems.filter((p) => p.check === c.check);
     const more = omittedLines(c, (rule) => `\`${rule}\``);
     if (mine.length === 0 && more.length === 0) continue;
     const open = mine.some((p) => p.severity === "error") ? " open" : "";
+    const head = `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`;
+    if (full || size + bytes(head) > budget) {
+      full = true;
+      break;
+    }
+    add(head);
+    add("");
+    for (const p of mine) {
+      const item = problemItem(p);
+      if (size + bytes(item) > budget) {
+        full = true;
+        break;
+      }
+      add(item);
+      told++;
+    }
+    if (!full) {
+      for (const l of more) add(`- \u2026 ${l}`);
+      told += (c.omitted ?? []).reduce((n, o) => n + o.count, 0);
+    }
+    add("");
+    add("</details>");
+    add("");
+    if (full) break;
+  }
+  const left = problemCount(report) - told;
+  if (full && left > 0) {
+    const where = opts.fullReport ?? "`overfull check --json` lists every item.";
     out.push(
-      `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`,
-      ""
+      `**${left} more item${left === 1 ? "" : "s"} not listed:** GitHub shows a job summary only up to 1 MiB. ${inline2(where)}`
     );
-    for (const p of mine) out.push(problemItem(p));
-    for (const l of more) out.push(`- \u2026 ${l}`);
-    out.push("", "</details>", "");
   }
   return `${neutralizeWorkflowCommands(out.join("\n").trimEnd())}
 `;
 }
-var STATUS_TEXT, MAX_VOUCHED;
+var STATUS_TEXT, MAX_VOUCHED, MARKDOWN_PER_RULE, MARKDOWN_MAX_BYTES, TAIL_BYTES, encoder, bytes;
 var init_markdown = __esm({
   "../packages/core/src/report/markdown.ts"() {
     "use strict";
@@ -8641,6 +8715,11 @@ var init_markdown = __esm({
     init_shared();
     STATUS_TEXT = { pass: "pass", warn: "warn", fail: "fail", skipped: "skipped" };
     MAX_VOUCHED = 20;
+    MARKDOWN_PER_RULE = 20;
+    MARKDOWN_MAX_BYTES = 9e5;
+    TAIL_BYTES = 2e3;
+    encoder = new TextEncoder();
+    bytes = (s) => encoder.encode(s).length;
   }
 });
 
@@ -19645,19 +19724,19 @@ function util_shadow(obj, prop, value, nonSerializable2 = false) {
   });
   return value;
 }
-function bytesToString(bytes) {
-  if (typeof bytes !== "object" || bytes?.length === void 0) {
+function bytesToString(bytes2) {
+  if (typeof bytes2 !== "object" || bytes2?.length === void 0) {
     unreachable("Invalid argument for bytesToString");
   }
-  const length = bytes.length;
+  const length = bytes2.length;
   const MAX_ARGUMENT_COUNT = 8192;
   if (length < MAX_ARGUMENT_COUNT) {
-    return String.fromCharCode.apply(null, bytes);
+    return String.fromCharCode.apply(null, bytes2);
   }
   const strBuf = [];
   for (let i = 0; i < length; i += MAX_ARGUMENT_COUNT) {
     const chunkEnd = Math.min(i + MAX_ARGUMENT_COUNT, length);
-    const chunk = bytes.subarray(i, chunkEnd);
+    const chunk = bytes2.subarray(i, chunkEnd);
     strBuf.push(String.fromCharCode.apply(null, chunk));
   }
   return strBuf.join("");
@@ -19667,11 +19746,11 @@ function stringToBytes(str2) {
     unreachable("Invalid argument for stringToBytes");
   }
   const length = str2.length;
-  const bytes = new Uint8Array(length);
+  const bytes2 = new Uint8Array(length);
   for (let i = 0; i < length; ++i) {
-    bytes[i] = str2.charCodeAt(i) & 255;
+    bytes2[i] = str2.charCodeAt(i) & 255;
   }
-  return bytes;
+  return bytes2;
 }
 function stringToUTF8String(str2) {
   return decodeURIComponent(escape(str2));
@@ -21782,14 +21861,14 @@ async function OpenJPEG(moduleArg = {}) {
   await run3();
   return Module;
 }
-function getInlineImageCacheKey(bytes) {
-  const strBuf = [], ii = bytes.length;
+function getInlineImageCacheKey(bytes2) {
+  const strBuf = [], ii = bytes2.length;
   let i = 0;
   while (i < ii - 1) {
-    strBuf.push(bytes[i++] << 8 | bytes[i++]);
+    strBuf.push(bytes2[i++] << 8 | bytes2[i++]);
   }
   if (i < ii) {
-    strBuf.push(bytes[i]);
+    strBuf.push(bytes2[i]);
   }
   return ii + "_" + String.fromCharCode.apply(null, strBuf);
 }
@@ -22461,12 +22540,12 @@ function pruneCompositeGlyphCycles(glyfTable, locaEntries, numGlyphs) {
 }
 function encodeStrings(strings, obj) {
   const {
-    encoder
+    encoder: encoder2
   } = InfoUtils;
   const encodedStrings = /* @__PURE__ */ new Map();
   let stringsLength = 0;
   for (const prop of strings) {
-    const encoded = encoder.encode(obj[prop]), len = encoded.length;
+    const encoded = encoder2.encode(obj[prop]), len = encoded.length;
     encodedStrings.set(encoded, len);
     stringsLength += 4 + len;
   }
@@ -23520,19 +23599,19 @@ function amendFallbackToUnicode(properties) {
 function int16(b0, b1) {
   return (b0 << 8) + b1;
 }
-function writeSignedInt16(bytes, index, value) {
-  bytes[index + 1] = value;
-  bytes[index] = value >>> 8;
+function writeSignedInt16(bytes2, index, value) {
+  bytes2[index + 1] = value;
+  bytes2[index] = value >>> 8;
 }
 function signedInt16(b0, b1) {
   const value = (b0 << 8) + b1;
   return value & 1 << 15 ? value - 65536 : value;
 }
-function writeUint32(bytes, index, value) {
-  bytes[index + 3] = value & 255;
-  bytes[index + 2] = value >>> 8;
-  bytes[index + 1] = value >>> 16;
-  bytes[index] = value >>> 24;
+function writeUint32(bytes2, index, value) {
+  bytes2[index + 3] = value & 255;
+  bytes2[index + 2] = value >>> 8;
+  bytes2[index + 1] = value >>> 16;
+  bytes2[index] = value >>> 24;
 }
 function isTrueTypeFile(file) {
   const header = file.peekBytes(4), str2 = bytesToString(header);
@@ -24485,12 +24564,12 @@ function _makeWrapper(exports, nIn, nOut) {
   }
 }
 function buildPostScriptWasmFunction(source, domain, range) {
-  const bytes = compilePostScriptToWasm(source, domain, range);
-  if (!bytes) {
+  const bytes2 = compilePostScriptToWasm(source, domain, range);
+  if (!bytes2) {
     return null;
   }
   try {
-    const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes), _mathImportObject);
+    const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes2), _mathImportObject);
     return _makeWrapper(instance.exports, domain.length >> 1, range.length >> 1);
   } catch {
     return null;
@@ -25289,13 +25368,13 @@ function applyPNGOptimumFilter(data, width, height, bytesPerPixel) {
   }
   return out;
 }
-async function deflate(bytes) {
+async function deflate(bytes2) {
   const cs = new CompressionStream("deflate");
   const writer = cs.writable.getWriter();
   const writePromise = (async () => {
     try {
       await writer.ready;
-      await writer.write(bytes);
+      await writer.write(bytes2);
       await writer.ready;
       await writer.close();
     } catch (reason) {
@@ -25395,7 +25474,7 @@ async function createImage(bitmap, xref, {
     imageStreamPromise = canvas.convertToBlob({
       type: "image/jpeg",
       quality: 1
-    }).then((blob) => blob.bytes()).then((bytes) => createRawImage(bytes, image));
+    }).then((blob) => blob.bytes()).then((bytes2) => createRawImage(bytes2, image));
   }
   let smaskStreamPromise = Promise.resolve(null);
   let smaskRenderStream = null;
@@ -27240,7 +27319,7 @@ async function writeDict(dict, buffer, transform) {
 async function writeStream(stream, buffer, transform) {
   stream = stream.getOriginalStream();
   stream.reset();
-  let bytes = stream.getBytes();
+  let bytes2 = stream.getBytes();
   const {
     dict
   } = stream;
@@ -27274,17 +27353,17 @@ async function writeStream(stream, buffer, transform) {
   const isFilterZeroImageDecode = isName(filterZero, "DCTDecode") || isName(filterZero, "JPXDecode") || isName(filterZero, "JBIG2Decode") || isName(filterZero, "CCITTFaxDecode") || isName(filterZero, "LZWDecode");
   const isFilterZeroCompressedObject = isFilterZeroFlateDecode || isFilterZeroImageDecode || isName(filterZero, "BrotliDecode");
   const MIN_LENGTH_FOR_COMPRESSING = 256;
-  if (!isFilterZeroCompressedObject && !cryptFilterName && !isDict(dict, "Metadata") && bytes.length >= MIN_LENGTH_FOR_COMPRESSING) {
+  if (!isFilterZeroCompressedObject && !cryptFilterName && !isDict(dict, "Metadata") && bytes2.length >= MIN_LENGTH_FOR_COMPRESSING) {
     try {
       const cs = new CompressionStream("deflate");
       const writer = cs.writable.getWriter();
       await writer.ready;
-      writer.write(bytes).then(async () => {
+      writer.write(bytes2).then(async () => {
         await writer.ready;
         await writer.close();
       }).catch(() => {
       });
-      bytes = await new Response(cs.readable).bytes();
+      bytes2 = await new Response(cs.readable).bytes();
       let newFilter, newParams;
       if (!filter) {
         newFilter = Name.get("FlateDecode");
@@ -27304,7 +27383,7 @@ async function writeStream(stream, buffer, transform) {
       info(`writeStream - cannot compress data: "${ex}".`);
     }
   }
-  let string = bytesToString(bytes);
+  let string = bytesToString(bytes2);
   if (transform) {
     string = transform.encryptStream(string, dict, cryptFilterName);
   }
@@ -30016,10 +30095,10 @@ var init_pdf_worker = __esm({
         }
         return chunkBytes;
       };
-      var writeBytes = function(bytes, elements, written) {
+      var writeBytes = function(bytes2, elements, written) {
         var elementsLength = elements.length;
         for (var index = 0; index < elementsLength; index++) {
-          bytes[written + index] = elements[index];
+          bytes2[written + index] = elements[index];
         }
         return written + elementsLength;
       };
@@ -30034,7 +30113,7 @@ var init_pdf_worker = __esm({
         }
         if (into) notDetached(into.buffer);
         var stringLength = string.length;
-        var bytes = into || $Array(floor(stringLength * 3 / 4));
+        var bytes2 = into || $Array(floor(stringLength * 3 / 4));
         var written = 0;
         var read = 0;
         var chunk = "";
@@ -30050,7 +30129,7 @@ var init_pdf_worker = __esm({
                 if (chunk.length === 1) {
                   throw new SyntaxError2("Malformed padding: exactly one additional character");
                 }
-                written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+                written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
               } else {
                 throw new SyntaxError2("Missing padding");
               }
@@ -30080,7 +30159,7 @@ var init_pdf_worker = __esm({
             if (index < stringLength) {
               throw new SyntaxError2("Unexpected character after padding");
             }
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
             read = stringLength;
             break;
           }
@@ -30093,7 +30172,7 @@ var init_pdf_worker = __esm({
           }
           chunk += chr;
           if (chunk.length === 4) {
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
             chunk = "";
             read = index;
             if (written === maxLength) {
@@ -30101,8 +30180,8 @@ var init_pdf_worker = __esm({
             }
           }
         }
-        if (!into) bytes.length = written;
-        return { bytes, read, written };
+        if (!into) bytes2.length = written;
+        return { bytes: bytes2, read, written };
       };
     });
     uint8_from_hex_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
@@ -30116,7 +30195,7 @@ var init_pdf_worker = __esm({
         var stringLength = string.length;
         if (stringLength % 2 !== 0) throw new SyntaxError2("String should be an even number of characters");
         var maxLength = into ? min(into.length, stringLength / 2) : stringLength / 2;
-        var bytes = into || new Uint8Array2(maxLength);
+        var bytes2 = into || new Uint8Array2(maxLength);
         var segments = stringMatch(string, /[\S\s]{2}/g);
         var written = 0;
         for (; written < maxLength; written++) {
@@ -30124,9 +30203,9 @@ var init_pdf_worker = __esm({
           if (result !== result) {
             throw new SyntaxError2("String should only contain hex characters");
           }
-          bytes[written] = result >> 4;
+          bytes2[written] = result >> 4;
         }
-        return { bytes, read: written << 1 };
+        return { bytes: bytes2, read: written << 1 };
       };
     });
     url_constructor_detection_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
@@ -32330,9 +32409,9 @@ var init_pdf_worker = __esm({
         return peekedByte;
       }
       peekBytes(length) {
-        const bytes = this.getBytes(length);
-        this.pos -= bytes.length;
-        return bytes;
+        const bytes2 = this.getBytes(length);
+        this.pos -= bytes2.length;
+        return bytes2;
       }
       getUint16() {
         const b0 = this.getByte();
@@ -34068,14 +34147,14 @@ var init_pdf_worker = __esm({
       }
       async asyncGetBytesFromDecompressionStream(name) {
         this.stream.reset();
-        const bytes = this.stream.isAsync && await this.stream.asyncGetBytes() || this.stream.getBytes();
+        const bytes2 = this.stream.isAsync && await this.stream.asyncGetBytes() || this.stream.getBytes();
         try {
           const {
             readable,
             writable
           } = new DecompressionStream(name);
           const writer = writable.getWriter();
-          writer.write(bytes).catch(() => {
+          writer.write(bytes2).catch(() => {
           });
           writer.close().catch(() => {
           });
@@ -34096,7 +34175,7 @@ var init_pdf_worker = __esm({
           if (chunks.length === 1) {
             return {
               decompressed: chunks[0],
-              compressed: bytes
+              compressed: bytes2
             };
           }
           const data = new Uint8Array(totalLength);
@@ -34107,12 +34186,12 @@ var init_pdf_worker = __esm({
           }
           return {
             decompressed: data,
-            compressed: bytes
+            compressed: bytes2
           };
         } catch {
           return {
             decompressed: null,
-            compressed: bytes
+            compressed: bytes2
           };
         }
       }
@@ -34955,13 +35034,13 @@ var init_pdf_worker = __esm({
         }
         return data;
       }
-      decodeImage(bytes) {
+      decodeImage(bytes2) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes = this.#skipUselessBytes(bytes || this.bytes);
+        bytes2 = this.#skipUselessBytes(bytes2 || this.bytes);
         const jpegImage = new JpegImage(this.jpegOptions);
-        jpegImage.parse(bytes);
+        jpegImage.parse(bytes2);
         const data = jpegImage.getData({
           width: this.drawWidth,
           height: this.drawHeight,
@@ -34983,11 +35062,11 @@ var init_pdf_worker = __esm({
         const jpegOptions = this.jpegOptions;
         let decoder;
         try {
-          const bytes = this.canAsyncDecodeImageFromBuffer && await this.stream.asyncGetBytes() || this.bytes;
-          if (!bytes) {
+          const bytes2 = this.canAsyncDecodeImageFromBuffer && await this.stream.asyncGetBytes() || this.bytes;
+          if (!bytes2) {
             return null;
           }
-          let data = this.#skipUselessBytes(bytes);
+          let data = this.#skipUselessBytes(bytes2);
           const useImageDecoder = JpegImage.canUseImageDecoder(data, jpegOptions.colorTransform);
           if (!useImageDecoder) {
             return null;
@@ -35965,16 +36044,16 @@ var init_pdf_worker = __esm({
       }
       readBlock() {
         const UPSTREAM_BLOCK_SIZE = 8e3;
-        const bytes = this.stream.getBytes(UPSTREAM_BLOCK_SIZE);
-        if (!bytes.length) {
+        const bytes2 = this.stream.getBytes(UPSTREAM_BLOCK_SIZE);
+        if (!bytes2.length) {
           this.eof = true;
           return;
         }
-        const maxDecodeLength = bytes.length + 1 >> 1;
+        const maxDecodeLength = bytes2.length + 1 >> 1;
         const buffer = this.ensureBuffer(this.bufferLength + maxDecodeLength);
         let bufferLength = this.bufferLength;
         let firstDigit = this.firstDigit;
-        for (const ch2 of bytes) {
+        for (const ch2 of bytes2) {
           let digit;
           if (ch2 >= 48 && ch2 <= 57) {
             digit = ch2 & 15;
@@ -37891,9 +37970,9 @@ var init_pdf_worker = __esm({
         throw new Error("Brotli error code: " + code3);
       }
       let ByteBuffer;
-      function decode(bytes, options) {
+      function decode(bytes2, options) {
         let s = new State();
-        s.input = new InputStream(bytes);
+        s.input = new InputStream(bytes2);
         initState(s);
         if (options) {
           let customDictionary = options["customDictionary"];
@@ -37940,8 +38019,8 @@ var init_pdf_worker = __esm({
         this.dict = stream.dict;
       }
       readBlock() {
-        const bytes = this.stream.getBytes();
-        const decodedData = BrotliDecode(new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length));
+        const bytes2 = this.stream.getBytes();
+        const decodedData = BrotliDecode(new Int8Array(bytes2.buffer, bytes2.byteOffset, bytes2.length));
         this.buffer = new Uint8Array(decodedData.buffer, decodedData.byteOffset, decodedData.length);
         this.bufferLength = this.buffer.length;
         this.eof = true;
@@ -38062,7 +38141,7 @@ var init_pdf_worker = __esm({
         }
         return this.#modulePromise;
       }
-      async decode(bytes, _params) {
+      async decode(bytes2, _params) {
         unreachable("Abstract method `decode` called");
       }
     };
@@ -38077,16 +38156,16 @@ var init_pdf_worker = __esm({
       static get instance() {
         return util_shadow(this, "instance", new _JBig2CCITTFaxImage(true));
       }
-      async decode(bytes, width, height, globals, CCITTOptions) {
+      async decode(bytes2, width, height, globals, CCITTOptions) {
         const module = await this._getModule(jbig2);
         if (!module) {
           throw new Jbig2Error("JBig2 failed to initialize");
         }
         let ptr, globalsPtr;
         try {
-          const size = bytes.length;
+          const size = bytes2.length;
           ptr = module._malloc(size);
-          module.writeArrayToMemory(bytes, ptr);
+          module.writeArrayToMemory(bytes2, ptr);
           if (CCITTOptions) {
             module._ccitt_decode(ptr, size, width, height, CCITTOptions.K, CCITTOptions.EndOfLine ? 1 : 0, CCITTOptions.EncodedByteAlign ? 1 : 0, CCITTOptions.BlackIs1 ? 1 : 0, CCITTOptions.Columns, CCITTOptions.Rows);
           } else {
@@ -38143,12 +38222,12 @@ var init_pdf_worker = __esm({
       get isAsyncDecoder() {
         return true;
       }
-      async decodeImage(bytes, length, _decoderOptions) {
+      async decodeImage(bytes2, length, _decoderOptions) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes ??= this.stream.isAsync ? await this.stream.asyncGetBytes() || this.bytes : this.bytes;
-        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes, this.dict.get("W", "Width"), this.dict.get("H", "Height"), null, this.params);
+        bytes2 ??= this.stream.isAsync ? await this.stream.asyncGetBytes() || this.bytes : this.bytes;
+        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes2, this.dict.get("W", "Width"), this.dict.get("H", "Height"), null, this.params);
         this.bufferLength = this.buffer.length;
         this.eof = true;
         return this.buffer;
@@ -38462,18 +38541,18 @@ var init_pdf_worker = __esm({
       get isImageStream() {
         return true;
       }
-      static stripFileHeader(bytes) {
-        if (bytes.length >= 9 && bytes[0] === 151 && bytes[1] === 74 && bytes[2] === 66 && bytes[3] === 50 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10) {
-          const headerLength = (bytes[8] & 2) === 0 ? 13 : 9;
-          return bytes.subarray(headerLength);
+      static stripFileHeader(bytes2) {
+        if (bytes2.length >= 9 && bytes2[0] === 151 && bytes2[1] === 74 && bytes2[2] === 66 && bytes2[3] === 50 && bytes2[4] === 13 && bytes2[5] === 10 && bytes2[6] === 26 && bytes2[7] === 10) {
+          const headerLength = (bytes2[8] & 2) === 0 ? 13 : 9;
+          return bytes2.subarray(headerLength);
         }
-        return bytes;
+        return bytes2;
       }
-      async decodeImage(bytes, length, _decoderOptions) {
+      async decodeImage(bytes2, length, _decoderOptions) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes = _Jbig2Stream.stripFileHeader(bytes || this.bytes);
+        bytes2 = _Jbig2Stream.stripFileHeader(bytes2 || this.bytes);
         let globals = null;
         if (this.params instanceof Dict) {
           const globalsStream = this.params.get("JBIG2Globals");
@@ -38481,7 +38560,7 @@ var init_pdf_worker = __esm({
             globals = _Jbig2Stream.stripFileHeader(globalsStream.getBytes());
           }
         }
-        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes, this.dict.get("Width"), this.dict.get("Height"), globals);
+        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes2, this.dict.get("Width"), this.dict.get("Height"), globals);
         this.bufferLength = this.buffer.length;
         this.eof = true;
         return this.buffer;
@@ -38502,7 +38581,7 @@ var init_pdf_worker = __esm({
       static get instance() {
         return util_shadow(this, "instance", new _JpxImage(true));
       }
-      async decode(bytes, {
+      async decode(bytes2, {
         numComponents,
         isIndexedColormap = false,
         smaskInData = false,
@@ -38516,9 +38595,9 @@ var init_pdf_worker = __esm({
         }
         let ptr;
         try {
-          const size = bytes.length;
+          const size = bytes2.length;
           ptr = module._malloc(size);
-          module.writeArrayToMemory(bytes, ptr);
+          module.writeArrayToMemory(bytes2, ptr);
           const ret = module._jp2_decode(ptr, size, numComponents > 0 ? numComponents : 0, !!isIndexedColormap, !!smaskInData, reducePower, padComponents);
           if (ret) {
             const {
@@ -38581,12 +38660,12 @@ var init_pdf_worker = __esm({
       get isAsyncDecoder() {
         return true;
       }
-      async decodeImage(bytes, _length, decoderOptions) {
+      async decodeImage(bytes2, _length, decoderOptions) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes ||= this.bytes;
-        this.buffer = await JpxImage.instance.decode(bytes, decoderOptions);
+        bytes2 ||= this.bytes;
+        this.buffer = await JpxImage.instance.decode(bytes2, decoderOptions);
         this.bufferLength = this.buffer.length;
         this.eof = true;
         return this.buffer;
@@ -40073,9 +40152,9 @@ var init_pdf_worker = __esm({
           return createBuiltInCMap(encoding.name, fetchBuiltInCMap);
         } else if (encoding instanceof BaseStream) {
           if (encoding.isAsync) {
-            const bytes = await encoding.asyncGetBytes();
-            if (bytes) {
-              encoding = new Stream(bytes, 0, bytes.length, encoding.dict);
+            const bytes2 = await encoding.asyncGetBytes();
+            if (bytes2) {
+              encoding = new Stream(bytes2, 0, bytes2.length, encoding.dict);
             }
           }
           const parsedCMap = await parseCMap(new CMap(), new Lexer(encoding), fetchBuiltInCMap, useCMap);
@@ -45088,10 +45167,10 @@ var init_pdf_worker = __esm({
         return cff;
       }
       parseHeader() {
-        let bytes = this.bytes;
-        const bytesLength = bytes.length;
+        let bytes2 = this.bytes;
+        const bytesLength = bytes2.length;
         let offset = 0;
-        while (offset < bytesLength && bytes[offset] !== 1) {
+        while (offset < bytesLength && bytes2[offset] !== 1) {
           ++offset;
         }
         if (offset >= bytesLength) {
@@ -45099,13 +45178,13 @@ var init_pdf_worker = __esm({
         }
         if (offset !== 0) {
           info("cff data is shifted");
-          bytes = bytes.subarray(offset);
-          this.bytes = bytes;
+          bytes2 = bytes2.subarray(offset);
+          this.bytes = bytes2;
         }
-        const major = bytes[0];
-        const minor = bytes[1];
-        const hdrSize = bytes[2];
-        const offSize = bytes[3];
+        const major = bytes2[0];
+        const minor = bytes2[1];
+        const hdrSize = bytes2[2];
+        const offSize = bytes2[3];
         const header = new CFFHeader(major, minor, hdrSize, offSize);
         return {
           obj: header,
@@ -45178,23 +45257,23 @@ var init_pdf_worker = __esm({
       }
       parseIndex(pos) {
         const cffIndex = new CFFIndex();
-        const bytes = this.bytes;
-        const count = bytes[pos++] << 8 | bytes[pos++];
+        const bytes2 = this.bytes;
+        const count = bytes2[pos++] << 8 | bytes2[pos++];
         const offsets = [];
         let end = pos;
         let i, ii;
         if (count !== 0) {
-          const offsetSize = bytes[pos++];
+          const offsetSize = bytes2[pos++];
           if (offsetSize < 1 || offsetSize > 4) {
             throw new FormatError(`Invalid CFF INDEX offset size: ${offsetSize}`);
           }
           const startPos = pos + (count + 1) * offsetSize - 1;
-          const bytesLength = bytes.length;
+          const bytesLength = bytes2.length;
           let prevOffset = startPos;
           for (i = 0, ii = count + 1; i < ii; ++i) {
             let offset = 0;
             for (let j = 0; j < offsetSize; ++j) {
-              offset = offset << 8 | bytes[pos++];
+              offset = offset << 8 | bytes2[pos++];
             }
             prevOffset = MathClamp(startPos + offset, prevOffset, bytesLength);
             offsets.push(prevOffset);
@@ -45204,7 +45283,7 @@ var init_pdf_worker = __esm({
         for (i = 0, ii = offsets.length - 1; i < ii; ++i) {
           const offsetStart = offsets[i];
           const offsetEnd = offsets[i + 1];
-          cffIndex.add(bytes.subarray(offsetStart, offsetEnd));
+          cffIndex.add(bytes2.subarray(offsetStart, offsetEnd));
         }
         return {
           obj: cffIndex,
@@ -45568,27 +45647,27 @@ var init_pdf_worker = __esm({
           return new CFFCharset(true, CFFCharsetPredefinedTypes.EXPERT_SUBSET, ExpertSubsetCharset);
         }
         const {
-          bytes
+          bytes: bytes2
         } = this;
-        const format = bytes[pos++];
+        const format = bytes2[pos++];
         const charset = [cid ? 0 : ".notdef"];
         let id, count, i;
         length -= 1;
         switch (format) {
           case 0:
             for (i = 0; i < length; i++) {
-              id = bytes[pos++] << 8 | bytes[pos++];
+              id = bytes2[pos++] << 8 | bytes2[pos++];
               charset.push(cid ? id : strings.get(id));
             }
             break;
           case 1:
             while (charset.length <= length) {
-              if (pos + 3 > bytes.length) {
+              if (pos + 3 > bytes2.length) {
                 warn("parseCharsets: Truncated charset.");
                 break;
               }
-              id = bytes[pos++] << 8 | bytes[pos++];
-              count = bytes[pos++];
+              id = bytes2[pos++] << 8 | bytes2[pos++];
+              count = bytes2[pos++];
               for (i = 0; i <= count; i++) {
                 charset.push(cid ? id++ : strings.get(id++));
               }
@@ -45596,8 +45675,8 @@ var init_pdf_worker = __esm({
             break;
           case 2:
             while (charset.length <= length) {
-              id = bytes[pos++] << 8 | bytes[pos++];
-              count = bytes[pos++] << 8 | bytes[pos++];
+              id = bytes2[pos++] << 8 | bytes2[pos++];
+              count = bytes2[pos++] << 8 | bytes2[pos++];
               for (i = 0; i <= count; i++) {
                 charset.push(cid ? id++ : strings.get(id++));
               }
@@ -45610,15 +45689,15 @@ var init_pdf_worker = __esm({
       }
       parseEncoding(pos, properties, strings, charset) {
         const encoding = /* @__PURE__ */ Object.create(null);
-        const bytes = this.bytes;
+        const bytes2 = this.bytes;
         let predefined = false;
         let format, i, ii;
         let raw = null;
         function readSupplement() {
-          const supplementsCount = bytes[pos++];
+          const supplementsCount = bytes2[pos++];
           for (i = 0; i < supplementsCount; i++) {
-            const code3 = bytes[pos++];
-            const sid = (bytes[pos++] << 8) + (bytes[pos++] & 255);
+            const code3 = bytes2[pos++];
+            const sid = (bytes2[pos++] << 8) + (bytes2[pos++] & 255);
             encoding[code3] = charset.indexOf(strings.get(sid));
           }
         }
@@ -45634,20 +45713,20 @@ var init_pdf_worker = __esm({
           }
         } else {
           const dataStart = pos;
-          format = bytes[pos++];
+          format = bytes2[pos++];
           switch (format & 127) {
             case 0:
-              const glyphsCount = bytes[pos++];
+              const glyphsCount = bytes2[pos++];
               for (i = 1; i <= glyphsCount; i++) {
-                encoding[bytes[pos++]] = i;
+                encoding[bytes2[pos++]] = i;
               }
               break;
             case 1:
-              const rangesCount = bytes[pos++];
+              const rangesCount = bytes2[pos++];
               let gid = 1;
               for (i = 0; i < rangesCount; i++) {
-                const start = bytes[pos++];
-                const left = bytes[pos++];
+                const start = bytes2[pos++];
+                const left = bytes2[pos++];
                 for (let j = start; j <= start + left; j++) {
                   encoding[j] = gid++;
                 }
@@ -45658,36 +45737,36 @@ var init_pdf_worker = __esm({
           }
           const dataEnd = pos;
           if (format & 128) {
-            bytes[dataStart] &= 127;
+            bytes2[dataStart] &= 127;
             readSupplement();
           }
-          raw = bytes.subarray(dataStart, dataEnd);
+          raw = bytes2.subarray(dataStart, dataEnd);
         }
         format &= 127;
         return new CFFEncoding(predefined, format, encoding, raw);
       }
       parseFDSelect(pos, length) {
-        const bytes = this.bytes;
-        const format = bytes[pos++];
+        const bytes2 = this.bytes;
+        const format = bytes2[pos++];
         const fdSelect = [];
         let i;
         switch (format) {
           case 0:
             for (i = 0; i < length; ++i) {
-              const id = bytes[pos++];
+              const id = bytes2[pos++];
               fdSelect.push(id);
             }
             break;
           case 3:
-            const rangesCount = bytes[pos++] << 8 | bytes[pos++];
+            const rangesCount = bytes2[pos++] << 8 | bytes2[pos++];
             for (i = 0; i < rangesCount; ++i) {
-              let first3 = bytes[pos++] << 8 | bytes[pos++];
+              let first3 = bytes2[pos++] << 8 | bytes2[pos++];
               if (i === 0 && first3 !== 0) {
                 warn("parseFDSelect: The first range must have a first GID of 0 -- trying to recover.");
                 first3 = 0;
               }
-              const fdIndex = bytes[pos++];
-              const next = bytes[pos] << 8 | bytes[pos + 1];
+              const fdIndex = bytes2[pos++];
+              const next = bytes2[pos] << 8 | bytes2[pos + 1];
               if (next - first3 > length - fdSelect.length) {
                 throw new FormatError("parseFDSelect: Invalid font data.");
               }
@@ -51642,11 +51721,11 @@ var init_pdf_worker = __esm({
         } while (ch2 >= 0 && !isWhiteSpace(ch2) && !isSpecial(ch2));
         return token;
       }
-      readCharStrings(bytes, lenIV) {
+      readCharStrings(bytes2, lenIV) {
         if (lenIV === -1) {
-          return bytes;
+          return bytes2;
         }
-        return decrypt(bytes, CHAR_STRS_ENCRYPT_KEY, lenIV);
+        return decrypt(bytes2, CHAR_STRS_ENCRYPT_KEY, lenIV);
       }
       extractFontProgram(properties) {
         const stream = this.stream;
@@ -60521,9 +60600,9 @@ var init_pdf_worker = __esm({
         prevRefs = null
       }) {
         if (stream.isAsync) {
-          const bytes = await stream.asyncGetBytes();
-          if (bytes) {
-            stream = new Stream(bytes, 0, bytes.length, stream.dict);
+          const bytes2 = await stream.asyncGetBytes();
+          if (bytes2) {
+            stream = new Stream(bytes2, 0, bytes2.length, stream.dict);
           }
         }
         const objId = stream.dict?.objId;
@@ -61094,9 +61173,9 @@ var init_pdf_worker = __esm({
         intersector = null
       }) {
         if (stream.isAsync) {
-          const bytes = await stream.asyncGetBytes();
-          if (bytes) {
-            stream = new Stream(bytes, 0, bytes.length, stream.dict);
+          const bytes2 = await stream.asyncGetBytes();
+          if (bytes2) {
+            stream = new Stream(bytes2, 0, bytes2.length, stream.dict);
           }
         }
         sink ??= textSinkWrapper(null);
@@ -62625,9 +62704,9 @@ var init_pdf_worker = __esm({
               throw new FormatError("FontFile should be a stream");
             } else {
               if (fontFile.isAsync) {
-                const bytes = await fontFile.asyncGetBytes();
-                if (bytes) {
-                  fontFile = new Stream(bytes, 0, bytes.length, fontFile.dict);
+                const bytes2 = await fontFile.asyncGetBytes();
+                if (bytes2) {
+                  fontFile = new Stream(bytes2, 0, bytes2.length, fontFile.dict);
                 }
               }
               if (fontFile.isEmpty) {
@@ -64509,7 +64588,7 @@ var init_pdf_worker = __esm({
       }
       _repair(data) {
         return data.replace(/^[^<]+/, "").replaceAll(/>\\376\\377([^<]+)/g, function(all, codes) {
-          const bytes = codes.replaceAll(/\\([0-3])([0-7])([0-7])/g, (_, d1, d2, d3) => String.fromCharCode(d1 * 64 + d2 * 8 + d3 * 1)).replaceAll(/&(amp|apos|gt|lt|quot);/g, function(str2, name) {
+          const bytes2 = codes.replaceAll(/\\([0-3])([0-7])([0-7])/g, (_, d1, d2, d3) => String.fromCharCode(d1 * 64 + d2 * 8 + d3 * 1)).replaceAll(/&(amp|apos|gt|lt|quot);/g, function(str2, name) {
             switch (name) {
               case "amp":
                 return "&";
@@ -64525,8 +64604,8 @@ var init_pdf_worker = __esm({
             throw new Error(`_repair: ${name} isn't defined.`);
           });
           const charBuf = [">"];
-          for (let i = 0, ii = bytes.length; i < ii; i += 2) {
-            const code3 = bytes.charCodeAt(i) * 256 + bytes.charCodeAt(i + 1);
+          for (let i = 0, ii = bytes2.length; i < ii; i += 2) {
+            const code3 = bytes2.charCodeAt(i) * 256 + bytes2.charCodeAt(i + 1);
             if (code3 >= 32 && code3 < 127 && code3 !== 60 && code3 !== 62 && code3 !== 38) {
               charBuf.push(String.fromCharCode(code3));
             } else {
@@ -82125,9 +82204,9 @@ var init_pdf_worker = __esm({
         const content = await this.pdfManager.ensure(this, "content");
         if (content instanceof BaseStream && !content.isImageStream) {
           if (content.isAsync) {
-            const bytes = await content.asyncGetBytes();
-            if (bytes) {
-              return new Stream(bytes, 0, bytes.length, content.dict);
+            const bytes2 = await content.asyncGetBytes();
+            if (bytes2) {
+              return new Stream(bytes2, 0, bytes2.length, content.dict);
             }
           }
           return content;
@@ -82137,9 +82216,9 @@ var init_pdf_worker = __esm({
           for (let i = 0, ii = content.length; i < ii; i++) {
             const item = content[i];
             if (item instanceof BaseStream && item.isAsync) {
-              promises.push(item.asyncGetBytes().then((bytes) => {
-                if (bytes) {
-                  content[i] = new Stream(bytes, 0, bytes.length, item.dict);
+              promises.push(item.asyncGetBytes().then((bytes2) => {
+                if (bytes2) {
+                  content[i] = new Stream(bytes2, 0, bytes2.length, item.dict);
                 }
               }));
             }
@@ -84242,22 +84321,22 @@ var init_pdf_worker = __esm({
         await writeValue(dict, buffer, null);
         return buffer.join("");
       }
-      #resourceStreamKey(dictStr, bytes) {
+      #resourceStreamKey(dictStr, bytes2) {
         const SAMPLE_SIZE = 256;
         const SAMPLE_COUNT = 4;
         const {
           length
-        } = bytes;
+        } = bytes2;
         const hash = new MurmurHash3_64();
         hash.update(dictStr);
         hash.update(`#${length}`);
         if (length <= SAMPLE_SIZE * SAMPLE_COUNT) {
-          hash.update(bytes);
+          hash.update(bytes2);
         } else {
           const step = Math.floor((length - SAMPLE_SIZE) / (SAMPLE_COUNT - 1));
           for (let i = 0; i < SAMPLE_COUNT; i++) {
             const start = Math.min(i * step, length - SAMPLE_SIZE);
-            hash.update(bytes.subarray(start, start + SAMPLE_SIZE));
+            hash.update(bytes2.subarray(start, start + SAMPLE_SIZE));
           }
         }
         return hash.hexdigest();
@@ -84301,11 +84380,11 @@ var init_pdf_worker = __esm({
       }
       async #dedupResourceStream(stream) {
         const dictStr = await this.#serializeDict(stream.dict);
-        const bytes = this.#rawStreamBytes(stream);
-        const key = this.#resourceStreamKey(dictStr, bytes);
+        const bytes2 = this.#rawStreamBytes(stream);
+        const key = this.#resourceStreamKey(dictStr, bytes2);
         const bucket = this.#resourceStreamCache.getOrInsertComputed(key, makeArr);
         for (const entry of bucket) {
-          if (entry.dictStr === dictStr && isArrayEqual(this.#rawStreamBytes(entry.stream), bytes)) {
+          if (entry.dictStr === dictStr && isArrayEqual(this.#rawStreamBytes(entry.stream), bytes2)) {
             return entry.ref;
           }
         }
@@ -87550,19 +87629,19 @@ function util_shadow2(obj, prop, value, nonSerializable2 = false) {
   });
   return value;
 }
-function bytesToString2(bytes) {
-  if (typeof bytes !== "object" || bytes?.length === void 0) {
+function bytesToString2(bytes2) {
+  if (typeof bytes2 !== "object" || bytes2?.length === void 0) {
     unreachable2("Invalid argument for bytesToString");
   }
-  const length = bytes.length;
+  const length = bytes2.length;
   const MAX_ARGUMENT_COUNT = 8192;
   if (length < MAX_ARGUMENT_COUNT) {
-    return String.fromCharCode.apply(null, bytes);
+    return String.fromCharCode.apply(null, bytes2);
   }
   const strBuf = [];
   for (let i = 0; i < length; i += MAX_ARGUMENT_COUNT) {
     const chunkEnd = Math.min(i + MAX_ARGUMENT_COUNT, length);
-    const chunk = bytes.subarray(i, chunkEnd);
+    const chunk = bytes2.subarray(i, chunkEnd);
     strBuf.push(String.fromCharCode.apply(null, chunk));
   }
   return strBuf.join("");
@@ -87572,11 +87651,11 @@ function stringToBytes2(str2) {
     unreachable2("Invalid argument for stringToBytes");
   }
   const length = str2.length;
-  const bytes = new Uint8Array(length);
+  const bytes2 = new Uint8Array(length);
   for (let i = 0; i < length; ++i) {
-    bytes[i] = str2.charCodeAt(i) & 255;
+    bytes2[i] = str2.charCodeAt(i) & 255;
   }
-  return bytes;
+  return bytes2;
 }
 function stringToUTF8String2(str2) {
   return decodeURIComponent(escape(str2));
@@ -88311,7 +88390,7 @@ function applyBoundingBox(ctx, bbox) {
 }
 function drawTriangle(data, context, p1, p2, p3, c1, c2, c3) {
   const coords = context.coords, colors = context.colors;
-  const bytes = data.data, rowSize = data.width * 4;
+  const bytes2 = data.data, rowSize = data.width * 4;
   let tmp;
   if (coords[p1 * 2 + 1] > coords[p2 * 2 + 1]) {
     tmp = p1;
@@ -88395,10 +88474,10 @@ function drawTriangle(data, context, p1, p2, p3, c1, c2, c3) {
       } else if (k > 1) {
         k = 1;
       }
-      bytes[j++] = car - (car - cbr) * k | 0;
-      bytes[j++] = cag - (cag - cbg) * k | 0;
-      bytes[j++] = cab - (cab - cbb) * k | 0;
-      bytes[j++] = 255;
+      bytes2[j++] = car - (car - cbr) * k | 0;
+      bytes2[j++] = cag - (cag - cbg) * k | 0;
+      bytes2[j++] = cab - (cab - cbb) * k | 0;
+      bytes2[j++] = 255;
     }
   }
 }
@@ -91626,10 +91705,10 @@ var init_pdf2 = __esm({
         }
         return chunkBytes;
       };
-      var writeBytes = function(bytes, elements, written) {
+      var writeBytes = function(bytes2, elements, written) {
         var elementsLength = elements.length;
         for (var index = 0; index < elementsLength; index++) {
-          bytes[written + index] = elements[index];
+          bytes2[written + index] = elements[index];
         }
         return written + elementsLength;
       };
@@ -91644,7 +91723,7 @@ var init_pdf2 = __esm({
         }
         if (into) notDetached(into.buffer);
         var stringLength = string.length;
-        var bytes = into || $Array(floor(stringLength * 3 / 4));
+        var bytes2 = into || $Array(floor(stringLength * 3 / 4));
         var written = 0;
         var read = 0;
         var chunk = "";
@@ -91660,7 +91739,7 @@ var init_pdf2 = __esm({
                 if (chunk.length === 1) {
                   throw new SyntaxError2("Malformed padding: exactly one additional character");
                 }
-                written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+                written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
               } else {
                 throw new SyntaxError2("Missing padding");
               }
@@ -91690,7 +91769,7 @@ var init_pdf2 = __esm({
             if (index < stringLength) {
               throw new SyntaxError2("Unexpected character after padding");
             }
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
             read = stringLength;
             break;
           }
@@ -91703,7 +91782,7 @@ var init_pdf2 = __esm({
           }
           chunk += chr;
           if (chunk.length === 4) {
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
             chunk = "";
             read = index;
             if (written === maxLength) {
@@ -91711,8 +91790,8 @@ var init_pdf2 = __esm({
             }
           }
         }
-        if (!into) bytes.length = written;
-        return { bytes, read, written };
+        if (!into) bytes2.length = written;
+        return { bytes: bytes2, read, written };
       };
     });
     uint8_from_hex_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
@@ -91726,7 +91805,7 @@ var init_pdf2 = __esm({
         var stringLength = string.length;
         if (stringLength % 2 !== 0) throw new SyntaxError2("String should be an even number of characters");
         var maxLength = into ? min(into.length, stringLength / 2) : stringLength / 2;
-        var bytes = into || new Uint8Array2(maxLength);
+        var bytes2 = into || new Uint8Array2(maxLength);
         var segments = stringMatch(string, /[\S\s]{2}/g);
         var written = 0;
         for (; written < maxLength; written++) {
@@ -91734,9 +91813,9 @@ var init_pdf2 = __esm({
           if (result !== result) {
             throw new SyntaxError2("String should only contain hex characters");
           }
-          bytes[written] = result >> 4;
+          bytes2[written] = result >> 4;
         }
-        return { bytes, read: written << 1 };
+        return { bytes: bytes2, read: written << 1 };
       };
     });
     url_constructor_detection_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
@@ -101523,12 +101602,12 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } else {
           const data = tmpCanvas.context.createImageData(width, height);
           if (backgroundColor) {
-            const bytes = data.data;
-            for (let i = 0, ii = bytes.length; i < ii; i += 4) {
-              bytes[i] = backgroundColor[0];
-              bytes[i + 1] = backgroundColor[1];
-              bytes[i + 2] = backgroundColor[2];
-              bytes[i + 3] = 255;
+            const bytes2 = data.data;
+            for (let i = 0, ii = bytes2.length; i < ii; i += 4) {
+              bytes2[i] = backgroundColor[0];
+              bytes2[i + 1] = backgroundColor[1];
+              bytes2[i + 2] = backgroundColor[2];
+              bytes2[i + 3] = 255;
             }
           }
           for (let i = 0, ii = this._vertexCount; i < ii; i += 3) {
@@ -117904,19 +117983,19 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
           writer.write(diffs);
         }
         writer.close();
-        const bytes = await new Response(cs.readable).bytes();
-        return bytes.toBase64();
+        const bytes2 = await new Response(cs.readable).bytes();
+        return bytes2.toBase64();
       }
       static async decompressSignature(signatureData) {
         try {
-          const bytes = Uint8Array.fromBase64(signatureData);
+          const bytes2 = Uint8Array.fromBase64(signatureData);
           const {
             readable,
             writable
           } = new DecompressionStream("deflate-raw");
           const writer = writable.getWriter();
           await writer.ready;
-          writer.write(bytes).then(async () => {
+          writer.write(bytes2).then(async () => {
             await writer.ready;
             await writer.close();
           }).catch(() => {
@@ -121135,7 +121214,7 @@ function renderReport(report, format, opts) {
     case "json":
       return formatJson(report);
     case "markdown":
-      return formatMarkdown(report);
+      return formatMarkdown(report, opts.fullReport ? { fullReport: opts.fullReport } : {});
     case "html":
       return formatHtml(report);
     case "gcc":
@@ -121289,13 +121368,17 @@ async function run2(env, write) {
   const render = { cwd, env, root: relative8(workspace, cwd) || "." };
   if (inputs.annotations)
     write(renderReport(report, "annotations", { ...render, annotationLimit: 50 }));
-  if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `${renderReport(report, "markdown", render)}
-`);
-  }
   const reportDir = env.RUNNER_TEMP ?? mkdtempSync(join8(tmpdir(), "overfull-"));
   const reportPath = join8(reportDir, "overfull-report.json");
   writeFileSync4(reportPath, renderReport(report, "json", render));
+  if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
+    const fullReport = "Every item is in the JSON report named by this step's `report` output; upload it with `actions/upload-artifact` to keep it.";
+    appendFileSync(
+      env.GITHUB_STEP_SUMMARY,
+      `${renderReport(report, "markdown", { ...render, fullReport })}
+`
+    );
+  }
   if (inputs.sarif) {
     const target2 = reportTarget(workspace, inputs.sarif, 'Input "sarif"');
     writeReport(target2, renderReport(report, "sarif", render));

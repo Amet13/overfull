@@ -45,14 +45,20 @@ export async function run(env: Env, write: (text: string) => void): Promise<numb
   const render: RenderOptions = { cwd, env, root: relative(workspace, cwd) || '.' };
   if (inputs.annotations)
     write(renderReport(report, 'annotations', { ...render, annotationLimit: 50 }));
-  if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `${renderReport(report, 'markdown', render)}\n`);
-  }
   // RUNNER_TEMP is private to the job; outside Actions use a fresh private folder,
   // never a predictable path in the shared temp directory.
   const reportDir = env.RUNNER_TEMP ?? mkdtempSync(join(tmpdir(), 'overfull-'));
   const reportPath = join(reportDir, 'overfull-report.json');
   writeFileSync(reportPath, renderReport(report, 'json', render));
+  if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
+    // A summary over 1 MiB is not shown at all: it lists part of a long report.
+    const fullReport =
+      "Every item is in the JSON report named by this step's `report` output; upload it with `actions/upload-artifact` to keep it.";
+    appendFileSync(
+      env.GITHUB_STEP_SUMMARY,
+      `${renderReport(report, 'markdown', { ...render, fullReport })}\n`,
+    );
+  }
   if (inputs.sarif) {
     // Inside the workspace the file must not be, or go through, a symlink: the
     // repository could point `overfull.sarif` at a file outside it.

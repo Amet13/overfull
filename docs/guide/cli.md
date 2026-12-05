@@ -195,7 +195,7 @@ those files. Any other extension is a usage error (exit 2).
 | `--watch` | Keep running and check again whenever the log, PDF, `.aux` or a `.bib` file changes. References are looked up again only when a `.bib` file changed; otherwise each entry keeps its last answer, so a verified entry stays verified. Stop with Ctrl-C. Human output only. |
 | `--fail-on level` | `error` (default), `warning` or `never`. |
 | `--json` | Print the report as JSON (schema below). |
-| `--markdown` | Print a Markdown summary, for PR comments and job summaries. |
+| `--markdown` | Print a Markdown summary, for PR comments and job summaries: the first 20 problems of each rule, and at most 900 KB (GitHub shows no job summary over 1 MiB). When items are left out it says how many, and names the HTML, JSON or SARIF file the same run writes with `--write`. |
 | `--annotations` | Print GitHub workflow annotations. |
 | `--sarif` | Print a SARIF 2.1.0 log, for GitHub code scanning (see [the Action](./action.md#code-scanning-sarif)). Problems without a source file point at the main file, line 1. |
 | `--html` | Print the report as one self-contained HTML page (light and dark, printable, no scripts): to keep, attach to a CI run or send to a co-author. |
