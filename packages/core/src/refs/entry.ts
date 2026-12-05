@@ -237,7 +237,12 @@ const DBLP_VENUES: Record<string, string> = {
 
 function venueName(record: WorkRecord): string | undefined {
   if (!record.venue || record.source !== 'dblp') return record.venue;
-  const venue = record.venue.replace(/\s+\(\d+\)$/, '');
+  let venue = record.venue;
+  // "ECCV (1)" → "ECCV", without a regular expression that backtracks on long input.
+  const open = venue.lastIndexOf(' (');
+  if (open > 0 && venue.endsWith(')') && /^\d+$/.test(venue.slice(open + 2, -1))) {
+    venue = venue.slice(0, open).trimEnd();
+  }
   return DBLP_VENUES[venue] ?? venue;
 }
 

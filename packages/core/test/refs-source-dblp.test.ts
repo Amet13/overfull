@@ -281,6 +281,13 @@ describe('dblp venues in written entries', () => {
     );
   });
 
+  it('reads a long venue name in linear time', () => {
+    const venue = `A${' '.repeat(50_000)}(1x`;
+    const t = performance.now();
+    expect(rec('dblp', venue, 'Journal Articles').fields.journal).toBe(venue);
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+
   it('keeps a venue it does not know, and the venues of other indexes', () => {
     expect(rec('dblp', 'SIGBOVIK (2)', 'Conference and Workshop Papers').fields.booktitle).toBe(
       'SIGBOVIK',

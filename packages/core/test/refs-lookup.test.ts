@@ -229,7 +229,7 @@ describe('lookup: published version of an arXiv preprint with no DOI', () => {
       },
     });
     // arXiv is asked for the id only: its records are preprints, never the published version.
-    expect(f.calls.filter((c) => c.includes('export.arxiv.org'))).toEqual([
+    expect(f.calls.filter((c) => new URL(c).host === 'export.arxiv.org')).toEqual([
       expect.stringContaining('id_list=1706.03762'),
     ]);
   });
