@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   run monthly with the reference benchmark and shown on the accuracy page per
   tier and per hallucination type. `bench/hallmark/predictions.mjs` prints the
   answers in HALLMARK's format, so its own `hallmark evaluate` can score them.
+- A threat model page: each way an invented or wrong reference can reach a paper
+  (an agent's file tools, the shell, a self-vouched or forged entry, a commit that
+  skips the hook, a repository that ships its own cache), which layer stops it,
+  which only shows it, and what nothing stops.
 - A release policy in MAINTAINING.md (at most one minor release a month, no major
   release before 2027-06) and a test that holds the v4 contract to additions only:
   rule ids, check ids, commands, exit codes, MCP tools and their arguments, and the

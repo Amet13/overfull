@@ -28,6 +28,14 @@ You will get an acknowledgment within 72 hours and a resolution target of 30 day
 - LaTeX shell escape: templates never enable it and `overfull build` never
   passes `-shell-escape`.
 
+## What the agent guard and the reference check stop
+
+[The threat model](docs/guide/threat-model.md) goes through each way an invented
+or wrong reference can reach a paper (an agent's file tools, the shell, a forged
+`overfull cite` marker, a commit that skips the hook, a repository that ships its
+own cache) and says which layer stops it, which only shows it, and what nothing
+stops.
+
 ## Building untrusted projects is not safe
 
 Only run `overfull build`, `overfull diff`, `make build` or `latexmk` on

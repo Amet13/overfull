@@ -182,7 +182,9 @@ If an agent breaks one, the check report or the PR diff usually shows it. See
 ## Guard
 
 Rules in `AGENTS.md` are requests. The guard enforces the one that matters most:
-no hand-written bibliography entries. It works at two points.
+no hand-written bibliography entries. It works at three points: before the agent's
+file tools write, after every tool call, and at commit time. The
+[threat model](./threat-model.md) says what each one stops, and what none does.
 
 **In the agent.** `overfull guard --hook` answers an agent's pre-tool-use hook.
 When the agent's file tools try to add or change an entry in a `.bib` file, the
