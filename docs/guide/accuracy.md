@@ -86,6 +86,36 @@ differs from the record, or a title that an index knows only from other authors
 or not indexed) counts as valid, as HALLMARK scores an undecided answer.
 
 <!-- hallmark:start (written by bench/hallmark/docs.mjs) -->
+
+Overfull 4.1.0 on HALLMARK v1.2 `dev_public` (501 valid, 618 hallucinated entries), 2026-12-05; api.crossref.org did not answer for 1 entry, doi.org did not answer for 5 entries, export.arxiv.org did not answer for 2 entries, api.semanticscholar.org did not answer for 1 entry.
+
+| Measure | Overfull | Count | Target |
+|---|---:|---:|---:|
+| Detection, all hallucinated entries | 68.8% (95% CI 65.0–72.3%) | 425/618 | |
+| Detection, Tier 1 (easy) | 73.0% | 108/148 | ≥ 95% |
+| Detection, Tier 2 (medium) | 58.8% | 171/291 | ≥ 70% |
+| Detection, Tier 3 (hard) | 81.6% | 146/179 | |
+| Valid entries flagged (false positives) | 0.0% (95% CI 0.0–0.8%) | 0/501 | ≤ 3% |
+| Valid entries left undecided | 0.0% | 0/501 | |
+| F1 | 0.815 | | |
+
+| Hallucination type | Tier | Detected | Count |
+|---|---:|---:|---:|
+| `fabricated_doi` | 1 | 100.0% | 38/38 |
+| `future_date` | 1 | 100.0% | 30/30 |
+| `nonexistent_venue` | 1 | 0.0% | 0/39 |
+| `placeholder_authors` | 1 | 97.6% | 40/41 |
+| `chimeric_title` | 2 | 100.0% | 47/47 |
+| `hybrid_fabrication` | 2 | 100.0% | 31/31 |
+| `merged_citation` | 2 | 96.7% | 29/30 |
+| `partial_author_list` | 2 | 6.3% | 2/32 |
+| `preprint_as_published` | 2 | 0.0% | 0/31 |
+| `swapped_authors` | 2 | 76.1% | 54/71 |
+| `wrong_venue` | 2 | 16.3% | 8/49 |
+| `arxiv_version_mismatch` | 3 | 53.1% | 26/49 |
+| `near_miss_title` | 3 | 80.8% | 42/52 |
+| `plausible_fabrication` | 3 | 100.0% | 78/78 |
+
 <!-- hallmark:end -->
 
 What the table shows:
