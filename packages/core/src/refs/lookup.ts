@@ -4,6 +4,7 @@
  * returns null, because an agent must never receive the wrong paper.
  */
 
+import type { BibEntry } from '../bib/parse.js';
 import { entryFromPublisherBibtex, entryFromRecord } from './entry.js';
 import { HttpClient } from './http.js';
 import { foldName, namesMatch, titleSimilarity } from './normalize.js';
@@ -233,10 +234,106 @@ async function lookupDoi(ctx: Ctx, doi: string): Promise<LookupResult | null> {
 async function lookupArxiv(ctx: Ctx, id: string): Promise<LookupResult | null> {
   const record = await tracked(ctx, 'arxiv', () => arxivByIdCached(ctx, id));
   if (!record) return null;
-  const published = await publishedVersion(ctx, record);
+  const published = (await publishedVersion(ctx, record)) ?? (await publishedByTitle(ctx, record));
   return published
     ? { ...published, source: 'arxiv', confidence: 1 }
     : { entry: entryFromRecord(record), source: 'arxiv', confidence: 1 };
+}
+
+/** Adds the arXiv id of the preprint to the entry of its published version. */
+function keepEprint(entry: BibEntry, arxivId: string | undefined): BibEntry {
+  if (arxivId && !entry.fields.eprint) {
+    entry.fields.eprint = arxivId;
+    entry.fields.archiveprefix ??= 'arXiv';
+  }
+  return entry;
+}
+
+/**
+ * Whether `r` is the published version of the work `preprint` stands for: a journal or
+ * proceedings record (not a preprint, not dblp's CoRR copy) with nearly the same title
+ * and at least one author in common.
+ */
+function isPublishedVersionOf(r: WorkRecord, preprint: WorkRecord): boolean {
+  return (
+    typeRank(r) === 3 &&
+    titleSimilarity(preprint.title, r.title) >= LOOKUP_TITLE_THRESHOLD &&
+    sharesAuthor(r, preprint)
+  );
+}
+
+/**
+ * Among `records`, the published version of `preprint` closest to it in year (a conference
+ * paper before its journal extension), one with a DOI first.
+ */
+function closestPublished(records: WorkRecord[], preprint: WorkRecord): WorkRecord | undefined {
+  const year = firstYear(preprint);
+  return records
+    .filter((r) => isPublishedVersionOf(r, preprint))
+    .sort(
+      (a, b) =>
+        Math.abs(firstYear(a) - year) - Math.abs(firstYear(b) - year) ||
+        Number(!!b.doi) - Number(!!a.doi),
+    )[0];
+}
+
+/**
+ * The entry for a record: the publisher's BibTeX from doi.org when the record has a DOI and
+ * that DOI names `title`, else an entry built from the record. `arxivId` is kept as
+ * `eprint`.
+ */
+async function entryFor(
+  ctx: Ctx,
+  record: WorkRecord,
+  title: string,
+  arxivId: string | undefined,
+  confidence: number,
+): Promise<LookupResult> {
+  if (record.doi && !record.doi.startsWith('10.48550/')) {
+    const viaDoi = await lookupDoi(ctx, record.doi).catch(() => null);
+    if (
+      viaDoi &&
+      titleSimilarity(title, viaDoi.entry.fields.title ?? '') >= LOOKUP_TITLE_THRESHOLD
+    ) {
+      return {
+        ...viaDoi,
+        entry: keepEprint(viaDoi.entry, arxivId),
+        source: record.source,
+        confidence,
+      };
+    }
+  }
+  return {
+    entry: keepEprint(entryFromRecord(record), arxivId),
+    source: record.source,
+    confidence,
+  };
+}
+
+/**
+ * The published version of an arXiv preprint whose arXiv record names no DOI, as most
+ * conference papers do (NeurIPS, ICLR, ICML): a title search with the first author (arXiv
+ * itself not asked), stopping at the first index that has a published record by the same
+ * authors. Null when no index has one, or when the search fails: the preprint is then
+ * written as it is.
+ */
+async function publishedByTitle(ctx: Ctx, preprint: WorkRecord): Promise<LookupResult | null> {
+  if (preprint.source !== 'arxiv' || !preprint.title) return null;
+  ctx.deadline ??= Date.now() + (ctx.opts.titleBudgetMs ?? TITLE_LOOKUP_BUDGET_MS);
+  let found: WorkRecord | undefined;
+  const author = preprint.authors[0]?.family;
+  const query = {
+    title: preprint.title,
+    isTex: false,
+    skip: ['arxiv' as const],
+    ...(author ? { firstAuthor: author } : {}),
+  };
+  await titleSearch(ctx, query, (records) => {
+    found = closestPublished(records, preprint);
+    return found !== undefined;
+  }).catch(() => undefined);
+  const published = found as WorkRecord | undefined;
+  return published ? entryFor(ctx, published, preprint.title, preprint.arxivId, 1) : null;
 }
 
 /**
@@ -330,16 +427,15 @@ async function lookupTitle(
   const { record } = pick;
   const published = await publishedVersion(ctx, record);
   if (published) return { ...published, source: record.source, confidence: pick.confidence };
-  if (record.doi && !record.doi.startsWith('10.48550/')) {
-    const viaDoi = await lookupDoi(ctx, record.doi).catch(() => null);
-    if (
-      viaDoi &&
-      titleSimilarity(title, viaDoi.entry.fields.title ?? '') >= LOOKUP_TITLE_THRESHOLD
-    ) {
-      return { ...viaDoi, source: record.source, confidence: pick.confidence };
-    }
-  }
-  return { entry: entryFromRecord(record), source: record.source, confidence: pick.confidence };
+  // A preprint picked (the earliest record wins): its published version, when an index
+  // has one, is the one to cite, as `cite arXiv:…` writes it.
+  const version =
+    record.arxivId && typeRank(record) < 3 ? closestPublished(records, record) : undefined;
+  if (version) return entryFor(ctx, version, title, record.arxivId, pick.confidence);
+  // A published record keeps the arXiv id of its preprint.
+  const arxivId =
+    record.arxivId ?? records.find((r) => r.arxivId && isPublishedVersionOf(record, r))?.arxivId;
+  return entryFor(ctx, record, title, arxivId, pick.confidence);
 }
 
 /**

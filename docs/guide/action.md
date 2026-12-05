@@ -108,7 +108,7 @@ Actions.
 | `offline` | `false` | `true` to skip reference lookups. |
 | `mailto` | `references.mailto`, else `$OVERFULL_MAILTO` | Contact address for CrossRef's polite pool. |
 | `annotations` | `true` | Write problems as file annotations. |
-| `summary` | `true` | Write a Markdown report to the job summary. |
+| `summary` | `true` | Write a Markdown report to the job summary: the first 20 problems of each rule, and at most 900 KB, since GitHub shows no summary over 1 MiB. Every problem is in the JSON report (the `report` output). |
 | `sarif` | empty (off) | Path to write a SARIF 2.1.0 file, relative to the workspace. It must stay inside the workspace and must not be a symlink (the step fails otherwise). See [Code scanning](#code-scanning-sarif). |
 
 Inputs you leave out come from `overfull.yml` in `working-directory`, where
@@ -177,14 +177,23 @@ in the same image as `make build`, a PDF that builds locally builds in CI.
 
 The references check queries the public indexes from the runner (see
 [What leaves your machine](./references.md#what-leaves-your-machine)).
-Set `mailto` so CrossRef requests go to its polite pool. To add OpenAlex title
-search, pass the key as an environment variable on the step:
+Shared runners are rate-limited: without a contact e-mail CrossRef answers from
+its public pool, which is slower and refuses some requests (HTTP 429), and the
+report adds an info note, `refs-no-contact`. Set a repository variable
+`OVERFULL_MAILTO` to your e-mail (Settings → Secrets and variables → Actions →
+Variables) and, for OpenAlex title search, a secret `OPENALEX_API_KEY`, then pass
+them to the step:
 
 ```yaml
       - uses: amet13/overfull@v4
+        with:
+          mailto: ${{ vars.OVERFULL_MAILTO }}
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
 ```
+
+The templates' workflow and the one `init --here --ci` writes already pass both
+to `overfull check`; a variable or secret that is not set is ignored.
 
 For forks or restricted networks, set `offline: true` and run reference checks
 locally.
@@ -192,18 +201,25 @@ locally.
 ### Cache the lookups
 
 Lookups are cached in `~/.cache/overfull` on the runner. Keep that folder
-between runs with `actions/cache` and most runs make no reference requests at
-all:
+between runs with `actions/cache` and a run asks the indexes only about new or
+changed entries. Restore it on every run, and save it only from pushes to the
+default branch, so a pull request cannot change what later runs reuse:
 
 ```yaml
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/overfull
-          key: overfull-refs-${{ hashFiles('**/*.bib') }}
+          key: overfull-refs-${{ github.run_id }}
           restore-keys: overfull-refs-
       - uses: amet13/overfull@v4
+      - if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/overfull
+          key: overfull-refs-${{ github.run_id }}-${{ github.run_attempt }}
 ```
 
+The templates' workflow and the one `init --here --ci` writes already do this.
 A found record is reused for 30 days and a "not found" answer for 1 day. To
 look everything up again, run `overfull check --refresh` (the Action has no
-refresh input: change the cache `key` instead).
+refresh input: change the `overfull-refs-` prefix in the keys instead).

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatBibEntry } from '../src/bib/index.js';
 import { lookup, type RefsOptions, verifyEntries } from '../src/refs/index.js';
-import { handlerFetch, recordedFetch } from './fixtures/refs/fake-fetch.js';
+import { handlerFetch, json, recordedFetch } from './fixtures/refs/fake-fetch.js';
 
 function opts(): { o: RefsOptions; misses: string[] } {
   const f = recordedFetch();
@@ -42,6 +42,8 @@ describe('lookup', () => {
     expect(await lookup('doi:10.1145/3587712.3587799', o)).toBeNull();
   });
 
+  // Recorded with dblp unreachable, and CrossRef has no proceedings record of either paper:
+  // no index names a published version, so the preprint is written.
   it('arXiv ids → @misc with eprint', async () => {
     const { o, misses } = opts();
     const a = await lookup('arXiv:1706.03762', o);
@@ -165,5 +167,106 @@ ${doi ? `<arxiv:doi>${doi}</arxiv:doi>` : ''}</entry></feed>`,
     expect(r?.entry.fields.doi).toBeUndefined();
     expect(r?.entry.fields.eprint).toBe('1807.06209');
     expect(f.calls.some((c) => new URL(c).hostname === 'doi.org')).toBe(false);
+  });
+});
+
+describe('lookup: published version of an arXiv preprint with no DOI', () => {
+  const authors = ['Ashish Vaswani', 'Noam Shazeer', 'Niki Parmar'];
+  const feed = (year: number) =>
+    new Response(
+      `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+<entry><id>http://arxiv.org/abs/1706.03762v7</id><published>${year}-06-12T17:57:34Z</published>
+<title>Attention Is All You Need</title>${authors.map((a) => `<author><name>${a}</name></author>`).join('')}
+</entry></feed>`,
+      { headers: { 'content-type': 'application/atom+xml' } },
+    );
+  const hit = (info: Record<string, unknown>) => ({
+    info: { authors: { author: authors.map((text) => ({ text })) }, ...info },
+  });
+  const nips = hit({
+    title: 'Attention is All you Need.',
+    venue: 'NIPS',
+    year: '2017',
+    type: 'Conference and Workshop Papers',
+    ee: 'https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html',
+  });
+  const corr = (year: number) =>
+    hit({
+      title: 'Attention Is All You Need.',
+      venue: 'CoRR',
+      year: String(year),
+      type: 'Informal and Other Publications',
+      doi: '10.48550/ARXIV.1706.03762',
+      ee: 'https://doi.org/10.48550/arXiv.1706.03762',
+    });
+  /** arXiv, CrossRef (nothing) and dblp's search API answer; every other index is down. */
+  const fetchWith = (dblpHits: unknown[], arxivYear = 2017) =>
+    handlerFetch((u) => {
+      if (u.host === 'export.arxiv.org') return feed(arxivYear);
+      if (u.host === 'api.crossref.org') return json({ message: { items: [] } });
+      if (u.host === 'dblp.org') return json({ result: { hits: { hit: dblpHits } } });
+      throw new TypeError(`fetch failed: ${u.host}`);
+    });
+  const o = (f: ReturnType<typeof handlerFetch>) => ({
+    fetch: f.fetch,
+    arxivIntervalMs: 0,
+    retryDelayMs: 0,
+  });
+
+  it('cite arXiv:… writes the proceedings paper, with the arXiv id as eprint', async () => {
+    const f = fetchWith([corr(2017), nips]);
+    const r = await lookup('arXiv:1706.03762', o(f));
+    expect(r).toMatchObject({ source: 'arxiv', confidence: 1 });
+    expect(r?.entry).toMatchObject({
+      key: 'vaswani2017attention',
+      type: 'inproceedings',
+      fields: {
+        title: 'Attention is All you Need',
+        booktitle: 'Advances in Neural Information Processing Systems',
+        year: '2017',
+        eprint: '1706.03762',
+        archiveprefix: 'arXiv',
+      },
+    });
+    // arXiv is asked for the id only: its records are preprints, never the published version.
+    expect(f.calls.filter((c) => new URL(c).host === 'export.arxiv.org')).toEqual([
+      expect.stringContaining('id_list=1706.03762'),
+    ]);
+  });
+
+  it('the title gives the same entry as the arXiv id', async () => {
+    const byId = await lookup('arXiv:1706.03762', o(fetchWith([corr(2017), nips])));
+    const byTitle = await lookup('Attention Is All You Need', o(fetchWith([corr(2017), nips])));
+    expect(byTitle?.source).toBe('dblp');
+    expect(byTitle?.entry).toEqual(byId?.entry);
+  });
+
+  it('a preprint a year older than its proceedings paper: the title gives the paper', async () => {
+    const r = await lookup('Attention Is All You Need', o(fetchWith([corr(2016), nips], 2016)));
+    expect(r?.entry).toMatchObject({
+      type: 'inproceedings',
+      fields: { year: '2017', eprint: '1706.03762' },
+    });
+  });
+
+  it('a published paper with the same title by other authors is not used', async () => {
+    const other = {
+      info: {
+        title: 'Attention Is All You Need.',
+        authors: { author: [{ text: 'Jane Doe' }] },
+        venue: 'J. Mach. Learn. Res.',
+        year: '2017',
+        type: 'Journal Articles',
+      },
+    };
+    const r = await lookup('arXiv:1706.03762', o(fetchWith([other])));
+    expect(r?.entry.type).toBe('misc');
+    expect(r?.entry.fields.journal).toBeUndefined();
+    expect(r?.entry.fields.eprint).toBe('1706.03762');
+  });
+
+  it('keeps the preprint when no index has a published version', async () => {
+    const r = await lookup('arXiv:1706.03762', o(fetchWith([corr(2017)])));
+    expect(r).toMatchObject({ source: 'arxiv', entry: { type: 'misc' } });
   });
 });

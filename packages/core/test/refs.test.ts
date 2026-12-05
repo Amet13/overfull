@@ -182,6 +182,33 @@ describe('titleSimilarity', () => {
     expect(titleSimilarity('A {$\\beta$}-sheet', 'A <i>β</i>-sheet')).toBe(1);
   });
 
+  // Both from HALLMARK's valid entries, which Overfull reported as title mismatches.
+  it('reads TeX math in a record title, and lets an index spell a math symbol its own way', () => {
+    // Springer keeps the author's TeX in its metadata, with $$ for $.
+    expect(
+      titleSimilarity(
+        '${{\\mathrm {Latent}}Out}$: an unsupervised deep anomaly detection approach exploiting latent space distribution.',
+        '$${{\\mathrm {Latent}}Out}$$: an unsupervised deep anomaly detection approach exploiting latent space distribution',
+      ),
+    ).toBe(1);
+    // CrossRef's record of the NeurIPS paper writes ε as a plain "e".
+    expect(
+      titleSimilarity(
+        'Augmenting Online Algorithms with $\\varepsilon$-Accurate Predictions',
+        'Augmenting Online Algorithms with e-Accurate Predictions',
+      ),
+    ).toBeGreaterThanOrEqual(0.9);
+    // The words outside the math still have to agree.
+    expect(
+      titleSimilarity(
+        'Augmenting Online Algorithms with $\\varepsilon$-Accurate Predictions',
+        'Augmenting Offline Schedulers with e-Accurate Predictions',
+      ),
+    ).toBeLessThan(0.9);
+    // Too few words outside the math to say anything on their own.
+    expect(titleSimilarity('The $k$-means problem', 'The x-means problem')).toBeLessThan(0.9);
+  });
+
   it('accepts a missing or extra subtitle', () => {
     expect(
       titleSimilarity('Prospect Theory', 'Prospect Theory: An Analysis of Decision under Risk'),
@@ -338,6 +365,120 @@ describe('verifyEntries', () => {
       field: 'eprint',
       bib: '1799.99999',
       record: 'does not resolve',
+    });
+  });
+
+  describe('a paper retitled on arXiv after the version the entry cites', () => {
+    // From HALLMARK's valid entries: v1 had the entry's title, v2 renamed the paper.
+    const v = (n: number, title: string) => `<feed xmlns="http://www.w3.org/2005/Atom">
+<entry><id>http://arxiv.org/abs/2602.12250v${n}</id><published>2026-02-12T10:00:00Z</published>
+<title>${title}</title><author><name>Dalyapraz Manatova</name></author>
+<author><name>Pablo Moriano</name></author><author><name>L. Jean Camp</name></author></entry></feed>`;
+    const V1 = 'Community Concealment from Unsupervised Graph Learning-Based Clustering';
+    const V2 = 'Community Concealment from Graph Neural Networks';
+    const arxiv = (u: URL) => {
+      const id = u.searchParams.get('id_list');
+      if (id === '2602.12250v1') return atom(v(1, V1));
+      if (id === '2602.12250') return atom(v(2, V2));
+      return atom(emptyAtom);
+    };
+    const entry = (title: string, url = 'http://arxiv.org/abs/2602.12250v1') => `@article{a,
+  author = {Dalyapraz Manatova and Pablo Moriano and L. Jean Camp},
+  title = {${title}}, year = {2026},
+  doi = {10.48550/arXiv.2602.12250}, url = {${url}}}`;
+
+    it('is verified against the version it cites, and the newest title is named', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r?.status).toBe('verified');
+      expect(r?.wrongWork).toBeUndefined();
+      expect(r?.reason).toBe(`the title of arXiv v1; v2 is titled “${V2}”`);
+    });
+
+    it('asks for v1 when the entry names no version', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const bib = entry(V1, '').replace(', url = {}', '');
+      const [r] = await verifyEntries(parseBib(bib), { fetch: f.fetch, ...fast });
+      expect(r?.status).toBe('verified');
+      expect(f.calls.map((c) => new URL(c).searchParams.get('id_list'))).toEqual([
+        '2602.12250',
+        '2602.12250v1',
+      ]);
+    });
+
+    it('still reports another work when no version has the title', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const [r] = await verifyEntries(parseBib(entry('Spectral Methods for Graph Clustering')), {
+        fetch: f.fetch,
+        ...fast,
+      });
+      expect(r?.status).toBe('mismatch');
+      expect(r?.wrongWork).toMatchObject({ field: 'eprint', id: '2602.12250', title: V2 });
+    });
+
+    // OpenAlex (asked when arXiv cannot answer) knows only the newest title.
+    const openalexWork = (authors: string[]) => ({
+      display_name: V2,
+      publication_year: 2026,
+      type: 'preprint',
+      doi: 'https://doi.org/10.48550/arxiv.2602.12250',
+      authorships: authors.map((a) => ({ author: { display_name: a } })),
+    });
+    const arxivDown = () => {
+      throw new TypeError('fetch failed: export.arxiv.org');
+    };
+
+    it('is left undecided, not another work, when arXiv cannot answer', async () => {
+      const f = router({
+        'export.arxiv.org': arxivDown,
+        'api.openalex.org': () =>
+          json(openalexWork(['Dalyapraz Manatova', 'Pablo Moriano', 'L. Jean Camp'])),
+      });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r).toMatchObject({
+        status: 'error',
+        failed: ['arxiv'],
+        retitled: { eprint: '2602.12250', title: V2 },
+      });
+      expect(r?.wrongWork).toBeUndefined();
+      const [p] = refsCheck(results(r)).problems;
+      expect(p).toMatchObject({ rule: 'reference-lookup-failed', severity: 'warning' });
+      expect(p?.message).toBe(
+        `\`a\` could not be checked: arXiv:2602.12250 is now titled “${V2}”, by the same authors`,
+      );
+      expect(p?.detail).toContain(
+        'Only arXiv keeps the titles of earlier versions, and it did not answer.',
+      );
+      expect(p?.fix).toContain('https://arxiv.org/abs/2602.12250 lists every version');
+    });
+
+    it('is still another work when arXiv cannot answer and the authors differ', async () => {
+      const f = router({
+        'export.arxiv.org': arxivDown,
+        'api.openalex.org': () => json(openalexWork(['Wei Chen', 'Maria Garcia'])),
+      });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r?.status).toBe('mismatch');
+      expect(r?.retitled).toBeUndefined();
+    });
+
+    it('is left undecided when arXiv fails on the cited version', async () => {
+      const f = router({
+        'export.arxiv.org': (u) => {
+          if (u.searchParams.get('id_list') === '2602.12250') return atom(v(2, V2));
+          throw new TypeError('fetch failed: export.arxiv.org');
+        },
+      });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r).toMatchObject({ status: 'error', retitled: { eprint: '2602.12250' } });
+    });
+
+    it('does not ask again when the entry cites the newest version', async () => {
+      const f = router({ 'export.arxiv.org': arxiv });
+      const bib = entry(V1, 'http://arxiv.org/abs/2602.12250v2');
+      const [r] = await verifyEntries(parseBib(bib), { fetch: f.fetch, ...fast });
+      expect(r?.wrongWork).toMatchObject({ field: 'eprint', title: V2 });
+      expect(f.calls).toHaveLength(1);
     });
   });
 
@@ -881,6 +1022,105 @@ describe('provenance guardrail', () => {
     expect(refsRules.find((x) => x.id === 'reference-ambiguous')?.severity).toBe('warning');
   });
 
+  describe('a long title found only by other authors', () => {
+    // Benchmark "wrong metadata": a real title with another work's authors and year.
+    const TITLE =
+      'Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage T4';
+    const real = {
+      DOI: '10.1038/227680a0',
+      type: 'journal-article',
+      title: TITLE,
+      author: [{ given: 'U. K.', family: 'Laemmli' }],
+      issued: { 'date-parts': [[1970]] },
+    };
+    const bib = `@article{w, author = {Smith, John and Lee, Ann},
+  title = {${TITLE}}, journal = {Nature}, year = {1977}}`;
+    /** CrossRef: the title search finds the real work; the author search gets `byAuthors`. */
+    const crossref = (byAuthors: () => Response) => (u: URL) =>
+      u.searchParams.has('query.author') ? byAuthors() : json({ message: { items: [real] } });
+    const run = (byAuthors: () => Response, entry = bib) => {
+      const f = router({
+        ...dblpWall,
+        'api.crossref.org': crossref(byAuthors),
+        'api.openalex.org': () => json({ results: [] }),
+      });
+      return verifyEntries(parseBib(entry), { fetch: f.fetch, ...fast }).then((r) => r[0]);
+    };
+
+    it('is a metadata mismatch when no record with the title lists any of its authors', async () => {
+      const unrelated = { ...real, DOI: '10.1/other', title: 'Fusion of lipid bilayers' };
+      const r = await run(() =>
+        json({
+          message: { items: [{ ...unrelated, author: [{ given: 'John', family: 'Smith' }] }] },
+        }),
+      );
+      expect(r).toMatchObject({ status: 'mismatch', source: 'crossref' });
+      expect(r?.matched?.doi).toBe('10.1038/227680a0');
+      expect(r?.differences?.map((d) => d.field)).toEqual(['author', 'year']);
+      expect(r?.reason).toBe(
+        "no record with this title lists any of the entry's authors (smith, lee)",
+      );
+      const entries = parseBib(bib);
+      const p = refsCheck(results(r), { entries }).problems[0];
+      expect(p).toMatchObject({ rule: 'reference-metadata-mismatch', severity: 'warning' });
+    });
+
+    it('is verified when the author search finds the entry’s own record', async () => {
+      const own = {
+        ...real,
+        DOI: '10.1/own',
+        author: [{ given: 'John', family: 'Smith' }],
+        issued: { 'date-parts': [[1977]] },
+      };
+      const r = await run(() => json({ message: { items: [own] } }));
+      expect(r).toMatchObject({ status: 'verified', source: 'crossref' });
+      expect(r?.matched?.doi).toBe('10.1/own');
+    });
+
+    it('stays ambiguous when the author search cannot answer', async () => {
+      const r = await run(() => new Response('busy', { status: 500 }));
+      expect(r?.status).toBe('unverifiable');
+      expect(r?.ambiguous?.title).toBe(TITLE);
+    });
+
+    it('stays ambiguous when a same-title record lists one of its authors, also transliterated', async () => {
+      const entry = bib.replace('Smith, John', 'Laemmli, Ulrich');
+      // "Laemmli" and the record's "Lämmli" are the same name.
+      const lammli = { ...real, author: [{ given: 'U. K.', family: 'Lämmli' }] };
+      const f = router({
+        ...dblpWall,
+        'api.crossref.org': (u) =>
+          u.searchParams.has('query.author')
+            ? json(emptyCrossref)
+            : json({ message: { items: [{ ...lammli, issued: { 'date-parts': [[1960]] } }] } }),
+        'api.openalex.org': () => json({ results: [] }),
+      });
+      const [r] = await verifyEntries(parseBib(entry), { fetch: f.fetch, ...fast });
+      expect(r?.status).not.toBe('mismatch');
+    });
+
+    it('never decides a short title, and sends no author search for it', async () => {
+      const asked: string[] = [];
+      const short = { ...real, title: 'Attention Is All You Need', DOI: '10.1/att' };
+      const f = router({
+        ...dblpWall,
+        'api.crossref.org': (u) => {
+          asked.push(u.search);
+          return json({ message: { items: [short] } });
+        },
+        'api.openalex.org': () => json({ results: [] }),
+      });
+      const [r] = await verifyEntries(
+        parseBib(
+          '@article{s, author = {Smith, John}, title = {Attention Is All You Need}, journal = {J}, year = {1990}}',
+        ),
+        { fetch: f.fetch, ...fast },
+      );
+      expect(r?.status).toBe('unverifiable');
+      expect(asked.some((q) => q.includes('query.author'))).toBe(false);
+    });
+  });
+
   it('needs CrossRef and one more general index for not-found', () => {
     expect(notFoundQuorum(['crossref', 'openalex'])).toBe(true);
     expect(notFoundQuorum(['crossref', 'semanticscholar'])).toBe(true);
@@ -1006,5 +1246,32 @@ describe('arXiv ids are fetched in one request', () => {
     const results = await verifyEntries(parseBib(bib).slice(0, 2), { fetch: f.fetch, ...fast });
     expect(results[0]?.status).toBe('verified');
     expect(f.calls.filter((c) => c.includes('id_list')).length).toBe(3);
+  });
+
+  // arXiv answered batches of 50 ids in 15 to 45 s, or with 503 (2026-12-05). The batch
+  // and its retry counted as two failures, which took arXiv out for the whole run.
+  it('a failed batch does not take arXiv out: every id is still asked', async () => {
+    const titles = ['First', 'Second', 'Third'].map((t) => `${t} Paper About Batching Requests`);
+    const unavailable: string[] = [];
+    const f = router({
+      ...allEmpty,
+      'export.arxiv.org': (u) => {
+        const ids = u.searchParams.get('id_list')?.split(',') ?? [];
+        if (ids.length > 1) return new Response('busy', { status: 503 });
+        const n = Number(ids[0]?.slice(-1));
+        return atom(
+          `<feed xmlns="http://www.w3.org/2005/Atom">${feedEntry(`2001.0000${n}`, titles[n - 1] as string)}</feed>`,
+        );
+      },
+    });
+    const results = await verifyEntries(parseBib(bib), {
+      fetch: f.fetch,
+      ...fast,
+      onUnavailable: (host) => unavailable.push(host),
+    });
+    expect(results.map((r) => r.status)).toEqual(['verified', 'verified', 'verified']);
+    // One batch request (no retry), then one request per id.
+    expect(f.calls.filter((c) => c.includes('id_list')).length).toBe(4);
+    expect(unavailable).toEqual([]);
   });
 });

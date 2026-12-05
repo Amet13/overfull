@@ -115,4 +115,10 @@ export interface VenueContext {
   now?: Date;
   /** Text of the proofback round files (`.proofback/rounds/*.json`), for review-records-in-source. */
   reviewRounds?: { path: string; text: string }[];
+  /**
+   * Users or organizations that own the project's git remotes on GitHub, GitLab or
+   * Bitbucket (`jdoe` of `git@github.com:jdoe/paper.git`). A link to their pages is
+   * `anonymity-link`; with owners or author names known, other people's links are not.
+   */
+  repoOwners?: string[];
 }

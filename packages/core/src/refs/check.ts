@@ -31,6 +31,15 @@ export const refsRules: RuleInfo[] = [
     fix: 'Fix the path in `bib:` (overfull.yml) or in `\\addbibresource`, relative to the project root.',
   },
   {
+    id: 'refs-no-contact',
+    check: 'references',
+    severity: 'info',
+    title: 'Reference lookups in CI without a contact address',
+    summary:
+      'In CI, the indexes were asked with no contact e-mail (`mailto`) and no OpenAlex key. CrossRef answers such requests from its public pool, which is slower and rate-limits shared runners (HTTP 429); a lookup that is refused or times out leaves its entry unchecked.',
+    fix: 'Set `OVERFULL_MAILTO` from a repository variable (the template workflows already pass `vars.OVERFULL_MAILTO`), `mailto:` on the Action, or `references.mailto` in overfull.yml. For OpenAlex title search, add `OPENALEX_API_KEY` as a secret.',
+  },
+  {
     id: 'refs-cache-ignored',
     check: 'references',
     severity: 'info',
@@ -99,7 +108,7 @@ export const refsRules: RuleInfo[] = [
     severity: 'warning',
     title: 'Another work has this title',
     summary:
-      'An index has a work with this title but other authors or another year, and no index found the entry itself. A common title can rank the cited work lower; more often the authors or year in the entry are wrong (in the benchmark, most entries with wrong metadata end here and no real entry did).',
+      "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
     fix: "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`.",
   },
   {
@@ -398,6 +407,17 @@ function problemFor(r: RefResult, entry?: BibEntry, requireProvenance = false): 
       };
     }
     case 'error': {
+      if (r.retitled) {
+        const { eprint, title } = r.retitled;
+        return {
+          ...common,
+          rule: 'reference-lookup-failed',
+          severity: 'warning',
+          message: `\`${r.key}\` could not be checked: arXiv:${eprint} is now titled “${title}”, by the same authors`,
+          detail: `The paper may have been retitled after the version the entry cites. Only arXiv keeps the titles of earlier versions, and it ${r.failed?.includes('arxiv') ? 'did not answer' : 'was not asked'}.${failureLines(r) ? `\n${failureLines(r)}` : ''}`,
+          fix: `Compare the entry's title with the version you cite (https://arxiv.org/abs/${eprint} lists every version), then name that version in \`url\` or \`eprint\` (\`${eprint}v1\`) or update the title.`,
+        };
+      }
       const lines = failureLines(r);
       return {
         ...common,

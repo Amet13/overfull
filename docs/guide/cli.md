@@ -13,7 +13,7 @@ overfull build [main.tex] [--engine auto|local|docker] [--image name] [--verbose
                [--json] [--config file]
 overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offline] [--refresh]
                [--project-cache] [--watch] [--fail-on error|warning|never]
-               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--max-problems N]
+               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--max-problems N] [--rule id]
                [--verbose] [--write format=file ...]
                [--pdf file] [--log file] [--aux file] [--synctex file] [--bib a.bib,b.bib]
                [--mailto address] [--no-verapdf] [--engine auto|local|docker] [--image name]
@@ -28,14 +28,15 @@ overfull explain --list [--json]
 overfull doctor [--json] [--config file]
 overfull guard --staged [--offline] [--json]
 overfull guard --hook [claude|gemini|codex]
+overfull guard --after [claude|gemini|codex]
 overfull mcp [--cwd dir] [--allow-build]
 ```
 
 `overfull --version` prints the version (for example `3.1.0`). `overfull <command> --help` (or
 `-h`) prints the options of one command.
 
-Every command except `mcp` (and `guard --hook`, which answers in its harness's
-own format) takes `--json` and then prints JSON on stdout. See
+Every command except `mcp` (and `guard --hook` and `guard --after`, which answer in
+their harness's own format) takes `--json` and then prints JSON on stdout. See
 [JSON output](#json-output) for the shape of each one.
 
 Commands read `overfull.yml` (or `overfull.yaml`) for the main file, job name,
@@ -169,10 +170,14 @@ exists. Otherwise it is the one `.tex` file in the project folder (not in
 subfolders) with an uncommented `\documentclass`; the jobname is its name without
 `.tex`. If several files qualify, the one with a matching `.log` or `.pdf` is
 used; if that does not decide it, `check` exits with 2 and lists the candidates.
-Pick one with `--main file.tex` or set `main:` in `overfull.yml`. When there is
-no `overfull.yml`, `check` prints one line on stderr (not with `--json`,
-`--markdown` or `--annotations`) saying which main file and profile it assumed,
-and the JSON report gains an `assumed` object.
+Pick one with `--main file.tex` or set `main:` in `overfull.yml`. Without
+`overfull.yml` and `--profile`, the profile is the one `init --here` would choose:
+the venue whose style or class file the project uses (`\usepackage{neurips_2026}`
+checks the paper as `neurips-2026`), `thesis` for a report-like class with
+chapters, else `generic`. When there is no `overfull.yml`, `check` prints one line
+on stderr (not with `--json`, `--markdown` or `--annotations`) saying which main
+file and profile it assumed and why, and the JSON report gains an `assumed`
+object.
 
 Files can be given as arguments. A `.tex` file is the main file (like `--main`);
 `.bib`, `.log`, `.pdf` and `.aux` files work like `--bib`, `--log`, `--pdf` and
@@ -190,13 +195,14 @@ those files. Any other extension is a usage error (exit 2).
 | `--watch` | Keep running and check again whenever the log, PDF, `.aux` or a `.bib` file changes. References are looked up again only when a `.bib` file changed; otherwise each entry keeps its last answer, so a verified entry stays verified. Stop with Ctrl-C. Human output only. |
 | `--fail-on level` | `error` (default), `warning` or `never`. |
 | `--json` | Print the report as JSON (schema below). |
-| `--markdown` | Print a Markdown summary, for PR comments and job summaries. |
+| `--markdown` | Print a Markdown summary, for PR comments and job summaries: the first 20 problems of each rule, and at most 900 KB (GitHub shows no job summary over 1 MiB). When items are left out it says how many, and names the HTML, JSON or SARIF file the same run writes with `--write`. |
 | `--annotations` | Print GitHub workflow annotations. |
 | `--sarif` | Print a SARIF 2.1.0 log, for GitHub code scanning (see [the Action](./action.md#code-scanning-sarif)). Problems without a source file point at the main file, line 1. |
 | `--html` | Print the report as one self-contained HTML page (light and dark, printable, no scripts): to keep, attach to a CI run or send to a co-author. |
 | `--gcc` | Print one line per problem in the format compilers use, `file:line:col: error\|warning\|note: message [rule]`, errors first. Editors read it without an extension: a VS Code task (`init --here --vscode`), Vim's quickfix (`:set makeprg=overfull\ check\ --gcc`), Emacs `M-x compile`. The column is always 1, and the line is 1 for a problem in a whole file. A problem in no file (a PDF page, the bibliography as a whole) starts with `overfull:` instead, which editors show in the output but do not attach to a file. |
 | `--write format=file` | Also write the report to a file, in `json`, `markdown`, `annotations`, `sarif`, `html` or `gcc`. Repeat it for several formats from one run: `--write json=report.json --write html=report.html`. A relative path (or an absolute one inside the project) must stay inside the project and must not be a symlink; an absolute path outside the project, such as `$GITHUB_STEP_SUMMARY`, is fine. |
 | `--max-problems N` | Show at most `N` problems of each rule, the first ones, in every output format. Each check's `omitted` (JSON) or a closing line (terminal, Markdown) says how many more there are. The status, the counts and the exit code still include them. For agents: `--json --max-problems 20`. |
+| `--rule id` | Show only the problems of this rule; repeat it, or separate ids with commas, for several. The others are counted in `omitted` (JSON) or a closing line, and the status, the counts and the exit code still include them. An unknown id is a usage error (exit 2). In the terminal, without `--rule`, `--max-problems` or `--verbose`, a rule with more than 20 problems in a check shows its first 10 and a line such as `… 1594 more undefined-reference in output (--rule undefined-reference)`. |
 | `--verbose`, `-v` | Show why each problem happened and how to fix it. |
 | `--pdf file` | PDF to check (default `<jobname>.pdf`). |
 | `--log file` | Build log (default `<jobname>.log`). |
@@ -241,9 +247,16 @@ the indexed record to the bibliography. Prints the citation key as its last
 line. What each service receives:
 [What leaves your machine](./references.md#what-leaves-your-machine).
 
-When the arXiv record of a preprint names the DOI of its published version (a
-journal or proceedings article with the same title), `cite` writes the published
-version and keeps the arXiv id in `eprint`, so you cite the version of record.
+`cite` writes the published version of a preprint, so you cite the version of
+record, and keeps the arXiv id in `eprint`. When the arXiv record names the DOI of
+the published version (a journal or proceedings article with the same title),
+that DOI's entry is written. Most conference papers' arXiv records name none
+(NeurIPS, ICLR, ICML): `cite` then searches CrossRef, DBLP and the other indexes
+(not arXiv) by title and first author for a journal or proceedings paper with the
+same title and an author in common. A title query gives the same entry as the
+arXiv id. When no index has a published version, the preprint is written
+(`@misc`). DBLP's short venue names are written in full: `NIPS` becomes
+`Advances in Neural Information Processing Systems`.
 
 | Flag | Effect |
 | --- | --- |
@@ -374,6 +387,7 @@ tools only limit what can run, and the exit code stays 0. `--json` prints
 overfull guard --staged            # git pre-commit hook
 overfull guard --staged --offline
 overfull guard --hook              # agent pre-tool-use hook, reads JSON on stdin
+overfull guard --after             # agent post-tool-use hook, reads JSON on stdin
 ```
 
 Blocks hand-written bibliography entries when they happen. `--staged` reads the
@@ -385,16 +399,19 @@ Removed entries and whitespace or field-order changes pass. Otherwise
 the commit is refused and the file, key and the `overfull cite` command to use
 are printed. It works before the first commit. `--hook` answers an AI agent's
 hook and denies direct writes to `.bib` files by the agent's file tools; anything
-it does not recognise is allowed. See [Guard](./with-an-agent.md#guard).
+it does not recognise is allowed. `--after` runs after every tool call and reports
+new `.bib` entries that no `overfull cite` added, such as one a shell command
+appended. See [Guard](./with-an-agent.md#guard).
 
 | Flag | Effect |
 | --- | --- |
 | `--staged` | Check the staged `.bib` changes. |
 | `--hook [claude\|gemini\|codex]` | Answer a hook payload from stdin: Claude Code, Gemini CLI or Codex CLI. Without a name, the harness is detected from the payload. |
+| `--after [claude\|gemini\|codex]` | Answer a post-tool hook payload from stdin: tell the agent about new `.bib` entries not added by `overfull cite`. |
 | `--offline` | With `--staged`: do not ask the indexes. |
 | `--json` | With `--staged`: print `{status, files, checked, passed, blocked}`. |
 
-Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error. `--hook` always exits 0.
+Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error. `--hook` and `--after` always exit 0.
 
 ## mcp
 
@@ -515,14 +532,14 @@ a real report has one entry per check that ran.
 | `version` | string | Overfull version. |
 | `schema_version` | number | Major version of the JSON shapes: `1`. Added in 3.3; a change to an existing field raises it. |
 | `target` | string? | The PDF that was checked, or the main file when there is no PDF. |
-| `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. |
+| `assumed` | object? | Only when there is no `overfull.yml`: `{main, mainSource, jobname, profile, profileHow?, bib}`, what the run assumed. `mainSource` is `--main`, `main.tex`, `detected` or `default`. `profileHow` says how the profile was chosen (left out with `--profile`). |
 | `status` | `pass` \| `warn` \| `fail` \| `skipped` \| `incomplete` | Worst status of the checks that ran. Skipped checks do not count. `skipped` means every check was skipped and nothing was checked (each check's `skippedReason` says why). `incomplete` means other checks ran but the document checks that were asked for (`build`, `output`, `accessibility`) were all skipped: there was no log and no PDF. A `fail` still reads `fail`. On `skipped` and `incomplete`, `check` exits with 1, whatever `--fail-on` (except `never`). Added in 4.1; read an unknown value as not a pass. |
 | `checks[].check` | string | `build`, `output`, `references`, `accessibility`, `venue`. |
 | `checks[].status` | `pass` \| `warn` \| `fail` \| `skipped` | `skipped` has `skippedReason`. |
 | `checks[].summary` | string? | Short human summary. |
 | `checks[].skippedReason` | string? | Present when `status` is `skipped`. |
 | `checks[].stats` | object? | Counters. |
-| `checks[].omitted` | `[{ rule, severity, count }]`? | With `--max-problems` (and from the MCP `check` tool): problems left out of `problems`, per rule. The status still counts them. Added in 4.1. |
+| `checks[].omitted` | `[{ rule, severity, count }]`? | With `--max-problems` or `--rule` (and from the MCP `check` tool): problems left out of `problems`, per rule. The status still counts them. Added in 4.1. |
 | `problems[].rule` | string | Stable kebab-case id. See `overfull explain --list`. |
 | `problems[].check` | string | The check that reported it. |
 | `problems[].severity` | `error` \| `warning` \| `info` | |

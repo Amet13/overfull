@@ -1,6 +1,6 @@
 ---
 name: write-disclosure
-description: Draft an AI-use disclosure statement based on how AI tools were actually used in this repository (commits, PRs, notes), for the author to edit and approve. Use when overfull.yml sets venue.disclosure to required, the venue check reports a missing disclosure, or the author asks for an AI statement or acknowledgment. Never claim that no AI was used.
+description: Draft an AI-use statement from how AI was actually used here (commits, pull requests, notes), for the author to approve. Use when the venue requires a disclosure or the author asks for one. Never claim no AI was used.
 ---
 
 # Draft an AI-use disclosure

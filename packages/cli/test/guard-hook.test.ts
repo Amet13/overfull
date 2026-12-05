@@ -197,6 +197,22 @@ describe('hook settings files', () => {
     expect(g.hooks[0].command).toContain('overfull guard --hook gemini');
   });
 
+  it('run overfull guard --after after every tool, only in an Overfull project', () => {
+    const codex = readFileSync(join(repo, 'shared/agents/.codex/hooks.json'), 'utf8');
+    const after = [
+      ['claude', JSON.parse(claude).hooks.PostToolUse[0]],
+      ['gemini', JSON.parse(gemini).hooks.AfterTool[0]],
+      ['codex', JSON.parse(codex).hooks.PostToolUse[0]],
+    ] as const;
+    for (const [name, group] of after) {
+      expect(group.matcher).toBe('*');
+      expect(group.hooks[0].command).toBe(
+        `if [ -f overfull.yml ] && command -v overfull >/dev/null 2>&1; then overfull guard --after ${name}; fi`,
+      );
+      expect(group.hooks[0].timeout).toBeGreaterThan(0);
+    }
+  });
+
   it('the plugin manifest carries the same hook as the Claude settings', () => {
     const plugin = JSON.parse(readFileSync(join(repo, '.claude-plugin/plugin.json'), 'utf8'));
     expect(plugin.hooks).toEqual(JSON.parse(claude).hooks);

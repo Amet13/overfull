@@ -10,6 +10,18 @@
 
 import type { RefsOptions } from './types.js';
 
+/** Per-request options of `HttpClient.get`. */
+export interface RequestOptions {
+  /** Time allowed for this request, headers included (default: the client's timeout). */
+  timeoutMs?: number;
+  /**
+   * A request whose failure loses nothing (arXiv's batch lookup; every id is then asked
+   * on its own): no retry, and a failure neither counts toward the circuit breaker nor
+   * is reported to `onUnavailable`.
+   */
+  bestEffort?: boolean;
+}
+
 export interface HttpResponse {
   status: number;
   body: string;
@@ -97,6 +109,7 @@ export class HttpClient {
   /** The single in-flight probe request of a host that is unproven or failing. */
   private readonly probing = new Map<string, Promise<void>>();
   private readonly firstByteMs: number;
+  private readonly onUnavailable: RefsOptions['onUnavailable'];
 
   constructor(opts: RefsOptions) {
     const f = opts.fetch ?? globalThis.fetch;
@@ -108,6 +121,7 @@ export class HttpClient {
     this.firstByteMs = Math.min(FIRST_BYTE_TIMEOUT_MS, this.timeoutMs);
     this.retryDelayMs = opts.retryDelayMs ?? 1000;
     this.signal = opts.signal;
+    this.onUnavailable = opts.onUnavailable;
     const crossref = opts.mailto ? CROSSREF_POLITE : CROSSREF_PUBLIC;
     this.intervals = {
       'export.arxiv.org': opts.arxivIntervalMs ?? 3000,
@@ -137,16 +151,27 @@ export class HttpClient {
    * (callers decide what 404 means); throws SourceUnavailableError when no
    * definitive answer was obtained.
    */
-  async get(url: string, accept: string, headers?: Record<string, string>): Promise<HttpResponse> {
+  async get(
+    url: string,
+    accept: string,
+    headers?: Record<string, string>,
+    opts: RequestOptions = {},
+  ): Promise<HttpResponse> {
     const host = new URL(url).host;
-    const release = await this.acquire(host);
-    let free: (() => void) | undefined;
     try {
-      free = await this.slot(host);
-      return await this.getOnce(url, accept, host, headers);
-    } finally {
-      free?.();
-      release();
+      const release = await this.acquire(host);
+      let free: (() => void) | undefined;
+      try {
+        free = await this.slot(host);
+        return await this.getOnce(url, accept, host, headers, opts);
+      } finally {
+        free?.();
+        release();
+      }
+    } catch (err) {
+      if (err instanceof SourceUnavailableError && !opts.bestEffort)
+        this.onUnavailable?.(host, err.message);
+      throw err;
     }
   }
 
@@ -172,21 +197,25 @@ export class HttpClient {
     url: string,
     accept: string,
     host: string,
-    headers?: Record<string, string>,
+    headers: Record<string, string> | undefined,
+    opts: RequestOptions,
   ): Promise<HttpResponse> {
-    let res = await this.attempt(url, accept, host, headers);
+    let res = await this.attempt(url, accept, host, headers, opts);
     if (res.status === 429 && /daily|budget|quota|per day|credits/i.test(res.body)) {
       // A used-up daily budget does not come back after a retry: fail fast for the run.
       const reason = `${host} answered HTTP 429: daily request budget used up`;
       this.markDown(host, reason);
       throw new SourceUnavailableError(host, reason);
     }
+    if (opts.bestEffort && (res.status === 429 || res.status >= 500)) {
+      throw new SourceUnavailableError(host, `${host} answered HTTP ${res.status}`);
+    }
     if (res.status >= 500) this.recordFailure(host, `${host} answered HTTP ${res.status}`);
     if (res.status === 429 || res.status >= 500) {
       const downReason = this.down.get(host);
       if (downReason) throw new SourceUnavailableError(host, downReason);
       await sleep(retryAfterMs(res.retryAfter, this.retryDelayMs), this.signal);
-      res = await this.attempt(url, accept, host, headers);
+      res = await this.attempt(url, accept, host, headers, opts);
     }
     if (res.status === 429 || res.status >= 500) {
       const reason = `${host} answered HTTP ${res.status}`;
@@ -246,20 +275,24 @@ export class HttpClient {
     url: string,
     accept: string,
     host: string,
-    headers?: Record<string, string>,
+    headers: Record<string, string> | undefined,
+    opts: RequestOptions = {},
   ): Promise<HttpResponse & { retryAfter: string | null }> {
     if (this.signal?.aborted) throw this.signal.reason ?? new Error('aborted');
     await this.throttle(host);
     const controller = new AbortController();
     const onAbort = () => controller.abort(this.signal?.reason);
     this.signal?.addEventListener('abort', onAbort, { once: true });
-    const firstByteMs = SLOW_FIRST_BYTE_HOSTS.has(host) ? this.timeoutMs : this.firstByteMs;
+    // A request with its own time limit (a batch) may send its headers late, too.
+    const totalMs = opts.timeoutMs ?? this.timeoutMs;
+    const firstByteMs =
+      opts.timeoutMs !== undefined || SLOW_FIRST_BYTE_HOSTS.has(host) ? totalMs : this.firstByteMs;
     let timedOutAfter = firstByteMs;
     const firstByte = setTimeout(() => controller.abort(new Error('timeout')), firstByteMs);
     const total = setTimeout(() => {
-      timedOutAfter = this.timeoutMs;
+      timedOutAfter = totalMs;
       controller.abort(new Error('timeout'));
-    }, this.timeoutMs);
+    }, totalMs);
     try {
       const res = await this.fetchFn(url, {
         headers: { Accept: accept, ...(headers ?? {}) },
@@ -281,7 +314,7 @@ export class HttpClient {
         ? `timed out after ${timedOutAfter} ms`
         : `network error (${(err as Error).message})`;
       const reason = `${host}: ${why}`;
-      this.recordFailure(host, reason);
+      if (!opts.bestEffort) this.recordFailure(host, reason);
       throw new SourceUnavailableError(host, reason);
     } finally {
       clearTimeout(firstByte);

@@ -6,6 +6,178 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- Overfull is measured on HALLMARK, the public benchmark of citation
+  hallucination detection (github.com/rpatrik96/hallmark, MIT): its `dev_public`
+  split (501 valid and 618 hallucinated entries, pinned by commit and SHA-256),
+  run monthly with the reference benchmark and shown on the accuracy page per
+  tier and per hallucination type. `bench/hallmark/predictions.mjs` prints the
+  answers in HALLMARK's format, so its own `hallmark evaluate` can score them.
+- The MCP `check` tool declares its report's shape as an `outputSchema`, and pages
+  through a long report: each `omitted` entry carries a `cursor`, and `check` with
+  that cursor returns the next problems of that rule with a `page` object
+  (`from`, `to`, `of`, `next`). Statuses and counts stay those of the whole run.
+- A threat model page: each way an invented or wrong reference can reach a paper
+  (an agent's file tools, the shell, a self-vouched or forged entry, a commit that
+  skips the hook, a repository that ships its own cache), which layer stops it,
+  which only shows it, and what nothing stops.
+- A release policy in MAINTAINING.md (at most one minor release a month, no major
+  release before 2027-06) and a test that holds the v4 contract to additions only:
+  rule ids, check ids, commands, exit codes, MCP tools and their arguments, and the
+  Action's inputs and outputs, against a baseline written at 4.1.0.
+- The templates' CI workflow and the one `init --here --ci` writes keep reference
+  lookups between runs: they restore the lookup cache on every run and save it only
+  from pushes to the default branch, so a pull request re-checks only the entries
+  that are new or changed since, and cannot change what later runs reuse. The
+  Action guide's cache recipe now does the same.
+- `overfull guard --after`, a hook that runs after every tool call of Claude Code,
+  Gemini CLI or Codex, closes the shell gap of the agent guard: a `.bib` entry that a
+  shell command, a script or a download wrote (`cat >> refs.bib`), and that no
+  `overfull cite` added, is reported to the agent once by file, line and key, with
+  what to do. It compares the `.bib` files with a snapshot kept in the user cache,
+  reads a file only when its size or time changed, and takes about 0.1 s. The kit's
+  hook settings and the Claude Code plugin add it; `init --here --agents` merges it
+  into existing settings.
+- `overfull check --rule <id>` shows only the problems of that rule (repeat it or use
+  commas for several); the others are counted in `checks[].omitted`, and the status
+  and exit code still include them. In the terminal, a rule with more than 20
+  problems in a check now shows its first 10 and a line such as
+  `… 1594 more undefined-reference in output (--rule undefined-reference)`, so a
+  draft with hundreds of undefined references no longer buries everything else.
+  `--verbose`, `--rule` and `--max-problems` show them all as asked; JSON, SARIF and
+  the other formats are unchanged.
+- In CI, a run whose reference lookups have no contact e-mail and no OpenAlex key
+  adds an info note, `refs-no-contact`: shared runners are rate-limited, and CrossRef
+  refuses some of those requests. The templates' workflow and the one
+  `init --here --ci` writes pass `OVERFULL_MAILTO` from a repository variable and
+  `OPENALEX_API_KEY` from a secret to `overfull check`; either can stay unset.
+- The browser check detects the venue from the uploaded sources, as `overfull check`
+  does without `overfull.yml`: "Detect from the files" is the profile menu's new
+  default, and the venue it found is named under the menu (`Detected: ICLR 2027 (the
+  project uses a style file of the "iclr-2027" venue)`). When a `.bib` is checked
+  alone, the result's stamp and status line are about the references
+  (`References: corrections`) instead of "Partly proofed: no PDF".
+
+- `overfull guard --staged` and the Markdown report (the Action's job summary) list
+  the entries that pass on `note = {overfull: author-provided}` alone, in one line:
+  "Vouched for by the author, not verified (2): `smith2020` (refs.bib:12), …". An
+  agent can write that note through the shell; now a person sees each one.
+
+### Changed
+
+- The agent kit's always-loaded text is 42% shorter (1,795 to 1,039 words with
+  Claude Code): `AGENTS.md` keeps the check loop and states its guardrails
+  positively (references only from `overfull cite`, claims from `notes/` or the
+  author, the venue's rules only on the author's word, the PDF kept accessible, the
+  build kept as it is), and the ten skill descriptions are at most 40 words. It now
+  says that where `overfull explain` suggests `note = {overfull: …}` (advice for the
+  author), the agent asks the author instead. The skills' steps are unchanged. A test
+  holds every skill's frontmatter to valid YAML, its folder's name and 40 words.
+- `install.sh` installs `overfull.cjs` (2.6 MB) and a two-line launcher when Node.js
+  22 or newer is on `PATH`, instead of the 50 MB executable that carries its own
+  Node.js: about a second to install. Without Node.js, with an older one, or with
+  `OVERFULL_NATIVE=1`, it installs the executable as before (and removes an
+  `overfull.cjs` left by an earlier install). With Node.js it also works where there
+  is no native build (FreeBSD, Linux on RISC-V). If Node.js later goes missing, the
+  launcher says what to do. `install.ps1` still installs the executable. The docs
+  and installer messages said `overfull.cjs` needs Node.js 26; it runs with 22 or
+  newer, as CI checks.
+- `overfull cite arXiv:<id>` writes the published version of a conference paper
+  whose arXiv record names no DOI (NeurIPS, ICLR, ICML and most others): it searches
+  CrossRef, DBLP and the other indexes (not arXiv) by title and first author for a
+  journal or proceedings paper with the same title and an author in common, and
+  keeps the arXiv id in `eprint`. `cite arXiv:1706.03762` now writes
+  `@inproceedings{vaswani2017attention, booktitle = {Advances in Neural Information
+  Processing Systems}, eprint = {1706.03762}, …}` instead of `@misc`, and the title
+  query gives the same entry, `eprint` included. A title query that matches a
+  preprint first also writes its published version. DBLP's short venue names are
+  written in full (`NIPS`, `ICLR`, `J. Mach. Learn. Res.` and 32 others), and DBLP's
+  copy of an arXiv preprint now carries its arXiv id.
+- The website's home page leads with what Overfull is for: "Catch invented
+  references before the venue does." The main button, now "Check your references",
+  sits right under the heading, above the fold on a phone, and the page is 40%
+  shorter on a phone (10,467 to about 6,200 px). Three paths (on Overleaf, with a
+  coding agent, building locally) replace "Three ways to work", the template list
+  and the install steps; the agent session example moved to the agent guide. The
+  terminal example shows its final frame on narrow screens and with reduced motion
+  instead of starting as an empty panel. The guide's start page has the same three
+  paths.
+- Title lookups ask CrossRef first, and dblp only about the entries CrossRef did not
+  find. dblp's SPARQL service (used while its search API is behind a bot wall) takes
+  one query a second and two per title. In the live benchmark this cut dblp queries
+  by 27% (186 to 135) and the run from 260 to 243 seconds, with the same results on
+  every entry.
+- **A real title with the wrong authors is a metadata mismatch, not "ambiguous".**
+  When the indexes know the entry's title only from a work by other authors and
+  from another year, a title of six words or more gets one more CrossRef query,
+  for the title and the entry's authors. If no record with this title lists any of
+  them, the entry is `reference-metadata-mismatch` (warning), naming the work that
+  has the title; if the query finds the entry's own record, that record decides.
+  Short titles, which unrelated works often share, stay `reference-ambiguous`. On
+  the benchmark, wrong-metadata detection rose from 6 to 21 of 30, with no false
+  mismatch on the 124 real entries; the published numbers are updated.
+
+- **The venue check no longer passes when there is nothing to check.** Under a profile
+  that sets no venue rule (`generic`, `thesis`: no page limit, paper size, anonymity,
+  disclosure or style file), it is now skipped with the reason "The Generic profile
+  sets no page limit, paper size, anonymity, disclosure or style file to check: choose
+  a venue profile", in the terminal, JSON and the browser alike. A run whose only
+  passing check was that venue check is now `NOTHING CHECKED` instead of
+  `INCOMPLETE`; the exit code (1) is the same.
+
+- **`check` without `overfull.yml` checks the paper against its venue.** It used the
+  `generic` profile, which checks almost nothing, so an ICLR paper without its AI-use
+  statement passed. It now assumes the profile `init --here` would choose: the venue
+  whose style or class file the project uses, `thesis` for a report-like class with
+  chapters, else `generic`. The stderr line says which and why
+  (`profile iclr-2027 (the project uses a style file of the "iclr-2027" venue)`), and
+  the JSON `assumed` object gains `profileHow`. `--profile` and `overfull.yml` still
+  decide when given.
+
+- **`anonymity-link` reports the authors' links, not every repository.** A
+  double-blind paper that linked to `github.com/pytorch/pytorch` or
+  `github.com/huggingface/transformers` got a warning for each. A link is now
+  reported when its owner owns the project's git remote (read from `.git/config`;
+  no git command runs), looks like an author's name (`\author`, even when the
+  venue class hides it, or the PDF metadata), or when the text calls it the
+  authors' own ("our code", "we release"). Each warning says which. With no git
+  remote and no names to compare with, every such link is still reported.
+- A page limit over a past edition's limit is a warning, not an error. Thirty days
+  after a profile's deadline (the `venue-profile-stale` note), `page-limit-exceeded`
+  says which edition the limit is from and to check the current call; the next
+  edition may allow more. Paper size, anonymity and style-file rules keep their
+  severity.
+- The Markdown report (`--markdown`, the Action's job summary) lists the first 20
+  problems of each rule and stops before 900 KB: GitHub shows nothing of a job
+  summary over 1 MiB, and a thesis draft already gave 630 KB. It says how many items
+  it left out and where they all are: the HTML, JSON or SARIF file the same run
+  writes, or the Action's JSON report.
+
+### Fixed
+
+- A slow arXiv batch no longer takes arXiv out for the whole check. arXiv took 15
+  to 45 s to answer a batch of 50 ids (or answered 503); the batch timed out after
+  4 s and, with its retry, counted as two failures, so the circuit breaker skipped
+  arXiv for every entry and arXiv ids were checked only through OpenAlex and
+  doi.org. A batch now waits as long as asking for its ids one by one would take
+  (at most a minute), is not retried, and its failure does not count: the ids are
+  then asked one by one as before.
+- Four correct references in HALLMARK's valid set were reported as wrong; each
+  kind is fixed:
+  - A paper retitled on arXiv after the version the entry cites is no longer
+    "another work". When the newest title differs, the check asks arXiv for the
+    version the entry names (`…v1` in its `url` or `eprint`), or else v1 and the
+    one before the newest. A match verifies the entry, noting the current title.
+    When arXiv cannot answer (OpenAlex and doi.org know only the newest title) and
+    the record has the entry's authors, the entry is left undecided
+    (`reference-lookup-failed`, naming the current title) instead of called
+    another work.
+  - TeX math in an index's title is read as TeX (Springer keeps
+    `$${\mathrm{…}}$$` in its metadata), and with math in the entry's title the
+    words outside it are compared too, so CrossRef writing `$\varepsilon$` as
+    "e" is not a different title.
+
 ## [v4.1.0] - 2026-12-04
 
 Changes merged since v4.0.1, each after the full test suite and the template

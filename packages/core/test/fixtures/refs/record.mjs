@@ -2,6 +2,8 @@
 // Records real HTTP responses for the reference-verification tests.
 //
 //   node packages/core/test/fixtures/refs/record.mjs            # re-record everything
+//   node packages/core/test/fixtures/refs/record.mjs --missing  # keep every recorded response,
+//                                                               # fetch only requests not recorded
 //   OVERFULL_MAILTO=you@example.org node …/record.mjs           # use CrossRef's polite pool
 //
 // It runs the real verifyEntries/lookup code against the live indexes with a
@@ -86,18 +88,48 @@ function trimBody(url, contentType, body) {
 }
 
 const out = join(here, 'http.json');
-const store = { requests: {}, hostFallbacks: {} };
+// --missing: start from the recording and answer from it, as the tests do; only a request
+// with no recorded response goes to the network. A code change that adds requests then
+// records them without re-recording (and changing) everything else.
+const missing = process.argv.includes('--missing');
+const store = missing ? JSON.parse(readFileSync(out, 'utf8')) : { requests: {}, hostFallbacks: {} };
+// What the replay answers from (loadStore in fake-fetch.ts): http.json, http-sources.json,
+// and a 503 for any dblp SPARQL query neither holds.
+const replay = { requests: {}, hostFallbacks: {} };
+if (missing) {
+  const extra = JSON.parse(readFileSync(join(here, 'http-sources.json'), 'utf8'));
+  replay.requests = { ...extra.requests };
+  replay.hostFallbacks = {
+    'sparql.dblp.org': { status: 503, contentType: 'text/plain', body: '' },
+    ...store.hostFallbacks,
+    ...extra.hostFallbacks,
+  };
+}
 
 async function recordingFetch(url, init = {}) {
   const accept = init.headers?.Accept ?? '*/*';
+  const key = fixtureKey(url, accept);
+  const host = new URL(url).host;
+  const recorded = missing
+    ? (store.requests[key] ?? replay.requests[key] ?? replay.hostFallbacks[host])
+    : undefined;
+  if (recorded) {
+    const headers = { 'content-type': recorded.contentType };
+    if (recorded.retryAfter) headers['retry-after'] = recorded.retryAfter;
+    return new Response(recorded.status === 204 ? null : recorded.body, {
+      status: recorded.status,
+      headers,
+    });
+  }
+  // As the replay does (fake-fetch.ts): a batched arXiv request is not recorded.
+  if (missing && /[?&]id_list=[^&]*(?:,|%2C)/i.test(url)) return new Response('', { status: 400 });
   const res = await fetch(url, init);
   const body = await res.text();
   const contentType = res.headers.get('content-type') ?? '';
   const entry = { status: res.status, contentType, body: trimBody(url, contentType, body) };
   const retryAfter = res.headers.get('retry-after');
   if (retryAfter) entry.retryAfter = retryAfter;
-  store.requests[fixtureKey(url, accept)] = entry;
-  const host = new URL(url).host;
+  store.requests[key] = entry;
   const botWall = res.status === 202 || /not a bot|captcha|challenge/i.test(body.slice(0, 2000));
   if (
     /json/.test(accept) &&

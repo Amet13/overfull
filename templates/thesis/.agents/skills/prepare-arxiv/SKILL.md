@@ -1,6 +1,6 @@
 ---
 name: prepare-arxiv
-description: Prepare the LaTeX source for an arXiv submission and verify it with the Overfull arxiv profile, covering the bibliography (.bib or a matching .bbl), relative paths, file name case, .eps with pdfLaTeX, shell-escape and minted, and optional comment removal with arxiv_latex_cleaner. Use when the author wants to post a preprint to arXiv or the arxiv profile reports problems.
+description: Prepare the source for arXiv and verify it with the arxiv profile (bibliography or .bbl, relative paths, file name case, .eps, shell-escape, comment removal). Use when the author posts a preprint to arXiv or the arxiv profile reports problems.
 ---
 
 # Prepare an arXiv submission

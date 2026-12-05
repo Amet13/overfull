@@ -63,6 +63,89 @@ during the run that it was switched off, the entries it alone could settle end a
 "lookup incomplete", and the run measures the outage rather than the check: that
 pull request waits for a person instead of merging itself.
 
+## On HALLMARK, the public benchmark
+
+[HALLMARK](https://github.com/rpatrik96/hallmark) (MIT licence) is a public
+benchmark of citation hallucination detection, built by others: BibTeX entries
+labelled valid or hallucinated, with 14 kinds of hallucination in three tiers of
+difficulty. Overfull is run on its `dev_public` split (v1.2, at a pinned commit:
+501 valid and 618 hallucinated entries) with the same verification
+`overfull check` uses, against the live indexes, monthly with the benchmark above.
+
+A run is partial, and not published, when it used `--limit` or when an index left
+more than 1% of the entries without an answer: its requests for them failed, or were
+skipped after the check took the index out for the rest of the run. An index that is
+down, from the start or from halfway, does that. Fewer is published, and the table
+names the index and how many entries it left: usually Semantic Scholar's rate limit
+without an API key, on the one or two entries that reach that fallback search.
+
+An entry counts as flagged when the check gives it an error or a warning that says
+the entry is wrong: not found, a DOI or arXiv id of another work, metadata that
+differs from the record, or a title that an index knows only from other authors
+(`reference-ambiguous`). An entry the check could not decide (no index answered,
+or not indexed) counts as valid, as HALLMARK scores an undecided answer.
+
+<!-- hallmark:start (written by bench/hallmark/docs.mjs) -->
+
+Overfull 4.1.0 on HALLMARK v1.2 `dev_public` (501 valid, 618 hallucinated entries), 2026-12-05; api.crossref.org did not answer for 1 entry, doi.org did not answer for 5 entries, export.arxiv.org did not answer for 2 entries, api.semanticscholar.org did not answer for 1 entry.
+
+| Measure | Overfull | Count | Target |
+|---|---:|---:|---:|
+| Detection, all hallucinated entries | 68.8% (95% CI 65.0–72.3%) | 425/618 | |
+| Detection, Tier 1 (easy) | 73.0% | 108/148 | ≥ 95% |
+| Detection, Tier 2 (medium) | 58.8% | 171/291 | ≥ 70% |
+| Detection, Tier 3 (hard) | 81.6% | 146/179 | |
+| Valid entries flagged (false positives) | 0.0% (95% CI 0.0–0.8%) | 0/501 | ≤ 3% |
+| Valid entries left undecided | 0.0% | 0/501 | |
+| F1 | 0.815 | | |
+
+| Hallucination type | Tier | Detected | Count |
+|---|---:|---:|---:|
+| `fabricated_doi` | 1 | 100.0% | 38/38 |
+| `future_date` | 1 | 100.0% | 30/30 |
+| `nonexistent_venue` | 1 | 0.0% | 0/39 |
+| `placeholder_authors` | 1 | 97.6% | 40/41 |
+| `chimeric_title` | 2 | 100.0% | 47/47 |
+| `hybrid_fabrication` | 2 | 100.0% | 31/31 |
+| `merged_citation` | 2 | 96.7% | 29/30 |
+| `partial_author_list` | 2 | 6.3% | 2/32 |
+| `preprint_as_published` | 2 | 0.0% | 0/31 |
+| `swapped_authors` | 2 | 76.1% | 54/71 |
+| `wrong_venue` | 2 | 16.3% | 8/49 |
+| `arxiv_version_mismatch` | 3 | 53.1% | 26/49 |
+| `near_miss_title` | 3 | 80.8% | 42/52 |
+| `plausible_fabrication` | 3 | 100.0% | 78/78 |
+
+<!-- hallmark:end -->
+
+What the table shows:
+
+- **Invented works are caught.** Fabricated DOIs, future dates, placeholder
+  authors, chimeric and merged titles, and plausible-sounding papers that do not
+  exist are flagged almost always: no index has them, or the DOI or arXiv id names
+  another work.
+- **The venue is not checked.** An entry is matched on its title, authors, year
+  and identifiers; `booktitle` and `journal` are not compared with the record. A
+  real paper with an invented venue, the wrong venue, or a preprint presented as a
+  conference paper passes. This is most of what Tier 1 and Tier 2 miss.
+- **A shortened author list passes.** Entries routinely cut long author lists, so
+  missing authors are not reported. A wrong first author, or authors swapped in
+  from another paper, usually are.
+- **Valid entries are rarely flagged.** The false positives found on the first
+  run (arXiv papers retitled after the cited version, titles with math) were
+  fixed before these numbers.
+
+```bash
+node bench/hallmark/run.mjs      # writes bench/hallmark/results.json
+node bench/hallmark/docs.mjs     # puts its table on this page
+```
+
+`node bench/hallmark/predictions.mjs > predictions.jsonl` prints the answers in
+HALLMARK's format, so `hallmark evaluate --predictions predictions.jsonl --split
+dev_public` scores them with HALLMARK's own tool and compares them with the tools
+on its leaderboard. Overfull's confidence values are fixed per answer, not
+calibrated.
+
 ## What the check cannot do
 
 - It does not judge whether a cited work supports the sentence that cites it.

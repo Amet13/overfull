@@ -11,7 +11,9 @@ import {
   type CheckId,
   type CheckResult,
   citedKeys,
+  documentClassName,
   extractPdfFacts,
+  guessVenue,
   mergeDuplicateFindings,
   mergeOutput,
   missingKeys,
@@ -43,8 +45,11 @@ export interface Loaded {
   data?: Uint8Array;
 }
 
+/** The profile menu's first choice: the venue the uploaded sources point to. */
+export const DETECT_PROFILE = 'auto';
+
 export interface BrowserCheckOptions {
-  /** Venue profile id (the profile menu). */
+  /** Venue profile id (the profile menu), or `auto` to detect it from the sources. */
   profile: string;
   /** "Verify references online". */
   online: boolean;
@@ -66,6 +71,8 @@ export interface BrowserCheckOptions {
 
 export interface BrowserCheckResult {
   report: Report;
+  /** The profile the run used; `how` says how it was detected, when it was. */
+  profile: { id: string; name: string; how?: string };
   /** Files with nothing in them; named in a note, not checked. */
   empty: Loaded[];
   /** Why the PDF could not be read, if it could not. */
@@ -94,7 +101,12 @@ export async function runBrowserCheck(
   const auxes = usable.filter((f) => f.kind === 'aux');
   const pdfs = usable.filter((f) => f.kind === 'pdf');
   const texes = usable.filter((f) => f.kind === 'tex');
-  const profile = resolveProfile(opts.profile);
+  const chosen = chooseProfile(
+    opts.profile,
+    texes,
+    opts.project?.paths ?? files.map((f) => f.name),
+  );
+  const profile = resolveProfile(chosen.id);
   let facts: PdfFacts | undefined;
   let pdfError: string | undefined;
 
@@ -242,7 +254,32 @@ export async function runBrowserCheck(
     status: reportStatus(checks),
     checks,
   };
-  return { report, empty, ...(pdfError ? { pdfError } : {}) };
+  return {
+    report,
+    profile: { id: profile.id, name: profile.name, ...(chosen.how ? { how: chosen.how } : {}) },
+    empty,
+    ...(pdfError ? { pdfError } : {}),
+  };
+}
+
+/**
+ * The profile to run: the one chosen in the menu or, with `auto`, the one the sources point
+ * to, as `overfull check` does without overfull.yml (a venue's style or class file, a thesis
+ * class with chapters, else Generic). `fileNames` are the project's paths; its `.sty` and
+ * `.cls` files count.
+ */
+export function chooseProfile(
+  choice: string,
+  texes: Loaded[],
+  fileNames: string[],
+): { id: string; how?: string } {
+  if (choice !== DETECT_PROFILE) return { id: choice };
+  // Nothing to tell the venue from (a log, a .bib or a PDF alone): Generic, without a note.
+  if (!texes.length && !fileNames.some((f) => /\.(sty|cls)$/i.test(f))) return { id: 'generic' };
+  const sources = texes.map((t) => (t.text ?? '').replace(/(^|[^\\])%.*$/gm, '$1'));
+  const documentClass = sources.map(documentClassName).find(Boolean) ?? null;
+  const g = guessVenue({ sources: sources.join('\n'), fileNames, documentClass });
+  return { id: g.profile, how: g.how };
 }
 
 function withFile(p: Problem, file: string): Problem {

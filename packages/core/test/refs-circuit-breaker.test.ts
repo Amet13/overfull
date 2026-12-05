@@ -1,6 +1,7 @@
 /**
  * A host that hangs or answers 5xx is skipped after two failures, sources for one
- * entry are asked concurrently, and a progress callback reports finished entries.
+ * entry are asked in waves (CrossRef, then dblp, then the rest), and a progress callback
+ * reports finished entries.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseBib } from '../src/bib/index.js';
@@ -85,6 +86,23 @@ describe('per-host circuit breaker', () => {
     expect(f.calls.filter((h) => h === 'dblp.org').length).toBeLessThanOrEqual(2);
   });
 
+  it('reports every unanswered request, the skipped ones too, to onUnavailable', async () => {
+    const f = fakeFetch({ 'export.arxiv.org': '503' });
+    const reports: string[] = [];
+    await verifyEntries(entries(10), {
+      fetch: f.fetch,
+      ...fast,
+      onUnavailable: (host, reason) => reports.push(`${host} ${reason}`),
+    });
+    const arxiv = reports.filter((r) => r.startsWith('export.arxiv.org '));
+    // Two requests answered 503; the client then skipped arXiv for the other entries.
+    expect(f.calls.filter((h) => h === 'export.arxiv.org').length).toBeLessThanOrEqual(2);
+    expect(arxiv).toHaveLength(10);
+    expect(arxiv.at(-1)).toContain('skipped for the rest of this run');
+    // A host that answered is never reported.
+    expect(reports.some((r) => r.startsWith('api.crossref.org '))).toBe(false);
+  });
+
   it('keeps asking a healthy host', async () => {
     const f = fakeFetch({});
     const results = await verifyEntries(entries(10), {
@@ -133,7 +151,7 @@ describe('per-host circuit breaker', () => {
 });
 
 describe('concurrent sources and progress', () => {
-  it('starts CrossRef and dblp before either answers', async () => {
+  it('asks dblp only after CrossRef answered without finding the entry, then arXiv', async () => {
     const started: string[] = [];
     let release: () => void = () => {};
     const gate = new Promise<void>((r) => {
@@ -142,7 +160,7 @@ describe('concurrent sources and progress', () => {
     const f = (async (input: RequestInfo | URL) => {
       const u = new URL(String(input));
       started.push(u.host);
-      await gate;
+      if (u.host === 'api.crossref.org') await gate;
       return u.host === 'api.crossref.org'
         ? Response.json(emptyCrossref)
         : u.host === 'dblp.org'
@@ -151,10 +169,37 @@ describe('concurrent sources and progress', () => {
     }) as typeof fetch;
     const p = verifyEntries(entries(1), { fetch: f, ...fast, concurrency: 1 });
     await new Promise((r) => setTimeout(r, 20));
-    // The probe gate lets one request per unproven host through; two hosts in parallel.
-    expect(started.sort()).toEqual(['api.crossref.org', 'dblp.org']);
+    expect(started).toEqual(['api.crossref.org']);
     release();
     await p;
+    expect(started.slice(0, 3)).toEqual(['api.crossref.org', 'dblp.org', 'export.arxiv.org']);
+  });
+
+  it('does not ask dblp or arXiv about an entry CrossRef found', async () => {
+    const calls: string[] = [];
+    const found = {
+      message: {
+        items: [
+          {
+            title: ['Unique Title Number 0 About Gardens'],
+            author: [{ given: 'Ann', family: 'Nobody' }],
+            issued: { 'date-parts': [[2020]] },
+            'container-title': ['J'],
+            type: 'journal-article',
+          },
+        ],
+      },
+    };
+    const f = (async (input: RequestInfo | URL) => {
+      const u = new URL(String(input));
+      calls.push(u.host);
+      return u.host === 'api.crossref.org'
+        ? Response.json(found)
+        : new Response('', { status: 404 });
+    }) as typeof fetch;
+    const [r] = await verifyEntries(entries(1), { fetch: f, ...fast });
+    expect(r?.status).toBe('verified');
+    expect(calls).toEqual(['api.crossref.org']);
   });
 
   it('reports progress once per entry', async () => {

@@ -1,11 +1,13 @@
 import { oneLine, type RefsOptions } from '@overfull/core';
 import { parse } from '../args.js';
 import { HOOK_HARNESSES, type HookHarness, MAX_PAYLOAD_BYTES, runHook } from '../guard/hook.js';
-import { guardStaged } from '../guard/staged.js';
+import { guardStaged, type StagedReport } from '../guard/staged.js';
+import { runAfterHook } from '../guard/watch.js';
 import { type Io, jsonOut, testRefsTiming, UsageError } from '../io.js';
 
 const guardHelp = `Usage: overfull guard --staged [--offline] [--json]
        overfull guard --hook [claude|gemini|codex]
+       overfull guard --after [claude|gemini|codex]
 
 Blocks hand-written bibliography entries at the moment they happen.
 
@@ -26,14 +28,20 @@ Blocks hand-written bibliography entries at the moment they happen.
            (exit 0, no output).
            Supported: claude (Claude Code), gemini (Gemini CLI), codex (Codex CLI). Without a name the
            harness is detected from the payload. A shell command that writes a .bib
-           file is not detected; the pre-commit guard and \`overfull check\` catch it.
+           file is not seen by this hook; --after catches it.
+--after    For an AI agent's post-tool-use hook, on every tool. Compares the project's
+           .bib files with a snapshot taken after the previous tool call (kept in the
+           user cache directory) and tells the agent about new entries that
+           \`overfull cite\` did not add, such as ones a shell command wrote. Each
+           change is reported once; the first run only takes the snapshot. Prints
+           nothing outside an Overfull project or when nothing is new.
 
 Options:
   --offline   With --staged: do not ask the indexes; an entry needs provenance or a note
   --json      With --staged: print the result as JSON
   -h, --help  Show this help
 
-Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error (--hook always exits 0).
+Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error (--hook and --after always exit 0).
 Setup: see docs/guide/with-an-agent.md ("Guard"). \`overfull init --here --agents\` writes
 the hook settings, \`--hooks\` installs a git pre-commit hook.
 `;
@@ -57,20 +65,24 @@ export async function guardCommand(
   io: Io,
   readStdin: () => Promise<string> = readProcessStdin,
 ): Promise<number> {
-  // `--hook` takes an optional harness name; parseArgs wants a value, so pull it out first.
+  // `--hook` and `--after` take an optional harness name; parseArgs wants a value, so pull
+  // it out first.
   const hookAt = args.indexOf('--hook');
+  const afterAt = args.indexOf('--after');
+  const flagAt = hookAt >= 0 ? hookAt : afterAt;
+  const flag = hookAt >= 0 ? '--hook' : '--after';
   let harness: HookHarness | undefined;
   let rest = args;
-  if (hookAt >= 0) {
-    const next = args[hookAt + 1];
-    rest = args.filter((_, i) => i !== hookAt);
+  if (flagAt >= 0) {
+    const next = args[flagAt + 1];
+    rest = args.filter((_, i) => i !== flagAt);
     if (next !== undefined && !next.startsWith('-')) {
       if (!(HOOK_HARNESSES as readonly string[]).includes(next))
         throw new UsageError(
-          `Unknown harness "${oneLine(next)}" for --hook. Choose ${HOOK_HARNESSES.join(' or ')}.`,
+          `Unknown harness "${oneLine(next)}" for ${flag}. Choose ${HOOK_HARNESSES.join(' or ')}.`,
         );
       harness = next as HookHarness;
-      rest = rest.filter((_, i) => i !== hookAt);
+      rest = rest.filter((_, i) => i !== flagAt);
     }
   }
   const { values } = parse(
@@ -83,8 +95,21 @@ export async function guardCommand(
     return 0;
   }
   const hook = hookAt >= 0;
+  const after = afterAt >= 0;
   const staged = values.staged === true;
-  if (hook === staged) throw new UsageError('Choose one of --staged or --hook.');
+  if ([hook, after, staged].filter(Boolean).length !== 1)
+    throw new UsageError('Choose one of --staged, --hook or --after.');
+
+  if (after) {
+    // Fail open, as --hook: the agent's tools must keep working whatever happens here.
+    try {
+      const output = runAfterHook(harness, await readStdin(), io.cwd, io.env);
+      if (output) io.stdout(output);
+    } catch {
+      // nothing to report
+    }
+    return 0;
+  }
 
   if (hook) {
     // Fail open: whatever goes wrong here must not stop the agent's other tools.
@@ -117,11 +142,12 @@ export async function guardCommand(
     io.stdout(jsonOut(report));
     return report.status === 'pass' ? 0 : 1;
   }
+  const vouched = vouchedLines(report);
   if (report.status === 'pass') {
     io.stdout(
       report.checked === 0
         ? 'overfull guard: no new or changed .bib entries.\n'
-        : `overfull guard: ${report.checked} new or changed .bib ${report.checked === 1 ? 'entry' : 'entries'} checked, all fine.\n`,
+        : `overfull guard: ${report.checked} new or changed .bib ${report.checked === 1 ? 'entry' : 'entries'} checked, all fine.\n${vouched.map((l) => `${l}\n`).join('')}`,
     );
     return 0;
   }
@@ -138,7 +164,22 @@ export async function guardCommand(
       '',
     );
   }
+  if (vouched.length) lines.push(...vouched, '');
   lines.push('Then stage the file again and commit.');
   io.stderr(`${lines.join('\n')}\n`);
   return 1;
+}
+
+/**
+ * Entries that pass on the author's word alone (`note = {overfull: author-provided}`): the
+ * person committing should see them, since an agent can write that note too.
+ */
+function vouchedLines(report: StagedReport): string[] {
+  const vouched = report.passed.filter((p) => p.via === 'author-provided');
+  if (!vouched.length) return [];
+  const list = vouched.map((v) => `${oneLine(v.key)} (${oneLine(v.file)}:${v.line})`).join(', ');
+  return [
+    `Vouched for by the author, not verified (${vouched.length}): ${list}.`,
+    '  Commit these only if you wrote them yourself; an agent adds references with `overfull cite`.',
+  ];
 }

@@ -324,6 +324,33 @@ try {
     await ctx.close();
   }
 
+  // ---- Home on a phone: the main button above the fold, a short page, and the terminal
+  // on its final frame (it animates only on wide screens with motion allowed) ----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    const page = await ctx.newPage();
+    await page.goto(root, { waitUntil: 'networkidle' });
+    const r = await page.evaluate(() => ({
+      cta: document.querySelector('.hero .cta')?.getBoundingClientRect().bottom ?? Infinity,
+      height: document.documentElement.scrollHeight,
+      term: getComputedStyle(document.querySelector('.term-line')).opacity,
+    }));
+    console.log(`Home at 375px: ${r.height}px tall, main button ends at ${Math.round(r.cta)}px`);
+    if (r.cta > 667) fail(`home at 375px: the main button ends at ${r.cta}px, below the fold`);
+    if (r.height > 7500) fail(`home at 375px: the page is ${r.height}px tall`);
+    if (r.term !== '1') fail(`home at 375px: the terminal starts at opacity ${r.term}`);
+    await ctx.close();
+    const still = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+      reducedMotion: 'reduce',
+    });
+    const p2 = await still.newPage();
+    await p2.goto(root);
+    const o = await p2.$eval('.term-line', (l) => getComputedStyle(l).opacity);
+    if (o !== '1') fail(`home with reduced motion: the terminal starts at opacity ${o}`);
+    await still.close();
+  }
+
   // ---- Wide docs tables scroll with the keyboard (375px) ----
   {
     const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
@@ -629,6 +656,26 @@ try {
     const emptyMsg = (await page.textContent('#progress')) ?? '';
     if (!/empty\.log: the file is empty/.test(emptyMsg) || /0 checks/.test(emptyMsg))
       fail(`check page: empty log reported as: ${emptyMsg}`);
+
+    // A .tex that loads a venue's style: the venue is detected and named. The profile
+    // overfull.yml chose above no longer applies to these files.
+    await page.click('#clear');
+    await page.evaluate(() => {
+      document.querySelector('#progress').textContent = '';
+    });
+    await page.setInputFiles('#file-input', {
+      name: 'main.tex',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(
+        '\\documentclass{article}\n\\usepackage{iclr2027_conference}\n\\begin{document}\nText.\n\\end{document}\n',
+      ),
+    });
+    await waitDone();
+    if ((await page.inputValue('#profile')) !== 'auto')
+      fail('check page: the menu is not back on "Detect from the files"');
+    const detected = (await page.textContent('#profile-note')) ?? '';
+    if (!(await page.isVisible('#profile-note')) || !/Detected: ICLR 2027/.test(detected))
+      fail(`check page: venue not detected from \\usepackage: ${detected}`);
 
     const axeZip = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

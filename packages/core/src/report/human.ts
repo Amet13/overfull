@@ -1,5 +1,4 @@
 import type { CheckStatus, Problem, Report, ReportStatus, Severity } from '../types.js';
-import { omittedLines } from './limit.js';
 import {
   checkLine,
   formatLocation,
@@ -80,10 +79,14 @@ export function formatHuman(report: Report, opts: HumanOptions = {}): string {
     for (const p of problems)
       lines.push(...problemLines(p, locWidth, opts.verbose ?? false, c, sevPaint));
   }
-  const omitted = report.checks.flatMap((ch) => omittedLines(ch, (rule) => rule));
+  const omitted = report.checks.flatMap((ch) =>
+    (ch.omitted ?? []).map(
+      (o) => `  … ${o.count} more ${oneLine(o.rule)} in ${ch.check} (--rule ${oneLine(o.rule)})`,
+    ),
+  );
   if (omitted.length > 0) {
     lines.push('');
-    for (const l of omitted) lines.push(c.dim(`  … ${l} (--max-problems)`));
+    for (const l of omitted) lines.push(c.dim(l));
   }
   lines.push('');
   const why = notCheckedLine(report);

@@ -12,6 +12,19 @@
           }
         ]
       }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "overfull-guard-after",
+            "type": "command",
+            "command": "if [ -f overfull.yml ] && command -v overfull >/dev/null 2>&1; then overfull guard --after gemini; fi",
+            "timeout": 5000
+          }
+        ]
+      }
     ]
   }
 }

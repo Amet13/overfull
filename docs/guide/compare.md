@@ -35,8 +35,10 @@ The two answer different questions, and many authors will want both:
   is something Overfull does not do at all.
 - **Overfull** looks at the references and the output you already have: does each
   entry exist, and do its DOI, title, authors and year match the record. It uses
-  no model: the same project gives the same report every time, and an agent cannot
-  talk it out of a finding.
+  no model: no model decides a verdict, the rules are fixed, and an agent cannot
+  talk it out of a finding. The reference verdicts depend on what the indexes
+  answer that day, so a work an index adds later can turn "not found" into
+  verified.
 - **Overfull** runs outside the editor too: in CI on every pull request, as a
   pre-commit and agent hook that stops hand-written BibTeX, and on the command
   line. It also checks the build log, the PDF (including PDF/UA accessibility with
@@ -62,8 +64,9 @@ checker alone. The same report covers the build, the PDF, accessibility and the
 venue's rules, and it runs where the paper is written: in CI on every pull
 request, as a hook that stops an AI agent from writing BibTeX by hand, and in
 the browser for Overleaf projects. Its verdicts come from the indexes and from
-fixed rules, never from a model, so the same input always gives the same
-report. How well the reference check does on real and fabricated entries is
+fixed rules, never from a model: the log, PDF and venue checks give the same
+report for the same files, and the reference verdicts depend only on what the
+indexes answer (an index that is down or adds a work changes them). How well the reference check does on real and fabricated entries is
 measured in [How accurate is the reference check](./accuracy.md).
 
 ## After the review

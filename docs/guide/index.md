@@ -42,26 +42,43 @@ references or summarise papers. It adds information neither you nor a model has
 on its own: whether a DOI resolves, what is actually in the PDF, what the venue
 requires. You remain responsible for every sentence and every reference.
 
-## Start in five minutes
+## Start where you write
 
-The first build downloads the Docker image (about 3 GB compressed, 9–10 GB on
-disk); after that, builds take seconds.
+Each path ends with a report on the paper you already have; your `.tex` and
+`.bib` files are not changed.
 
-With the `overfull` command from the
-[GitHub Releases](https://github.com/amet13/overfull/releases) download (or
-only Docker, see [Install](./install.md)):
+**On Overleaf.** Download the source (Menu, Download, Source) and drop the zip on
+the [browser check](https://amet13.github.io/overfull/check/). A `.bib` alone
+works too. Nothing is installed and nothing is uploaded. See
+[Use with Overleaf](./migrate-from-overleaf.md).
+
+**With a coding agent.** In Claude Code, install the plugin:
 
 ```sh
-overfull init paper my-paper
-cd my-paper
-make build
-make check
+claude plugin marketplace add amet13/overfull
+claude plugin install overfull@overfull
 ```
 
-`init` copies the paper template (use `thesis` for the other).
-`make build` compiles the PDF in Docker, so you do not need a local TeX
-installation. `make check` prints a report like this (the first line shows the status, then
-one line per check, then the problems):
+For Codex, Cursor, GitHub Copilot or Gemini CLI, run `overfull init --here --agents`
+in the project: it adds `AGENTS.md`, the skills and the guard hooks, so the agent
+adds references only through `overfull cite` and a hand-written `.bib` entry is
+caught. Agents without a shell use `overfull mcp`. See
+[Working with an agent](./with-an-agent.md).
+
+**Building locally.** Install the `overfull` command, build with your usual tools,
+then check:
+
+```sh
+curl -fsSL https://amet13.github.io/overfull/install.sh | sh   # Linux, macOS
+cd my-paper
+latexmk
+overfull check
+```
+
+On Windows: `irm https://amet13.github.io/overfull/install.ps1 | iex`. Without a
+local TeX installation, `overfull build` builds in Docker. Other ways to install:
+[Install](./install.md). `overfull check` prints a report like this (the first
+line shows the status, then one line per check, then the problems):
 
 ```text
 overfull paper.pdf  WARN
@@ -74,8 +91,14 @@ overfull paper.pdf  WARN
   ! sections/method.tex:31  Text sticks 14.2pt into the margin (lines 31–33)  overfull-box
 ```
 
-Already have a project? Run `overfull check` in its folder after a build.
-See [Configuration](./config.md) to point it at your files.
+See [Configuration](./config.md) to point it at your files. In CI, add
+`uses: amet13/overfull@v4` or let `overfull init --here --ci` write a workflow
+([GitHub Action](./action.md)).
+
+**Starting a new document.** `overfull init paper my-paper` (or `thesis`) copies a
+template that builds a tagged, accessible PDF, with agent instructions, a Makefile
+and a CI workflow. `make build` compiles it in Docker (the first build downloads
+the image, about 3 GB compressed) and `make check` checks it.
 
 ## Next steps
 

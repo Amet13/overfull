@@ -11,6 +11,7 @@ import {
   type CheckResult,
   citedKeys,
   citesAll,
+  hasVenueRules,
   isReviewRoundFile,
   type Locator,
   locateProblems,
@@ -37,8 +38,10 @@ import {
   venueCheck,
   verifyEntries,
 } from '@overfull/core';
+import { detectVenue } from './adopt.js';
 import { FileCache, MemoryCache, refsCacheMode, refsCachePath, symlinkOnPath } from './cache.js';
 import { type Config, DEFAULT_IMAGE, loadConfig, requireMain } from './config.js';
+import { gitRemoteOwners } from './git-remote.js';
 import { testRefsTiming, UsageError } from './io.js';
 import { loadProofback, proofbackLocator } from './locator.js';
 import { readPdfFacts } from './pdf.js';
@@ -337,6 +340,29 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
   return out;
 }
 
+/**
+ * `refs-no-contact`: in CI, lookups with no contact e-mail and no OpenAlex key go to
+ * CrossRef's public pool, which rate-limits shared runners.
+ */
+function noContactNote(
+  env: Record<string, string | undefined>,
+  opts: CheckOptions,
+  contacts: (string | undefined)[],
+  entries: number,
+): Problem[] {
+  if (!isCI(env) || opts.offline || contacts.some(Boolean) || entries === 0) return [];
+  return [
+    {
+      rule: 'refs-no-contact',
+      check: 'references',
+      severity: 'info',
+      message:
+        'Reference lookups ran without a contact e-mail: in CI they are slower, and CrossRef may refuse some (HTTP 429)',
+      fix: 'Set OVERFULL_MAILTO from a repository variable, `mailto:` on the Action, or `references.mailto` in overfull.yml',
+    },
+  ];
+}
+
 async function references(inp: Inputs, opts: CheckOptions): Promise<CheckResult> {
   const { config, root } = inp;
   const bibFiles = opts.bib ?? config.bib;
@@ -460,6 +486,7 @@ async function references(inp: Inputs, opts: CheckOptions): Promise<CheckResult>
   const mailto = opts.mailto ?? config.references.mailto ?? env.OVERFULL_MAILTO;
   const openalexKey = env.OPENALEX_API_KEY;
   const semanticScholarKey = env.SEMANTIC_SCHOLAR_API_KEY;
+  extra.push(...noContactNote(env, opts, [mailto, openalexKey], toVerify.length));
   const refsOptions: Parameters<typeof verifyEntries>[1] = {
     ...(opts.fetch ? { fetch: opts.fetch } : {}),
     ...(mailto ? { mailto } : {}),
@@ -628,8 +655,11 @@ function venue(inp: Inputs): CheckResult {
     main: config.main,
     ...arxivBbl(config, files),
     ...reviewRounds(config, files),
+    ...(config.profile.anonymous ? { repoOwners: gitRemoteOwners(config.root) } : {}),
   });
-  if (result.status === 'skipped' && !inp.facts) return skipped('venue', missingPdfReason(inp));
+  // A profile without venue rules says so; building the PDF would not change that.
+  if (result.status === 'skipped' && !inp.facts && hasVenueRules(config.profile))
+    return skipped('venue', missingPdfReason(inp));
   if (skippedFiles.length) {
     result.problems.push(
       ...skippedFiles.map(
@@ -731,6 +761,20 @@ async function locateSources(
   }
 }
 
+/**
+ * Without overfull.yml, the venue profile `init --here` would choose: from the venue's
+ * style or class files in the project, so a NeurIPS paper is checked as one and not as
+ * `generic`, which checks almost nothing. Returns how it was chosen, for the report.
+ */
+function assumeVenue(config: Config): string {
+  const found = detectVenue(config.root, config.main);
+  if (found.profile !== config.profile.id) {
+    config.profile = resolveProfile({ ...config.venue, extends: found.profile });
+    config.checks = config.profile.checks ?? [...CHECK_IDS];
+  }
+  return found.how;
+}
+
 /** Runs the selected checks on a project and returns the Report. Used by `overfull check` and the Action. */
 export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
   const cwd = opts.cwd ?? process.cwd();
@@ -744,6 +788,7 @@ export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
       throw err;
     }
   }
+  const profileHow = config.file || opts.profile ? undefined : assumeVenue(config);
   const selected = opts.checks ?? config.checks;
   const wanted = new Set(selected);
   // A references-only run reads .bib files and does not need to know the main file.
@@ -772,6 +817,7 @@ export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
             mainSource: config.mainSource,
             jobname: config.jobname,
             profile: config.profile.id,
+            ...(profileHow ? { profileHow } : {}),
             bib: config.bib,
           },
         }),

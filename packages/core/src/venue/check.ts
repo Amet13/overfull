@@ -7,9 +7,27 @@ import { anonymityLinkProblems } from './links.js';
 import { marginProblems } from './margins.js';
 import { pageLimitProblems, pageLimitText, paperSizeProblems } from './pages.js';
 import { reviewRecordProblems } from './review-records.js';
-import { staleProfileProblems } from './stale.js';
+import { pastEditionLimits, staleProfileProblems } from './stale.js';
 import { styleFileProblems } from './style-file.js';
 import type { VenueContext, VenueProfile } from './types.js';
+
+/**
+ * True when the profile sets something a venue rule checks: a page limit, a paper size,
+ * anonymity, a disclosure, arXiv rules, style files or a text block. Generic and Thesis set
+ * none, so their venue check has nothing to pass: it is reported as not checked unless
+ * a rule every profile runs (`review-records-in-source`) found something.
+ */
+export function hasVenueRules(profile: VenueProfile): boolean {
+  return Boolean(
+    profile.pageLimit ||
+      (profile.paper && profile.paper !== 'any') ||
+      profile.anonymous ||
+      (profile.disclosure && profile.disclosure !== 'off') ||
+      profile.arxiv ||
+      profile.styleFiles?.length ||
+      profile.textBlock,
+  );
+}
 
 /** Runs the venue rules a profile enables. */
 export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResult {
@@ -21,8 +39,9 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
       skippedReason: 'No PDF or .tex sources to check',
     };
   }
+  const now = ctx.now ?? new Date();
   const problems = [
-    ...pageLimitProblems(profile, ctx),
+    ...pastEditionLimits(profile, now, pageLimitProblems(profile, ctx)),
     ...paperSizeProblems(profile, ctx),
     ...(profile.anonymous
       ? [...anonymityProblems(ctx, profile), ...anonymityLinkProblems(ctx)]
@@ -33,11 +52,20 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
     ...disclosureProblems(profile.disclosure, ctx),
     ...(profile.arxiv ? arxivProblems(ctx) : []),
     ...reviewRecordProblems(profile, ctx),
-    ...staleProfileProblems(profile, ctx.now ?? new Date()),
+    ...staleProfileProblems(profile, now),
   ];
   const stats: Record<string, number> = {};
   if (ctx.facts) stats.pages = ctx.facts.pageCount;
   if (profile.pageLimit) stats.pageLimit = profile.pageLimit.max;
+  if (!problems.length && !hasVenueRules(profile)) {
+    return {
+      check: 'venue',
+      status: 'skipped',
+      problems: [],
+      skippedReason: `The ${profile.name} profile sets no page limit, paper size, anonymity, disclosure or style file to check: choose a venue profile`,
+      stats,
+    };
+  }
   const errors = problems.filter((p) => p.severity === 'error').length;
   const warnings = problems.filter((p) => p.severity === 'warning').length;
   const parts = [`profile ${profile.id}`];

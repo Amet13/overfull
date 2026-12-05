@@ -1,6 +1,6 @@
 ---
 name: make-accessible
-description: Make the PDF accessible (tagged PDF, PDF/UA) and fix accessibility check failures, including missing alt text, document language, title, table headers, math and veraPDF rule failures. Use when the accessibility check fails or warns, when the author needs an accessible thesis or paper, or before submission to a university or venue that requires accessible PDFs.
+description: Make the PDF accessible (tagged PDF, PDF/UA), fixing alt text, language, title, table headers, math and veraPDF failures. Use when the accessibility check fails or warns, or the author needs an accessible thesis or paper.
 ---
 
 # Make the PDF accessible

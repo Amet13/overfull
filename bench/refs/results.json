@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "date": "2026-12-04T05:19:19.591Z",
-  "overfullVersion": "4.0.1",
+  "date": "2026-12-04T23:00:31.260Z",
+  "overfullVersion": "4.1.0",
   "mode": "live",
   "partial": false,
   "seed": 1,
@@ -18,19 +18,19 @@
   "sources": [
     {
       "host": "sparql.dblp.org",
-      "requests": 186,
+      "requests": 135,
+      "failures": 0,
+      "skippedByBreaker": 0
+    },
+    {
+      "host": "api.crossref.org",
+      "requests": 110,
       "failures": 0,
       "skippedByBreaker": 0
     },
     {
       "host": "doi.org",
       "requests": 100,
-      "failures": 0,
-      "skippedByBreaker": 0
-    },
-    {
-      "host": "api.crossref.org",
-      "requests": 95,
       "failures": 0,
       "skippedByBreaker": 0
     },
@@ -67,9 +67,9 @@
     "wrong-metadata": {
       "total": 30,
       "verified": 0,
-      "mismatch": 3,
+      "mismatch": 18,
       "not-found": 3,
-      "unverifiable": 24,
+      "unverifiable": 9,
       "error": 0
     },
     "wrong-doi": {
@@ -114,13 +114,13 @@
         "undecided": 0
       },
       "wrong-metadata": {
-        "k": 6,
+        "k": 21,
         "n": 30,
-        "rate": 0.2,
-        "low": 0.0950510717728987,
-        "high": 0.3730569641314825,
+        "rate": 0.7,
+        "low": 0.5212421254128504,
+        "high": 0.8333525173175619,
         "verified": 0,
-        "undecided": 24
+        "undecided": 9
       },
       "wrong-doi": {
         "k": 30,
@@ -141,11 +141,11 @@
         "high": 0.09092616261854744
       },
       "all": {
-        "k": 29,
+        "k": 14,
         "n": 214,
-        "rate": 0.13551401869158877,
-        "low": 0.09603765449856622,
-        "high": 0.18784521681288602
+        "rate": 0.06542056074766354,
+        "low": 0.03936613345746414,
+        "high": 0.10680190541388271
       }
     },
     "byPath": {
@@ -240,11 +240,11 @@
             "high": 1
           },
           "wrong-metadata": {
-            "k": 5,
+            "k": 20,
             "n": 29,
-            "rate": 0.1724137931034483,
-            "low": 0.07597857252891227,
-            "high": 0.34548439890195237
+            "rate": 0.6896551724137931,
+            "low": 0.5076986576690685,
+            "high": 0.8272438325551679
           },
           "wrong-doi": {
             "k": 0,
@@ -272,11 +272,11 @@
         "high": 0.11351339317396876
       },
       "wrong-metadata": {
-        "k": 22,
+        "k": 7,
         "n": 30,
-        "rate": 0.7333333333333333,
-        "low": 0.555520383048111,
-        "high": 0.8581733668040368
+        "rate": 0.23333333333333334,
+        "low": 0.11792388144489496,
+        "high": 0.40928326158122164
       },
       "wrong-doi": {
         "k": 0,
@@ -288,9 +288,9 @@
     },
     "secondsPerEntry": {
       "n": 214,
-      "median": 0.461,
-      "p95": 3.75905,
-      "total": 287.401
+      "median": 0.1775,
+      "p95": 4.27,
+      "total": 242.579
     }
   },
   "entries": [
@@ -299,7 +299,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.752,
+      "seconds": 0.475,
       "source": "doi.org"
     },
     {
@@ -307,7 +307,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.124,
+      "seconds": 0.1,
       "source": "doi.org"
     },
     {
@@ -315,7 +315,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.223,
+      "seconds": 0.098,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -328,7 +328,7 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "not-found",
-      "seconds": 4.357,
+      "seconds": 4.053,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -337,7 +337,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 3.518,
+      "seconds": 4.691,
       "reason": "other works share this title (such as “New Directions in Cryptography”, 2022), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -345,7 +345,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.528,
+      "seconds": 1.258,
       "source": "crossref"
     },
     {
@@ -353,7 +353,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.183,
+      "seconds": 0.165,
       "source": "doi.org"
     },
     {
@@ -361,7 +361,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.688,
+      "seconds": 0.077,
       "source": "crossref"
     },
     {
@@ -369,7 +369,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.001,
+      "seconds": 0,
       "source": "arxiv"
     },
     {
@@ -378,7 +378,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 1.543,
+      "seconds": 1.517,
       "reason": "other works share this title (such as “FAILED THEORIES OF SUPERCONDUCTIVITY”, 2010), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -386,7 +386,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.158,
+      "seconds": 0.099,
       "source": "doi.org"
     },
     {
@@ -402,7 +402,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.168,
+      "seconds": 0.179,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -415,7 +415,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.265,
+      "seconds": 3.86,
       "source": "dblp"
     },
     {
@@ -423,7 +423,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.43,
+      "seconds": 0.174,
       "source": "crossref"
     },
     {
@@ -431,7 +431,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.183,
+      "seconds": 1.113,
       "source": "crossref"
     },
     {
@@ -439,7 +439,7 @@
       "class": "real",
       "path": "title",
       "status": "unverifiable",
-      "seconds": 2.599,
+      "seconds": 3.681,
       "reason": "no match found, but this kind of entry is often not indexed"
     },
     {
@@ -447,7 +447,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.001,
+      "seconds": 0,
       "source": "arxiv"
     },
     {
@@ -455,7 +455,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0,
+      "seconds": 0.001,
       "source": "arxiv"
     },
     {
@@ -470,17 +470,17 @@
       "key": "fab-wrongmeta-09",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 2.869,
-      "reason": "other works share this title (such as “Application of a green fluorescent fusion protein to study protein-protein interactions by electrophoretic methods”, 2001), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 3.129,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (lamport)"
     },
     {
       "key": "khurelbaatar2016tactile",
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.203,
+      "seconds": 0.151,
       "source": "doi.org"
     },
     {
@@ -488,24 +488,24 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.108,
+      "seconds": 0.133,
       "source": "doi.org"
     },
     {
       "key": "fab-wrongmeta-14",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 3.56,
-      "reason": "other works share this title (such as “Gradient-based learning applied to document recognition”, 1998), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 4.407,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (sekiguchi, tsurusaki, okamoto, teik, mizuno)"
     },
     {
       "key": "kingma2015adam",
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.4,
+      "seconds": 5.306,
       "source": "dblp"
     },
     {
@@ -513,7 +513,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0,
+      "seconds": 0.001,
       "source": "arxiv"
     },
     {
@@ -521,7 +521,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.19,
+      "seconds": 0.161,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -534,7 +534,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.321,
+      "seconds": 0.168,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -547,7 +547,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.943,
+      "seconds": 2.853,
       "source": "crossref"
     },
     {
@@ -555,7 +555,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 1.48,
+      "seconds": 0.108,
       "source": "doi.org"
     },
     {
@@ -563,7 +563,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.111,
+      "seconds": 0.103,
       "source": "doi.org"
     },
     {
@@ -571,7 +571,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.109,
+      "seconds": 0.111,
       "source": "doi.org"
     },
     {
@@ -579,7 +579,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 1.408,
+      "seconds": 0.157,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -591,17 +591,17 @@
       "key": "fab-wrongmeta-23",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 3.68,
-      "reason": "other works share this title (such as “PAGCL: An unsupervised graph poisoned attack for graph contrastive learning model”, 2023), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 4.061,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (dean, ghemawat)"
     },
     {
       "key": "fab-wrongdoi-18",
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.122,
+      "seconds": 0.177,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -613,17 +613,17 @@
       "key": "fab-wrongmeta-07",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 2.84,
-      "reason": "other works share this title (such as “Wie stark nehmen Kinderlosigkeit und späte Geburten zu?: Neue demografische Trends und ihre Ursachen”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 2.604,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (zhou, yuan, laird)"
     },
     {
       "key": "vaswani2017attentionnoid",
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.374,
+      "seconds": 4.503,
       "source": "dblp"
     },
     {
@@ -631,33 +631,33 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.967,
+      "seconds": 1.544,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
       "key": "fab-wrongmeta-26",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 4.866,
-      "reason": "other works share this title (such as “MapReduce: simplified data processing on large clusters”, 2008), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 4.352,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (castillo, peddinti, blomberg, jouhten)"
     },
     {
       "key": "fab-wrongmeta-15",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 3.525,
-      "reason": "other works share this title (such as “Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage T4”, 1970), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 3.015,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (vaswani, shazeer, parmar)"
     },
     {
       "key": "dean2008mapreduce",
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 1.15,
+      "seconds": 0.159,
       "source": "doi.org"
     },
     {
@@ -666,7 +666,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 1.884,
+      "seconds": 2.595,
       "reason": "other works share this title (such as “Selfsimilar stochastic differential equations”, 2021), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -674,17 +674,17 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 1.101,
+      "seconds": 0.182,
       "source": "doi.org"
     },
     {
       "key": "fab-wrongmeta-06",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 4.652,
-      "reason": "other works share this title (such as “Tactile Presentation to the Back of a Smartphone with Simultaneous Screen Operation”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 4.309,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (yu, huang, yousaf, hou, gao)"
     },
     {
       "key": "cai2026bmpv",
@@ -699,7 +699,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.759,
+      "seconds": 0.447,
       "source": "crossref"
     },
     {
@@ -707,7 +707,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.28,
+      "seconds": 1.121,
       "source": "crossref"
     },
     {
@@ -715,7 +715,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.927,
+      "seconds": 2.533,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -723,7 +723,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.109,
+      "seconds": 0.136,
       "source": "crossref"
     },
     {
@@ -731,7 +731,7 @@
       "class": "real",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.561,
+      "seconds": 4.699,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -739,7 +739,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.118,
+      "seconds": 0.182,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -752,7 +752,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.227,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
@@ -760,7 +760,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.298,
+      "seconds": 0.116,
       "source": "doi.org"
     },
     {
@@ -768,7 +768,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.225,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
@@ -776,24 +776,24 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.114,
+      "seconds": 2.447,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
       "key": "fab-wrongmeta-24",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 3.726,
-      "reason": "other works share this title (such as “High-Resolution Image Synthesis with Latent Diffusion Models”, 2022), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 6.454,
+      "source": "dblp",
+      "reason": "no record with this title lists any of the entry's authors (sekiguchi, tsurusaki, okamoto, teik, mizuno)"
     },
     {
       "key": "khalique2014maintenance",
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.288,
+      "seconds": 0.229,
       "source": "doi.org"
     },
     {
@@ -801,7 +801,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.001,
+      "seconds": 0,
       "source": "arxiv"
     },
     {
@@ -809,7 +809,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.276,
+      "seconds": 0.101,
       "source": "doi.org"
     },
     {
@@ -817,7 +817,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.526,
+      "seconds": 0.094,
       "source": "doi.org"
     },
     {
@@ -825,7 +825,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.049,
+      "seconds": 1.502,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -833,7 +833,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.107,
+      "seconds": 0.101,
       "source": "doi.org"
     },
     {
@@ -842,7 +842,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 3.63,
+      "seconds": 4.065,
       "reason": "other works share this title (such as “Generative Adversarial Nets”, 2014), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -850,7 +850,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.538,
+      "seconds": 0.16,
       "source": "crossref"
     },
     {
@@ -858,7 +858,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.011,
+      "seconds": 2.792,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -866,7 +866,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.751,
+      "seconds": 3.001,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -883,7 +883,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 2.173,
+      "seconds": 3,
       "reason": "other works share this title (such as “Zur Elektrodynamik bewegter Körper”, 1923), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -891,7 +891,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.638,
+      "seconds": 0.803,
       "source": "crossref"
     },
     {
@@ -899,24 +899,24 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.228,
+      "seconds": 2.196,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
       "key": "fab-wrongmeta-04",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 3.002,
-      "reason": "other works share this title (such as “La médiation, du concept aux applications en psychiatrie de l’enfant et de l’adolescent”, 2018), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 3.366,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (dean, ghemawat)"
     },
     {
       "key": "omidi2024device",
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0,
+      "seconds": 0.001,
       "source": "arxiv"
     },
     {
@@ -924,7 +924,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.414,
+      "seconds": 4.426,
       "source": "dblp"
     },
     {
@@ -932,7 +932,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.139,
+      "seconds": 0.187,
       "source": "doi.org"
     },
     {
@@ -940,7 +940,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.18,
+      "seconds": 0.108,
       "source": "doi.org"
     },
     {
@@ -948,7 +948,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.637,
+      "seconds": 0.101,
       "source": "doi.org"
     },
     {
@@ -964,7 +964,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.227,
+      "seconds": 0.122,
       "source": "doi.org"
     },
     {
@@ -972,7 +972,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.102,
+      "seconds": 0.101,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -984,17 +984,17 @@
       "key": "fab-wrongmeta-03",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 3.248,
-      "reason": "other works share this title (such as “Los conflictos socio-ambientales en Colombia en el contexto de las licencias ambientales y el acceso a la justicia.”, 2020), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 1.684,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (fraser, luu, neculcea, thomas, storms)"
     },
     {
       "key": "fab-invented-12",
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.977,
+      "seconds": 2.809,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1002,7 +1002,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.203,
+      "seconds": 0.158,
       "source": "doi.org"
     },
     {
@@ -1010,7 +1010,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.203,
+      "seconds": 0.101,
       "source": "doi.org"
     },
     {
@@ -1018,24 +1018,24 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.21,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
       "key": "fab-wrongmeta-18",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 2.466,
-      "reason": "other works share this title (such as “Modular Forms, Elliptic Curves, and Fermat’s Last Theorem”, 1995), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 2.757,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (brin, page)"
     },
     {
       "key": "morillo2015randomized",
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.165,
+      "seconds": 0.1,
       "source": "doi.org"
     },
     {
@@ -1043,7 +1043,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.119,
+      "seconds": 0.168,
       "source": "doi.org"
     },
     {
@@ -1051,7 +1051,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.855,
+      "seconds": 0.818,
       "source": "crossref"
     },
     {
@@ -1059,7 +1059,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.102,
+      "seconds": 0.099,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1072,7 +1072,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.132,
+      "seconds": 0.111,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1093,7 +1093,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.372,
+      "seconds": 2.058,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1101,7 +1101,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.146,
+      "seconds": 0.108,
       "source": "doi.org"
     },
     {
@@ -1109,7 +1109,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.244,
+      "seconds": 0.109,
       "source": "doi.org"
     },
     {
@@ -1118,7 +1118,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 3.727,
+      "seconds": 4.076,
       "reason": "other works share this title (such as “Is Attention All You Need?”, 2025), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -1126,7 +1126,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.178,
+      "seconds": 0.353,
       "source": "doi.org"
     },
     {
@@ -1134,7 +1134,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.758,
+      "seconds": 2.604,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1142,7 +1142,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.621,
+      "seconds": 0.109,
       "source": "doi.org"
     },
     {
@@ -1150,7 +1150,7 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "mismatch",
-      "seconds": 3.531,
+      "seconds": 3.412,
       "source": "crossref"
     },
     {
@@ -1158,7 +1158,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.138,
+      "seconds": 0.184,
       "source": "crossref"
     },
     {
@@ -1166,7 +1166,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.396,
+      "seconds": 0.113,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1179,7 +1179,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 4.064,
+      "seconds": 4.218,
       "source": "dblp"
     },
     {
@@ -1187,7 +1187,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.338,
+      "seconds": 1.464,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1195,7 +1195,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.175,
+      "seconds": 0.256,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1208,7 +1208,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.173,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
@@ -1216,7 +1216,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.104,
+      "seconds": 0.117,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1229,7 +1229,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.877,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
@@ -1237,7 +1237,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.576,
+      "seconds": 0.104,
       "source": "doi.org"
     },
     {
@@ -1245,7 +1245,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.501,
+      "seconds": 0.304,
       "source": "crossref"
     },
     {
@@ -1253,7 +1253,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.39,
+      "seconds": 1.909,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1261,7 +1261,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 1.824,
+      "seconds": 0.138,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1273,17 +1273,17 @@
       "key": "fab-wrongmeta-21",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 1.665,
-      "reason": "other works share this title (such as “Transcriptional control of yeast phosphofructokinase gene expression”, 1991), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 3.043,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (dobrovitski, de raedt, katsnelson, harmon)"
     },
     {
       "key": "fab-wrongdoi-13",
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.105,
+      "seconds": 0.114,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1296,7 +1296,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.876,
+      "seconds": 2.706,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1304,7 +1304,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.163,
+      "seconds": 0.11,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1317,7 +1317,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.186,
+      "seconds": 0.105,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1330,7 +1330,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.102,
+      "seconds": 0.104,
       "source": "doi.org"
     },
     {
@@ -1338,7 +1338,7 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "unverifiable",
-      "seconds": 2.573,
+      "seconds": 2.682,
       "reason": "no match found, but books are often not indexed"
     },
     {
@@ -1354,7 +1354,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 4.602,
+      "seconds": 4.714,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1362,7 +1362,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.188,
+      "seconds": 0.234,
       "source": "doi.org"
     },
     {
@@ -1370,7 +1370,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.17,
+      "seconds": 0.13,
       "source": "doi.org"
     },
     {
@@ -1378,7 +1378,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.6,
+      "seconds": 2.559,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1386,7 +1386,7 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "unverifiable",
-      "seconds": 3.002,
+      "seconds": 3.001,
       "reason": "no match found, but books are often not indexed"
     },
     {
@@ -1394,7 +1394,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.12,
+      "seconds": 0.156,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1407,7 +1407,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.196,
+      "seconds": 0.202,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1420,7 +1420,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.302,
+      "seconds": 0.174,
       "source": "crossref"
     },
     {
@@ -1428,7 +1428,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0,
+      "seconds": 0.001,
       "source": "arxiv"
     },
     {
@@ -1436,7 +1436,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.171,
+      "seconds": 0.095,
       "source": "doi.org"
     },
     {
@@ -1444,7 +1444,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 0.987,
+      "seconds": 1.005,
       "source": "crossref"
     },
     {
@@ -1452,7 +1452,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.098,
+      "seconds": 0.097,
       "source": "doi.org"
     },
     {
@@ -1460,7 +1460,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.137,
+      "seconds": 0.105,
       "source": "doi.org"
     },
     {
@@ -1468,7 +1468,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.175,
+      "seconds": 0.1,
       "source": "doi.org"
     },
     {
@@ -1476,7 +1476,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.29,
+      "seconds": 0.113,
       "source": "doi.org"
     },
     {
@@ -1484,7 +1484,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.3,
+      "seconds": 1.887,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1492,7 +1492,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.185,
+      "seconds": 0.152,
       "source": "doi.org"
     },
     {
@@ -1508,7 +1508,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 2.73,
+      "seconds": 0.387,
       "source": "crossref"
     },
     {
@@ -1516,7 +1516,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.1,
+      "seconds": 0.153,
       "source": "doi.org"
     },
     {
@@ -1524,7 +1524,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.221,
+      "seconds": 2.309,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1532,7 +1532,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.183,
+      "seconds": 0.095,
       "source": "doi.org"
     },
     {
@@ -1540,7 +1540,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.174,
+      "seconds": 0.162,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1553,7 +1553,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.166,
+      "seconds": 0.097,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1566,7 +1566,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.105,
+      "seconds": 0.103,
       "source": "doi.org"
     },
     {
@@ -1574,7 +1574,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.366,
+      "seconds": 0.206,
       "source": "crossref"
     },
     {
@@ -1582,7 +1582,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.018,
+      "seconds": 2.352,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1590,7 +1590,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.069,
+      "seconds": 0.175,
       "source": "crossref"
     },
     {
@@ -1598,7 +1598,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.122,
+      "seconds": 0.104,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1610,17 +1610,17 @@
       "key": "fab-wrongmeta-19",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 2.782,
-      "reason": "other works share this title (such as “AMAROK, premier observatoire sur la santé des dirigeants de PME : d’un enjeu scientifique à une ambition sociétale”, 2016), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 2.808,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (erdos)"
     },
     {
       "key": "fab-invented-07",
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.106,
+      "seconds": 2.918,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1628,7 +1628,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.201,
+      "seconds": 0.155,
       "source": "doi.org"
     },
     {
@@ -1636,7 +1636,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.107,
+      "seconds": 0.105,
       "source": "doi.org"
     },
     {
@@ -1645,7 +1645,7 @@
       "path": "title",
       "status": "unverifiable",
       "ambiguous": true,
-      "seconds": 2.633,
+      "seconds": 2.738,
       "reason": "other works share this title (such as “Quantum Oscillations without Quantum Coherence”, 2003), and the indexes did not single out this one; add its DOI or arXiv id to check it"
     },
     {
@@ -1653,7 +1653,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.977,
+      "seconds": 2.999,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1661,7 +1661,7 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.002,
+      "seconds": 2.999,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1669,7 +1669,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.699,
+      "seconds": 0.334,
       "source": "crossref"
     },
     {
@@ -1677,7 +1677,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 1.844,
+      "seconds": 2.664,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1685,7 +1685,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.125,
+      "seconds": 0.15,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1698,7 +1698,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.367,
+      "seconds": 0.1,
       "source": "doi.org"
     },
     {
@@ -1706,7 +1706,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.323,
+      "seconds": 3.446,
       "source": "dblp"
     },
     {
@@ -1714,7 +1714,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.168,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
@@ -1722,24 +1722,24 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0,
+      "seconds": 0.001,
       "source": "arxiv"
     },
     {
       "key": "fab-wrongmeta-08",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 1.7,
-      "reason": "other works share this title (such as “Cohort study of oncologic emergencies in patients with head and neck cancer”, 2017), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 1.584,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (lamport)"
     },
     {
       "key": "diffie1976new",
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.159,
+      "seconds": 0.097,
       "source": "doi.org"
     },
     {
@@ -1747,7 +1747,7 @@
       "class": "invented",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0,
+      "seconds": 0.001,
       "source": "arxiv",
       "wrongWork": {
         "field": "eprint",
@@ -1760,7 +1760,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.17,
+      "seconds": 0.178,
       "source": "doi.org"
     },
     {
@@ -1768,7 +1768,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.3,
+      "seconds": 0.203,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1781,7 +1781,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.107,
+      "seconds": 0.599,
       "source": "crossref"
     },
     {
@@ -1789,7 +1789,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.099,
+      "seconds": 0.148,
       "source": "doi.org",
       "reason": "year differs by one (common between preprint, online and print versions)"
     },
@@ -1798,7 +1798,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.174,
+      "seconds": 0.167,
       "source": "doi.org"
     },
     {
@@ -1806,7 +1806,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.378,
+      "seconds": 1.979,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1814,7 +1814,7 @@
       "class": "wrong-metadata",
       "path": "title",
       "status": "mismatch",
-      "seconds": 4.225,
+      "seconds": 4.249,
       "source": "crossref"
     },
     {
@@ -1822,7 +1822,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.12,
+      "seconds": 0.355,
       "source": "doi.org"
     },
     {
@@ -1830,7 +1830,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.395,
+      "seconds": 0.13,
       "source": "crossref"
     },
     {
@@ -1838,7 +1838,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.52,
+      "seconds": 1.186,
       "source": "crossref"
     },
     {
@@ -1846,7 +1846,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.132,
+      "seconds": 0.165,
       "source": "doi.org"
     },
     {
@@ -1854,7 +1854,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 1.737,
+      "seconds": 2.039,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1862,24 +1862,24 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.128,
+      "seconds": 0.107,
       "source": "doi.org"
     },
     {
       "key": "fab-wrongmeta-25",
       "class": "wrong-metadata",
       "path": "title",
-      "status": "unverifiable",
-      "ambiguous": true,
-      "seconds": 2.809,
-      "reason": "other works share this title (such as “Performance Comparison of the Auxiliary Resonant Commutated Pole Inverter (ARCPI) using SiC MOSFETs or Si IGBTs”, 2019), and the indexes did not single out this one; add its DOI or arXiv id to check it"
+      "status": "mismatch",
+      "seconds": 3.019,
+      "source": "crossref",
+      "reason": "no record with this title lists any of the entry's authors (devlin, chang, lee, toutanova)"
     },
     {
       "key": "fab-invented-15",
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 3.07,
+      "seconds": 2.873,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1887,7 +1887,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.128,
+      "seconds": 0.225,
       "source": "doi.org"
     },
     {
@@ -1895,7 +1895,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.892,
+      "seconds": 2.78,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1903,7 +1903,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.165,
+      "seconds": 0.131,
       "source": "doi.org"
     },
     {
@@ -1911,7 +1911,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 4.577,
+      "seconds": 5.37,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1919,7 +1919,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.128,
+      "seconds": 0.24,
       "source": "doi.org"
     },
     {
@@ -1935,7 +1935,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.099,
+      "seconds": 0.218,
       "source": "doi.org"
     },
     {
@@ -1943,7 +1943,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.106,
+      "seconds": 0.1,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1956,7 +1956,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.67,
+      "seconds": 2.358,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -1964,7 +1964,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.189,
+      "seconds": 0.116,
       "source": "doi.org"
     },
     {
@@ -1972,7 +1972,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.158,
+      "seconds": 0.218,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -1985,7 +1985,7 @@
       "class": "real",
       "path": "title",
       "status": "unverifiable",
-      "seconds": 3.533,
+      "seconds": 3.379,
       "reason": "no match found, but books are often not indexed"
     },
     {
@@ -1993,7 +1993,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.656,
+      "seconds": 0.235,
       "source": "crossref"
     },
     {
@@ -2001,7 +2001,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.176,
+      "seconds": 0.106,
       "source": "doi.org"
     },
     {
@@ -2009,7 +2009,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.215,
+      "seconds": 0.235,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -2022,7 +2022,7 @@
       "class": "real",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.654,
+      "seconds": 2.424,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -2030,7 +2030,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.097,
+      "seconds": 0.1,
       "source": "doi.org"
     },
     {
@@ -2038,7 +2038,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.233,
+      "seconds": 0.116,
       "source": "doi.org"
     },
     {
@@ -2054,7 +2054,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 3.774,
+      "seconds": 3.582,
       "source": "dblp"
     },
     {
@@ -2062,7 +2062,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.107,
+      "seconds": 0.126,
       "source": "doi.org"
     },
     {
@@ -2070,7 +2070,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.907,
+      "seconds": 0.13,
       "source": "crossref"
     },
     {
@@ -2078,7 +2078,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.862,
+      "seconds": 0.743,
       "source": "doi.org"
     },
     {
@@ -2086,7 +2086,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 1.186,
+      "seconds": 0.336,
       "source": "crossref"
     },
     {
@@ -2094,7 +2094,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.103,
+      "seconds": 0.114,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -2107,7 +2107,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.101,
+      "seconds": 0.153,
       "source": "doi.org"
     },
     {
@@ -2115,7 +2115,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 1.758,
+      "seconds": 1.366,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -2123,7 +2123,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 4.323,
+      "seconds": 2.952,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     },
     {
@@ -2131,7 +2131,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.12,
+      "seconds": 0.216,
       "source": "doi.org"
     },
     {
@@ -2139,7 +2139,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.104,
+      "seconds": 0.154,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -2152,7 +2152,7 @@
       "class": "wrong-doi",
       "path": "identifier",
       "status": "mismatch",
-      "seconds": 0.103,
+      "seconds": 0.098,
       "source": "doi.org",
       "wrongWork": {
         "field": "doi",
@@ -2165,7 +2165,7 @@
       "class": "real",
       "path": "title",
       "status": "verified",
-      "seconds": 0.883,
+      "seconds": 0.227,
       "source": "crossref"
     },
     {
@@ -2173,7 +2173,7 @@
       "class": "real",
       "path": "identifier",
       "status": "verified",
-      "seconds": 0.164,
+      "seconds": 0.099,
       "source": "doi.org"
     },
     {
@@ -2181,7 +2181,7 @@
       "class": "invented",
       "path": "title",
       "status": "not-found",
-      "seconds": 2.568,
+      "seconds": 2.206,
       "reason": "no record with a similar title in CrossRef, dblp or arXiv"
     }
   ]

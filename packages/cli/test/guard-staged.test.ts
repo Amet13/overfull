@@ -95,6 +95,13 @@ describe('guard --staged', () => {
     const j = JSON.parse((await guard(dir, '--offline', '--json')).out);
     expect(j.status).toBe('pass');
     expect(j.passed.map((p: { via: string }) => p.via)).toEqual(['author-provided', 'skip']);
+    // The person committing sees which entries pass on the author's word alone.
+    const text = await guard(dir, '--offline');
+    expect(text.code).toBe(0);
+    expect(text.out).toContain(
+      'Vouched for by the author, not verified (1): zyx2023zorbulating (refs.bib:1).',
+    );
+    expect(text.out).toContain('an agent adds references with `overfull cite`');
   });
 
   it('passes an entry that verifies against the indexes', async () => {

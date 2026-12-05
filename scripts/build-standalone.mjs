@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Builds the standalone `overfull` CLI that GitHub Releases ship (no npm needed):
 //
-//   node scripts/build-standalone.mjs            → dist-standalone/overfull.cjs (runs with Node ≥ 26)
+//   node scripts/build-standalone.mjs            → dist-standalone/overfull.cjs (runs with Node ≥ 22)
 //   node scripts/build-standalone.mjs --sea      → also dist-standalone/overfull[.exe], a single
 //                                                   executable for the current OS/arch (Node SEA,
 //                                                   embeds the Node.js that runs this script)
 //
-// Needs Node.js 26 or newer.
+// Needs Node.js 26 or newer to build (the SEA executables embed it); overfull.cjs runs with 22+.
 //
 // The bundle embeds the templates, so `overfull init` works offline from the single file.
 import { execFileSync } from 'node:child_process';

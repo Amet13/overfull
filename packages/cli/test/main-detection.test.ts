@@ -48,9 +48,9 @@ describe('main file detection without config', () => {
     const dir = project({ 'paper.tex': DOC });
     const io = memIo(dir);
     const code = await main(['check', '--offline'], io);
-    // Not built: the log and PDF were not checked, so the run is incomplete (exit 1).
+    // Not built, offline, and Generic has no venue rules: nothing was checked (exit 1).
     expect(code).toBe(1);
-    expect(io.stdoutText()).toContain('INCOMPLETE');
+    expect(io.stdoutText()).toContain('NOTHING CHECKED');
     expect(io.stdoutText()).toContain('overfull paper.tex');
     expect(io.stdoutText()).toContain('paper.log');
     expect(io.stderrText()).toContain('assuming main paper.tex');
@@ -71,7 +71,7 @@ describe('main file detection without config', () => {
     const io = memIo(dir);
     const code = await main(['check', '--offline', '--main', 'b.tex'], io);
     expect(code).toBe(1);
-    expect(io.stdoutText()).toContain('INCOMPLETE');
+    expect(io.stdoutText()).toContain('NOTHING CHECKED');
     expect(io.stdoutText()).toContain('b.log');
   });
 

@@ -1,13 +1,14 @@
 ---
 name: add-citation
-description: Add a verified reference to the bibliography with `overfull cite` and cite it in the LaTeX source. Use whenever a sentence needs a citation, the author gives a DOI, arXiv id or paper title, or `overfull check` reports an undefined citation or a not-found reference. Never write BibTeX by hand or from memory.
+description: Add a verified reference with `overfull cite` and cite it in the source. Use when a sentence needs a citation, the author gives a DOI, arXiv id or title, or check reports a reference problem. Never write BibTeX by hand.
 ---
 
 # Add a citation
 
 References are where a model's memory is most often wrong. `overfull cite` looks
 the work up in the scholarly indexes and writes the entry from the indexed record
-(the published version when arXiv names one). You only choose where to cite it.
+(the published version of a preprint when an index has one, with the arXiv id
+kept). You only choose where to cite it.
 
 ## Steps
 

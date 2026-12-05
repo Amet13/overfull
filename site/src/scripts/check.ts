@@ -22,7 +22,7 @@ import {
 } from '@overfull/core';
 import { esc, renderSheet } from '../lib/sheet';
 import { readWithinLimits } from './loose';
-import { emptyFiles, type Kind, type Loaded, runBrowserCheck } from './pipeline';
+import { DETECT_PROFILE, emptyFiles, type Kind, type Loaded, runBrowserCheck } from './pipeline';
 import {
   CONFIG_FILE,
   chooseMain,
@@ -212,20 +212,30 @@ export function initCheck(): void {
     else say(`${project.name}: no .tex, .bib, .log, .aux, .bcf or .pdf files found.`);
   }
 
+  /** New files: a profile the last project's overfull.yml chose no longer applies. */
+  function forgetConfigProfile() {
+    profileNote.hidden = true;
+    if (profileSel.dataset.from !== 'config') return;
+    profileSel.value = DETECT_PROFILE;
+    delete profileSel.dataset.from;
+  }
+
   /** Uses the `profile:` of the project's overfull.yml, as `overfull check` would. */
   function applyConfigProfile(config: string | undefined): string | undefined {
     const name = config === undefined ? undefined : profileFromConfig(config);
     if (!name) {
-      profileNote.hidden = true;
+      forgetConfigProfile();
       return config === undefined || !/^profile:/m.test(config)
         ? undefined
         : 'The profile settings in overfull.yml are applied only by `overfull check`.';
     }
     if (![...profileSel.options].some((o) => o.value === name)) {
-      profileNote.hidden = true;
+      forgetConfigProfile();
       return `overfull.yml names the profile ${name}, which this page does not know; choose one below.`;
     }
     profileSel.value = name;
+    profileSel.dataset.from = 'config';
+    profileNote.textContent = 'Profile from overfull.yml.';
     profileNote.hidden = false;
     return undefined;
   }
@@ -486,7 +496,7 @@ export function initCheck(): void {
       return;
     }
     resetProject();
-    profileNote.hidden = true;
+    forgetConfigProfile();
     const out: Loaded[] = [];
     const skipped: string[] = [];
     const notes: string[] = [];
@@ -578,7 +588,7 @@ export function initCheck(): void {
     }
     skippedMsg = '';
     resetProject();
-    profileNote.hidden = true;
+    forgetConfigProfile();
     add([{ name: 'pasted.log', kind: 'log', text }]);
     void run({ reveal: true });
   });
@@ -612,7 +622,7 @@ export function initCheck(): void {
       resetProject();
       for (const b of document.querySelectorAll<HTMLButtonElement>('[data-sample]'))
         b.setAttribute('aria-pressed', String(b === btn));
-      profileNote.hidden = true;
+      forgetConfigProfile();
       add(
         s.files.map((f) => ({ name: f.name, kind: kindOf(f.name, f.text) ?? 'log', text: f.text })),
       );
@@ -629,6 +639,7 @@ export function initCheck(): void {
     if (files.some((f) => f.kind === 'bib')) void run();
   });
   profileSel.addEventListener('change', () => {
+    delete profileSel.dataset.from;
     profileNote.hidden = true;
     if (files.length) void run();
   });
@@ -738,6 +749,10 @@ export function initCheck(): void {
     }
     if (!result || id !== runId) return;
     report = result.report;
+    if (result.profile.how) {
+      profileNote.textContent = `Detected: ${result.profile.name} (${result.profile.how}).`;
+      profileNote.hidden = false;
+    }
     const checks = report.checks;
 
     note([skippedMsg, emptyMsg, multiPdf, result.pdfError].filter(Boolean).join(' '));
@@ -753,11 +768,15 @@ export function initCheck(): void {
     const n = checks.flatMap((c) => c.problems);
     const errors = n.filter((p) => p.severity === 'error').length;
     const warnings = n.filter((p) => p.severity === 'warning').length;
-    const ran = checks.filter((c) => c.status !== 'skipped').length;
+    const ranChecks = checks.filter((c) => c.status !== 'skipped');
+    const ran = ranChecks.length;
+    const refsOnly = ran === 1 && ranChecks[0]?.check === 'references' ? ranChecks[0] : undefined;
     say(
       ran === 0 && empty.length
         ? `Done. ${empty.map((f) => f.name).join(', ')}: the file is empty, so there is nothing to check.`
-        : `Done. ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'} across ${ran} check${ran === 1 ? '' : 's'}.`,
+        : refsOnly?.summary
+          ? `Done. References: ${refsOnly.summary}.`
+          : `Done. ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'} across ${ran} check${ran === 1 ? '' : 's'}.`,
     );
     if (opts.reveal) reveal();
   }

@@ -129,15 +129,30 @@ export function foldText(plain: string): string {
 /** Scripts written without spaces between words: each character counts as a word. */
 const NO_SPACE_SCRIPTS = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu;
 
-/** Normalized word list for a title written in TeX (bib) or markup (records). */
-function titleWords(title: string, isTex = true): string[] {
-  const plain = isTex ? texToPlain(title) : stripMarkup(title);
+/** Normalized word list for plain text. */
+function wordsOf(plain: string): string[] {
   return foldText(plain)
     .replace(NO_SPACE_SCRIPTS, ' $1 ')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .split(' ')
     .filter(Boolean);
+}
+
+/** Normalized word list for a title written in TeX (bib) or markup (records). */
+function titleWords(title: string, isTex = true): string[] {
+  return wordsOf(isTex ? texToPlain(title) : stripMarkup(title));
+}
+
+/** TeX math in a title, `$…$` or `$$…$$`. */
+const MATH = /\$\$?[^$]+\$\$?/g;
+
+/**
+ * A record title as plain text. Some publishers keep the author's TeX math in their
+ * metadata (Springer: `$${{\mathrm {Latent}}Out}$$`): that part is read as TeX, like the bib.
+ */
+function recordPlain(title: string): string {
+  return stripMarkup(title).replace(MATH, (m) => texToPlain(`$${m.replace(/^\$+|\$+$/g, '')}$`));
 }
 
 /**
@@ -191,17 +206,26 @@ function mainTitle(plain: string): string {
  * `bibTitle` is TeX; `recordTitle` is plain text/markup from an index.
  */
 export function titleSimilarity(bibTitle: string, recordTitle: string): number {
-  const a = titleWords(bibTitle, true);
-  const b = titleWords(recordTitle, false);
+  const bibPlain = texToPlain(bibTitle);
+  const recPlain = recordPlain(recordTitle);
+  const a = wordsOf(bibPlain);
+  const b = wordsOf(recPlain);
   if (!a.length || !b.length) return 0;
   if (a.join(' ') === b.join(' ')) return 1;
   let score = dice(a, b);
-  const aMain = titleWords(mainTitle(texToPlain(bibTitle)), false);
-  const bMain = titleWords(mainTitle(stripMarkup(recordTitle)), false);
+  const aMain = wordsOf(stripMarkup(mainTitle(bibPlain)));
+  const bMain = wordsOf(mainTitle(recPlain));
   const subtitleMatch =
     (aMain.length >= 2 && aMain.join(' ') === b.join(' ') && aMain.length < a.length) ||
     (bMain.length >= 2 && bMain.join(' ') === a.join(' ') && bMain.length < b.length);
   if (subtitleMatch) score = Math.max(score, 0.92);
+  // Indexes write a symbol in math their own way ($\varepsilon$ is "ε", "epsilon" or a
+  // plain "e"), so with math in the bib title the words outside it are compared too.
+  if (score < 1 && bibTitle.includes('$')) {
+    const aText = wordsOf(texToPlain(bibTitle.replace(MATH, ' ')));
+    const bText = wordsOf(stripMarkup(recordTitle).replace(MATH, ' '));
+    if (aText.length >= 4 && aText.length < a.length) score = Math.max(score, dice(aText, bText));
+  }
   return score;
 }
 

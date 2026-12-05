@@ -13,7 +13,12 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { profilesForStyleFile, resolveProfile } from '@overfull/core';
+import {
+  documentClassName,
+  guessVenue,
+  profilesForStyleFile,
+  resolveProfile,
+} from '@overfull/core';
 import { DEFAULT_IMAGE, latexmkrcDirs } from './config.js';
 import { VSCODE_TASKS } from './gcc.js';
 import { HOOK_SETTINGS_FILES, mergeHookSettings } from './guard/settings.js';
@@ -99,8 +104,6 @@ function readSources(root: string): Source[] {
   }
   return out;
 }
-
-const THESIS_CLASSES = new Set(['report', 'book', 'memoir', 'scrreprt', 'scrbook']);
 
 export interface DetectOptions {
   /** `--main`: use this file instead of detecting one. */
@@ -220,39 +223,30 @@ function detectProfile(
   documentClass: string | null,
   lookup: (fileName: string) => string[],
 ): Pick<Detected, 'profile' | 'profileHow' | 'styleFiles'> {
-  const names = new Set<string>();
-  for (const f of listFiles(root)) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
-  for (const m of all.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]+)\}/g))
-    for (const p of (m[1] as string).split(',')) names.add(`${p.trim()}.sty`);
-  if (documentClass) names.add(`${documentClass}.cls`);
-  const styleFiles = [...names].sort();
-  const profiles = new Set<string>();
-  for (const n of styleFiles) for (const id of lookup(n)) profiles.add(id);
-  const known = styleFiles.filter((n) => lookup(n).length > 0);
-  const result = (profile: string, profileHow: string) => ({
-    profile,
-    profileHow,
-    styleFiles: known,
-  });
-  if (profiles.size === 1) {
-    const only = [...profiles][0] as string;
-    return result(only, `the project uses a style file of the "${only}" venue`);
-  }
-  if (profiles.size > 1)
-    return result(
-      'generic',
-      `style files match several venues (${[...profiles].sort().join(', ')}): choose one`,
-    );
-  const looksLikeThesis =
-    documentClass &&
-    ((THESIS_CLASSES.has(documentClass) && /\\chapter\b/.test(all)) ||
-      /thesis|dissertation/i.test(documentClass));
-  if (looksLikeThesis)
-    return result(
-      'thesis',
-      `no known venue style file; class "${documentClass}" with chapters looks like a thesis`,
-    );
-  return result('generic', 'no known venue style file found, so no venue rules are assumed');
+  const g = guessVenue({ sources: all, fileNames: listFiles(root), documentClass }, lookup);
+  return { profile: g.profile, profileHow: g.how, styleFiles: g.styleFiles };
+}
+
+/** The class of `\documentclass` in the main file, or in any source when the main file has none. */
+function documentClassOf(sources: Source[], main: string, all: string): string | null {
+  const mainSrc = sources.find((s) => s.path === main);
+  return documentClassName(mainSrc?.text ?? all);
+}
+
+/**
+ * The venue profile `init --here` would write, and how it was found: from the venue's style
+ * or class files, `thesis` for a report-like class with chapters, else `generic`. Used by
+ * `check` when there is no overfull.yml.
+ */
+export function detectVenue(
+  root: string,
+  main: string,
+  lookup: (fileName: string) => string[] = profilesForStyleFile,
+): { profile: string; how: string } {
+  const sources = readSources(root);
+  const all = sources.map((s) => s.text).join('\n');
+  const found = detectProfile(root, all, documentClassOf(sources, main, all), lookup);
+  return { profile: found.profile, how: found.profileHow };
 }
 
 /** Reads the project in `root` and returns what overfull.yml will say. Never writes. */
@@ -266,8 +260,7 @@ export function detectProject(root: string, opts: DetectOptions = {}): Detected 
   const jobnameHow = rc.jobname
     ? '`$jobname` in .latexmkrc'
     : 'the main file name, which is what latexmk uses';
-  const documentClass =
-    /\\documentclass(?:\[[^\]]*\])?\{([^}]+)\}/.exec(mainSrc?.text ?? all)?.[1]?.trim() ?? null;
+  const documentClass = documentClassOf(sources, main, all);
   const bib = detectBib(root, main, sources);
   return {
     main,
@@ -496,10 +489,32 @@ jobs:
       - name: Build
         run: overfull build
 
+      # Reference lookups saved by the last push to the default branch: a warm run asks
+      # the indexes only about new or changed entries. Saved only from that branch, so
+      # a pull request cannot change what later runs reuse.
+      - name: Restore reference lookups
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/overfull
+          key: overfull-refs-\${{ github.run_id }}
+          restore-keys: overfull-refs-
+
       # One run: annotations on the changed lines, the report in the job summary and
       # as a shareable HTML page; its exit code sets the job status.
       - name: Preflight
+        env:
+          # Optional, for faster reference lookups that are rate-limited less: a contact
+          # e-mail as a repository variable, an OpenAlex key as a secret. Unset is fine.
+          OVERFULL_MAILTO: \${{ vars.OVERFULL_MAILTO }}
+          OPENALEX_API_KEY: \${{ secrets.OPENALEX_API_KEY }}
         run: overfull check --annotations --write markdown="$GITHUB_STEP_SUMMARY" --write html=overfull-report.html
+
+      - name: Save reference lookups
+        if: \${{ !cancelled() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/overfull
+          key: overfull-refs-\${{ github.run_id }}-\${{ github.run_attempt }}
 
       # Also after a failed check: the PDF of the changes helps to review the fix.
       - name: Diff against base branch
