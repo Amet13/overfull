@@ -14,14 +14,21 @@ $server = $null
 
 function Sha([string]$Path) { (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLowerInvariant() }
 
-function Start-Server([string]$Dir, [int]$Port) {
+# The port comes from the OS (a random one can fall in a range Windows reserves, and the
+# server then exits at once); a server that exits anyway is retried on a new port.
+function Start-Server([string]$Dir) {
   $py = if (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { 'python' }
-  $p = Start-Process -FilePath $py -ArgumentList @('-m', 'http.server', "$Port", '--bind', '127.0.0.1') `
-    -WorkingDirectory $Dir -PassThru -WindowStyle Hidden
-  for ($i = 0; $i -lt 50; $i++) {
-    try { Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$Port/good/SHA256SUMS" | Out-Null; return $p } catch { Start-Sleep -Milliseconds 200 }
+  for ($try = 1; $try -le 3; $try++) {
+    $l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+    $l.Start(); $port = $l.LocalEndpoint.Port; $l.Stop()
+    $p = Start-Process -FilePath $py -ArgumentList @('-m', 'http.server', "$port", '--bind', '127.0.0.1') `
+      -WorkingDirectory $Dir -PassThru -WindowStyle Hidden
+    for ($i = 0; $i -lt 50 -and -not $p.HasExited; $i++) {
+      try { Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$port/good/SHA256SUMS" | Out-Null; return @{ Process = $p; Port = $port } } catch { Start-Sleep -Milliseconds 200 }
+    }
+    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    Write-Host "test-install: the server on port $port did not start (try $try of 3)"
   }
-  Stop-Process -Id $p.Id -Force
   throw 'test-install: server did not start'
 }
 
@@ -59,9 +66,9 @@ try {
   Copy-Item (Join-Path $good 'SHA256SUMS') (Join-Path $bad 'SHA256SUMS')
   Copy-Item -LiteralPath (Join-Path $env:SystemRoot 'System32\whoami.exe') -Destination (Join-Path $bad $asset)
 
-  $port = Get-Random -Minimum 20000 -Maximum 60000
-  $url = "http://127.0.0.1:$port"
-  $server = Start-Server $srv $port
+  $started = Start-Server $srv
+  $server = $started.Process
+  $url = "http://127.0.0.1:$($started.Port)"
 
   Write-Host 'case 1: good download installs the file'
   $env:OVERFULL_BASE_URL = "$url/good"
