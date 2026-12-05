@@ -73,6 +73,12 @@ export interface RefResult {
   query?: string;
   /** Sources that could not answer (network error, bot wall, rate limit), for `error`. */
   failed?: RefSource[];
+  /**
+   * For `error`: the entry's arXiv id names a paper by the same authors that is now
+   * titled otherwise, and arXiv could not say whether an earlier version had the
+   * entry's title (only arXiv keeps the titles of earlier versions).
+   */
+  retitled?: { eprint: string; title: string };
   /** Last error per source that could not answer (for `error`, and for `unverifiable` after a partial lookup). */
   failures?: { source: RefSource; reason: string }[];
   /** Sources that answered definitively (searched and found / did not find). */

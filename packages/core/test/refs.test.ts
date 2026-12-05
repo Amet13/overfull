@@ -416,6 +416,63 @@ describe('verifyEntries', () => {
       expect(r?.wrongWork).toMatchObject({ field: 'eprint', id: '2602.12250', title: V2 });
     });
 
+    // OpenAlex (asked when arXiv cannot answer) knows only the newest title.
+    const openalexWork = (authors: string[]) => ({
+      display_name: V2,
+      publication_year: 2026,
+      type: 'preprint',
+      doi: 'https://doi.org/10.48550/arxiv.2602.12250',
+      authorships: authors.map((a) => ({ author: { display_name: a } })),
+    });
+    const arxivDown = () => {
+      throw new TypeError('fetch failed: export.arxiv.org');
+    };
+
+    it('is left undecided, not another work, when arXiv cannot answer', async () => {
+      const f = router({
+        'export.arxiv.org': arxivDown,
+        'api.openalex.org': () =>
+          json(openalexWork(['Dalyapraz Manatova', 'Pablo Moriano', 'L. Jean Camp'])),
+      });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r).toMatchObject({
+        status: 'error',
+        failed: ['arxiv'],
+        retitled: { eprint: '2602.12250', title: V2 },
+      });
+      expect(r?.wrongWork).toBeUndefined();
+      const [p] = refsCheck(results(r)).problems;
+      expect(p).toMatchObject({ rule: 'reference-lookup-failed', severity: 'warning' });
+      expect(p?.message).toBe(
+        `\`a\` could not be checked: arXiv:2602.12250 is now titled “${V2}”, by the same authors`,
+      );
+      expect(p?.detail).toContain(
+        'Only arXiv keeps the titles of earlier versions, and it did not answer.',
+      );
+      expect(p?.fix).toContain('https://arxiv.org/abs/2602.12250 lists every version');
+    });
+
+    it('is still another work when arXiv cannot answer and the authors differ', async () => {
+      const f = router({
+        'export.arxiv.org': arxivDown,
+        'api.openalex.org': () => json(openalexWork(['Wei Chen', 'Maria Garcia'])),
+      });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r?.status).toBe('mismatch');
+      expect(r?.retitled).toBeUndefined();
+    });
+
+    it('is left undecided when arXiv fails on the cited version', async () => {
+      const f = router({
+        'export.arxiv.org': (u) => {
+          if (u.searchParams.get('id_list') === '2602.12250') return atom(v(2, V2));
+          throw new TypeError('fetch failed: export.arxiv.org');
+        },
+      });
+      const [r] = await verifyEntries(parseBib(entry(V1)), { fetch: f.fetch, ...fast });
+      expect(r).toMatchObject({ status: 'error', retitled: { eprint: '2602.12250' } });
+    });
+
     it('does not ask again when the entry cites the newest version', async () => {
       const f = router({ 'export.arxiv.org': arxiv });
       const bib = entry(V1, 'http://arxiv.org/abs/2602.12250v2');

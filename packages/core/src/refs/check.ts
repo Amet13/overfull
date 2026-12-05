@@ -407,6 +407,17 @@ function problemFor(r: RefResult, entry?: BibEntry, requireProvenance = false): 
       };
     }
     case 'error': {
+      if (r.retitled) {
+        const { eprint, title } = r.retitled;
+        return {
+          ...common,
+          rule: 'reference-lookup-failed',
+          severity: 'warning',
+          message: `\`${r.key}\` could not be checked: arXiv:${eprint} is now titled “${title}”, by the same authors`,
+          detail: `The paper may have been retitled after the version the entry cites. Only arXiv keeps the titles of earlier versions, and it ${r.failed?.includes('arxiv') ? 'did not answer' : 'was not asked'}.${failureLines(r) ? `\n${failureLines(r)}` : ''}`,
+          fix: `Compare the entry's title with the version you cite (https://arxiv.org/abs/${eprint} lists every version), then name that version in \`url\` or \`eprint\` (\`${eprint}v1\`) or update the title.`,
+        };
+      }
       const lines = failureLines(r);
       return {
         ...common,

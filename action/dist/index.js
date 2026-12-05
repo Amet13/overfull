@@ -7148,7 +7148,7 @@ function sourceFailed(ctx, ev, source, err) {
   ev.failures.push({ source, reason: failureReason(err) });
   return null;
 }
-async function titledArxivVersion(ctx, id, facts, newest, cited) {
+async function titledArxivVersion(ctx, id, facts, newest, cited, ev) {
   const last = newest.arxivVersion ?? 1;
   if (!facts.title || last < 2 || titleSimilarity(facts.title, newest.title) >= STRONG_TITLE) {
     return null;
@@ -7159,11 +7159,17 @@ async function titledArxivVersion(ctx, id, facts, newest, cited) {
       const record = await arxivVersionCached(ctx, id, v);
       if (record && titleSimilarity(facts.title, record.title) >= STRONG_TITLE) return record;
     } catch (err) {
-      if (ctx.opts.signal?.aborted) throw err;
+      sourceFailed(ctx, ev, "arxiv", err);
+      ev.versionsUnchecked = true;
       return null;
     }
   }
   return null;
+}
+function retitleUnsettled(a, ids, ev) {
+  if (!ids.arxivId || !a.differentWork || a.differences[0]?.field !== "eprint") return false;
+  if (a.record.source === "arxiv" && !ev.versionsUnchecked) return false;
+  return (a.authorOverlap ?? 0) >= 0.5 && !a.differences.some((d) => d.field === "author");
 }
 async function checkArxiv(ctx, id, facts, ev, cited) {
   ev.queries.push(arxivCacheKey(id));
@@ -7174,7 +7180,7 @@ async function checkArxiv(ctx, id, facts, ev, cited) {
       ev.arxivMissing = true;
       return null;
     }
-    const earlier = await titledArxivVersion(ctx, id, facts, record, cited);
+    const earlier = await titledArxivVersion(ctx, id, facts, record, cited, ev);
     if (earlier) ev.retitled = { record: earlier, newest: record };
     return assessIdentified(facts, earlier ?? record, ev, "eprint", id, "is");
   } catch (err) {
@@ -7405,6 +7411,21 @@ async function verifyEntry(entry, ctx, ignore) {
   const viaId = (ids.doi && sourceAllowed(ctx.opts, "doi.org") ? await checkDoi(ctx, ids.doi, facts, ev) : null) ?? (ids.arxivId ? sourceAllowed(ctx.opts, "arxiv") ? await checkArxiv(ctx, ids.arxivId, facts, ev, ids.arxivVersion) : await checkArxivDoi(ctx, ids.arxivId, facts, ev) : null) ?? await checkOtherIds(ctx, ids, facts, ev);
   const withQuery = (r) => ({ ...r, query: ev.queries[0] ?? "" });
   const found = (a) => withQuery(withBrokenIds(withUncheckedDoi(fromAssessment(base, a, ev), a, ids, ev), ids, ev));
+  if (viaId && retitleUnsettled(viaId, ids, ev)) {
+    const title = stripTags(viaId.record.title);
+    const arxivFailed = ev.failures.some((f) => f.source === "arxiv");
+    const failed = [...new Set(ev.failures.map((f) => f.source))];
+    return withQuery({
+      ...base,
+      status: "error",
+      source: viaId.record.source,
+      matched: toMatched(viaId.record),
+      searched: [...ev.searched],
+      ...failed.length ? { failed, failures: lastFailures(ev.failures) } : {},
+      retitled: { eprint: ids.arxivId, title },
+      reason: `arXiv:${ids.arxivId} is now titled \u201C${title}\u201D, by the same authors; arXiv ${arxivFailed ? "did not answer" : "was not asked"} whether an earlier version had the entry's title`
+    });
+  }
   if (viaId) return found(viaId);
   await searchByTitle(ctx, facts, kind, ev);
   const best = ev.doiUnchecked ? bestForDoi(ev.assessments, ids.doi) : bestAssessment(ev.assessments);
@@ -7740,6 +7761,18 @@ function problemFor(r, entry, requireProvenance = false) {
       };
     }
     case "error": {
+      if (r.retitled) {
+        const { eprint, title } = r.retitled;
+        return {
+          ...common,
+          rule: "reference-lookup-failed",
+          severity: "warning",
+          message: `\`${r.key}\` could not be checked: arXiv:${eprint} is now titled \u201C${title}\u201D, by the same authors`,
+          detail: `The paper may have been retitled after the version the entry cites. Only arXiv keeps the titles of earlier versions, and it ${r.failed?.includes("arxiv") ? "did not answer" : "was not asked"}.${failureLines(r) ? `
+${failureLines(r)}` : ""}`,
+          fix: `Compare the entry's title with the version you cite (https://arxiv.org/abs/${eprint} lists every version), then name that version in \`url\` or \`eprint\` (\`${eprint}v1\`) or update the title.`
+        };
+      }
       const lines = failureLines(r);
       return {
         ...common,
