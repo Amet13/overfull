@@ -72,6 +72,11 @@ difficulty. Overfull is run on its `dev_public` split (v1.2, at a pinned commit:
 501 valid and 618 hallucinated entries) with the same verification
 `overfull check` uses, against the live indexes, monthly with the benchmark above.
 
+A run is partial, and not published, under the rule above, with one difference: an
+index that refused every request for at most 1% of the entries does not make it
+partial. That is Semantic Scholar's rate limit without an API key, on the one or two
+entries that reach that fallback search; the table names the index and the count.
+
 An entry counts as flagged when the check gives it an error or a warning that says
 the entry is wrong: not found, a DOI or arXiv id of another work, metadata that
 differs from the record, or a title that an index knows only from other authors
@@ -80,6 +85,23 @@ or not indexed) counts as valid, as HALLMARK scores an undecided answer.
 
 <!-- hallmark:start (written by bench/hallmark/docs.mjs) -->
 <!-- hallmark:end -->
+
+What the table shows:
+
+- **Invented works are caught.** Fabricated DOIs, future dates, placeholder
+  authors, chimeric and merged titles, and plausible-sounding papers that do not
+  exist are flagged almost always: no index has them, or the DOI or arXiv id names
+  another work.
+- **The venue is not checked.** An entry is matched on its title, authors, year
+  and identifiers; `booktitle` and `journal` are not compared with the record. A
+  real paper with an invented venue, the wrong venue, or a preprint presented as a
+  conference paper passes. This is most of what Tier 1 and Tier 2 miss.
+- **A shortened author list passes.** Entries routinely cut long author lists, so
+  missing authors are not reported. A wrong first author, or authors swapped in
+  from another paper, usually are.
+- **Valid entries are rarely flagged.** The false positives found on the first
+  run (arXiv papers retitled after the cited version, titles with math) were
+  fixed before these numbers.
 
 ```bash
 node bench/hallmark/run.mjs      # writes bench/hallmark/results.json

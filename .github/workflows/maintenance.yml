@@ -175,7 +175,8 @@ jobs:
         run: node bench/refs/headline.mjs --write
       # HALLMARK (github.com/rpatrik96/hallmark), the public benchmark of citation
       # hallucination detection: its dev_public split at a pinned commit, about 40 minutes.
-      # A partial run (an index failed every request) is shown in the job summary only.
+      # A partial run (an index failed every request, for more than 1% of the entries) is
+      # shown in the job summary only.
       - name: Run HALLMARK dev_public (live network)
         timeout-minutes: 75
         run: |

@@ -24,7 +24,7 @@ import { parseArgs } from 'node:util';
 import { repoRoot, verifyEntries } from '../refs/lib/core.mjs';
 import { rng } from '../refs/lib/rng.mjs';
 import { darkSources } from '../refs/score.mjs';
-import { confidenceOf, labelOf, reasonOf, score, toMarkdown } from './score.mjs';
+import { confidenceOf, labelOf, outages, reasonOf, score, toMarkdown } from './score.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -114,25 +114,39 @@ if (limited) {
 }
 rows = rng(Number(values.seed)).shuffle(rows);
 
-// ---- HTTP, with per-host counters (a host that failed every request makes the run partial) ----
+// ---- HTTP, with per-host counters (see outages() for when failures make the run partial) ----
+// One entry is verified at a time, so the requests between two progress calls are one
+// entry's: `entry` is the index of the entry being verified (arXiv's batch lookup before
+// the first counts as the first's; retraction checks after the last have index rows.length).
+let entry = 0;
 const hostStats = new Map();
+const failedHosts = new Map(); // entry index → hosts that failed for it
 async function countingFetch(input, init = {}) {
   const url = String(input instanceof Request ? input.url : input);
   const host = new URL(url).host;
-  if (!hostStats.has(host)) hostStats.set(host, { host, requests: 0, failures: 0 });
+  if (!hostStats.has(host))
+    hostStats.set(host, { host, requests: 0, failures: 0, entries: new Set() });
   const s = hostStats.get(host);
   s.requests++;
+  const failed = () => {
+    s.failures++;
+    if (entry < rows.length) {
+      s.entries.add(entry);
+      if (!failedHosts.has(entry)) failedHosts.set(entry, new Set());
+      failedHosts.get(entry).add(host);
+    }
+  };
   const accept = init.headers?.Accept ?? '*/*';
   let res;
   try {
     res = await fetch(url, init);
   } catch (e) {
-    s.failures++;
+    failed();
     throw e;
   }
   const contentType = res.headers.get('content-type') ?? '';
   const botWall = /json/.test(accept) && /text\/html/.test(contentType) && res.status !== 404;
-  if (res.status === 429 || res.status >= 500 || botWall) s.failures++;
+  if (res.status === 429 || res.status >= 500 || botWall) failed();
   return res;
 }
 
@@ -150,6 +164,7 @@ const results = await verifyEntries(rows.map(toEntry), {
   concurrency: 1,
   timeoutMs: Number(values['timeout-ms']),
   onProgress: (done, total) => {
+    entry = done;
     const now = Date.now();
     seconds.push((now - last) / 1000);
     last = now;
@@ -172,19 +187,24 @@ const items = rows.map((row, i) => {
     status: r.status,
     ...(r.reason ? { detail: r.reason } : {}),
     ...(r.source ? { source: r.source } : {}),
+    ...(failedHosts.has(i) ? { failedHosts: [...failedHosts.get(i)].sort() } : {}),
     seconds: seconds[i] ?? null,
   };
 });
 
-const sources = [...hostStats.values()].sort((a, b) => b.requests - a.requests);
+const sources = [...hostStats.values()]
+  .map(({ entries, ...s }) => ({ ...s, failedEntries: entries.size }))
+  .sort((a, b) => b.requests - a.requests);
 const dark = darkSources(sources);
+const outage = outages(sources, rows.length);
 const pkg = JSON.parse(readFileSync(join(repoRoot, 'packages', 'cli', 'package.json'), 'utf8'));
 const out = {
   schema: 1,
   date: new Date().toISOString(),
   overfullVersion: pkg.version,
-  partial: limited || dark.length > 0,
+  partial: limited || outage.length > 0,
   ...(dark.length ? { dark } : {}),
+  ...(outage.length ? { outages: outage } : {}),
   dataset: {
     name: 'HALLMARK',
     url: 'https://github.com/rpatrik96/hallmark',
