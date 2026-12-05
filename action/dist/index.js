@@ -8673,7 +8673,7 @@ function formatMarkdown(report, opts = {}) {
     if (mine.length === 0 && more.length === 0) continue;
     const open = mine.some((p) => p.severity === "error") ? " open" : "";
     const head = `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`;
-    if (full || size + bytes(head) > budget) {
+    if (size + bytes(head) > budget) {
       full = true;
       break;
     }
