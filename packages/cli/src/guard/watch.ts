@@ -18,8 +18,8 @@
 import { createHash } from 'node:crypto';
 import {
   closeSync,
+  constants,
   fstatSync,
-  lstatSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -86,12 +86,15 @@ function bibFiles(root: string): string[] {
   );
 }
 
-/** Size, time and text of a regular file, read through one descriptor; undefined when absent. */
+/**
+ * Size, time and text of a regular file, read through one descriptor; undefined when
+ * absent. A symbolic link is not followed (`O_NOFOLLOW` makes the open itself fail, so
+ * no check can go stale before the read; Windows has no such flag).
+ */
 function readBib(path: string): { size: number; mtimeMs: number; text?: string } | undefined {
   let fd: number;
   try {
-    if (lstatSync(path).isSymbolicLink()) return undefined;
-    fd = openSync(path, 'r');
+    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   } catch {
     return undefined;
   }
@@ -155,11 +158,22 @@ function writeSnapshot(path: string, snapshot: BibSnapshot): void {
   renameSync(tmp, path);
 }
 
+/**
+ * A file name or citation key as the agent is shown it. The text comes from a file that
+ * a download or a script may have written, so it must not read as an instruction: only
+ * the characters keys and paths use are kept, each other one becomes `?`, and it is cut
+ * to 80 characters.
+ */
+export function shownName(text: string): string {
+  const safe = oneLine(text).replace(/[^\p{L}\p{N}_.:/+-]/gu, '?');
+  return safe.length > 80 ? `${safe.slice(0, 79)}…` : safe;
+}
+
 /** What the agent is told about entries that appeared without `overfull cite`. */
 export function addedMessage(added: NewEntry[]): string {
   const listed = added
     .slice(0, MAX_LISTED)
-    .map((a) => `${oneLine(a.file)}:${a.line} ${oneLine(a.key)}`)
+    .map((a) => `${shownName(a.file)}:${a.line} ${shownName(a.key)}`)
     .join(', ');
   const more = added.length > MAX_LISTED ? `, and ${added.length - MAX_LISTED} more` : '';
   return (
