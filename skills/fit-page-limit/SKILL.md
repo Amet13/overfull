@@ -1,6 +1,6 @@
 ---
 name: fit-page-limit
-description: Bring the document within the venue page limit measured by the Overfull venue check, by tightening prose, merging or resizing figures, and moving material to the appendix, without shrinking fonts or margins or hacking spacing. Use when the venue check reports the page limit is exceeded or the author asks to cut the paper to N pages.
+description: Bring the document within the venue page limit by tightening prose, resizing figures and moving material to the appendix, never by shrinking fonts, margins or spacing. Use when the page limit is exceeded or the author names a length.
 ---
 
 # Fit the page limit

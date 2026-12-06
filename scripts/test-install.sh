@@ -1,8 +1,12 @@
 #!/bin/sh
 # Tests install.sh against a local fake release served over HTTP.
-# Cases: a good download installs a working file; a tampered one installs nothing; a
-# release with gzip copies installs from the .gz; a tampered .gz installs nothing;
-# with gh logged in, a passing attestation installs and a failing one installs nothing.
+# Native executable (OVERFULL_NATIVE=1, or no Node.js 22+): a good download installs a
+# working file; a tampered one installs nothing; a release with gzip copies installs from
+# the .gz; a tampered .gz installs nothing; with gh logged in, a passing attestation
+# installs and a failing one installs nothing. With Node.js 22+ on PATH: overfull.cjs and
+# a launcher are installed (into a folder whose name needs quoting) and pass arguments
+# through; a tampered overfull.cjs installs nothing; an older Node.js gets the executable,
+# which replaces the overfull.cjs; the launcher says what to do when Node.js is gone.
 # A fake gh comes first on PATH, so a real, logged-in gh never runs here.
 # One HTTP server serves every case, each release from its own folder: starting a server
 # per case on the same port idled about 35 s per case on macOS.
@@ -57,6 +61,16 @@ printf '#!/bin/sh\necho tampered\n' > "$bad/$asset"
 gz="$srv/gz"
 mkdir -p "$gz"
 
+# A release with overfull.cjs, and one whose overfull.cjs does not match its checksum.
+cjs="$srv/cjs"
+cjsbad="$srv/cjsbad"
+mkdir -p "$cjs" "$cjsbad"
+printf 'console.log(["overfull 0.0.0-cjs", ...process.argv.slice(2)].join("|"));\n' > "$cjs/overfull.cjs"
+cp "$good/$asset" "$cjs/$asset"
+printf '%s  %s\n%s  %s\n' "$(sum "$cjs/$asset")" "$asset" "$(sum "$cjs/overfull.cjs")" overfull.cjs > "$cjs/SHA256SUMS"
+cp "$cjs/SHA256SUMS" "$cjsbad/SHA256SUMS"
+printf 'console.log("tampered");\n' > "$cjsbad/overfull.cjs"
+
 port="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')"
 (cd "$srv" && exec python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1) &
 pid=$!
@@ -69,12 +83,12 @@ done
 url="http://127.0.0.1:$port"
 
 echo "case 1: good download installs a working file"
-OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out1/bin" sh "$root/install.sh"
+OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out1/bin" sh "$root/install.sh"
 out="$("$work/out1/bin/overfull" --version)"
 [ "$out" = "overfull 0.0.0-test" ] || { echo "FAIL: unexpected version output: $out" >&2; exit 1; }
 
 echo "case 2: tampered download fails and installs nothing"
-if OVERFULL_BASE_URL="$url/bad" OVERFULL_INSTALL_DIR="$work/out2/bin" sh "$root/install.sh"; then
+if OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/bad" OVERFULL_INSTALL_DIR="$work/out2/bin" sh "$root/install.sh"; then
   echo "FAIL: install.sh succeeded on a tampered download" >&2
   exit 1
 fi
@@ -85,13 +99,13 @@ printf '#!/bin/sh\necho "overfull 0.0.0-gz"\n' > "$gz/$asset"
 gzip -9 -c "$gz/$asset" > "$gz/$asset.gz"
 printf '%s  %s\n%s  %s\n' "$(sum "$gz/$asset")" "$asset" "$(sum "$gz/$asset.gz")" "$asset.gz" > "$gz/SHA256SUMS"
 mv "$gz/$asset" "$work/plain-not-served"
-OVERFULL_BASE_URL="$url/gz" OVERFULL_INSTALL_DIR="$work/out3/bin" sh "$root/install.sh"
+OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/gz" OVERFULL_INSTALL_DIR="$work/out3/bin" sh "$root/install.sh"
 out="$("$work/out3/bin/overfull" --version)"
 [ "$out" = "overfull 0.0.0-gz" ] || { echo "FAIL: unexpected version output: $out" >&2; exit 1; }
 
 echo "case 4: a .gz that does not match its checksum installs nothing"
 gzip -9 -c "$bad/$asset" > "$gz/$asset.gz"
-if OVERFULL_BASE_URL="$url/gz" OVERFULL_INSTALL_DIR="$work/out4/bin" sh "$root/install.sh"; then
+if OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/gz" OVERFULL_INSTALL_DIR="$work/out4/bin" sh "$root/install.sh"; then
   echo "FAIL: install.sh succeeded on a tampered .gz" >&2
   exit 1
 fi
@@ -99,13 +113,13 @@ fi
 
 echo "case 5: gh logged in and the attestation verifies: installs"
 : > "$FAKE_GH_LOG"
-FAKE_GH=ok OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out5/bin" sh "$root/install.sh"
+FAKE_GH=ok OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out5/bin" sh "$root/install.sh"
 [ -x "$work/out5/bin/overfull" ] || { echo "FAIL: nothing installed" >&2; exit 1; }
 grep -q "^attestation verify .*/$asset --repo amet13/overfull\$" "$FAKE_GH_LOG" ||
   { echo "FAIL: gh attestation verify was not run on the download" >&2; cat "$FAKE_GH_LOG" >&2; exit 1; }
 
 echo "case 6: gh logged in and the attestation fails: installs nothing"
-if FAKE_GH=fail OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out6/bin" sh "$root/install.sh"; then
+if FAKE_GH=fail OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out6/bin" sh "$root/install.sh"; then
   echo "FAIL: install.sh succeeded although the attestation failed" >&2
   exit 1
 fi
@@ -113,11 +127,50 @@ fi
 
 echo "case 7: gh not logged in: the checksum alone installs"
 : > "$FAKE_GH_LOG"
-OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out7/bin" sh "$root/install.sh"
+OVERFULL_NATIVE=1 OVERFULL_BASE_URL="$url/good" OVERFULL_INSTALL_DIR="$work/out7/bin" sh "$root/install.sh"
 [ -x "$work/out7/bin/overfull" ] || { echo "FAIL: nothing installed" >&2; exit 1; }
 if grep -q "^attestation verify .*$asset" "$FAKE_GH_LOG"; then
   echo "FAIL: gh attestation verify ran without a login" >&2
   exit 1
+fi
+
+if command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]; then
+  echo "case 8: Node.js 22+ on PATH: overfull.cjs and a launcher, arguments passed through"
+  out8="$work/out 8/it's here/bin"
+  OVERFULL_BASE_URL="$url/cjs" OVERFULL_INSTALL_DIR="$out8" sh "$root/install.sh"
+  [ -f "$out8/overfull.cjs" ] || { echo "FAIL: overfull.cjs was not installed" >&2; exit 1; }
+  out="$("$out8/overfull" --version "two words" "a'b")"
+  [ "$out" = "overfull 0.0.0-cjs|--version|two words|a'b" ] || { echo "FAIL: launcher output: $out" >&2; exit 1; }
+
+  echo "case 9: an overfull.cjs that does not match its checksum installs nothing"
+  if OVERFULL_BASE_URL="$url/cjsbad" OVERFULL_INSTALL_DIR="$work/out9/bin" sh "$root/install.sh"; then
+    echo "FAIL: install.sh succeeded on a tampered overfull.cjs" >&2
+    exit 1
+  fi
+  [ ! -e "$work/out9/bin/overfull" ] || { echo "FAIL: a file was installed" >&2; exit 1; }
+
+  echo "case 10: an older Node.js gets the executable, which replaces overfull.cjs"
+  mkdir -p "$work/oldnode"
+  printf '#!/bin/sh\necho 20\n' > "$work/oldnode/node"
+  chmod +x "$work/oldnode/node"
+  PATH="$work/oldnode:$PATH" OVERFULL_BASE_URL="$url/cjs" OVERFULL_INSTALL_DIR="$out8" sh "$root/install.sh"
+  out="$("$out8/overfull" --version)"
+  [ "$out" = "overfull 0.0.0-test" ] || { echo "FAIL: unexpected version output: $out" >&2; exit 1; }
+  [ ! -e "$out8/overfull.cjs" ] || { echo "FAIL: overfull.cjs was left behind" >&2; exit 1; }
+
+  echo "case 11: the launcher says what to do when Node.js is gone"
+  OVERFULL_BASE_URL="$url/cjs" OVERFULL_INSTALL_DIR="$work/out11/bin" sh "$root/install.sh"
+  mkdir -p "$work/nonode"
+  if msg="$(PATH="$work/nonode" /bin/sh "$work/out11/bin/overfull" --version 2>&1)"; then
+    echo "FAIL: the launcher succeeded without Node.js" >&2
+    exit 1
+  fi
+  case "$msg" in
+    *"needs Node.js 22 or newer"*OVERFULL_NATIVE=1*) ;;
+    *) echo "FAIL: launcher message: $msg" >&2; exit 1 ;;
+  esac
+else
+  echo "cases 8-11 skipped: no Node.js 22+ on PATH"
 fi
 
 echo "test-install: ok"

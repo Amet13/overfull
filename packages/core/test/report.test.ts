@@ -210,6 +210,33 @@ describe('formatMarkdown', () => {
     expect(md).toContain('Undefined control sequence \\\\foo');
     expect(formatMarkdown({ ...report, target: '<x>' })).toContain('&lt;x&gt;');
   });
+
+  it('lists the entries the author vouched for, apart from the details', () => {
+    const vouched = (key: string, line: number) => ({
+      rule: 'reference-unverifiable',
+      check: 'references' as const,
+      severity: 'info' as const,
+      message: `\`${key}\` is marked \`overfull: author-provided\` and was not verified`,
+      location: { file: 'refs.bib', line },
+      data: { key, status: 'not-found', authorProvided: true },
+    });
+    const keys = Array.from({ length: 22 }, (_, i) => vouched(`k${i}<b>`, i + 1));
+    const withVouched: Report = {
+      ...report,
+      checks: [
+        ...report.checks.filter((c) => c.check !== 'references'),
+        { check: 'references', status: 'pass', problems: keys },
+      ],
+    };
+    const line = formatMarkdown(withVouched)
+      .split('\n')
+      .find((l) => l.startsWith('**Vouched for by the author'));
+    expect(line).toMatch(
+      /^\*\*Vouched for by the author, not verified \(22\):\*\* <code>k0&lt;b&gt;<\/code> \(refs\.bib:1\), /,
+    );
+    expect(line).toMatch(/, and 2 more\. Check them by hand before submission\.$/);
+    expect(formatMarkdown(report)).not.toContain('Vouched for');
+  });
 });
 
 describe('githubAnnotations', () => {

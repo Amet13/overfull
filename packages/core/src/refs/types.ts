@@ -73,6 +73,12 @@ export interface RefResult {
   query?: string;
   /** Sources that could not answer (network error, bot wall, rate limit), for `error`. */
   failed?: RefSource[];
+  /**
+   * For `error`: the entry's arXiv id names a paper by the same authors that is now
+   * titled otherwise, and arXiv could not say whether an earlier version had the
+   * entry's title (only arXiv keeps the titles of earlier versions).
+   */
+  retitled?: { eprint: string; title: string };
   /** Last error per source that could not answer (for `error`, and for `unverifiable` after a partial lookup). */
   failures?: { source: RefSource; reason: string }[];
   /** Sources that answered definitively (searched and found / did not find). */
@@ -177,6 +183,12 @@ export interface RefsOptions {
     searched: RefSource[];
     failures: { source: RefSource; reason: string }[];
   }) => void;
+  /**
+   * Called each time a request gets no answer from its host: it failed (timeout, network
+   * error, 429, 5xx, bot wall) or was skipped because the host is out for the rest of the
+   * run. Benchmarks count with it which entries an unreachable index left unchecked.
+   */
+  onUnavailable?: (host: string, reason: string) => void;
 }
 
 export interface LookupHint {
@@ -216,5 +228,7 @@ export interface WorkRecord {
   /** Index-specific type (`journal-article`, `proceedings-article`, `arxiv`, `Conference and Workshop Papers`…). */
   type?: string;
   arxivId?: string;
+  /** arXiv: the version the record describes (the newest, unless a version was asked for). */
+  arxivVersion?: number;
   citations?: number;
 }

@@ -89,7 +89,7 @@ not read the registry is configured by hand as shown here.
 
 | Tool | What it does | Arguments |
 | --- | --- | --- |
-| `check` | The report of `overfull check --json --max-problems 20`, without `evidence`: at most 20 problems of each rule, with the rest counted in each check's `omitted`. A long draft's full report is more than an agent can read. | `checks` (list), `profile`, `offline`, `main`, `maxProblems` (default 20; 0 for every problem) |
+| `check` | The report of `overfull check --json --max-problems 20`, without `evidence`: at most 20 problems of each rule, with the rest counted in each check's `omitted`. A long draft's full report is more than an agent can read; each `omitted` entry has a `cursor` that pages through the rest (see below). | `checks` (list), `profile`, `offline`, `main`, `maxProblems` (default 20; 0 for every problem), `cursor` |
 | `cite` | The result of `overfull cite --json`: looks the work up and appends a verified entry to the project bibliography. | `query` (required), `key`, `author`, `year`, `dryRun` |
 | `explain` | What a rule id means and how to fix it; without `rule`, every rule id. | `rule` |
 | `pages` | Renders PDF pages to PNG under `.overfull/pages` and returns the paths, with the images for up to five small pages. | `range` (required) |
@@ -128,6 +128,18 @@ reference that cannot be verified) comes back as a normal tool result with
 `isError: true` and the message the command line would print, worded for a
 client without a shell (it never asks the client to run a command). `check` returns
 its report even when the report has failures; read the `status` of each check in it.
+
+`check` declares the shape of its report as an `outputSchema`, so a client can
+validate `structuredContent` or generate types from it. Fields may be added within
+v4; none is removed or renamed.
+
+To read a rule that `check` cut down, call `check` again with the `cursor` of its
+`omitted` entry and the same other arguments. The result has the next
+`maxProblems` problems of that rule, the other rules counted in `omitted` (each
+with a cursor of its own), and a `page` object: `{ rule, from, to, of, next }`,
+where `next` is the cursor of the following page and is absent on the last one.
+Statuses and counts are always those of the whole run. Each call runs the check
+again, so a page reflects the files as they are at that call.
 
 `check` and `doctor` may contact reference indexes; pass `offline: true` to
 `check` to stay local. `check` and `explain` change nothing in the project.

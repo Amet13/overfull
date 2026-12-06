@@ -188,6 +188,64 @@ function bibType(record: WorkRecord): string {
   return CROSSREF_TYPES[record.type ?? ''] ?? 'misc';
 }
 
+/**
+ * Full names for dblp's short venue names ("NIPS", "J. Mach. Learn. Res."), so an entry
+ * built from a dblp record reads as a publisher's would. dblp's volume suffix ("ECCV (1)")
+ * is dropped. Other venues are written as the index gives them.
+ */
+const DBLP_VENUES: Record<string, string> = {
+  NIPS: 'Advances in Neural Information Processing Systems',
+  NeurIPS: 'Advances in Neural Information Processing Systems',
+  ICLR: 'International Conference on Learning Representations (ICLR)',
+  ICML: 'International Conference on Machine Learning (ICML)',
+  CVPR: 'Conference on Computer Vision and Pattern Recognition (CVPR)',
+  ICCV: 'International Conference on Computer Vision (ICCV)',
+  ECCV: 'European Conference on Computer Vision (ECCV)',
+  ACL: 'Annual Meeting of the Association for Computational Linguistics (ACL)',
+  EMNLP: 'Conference on Empirical Methods in Natural Language Processing (EMNLP)',
+  NAACL:
+    'Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)',
+  'NAACL-HLT':
+    'Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)',
+  AAAI: 'AAAI Conference on Artificial Intelligence (AAAI)',
+  IJCAI: 'International Joint Conference on Artificial Intelligence (IJCAI)',
+  AISTATS: 'International Conference on Artificial Intelligence and Statistics (AISTATS)',
+  KDD: 'ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)',
+  COLT: 'Conference on Learning Theory (COLT)',
+  UAI: 'Conference on Uncertainty in Artificial Intelligence (UAI)',
+  OSDI: 'USENIX Symposium on Operating Systems Design and Implementation (OSDI)',
+  SOSP: 'ACM Symposium on Operating Systems Principles (SOSP)',
+  NSDI: 'USENIX Symposium on Networked Systems Design and Implementation (NSDI)',
+  'USENIX ATC': 'USENIX Annual Technical Conference (USENIX ATC)',
+  'J. Mach. Learn. Res.': 'Journal of Machine Learning Research',
+  'Trans. Mach. Learn. Res.': 'Transactions on Machine Learning Research',
+  'Trans. Assoc. Comput. Linguistics':
+    'Transactions of the Association for Computational Linguistics',
+  'Comput. Linguistics': 'Computational Linguistics',
+  'Commun. ACM': 'Communications of the ACM',
+  'J. ACM': 'Journal of the ACM',
+  'ACM Comput. Surv.': 'ACM Computing Surveys',
+  'Proc. VLDB Endow.': 'Proceedings of the VLDB Endowment',
+  'Neural Comput.': 'Neural Computation',
+  'Mach. Learn.': 'Machine Learning',
+  'Artif. Intell.': 'Artificial Intelligence',
+  'Int. J. Comput. Vis.': 'International Journal of Computer Vision',
+  'IEEE Trans. Pattern Anal. Mach. Intell.':
+    'IEEE Transactions on Pattern Analysis and Machine Intelligence',
+  'Nat.': 'Nature',
+};
+
+function venueName(record: WorkRecord): string | undefined {
+  if (!record.venue || record.source !== 'dblp') return record.venue;
+  let venue = record.venue;
+  // "ECCV (1)" → "ECCV", without a regular expression that backtracks on long input.
+  const open = venue.lastIndexOf(' (');
+  if (open > 0 && venue.endsWith(')') && /^\d+$/.test(venue.slice(open + 2, -1))) {
+    venue = venue.slice(0, open).trimEnd();
+  }
+  return DBLP_VENUES[venue] ?? venue;
+}
+
 function authorField(record: WorkRecord): string {
   return record.authors
     .map((a) =>
@@ -204,9 +262,10 @@ export function entryFromRecord(record: WorkRecord): BibEntry {
   const fields: Record<string, string> = {};
   if (record.authors.length) fields.author = authorField(record);
   fields.title = escapeTex(cleanValue(stripMarkup(record.title)));
-  if (record.venue && record.source !== 'arxiv') {
+  const venue = venueName(record);
+  if (venue && record.source !== 'arxiv') {
     fields[type === 'inproceedings' || type === 'incollection' ? 'booktitle' : 'journal'] =
-      escapeTex(cleanValue(record.venue));
+      escapeTex(cleanValue(venue));
   }
   const year = record.years.length ? Math.min(...record.years) : undefined;
   if (year) fields.year = String(year);

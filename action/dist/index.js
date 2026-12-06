@@ -28,9 +28,9 @@ var __commonJS = (cb, mod) => function __require2() {
     throw mod = 0, e;
   }
 };
-var __export = (target, all) => {
+var __export = (target2, all) => {
   for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+    __defProp(target2, name, { get: all[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -40,12 +40,12 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
   // If the importer is in node compatibility mode or this is not an ESM
   // file that has been converted to a CommonJS file using a Babel-
   // compatible transform (i.e. "__esModule" has not been set), then set
   // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target2, "default", { value: mod, enumerable: true }) : target2,
   mod
 ));
 
@@ -1643,10 +1643,10 @@ var init_explain = __esm({
     explainGraphicsExtension = (m, error) => {
       const ext = (m[1] ?? "").toLowerCase();
       const path = /\{([^{}]+\.\w+)\}/.exec(sourceText(error))?.[1];
-      const target = path ? path.replace(/\.\w+$/, ".pdf") : `figure.pdf`;
+      const target2 = path ? path.replace(/\.\w+$/, ".pdf") : `figure.pdf`;
       let fix;
       if (ext === ".svg") {
-        fix = `Convert it to PDF (e.g. ${code(`inkscape ${path ?? "figure.svg"} --export-filename=${target}`)}) and include ${code(target)}, or use the svg package's ${code("\\includesvg")}.`;
+        fix = `Convert it to PDF (e.g. ${code(`inkscape ${path ?? "figure.svg"} --export-filename=${target2}`)}) and include ${code(target2)}, or use the svg package's ${code("\\includesvg")}.`;
       } else if (ext === ".eps" || ext === ".ps") {
         fix = `Convert it to PDF with ${code(`epstopdf ${path ?? "figure.eps"}`)} and include the .pdf, or load ${code("\\usepackage{epstopdf}")}.`;
       } else {
@@ -1977,17 +1977,17 @@ function engineFamily(firstLine) {
   return "unknown";
 }
 function utf8Bytes(text2) {
-  let bytes = 0;
+  let bytes2 = 0;
   for (let i = 0; i < text2.length; i++) {
     const code3 = text2.charCodeAt(i);
-    if (code3 < 128) bytes += 1;
-    else if (code3 < 2048) bytes += 2;
+    if (code3 < 128) bytes2 += 1;
+    else if (code3 < 2048) bytes2 += 2;
     else if (code3 >= 55296 && code3 <= 56319) {
-      bytes += 4;
+      bytes2 += 4;
       i++;
-    } else bytes += 3;
+    } else bytes2 += 3;
   }
-  return bytes;
+  return bytes2;
 }
 function isAscii(text2) {
   for (let i = 0; i < text2.length; i++) if (text2.charCodeAt(i) >= 128) return false;
@@ -2002,8 +2002,8 @@ function isFullWidth(line, engine) {
   const chars2 = [...line].length;
   if (engine === "xetex") return chars2 === MAX_PRINT_LINE;
   if (chars2 === MAX_PRINT_LINE) return true;
-  const bytes = utf8Bytes(line);
-  return bytes >= MAX_PRINT_LINE - 3 && bytes <= MAX_PRINT_LINE + 2 || line.endsWith("\uFFFD");
+  const bytes2 = utf8Bytes(line);
+  return bytes2 >= MAX_PRINT_LINE - 3 && bytes2 <= MAX_PRINT_LINE + 2 || line.endsWith("\uFFFD");
 }
 var MAX_PRINT_LINE, STARTS_FRESH, SPACED_FILE_LINE, LineReader;
 var init_lines = __esm({
@@ -4575,9 +4575,14 @@ function stripMarkup(s) {
 function foldText(plain2) {
   return plain2.toLowerCase().normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c);
 }
-function titleWords(title, isTex = true) {
-  const plain2 = isTex ? texToPlain(title) : stripMarkup(title);
+function wordsOf(plain2) {
   return foldText(plain2).replace(NO_SPACE_SCRIPTS, " $1 ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+}
+function titleWords(title, isTex = true) {
+  return wordsOf(isTex ? texToPlain(title) : stripMarkup(title));
+}
+function recordPlain(title) {
+  return stripMarkup(title).replace(MATH, (m) => texToPlain(`$${m.replace(/^\$+|\$+$/g, "")}$`));
 }
 function asciiNormalizeTitle(title) {
   return texToPlain(title).toLowerCase().replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -4604,15 +4609,22 @@ function mainTitle(plain2) {
   return m ? m[1] : plain2;
 }
 function titleSimilarity(bibTitle, recordTitle) {
-  const a = titleWords(bibTitle, true);
-  const b = titleWords(recordTitle, false);
+  const bibPlain = texToPlain(bibTitle);
+  const recPlain = recordPlain(recordTitle);
+  const a = wordsOf(bibPlain);
+  const b = wordsOf(recPlain);
   if (!a.length || !b.length) return 0;
   if (a.join(" ") === b.join(" ")) return 1;
   let score = dice(a, b);
-  const aMain = titleWords(mainTitle(texToPlain(bibTitle)), false);
-  const bMain = titleWords(mainTitle(stripMarkup(recordTitle)), false);
+  const aMain = wordsOf(stripMarkup(mainTitle(bibPlain)));
+  const bMain = wordsOf(mainTitle(recPlain));
   const subtitleMatch = aMain.length >= 2 && aMain.join(" ") === b.join(" ") && aMain.length < a.length || bMain.length >= 2 && bMain.join(" ") === a.join(" ") && bMain.length < b.length;
   if (subtitleMatch) score = Math.max(score, 0.92);
+  if (score < 1 && bibTitle.includes("$")) {
+    const aText = wordsOf(texToPlain(bibTitle.replace(MATH, " ")));
+    const bText = wordsOf(stripMarkup(recordTitle).replace(MATH, " "));
+    if (aText.length >= 4 && aText.length < a.length) score = Math.max(score, dice(aText, bText));
+  }
   return score;
 }
 function foldName(name) {
@@ -4630,7 +4642,7 @@ function namesMatch(a, b) {
   const [small, large] = sa.length <= sb.length ? [sa, sb] : [sb, sa];
   return small.every((w) => large.includes(w));
 }
-var GREEK_NAMES, FOLD, ENTITIES, NO_SPACE_SCRIPTS, PARTICLES;
+var GREEK_NAMES, FOLD, ENTITIES, NO_SPACE_SCRIPTS, MATH, PARTICLES;
 var init_normalize = __esm({
   "../packages/core/src/refs/normalize.ts"() {
     "use strict";
@@ -4683,6 +4695,7 @@ var init_normalize = __esm({
       nbsp: " "
     };
     NO_SPACE_SCRIPTS = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu;
+    MATH = /\$\$?[^$]+\$\$?/g;
     PARTICLES = /* @__PURE__ */ new Set([
       "van",
       "von",
@@ -5158,8 +5171,8 @@ var init_entry = __esm({
 // ../packages/core/src/refs/http.ts
 function sleep(ms, signal) {
   if (ms <= 0) return Promise.resolve();
-  return new Promise((resolve6, reject) => {
-    const timer = setTimeout(resolve6, ms);
+  return new Promise((resolve7, reject) => {
+    const timer = setTimeout(resolve7, ms);
     signal?.addEventListener(
       "abort",
       () => {
@@ -5254,6 +5267,7 @@ var init_http = __esm({
       /** The single in-flight probe request of a host that is unproven or failing. */
       probing = /* @__PURE__ */ new Map();
       firstByteMs;
+      onUnavailable;
       constructor(opts) {
         const f = opts.fetch ?? globalThis.fetch;
         if (!f) throw new Error("no fetch available; pass opts.fetch");
@@ -5262,6 +5276,7 @@ var init_http = __esm({
         this.firstByteMs = Math.min(FIRST_BYTE_TIMEOUT_MS, this.timeoutMs);
         this.retryDelayMs = opts.retryDelayMs ?? 1e3;
         this.signal = opts.signal;
+        this.onUnavailable = opts.onUnavailable;
         const crossref = opts.mailto ? CROSSREF_POLITE : CROSSREF_PUBLIC;
         this.intervals = {
           "export.arxiv.org": opts.arxivIntervalMs ?? 3e3,
@@ -5288,16 +5303,22 @@ var init_http = __esm({
        * (callers decide what 404 means); throws SourceUnavailableError when no
        * definitive answer was obtained.
        */
-      async get(url, accept, headers) {
+      async get(url, accept, headers, opts = {}) {
         const host = new URL(url).host;
-        const release = await this.acquire(host);
-        let free;
         try {
-          free = await this.slot(host);
-          return await this.getOnce(url, accept, host, headers);
-        } finally {
-          free?.();
-          release();
+          const release = await this.acquire(host);
+          let free;
+          try {
+            free = await this.slot(host);
+            return await this.getOnce(url, accept, host, headers, opts);
+          } finally {
+            free?.();
+            release();
+          }
+        } catch (err) {
+          if (err instanceof SourceUnavailableError && !opts.bestEffort)
+            this.onUnavailable?.(host, err.message);
+          throw err;
         }
       }
       /** Waits until the host has room for one more request in flight (see `limits`). */
@@ -5306,9 +5327,9 @@ var init_http = __esm({
         if (!limit) return () => {
         };
         while ((this.active.get(host) ?? 0) >= limit) {
-          await new Promise((resolve6) => {
+          await new Promise((resolve7) => {
             const queue = this.waiting.get(host) ?? [];
-            queue.push(resolve6);
+            queue.push(resolve7);
             this.waiting.set(host, queue);
           });
         }
@@ -5318,19 +5339,22 @@ var init_http = __esm({
           this.waiting.get(host)?.shift()?.();
         };
       }
-      async getOnce(url, accept, host, headers) {
-        let res = await this.attempt(url, accept, host, headers);
+      async getOnce(url, accept, host, headers, opts) {
+        let res = await this.attempt(url, accept, host, headers, opts);
         if (res.status === 429 && /daily|budget|quota|per day|credits/i.test(res.body)) {
           const reason = `${host} answered HTTP 429: daily request budget used up`;
           this.markDown(host, reason);
           throw new SourceUnavailableError(host, reason);
+        }
+        if (opts.bestEffort && (res.status === 429 || res.status >= 500)) {
+          throw new SourceUnavailableError(host, `${host} answered HTTP ${res.status}`);
         }
         if (res.status >= 500) this.recordFailure(host, `${host} answered HTTP ${res.status}`);
         if (res.status === 429 || res.status >= 500) {
           const downReason = this.down.get(host);
           if (downReason) throw new SourceUnavailableError(host, downReason);
           await sleep(retryAfterMs(res.retryAfter, this.retryDelayMs), this.signal);
-          res = await this.attempt(url, accept, host, headers);
+          res = await this.attempt(url, accept, host, headers, opts);
         }
         if (res.status === 429 || res.status >= 500) {
           const reason = `${host} answered HTTP ${res.status}`;
@@ -5358,8 +5382,8 @@ var init_http = __esm({
           await other;
         }
         let done;
-        const gate = new Promise((resolve6) => {
-          done = resolve6;
+        const gate = new Promise((resolve7) => {
+          done = resolve7;
         });
         this.probing.set(host, gate);
         return () => {
@@ -5382,19 +5406,20 @@ var init_http = __esm({
         this.nextSlot.set(host, slot + interval);
         await sleep(slot - now, this.signal);
       }
-      async attempt(url, accept, host, headers) {
+      async attempt(url, accept, host, headers, opts = {}) {
         if (this.signal?.aborted) throw this.signal.reason ?? new Error("aborted");
         await this.throttle(host);
         const controller = new AbortController();
         const onAbort = () => controller.abort(this.signal?.reason);
         this.signal?.addEventListener("abort", onAbort, { once: true });
-        const firstByteMs = SLOW_FIRST_BYTE_HOSTS.has(host) ? this.timeoutMs : this.firstByteMs;
+        const totalMs = opts.timeoutMs ?? this.timeoutMs;
+        const firstByteMs = opts.timeoutMs !== void 0 || SLOW_FIRST_BYTE_HOSTS.has(host) ? totalMs : this.firstByteMs;
         let timedOutAfter = firstByteMs;
         const firstByte = setTimeout(() => controller.abort(new Error("timeout")), firstByteMs);
         const total = setTimeout(() => {
-          timedOutAfter = this.timeoutMs;
+          timedOutAfter = totalMs;
           controller.abort(new Error("timeout"));
-        }, this.timeoutMs);
+        }, totalMs);
         try {
           const res = await this.fetchFn(url, {
             headers: { Accept: accept, ...headers ?? {} },
@@ -5412,9 +5437,9 @@ var init_http = __esm({
         } catch (err) {
           if (this.signal?.aborted) throw this.signal.reason ?? err;
           const timedOut = controller.signal.aborted;
-          const why2 = timedOut ? `timed out after ${timedOutAfter} ms` : `network error (${err.message})`;
-          const reason = `${host}: ${why2}`;
-          this.recordFailure(host, reason);
+          const why = timedOut ? `timed out after ${timedOutAfter} ms` : `network error (${err.message})`;
+          const reason = `${host}: ${why}`;
+          if (!opts.bestEffort) this.recordFailure(host, reason);
           throw new SourceUnavailableError(host, reason);
         } finally {
           clearTimeout(firstByte);
@@ -5544,6 +5569,8 @@ function parseArxivFeed(xml) {
     if (arxivId) {
       record.arxivId = arxivId;
       record.url = `https://arxiv.org/abs/${arxivId}`;
+      const version = /v(\d+)$/.exec(idUrl)?.[1];
+      if (version) record.arxivVersion = Number(version);
     }
     const doi = tag(entry, "arxiv:doi");
     if (doi) record.doi = doi.toLowerCase();
@@ -5553,8 +5580,8 @@ function parseArxivFeed(xml) {
   }
   return records;
 }
-async function query(client, url) {
-  const res = await client.get(url, "application/atom+xml");
+async function query(client, url, opts) {
+  const res = await client.get(url, "application/atom+xml", void 0, opts);
   if (res.status !== 200 || !res.body.includes("<feed")) {
     throw new SourceUnavailableError(
       "export.arxiv.org",
@@ -5575,12 +5602,15 @@ async function arxivById(client, id) {
   const [record] = await query(client, arxivIdUrl(id));
   return record ?? null;
 }
+function batchRequest(ids) {
+  return { timeoutMs: Math.min(6e4, 3e3 * ids), bestEffort: true };
+}
 async function arxivByIds(client, ids) {
   const found = /* @__PURE__ */ new Map();
   for (let i = 0; i < ids.length; i += BATCH) {
     const chunk = ids.slice(i, i + BATCH);
     const url = `${API}?id_list=${chunk.map(encodeURIComponent).join(",")}&max_results=${chunk.length}`;
-    for (const record of await query(client, url)) {
+    for (const record of await query(client, url, batchRequest(chunk.length))) {
       if (record.arxivId) found.set(bare(record.arxivId), record);
     }
   }
@@ -5838,6 +5868,13 @@ function otherIdentifiers(entry, doi) {
   if (openreview) ids.openreviewId = openreview;
   return ids;
 }
+function versionNamed(text2, id) {
+  const lower = text2.toLowerCase();
+  const at = lower.indexOf(`${id.toLowerCase()}v`);
+  if (at < 0) return void 0;
+  const digits = /^\d+/.exec(lower.slice(at + id.length + 1))?.[0];
+  return digits ? Number(digits) : void 0;
+}
 function identifiersOf(entry) {
   const f = idFields(entry);
   const ids = {};
@@ -5859,6 +5896,11 @@ function identifiersOf(entry) {
     const id = c ? parseArxivId(c) : null;
     if (id) {
       ids.arxivId = id;
+      const version = versionNamed(
+        [f.eprint, f.url, f.journal, f.journaltitle, f.note, f.howpublished].join(" "),
+        id
+      );
+      if (version) ids.arxivVersion = version;
       break;
     }
   }
@@ -6068,11 +6110,33 @@ function assess(facts, record, identified) {
     score
   };
 }
+function distinctiveTitle(title) {
+  const words2 = normalizeTitle(title, true).split(" ");
+  return words2.filter((w) => w.length >= 2).length >= DISTINCTIVE_TITLE_WORDS;
+}
+function sharesAnAuthor(facts, record) {
+  return facts.surnames.some(
+    (s) => record.authors.some(
+      (a) => recordNameMatches(s, a) || [a.family, a.given].some(
+        (n) => !!n && namesMatch(transliterated(s), transliterated(foldName(n)))
+      )
+    )
+  );
+}
+function asMismatch(facts, a) {
+  const signals = {
+    titleScore: a.titleScore,
+    overlap: a.authorOverlap,
+    firstOk: firstAuthorOk(facts, a.record),
+    years: a.yearDiff
+  };
+  return { ...a, verdict: "mismatch", differences: differencesFor(facts, a.record, signals) };
+}
 function bestAssessment(list2) {
   const rank = (a) => a.verdict === "verified" ? 2 : a.verdict === "mismatch" ? 1 : 0;
   return [...list2].filter((a) => a.verdict !== "none").sort((a, b) => rank(b) - rank(a) || b.score - a.score)[0];
 }
-var STRONG_TITLE, SIMILAR_TITLE, DIFFERENT_WORK_TITLE, REDEPOSIT_TYPES;
+var STRONG_TITLE, SIMILAR_TITLE, DIFFERENT_WORK_TITLE, REDEPOSIT_TYPES, DISTINCTIVE_TITLE_WORDS, transliterated;
 var init_match = __esm({
   "../packages/core/src/refs/match.ts"() {
     "use strict";
@@ -6082,6 +6146,8 @@ var init_match = __esm({
     SIMILAR_TITLE = 0.75;
     DIFFERENT_WORK_TITLE = 0.6;
     REDEPOSIT_TYPES = /* @__PURE__ */ new Set(["posted-content", "preprint", "other", "component", "dataset"]);
+    DISTINCTIVE_TITLE_WORDS = 6;
+    transliterated = (name) => name.replace(/([aou])e/g, "$1");
   }
 });
 
@@ -6242,7 +6308,12 @@ var init_extra = __esm({
 // ../packages/core/src/refs/sources/crossref.ts
 function crossrefSearchUrl(q, mailto) {
   const text2 = [q.title, q.firstAuthor, q.year].filter(Boolean).join(" ");
-  const params = new URLSearchParams({ "query.bibliographic": text2, rows: "5", select: SELECT });
+  const params = new URLSearchParams({
+    "query.bibliographic": text2,
+    rows: q.authors?.length ? "10" : "5",
+    select: SELECT
+  });
+  if (q.authors?.length) params.set("query.author", q.authors.join(" "));
   if (mailto) params.set("mailto", mailto);
   return `https://api.crossref.org/works?${params}`;
 }
@@ -6288,6 +6359,16 @@ function dblpPerson(text2) {
   if (!name) return { family: clean2 };
   return name.given ? { given: name.given, family: name.family } : { family: name.family };
 }
+function arxivIdOf(info3) {
+  const fromDoi = /^10\.48550\/arxiv\.(.+)$/i.exec(info3.doi ?? "")?.[1];
+  if (fromDoi) return fromDoi;
+  const ees = Array.isArray(info3.ee) ? info3.ee : info3.ee ? [info3.ee] : [];
+  for (const ee of ees) {
+    const id = /^https?:\/\/arxiv\.org\/abs\/(.+?)(?:v\d+)?$/i.exec(ee)?.[1];
+    if (id) return id;
+  }
+  return void 0;
+}
 function fromDblp(info3) {
   if (!info3.title) return null;
   const authorField = info3.authors?.author;
@@ -6305,6 +6386,8 @@ function fromDblp(info3) {
   const ee = Array.isArray(info3.ee) ? info3.ee[0] : info3.ee;
   if (ee ?? info3.url) record.url = ee ?? info3.url;
   if (info3.type) record.type = info3.type;
+  const arxivId = arxivIdOf(info3);
+  if (arxivId) record.arxivId = arxivId;
   return record;
 }
 async function searchApi(client, title) {
@@ -6435,12 +6518,12 @@ async function dblpSearch(client, title) {
     return fallback(client, title, err.message);
   }
 }
-async function fallback(client, title, why2) {
+async function fallback(client, title, why) {
   try {
     return await sparqlSearch(client, title);
   } catch (err) {
     if (!(err instanceof SourceUnavailableError)) throw err;
-    throw new SourceUnavailableError(SPARQL_HOST, `${why2}; ${err.message}`);
+    throw new SourceUnavailableError(SPARQL_HOST, `${why}; ${err.message}`);
   }
 }
 var SEARCH_HOST, SPARQL_URL, SPARQL_HOST, MAX_HITS, SPARQL_ACCEPT, PREFIXES, WORD_SEARCH_LIMIT, FIRST_WORDS, RETRY_WORDS, MIN_SIMILARITY, STOP_WORDS, TYPE_NAMES, SCHEMA;
@@ -6652,6 +6735,22 @@ async function arxivByIdCached(ctx, id) {
   );
   return value.record;
 }
+async function arxivVersionCached(ctx, id, version) {
+  const value = await cached(
+    ctx.opts.cache,
+    `${arxivCacheKey(id)}v${version}`,
+    async () => {
+      const record = await arxivById(ctx.client, `${id}v${version}`);
+      return { record: record && { ...record, arxivVersion: version } };
+    },
+    {
+      isNegative: (v) => !v.record,
+      maxAge: cacheMaxAge(ctx.opts.cacheMaxAgeDays),
+      refresh: ctx.opts.refresh === true
+    }
+  );
+  return value.record;
+}
 async function openalexByDoiCached(ctx, doi) {
   const value = await cached(
     ctx.opts.cache,
@@ -6711,7 +6810,7 @@ function titleSources(ctx, q) {
   ];
   const key = opts.openalexKey;
   if (key) list2.push(["openalex", () => openalexSearch(client, plain2, key, opts.mailto)]);
-  return list2.filter(([source]) => sourceAllowed(opts, source));
+  return list2.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
 }
 async function searchOne(ctx, cacheKey, source, run3) {
   const cache2 = ctx.opts.cache;
@@ -6743,14 +6842,27 @@ async function searchOne(ctx, cacheKey, source, run3) {
   }
   return records;
 }
+function crossrefAuthorSearch(ctx, title, surnames) {
+  const plain2 = texToPlain(title);
+  const key = `${titleCacheKey(title, void 0, true)}|authors:${surnames.join(" ")}`;
+  return searchOne(
+    ctx,
+    key,
+    "crossref",
+    () => crossrefSearch(ctx.client, { title: plain2, authors: surnames }, ctx.opts.mailto)
+  );
+}
 async function titleSearch(ctx, q, visit) {
   const outcome = { searched: [], failures: [] };
   if (!normalizeTitle(q.title, q.isTex)) return outcome;
   const author = q.firstAuthor ? foldName(q.firstAuthor) : "";
   const cacheKey = titleCacheKey(q.title, q.year, q.isTex) + (author ? `|author:${author}` : "");
   const sources = titleSources(ctx, q);
-  const first3 = sources.filter(([s]) => s === "crossref" || s === "dblp");
-  const waves = [first3, sources.filter((entry) => !first3.includes(entry))];
+  const waves = [
+    sources.filter(([s]) => s === "crossref"),
+    sources.filter(([s]) => s === "dblp"),
+    sources.filter(([s]) => s !== "crossref" && s !== "dblp")
+  ].filter((wave) => wave.length > 0);
   for (const wave of waves) {
     const pending = wave.map(([source, run3]) => {
       if (ctx.deadline !== void 0 && Date.now() > ctx.deadline) {
@@ -7003,6 +7115,10 @@ function fromAssessment(base, a, ev) {
   if (a.verdict === "verified" && a.yearDiff === 1) {
     result.reason = "year differs by one (common between preprint, online and print versions)";
   }
+  const r = ev.retitled;
+  if (a.verdict === "verified" && r && a.record === r.record) {
+    result.reason = `the title of arXiv v${r.record.arxivVersion}; v${r.newest.arxivVersion} is titled \u201C${stripTags(r.newest.title)}\u201D`;
+  }
   return result;
 }
 async function checkDoi(ctx, doi, facts, ev) {
@@ -7047,7 +7163,30 @@ function sourceFailed(ctx, ev, source, err) {
   ev.failures.push({ source, reason: failureReason(err) });
   return null;
 }
-async function checkArxiv(ctx, id, facts, ev) {
+async function titledArxivVersion(ctx, id, facts, newest, cited, ev) {
+  const last = newest.arxivVersion ?? 1;
+  if (!facts.title || last < 2 || titleSimilarity(facts.title, newest.title) >= STRONG_TITLE) {
+    return null;
+  }
+  const versions = cited ? cited < last ? [cited] : [] : [.../* @__PURE__ */ new Set([1, last - 1])];
+  for (const v of versions) {
+    try {
+      const record = await arxivVersionCached(ctx, id, v);
+      if (record && titleSimilarity(facts.title, record.title) >= STRONG_TITLE) return record;
+    } catch (err) {
+      sourceFailed(ctx, ev, "arxiv", err);
+      ev.versionsUnchecked = true;
+      return null;
+    }
+  }
+  return null;
+}
+function retitleUnsettled(a, ids, ev) {
+  if (!ids.arxivId || !a.differentWork || a.differences[0]?.field !== "eprint") return false;
+  if (a.record.source === "arxiv" && !ev.versionsUnchecked) return false;
+  return (a.authorOverlap ?? 0) >= 0.5 && !a.differences.some((d) => d.field === "author");
+}
+async function checkArxiv(ctx, id, facts, ev, cited) {
   ev.queries.push(arxivCacheKey(id));
   try {
     const record = await arxivByIdCached(ctx, id);
@@ -7056,7 +7195,9 @@ async function checkArxiv(ctx, id, facts, ev) {
       ev.arxivMissing = true;
       return null;
     }
-    return assessIdentified(facts, record, ev, "eprint", id, "is");
+    const earlier = await titledArxivVersion(ctx, id, facts, record, cited, ev);
+    if (earlier) ev.retitled = { record: earlier, newest: record };
+    return assessIdentified(facts, earlier ?? record, ev, "eprint", id, "is");
   } catch (err) {
     sourceFailed(ctx, ev, "arxiv", err);
     return checkOpenalexDoi(ctx, arxivDoi(id), facts, ev, "eprint", id);
@@ -7210,13 +7351,13 @@ function noMatch(ctx, base, entry, kind, ids, ev) {
     };
   }
   if (kind !== "scholarly") {
-    const why2 = entry.type === "book" || entry.type === "inbook" ? "books are often not indexed" : entry.type.endsWith("thesis") ? "theses are often not indexed" : "this kind of entry is often not indexed";
+    const why = entry.type === "book" || entry.type === "inbook" ? "books are often not indexed" : entry.type.endsWith("thesis") ? "theses are often not indexed" : "this kind of entry is often not indexed";
     const failed = ev.failures.length ? ` (lookup incomplete: ${failuresText(ev.failures)})` : "";
     return {
       ...withSearched,
       ...ev.failures.length ? { failures: lastFailures(ev.failures) } : {},
       status: "unverifiable",
-      reason: `no match found, but ${why2}${failed}`
+      reason: `no match found, but ${why}${failed}`
     };
   }
   if (!notFoundQuorum(searched)) {
@@ -7282,14 +7423,58 @@ async function verifyEntry(entry, ctx, ignore) {
     doiUnchecked: false,
     queries: []
   };
-  const viaId = (ids.doi && sourceAllowed(ctx.opts, "doi.org") ? await checkDoi(ctx, ids.doi, facts, ev) : null) ?? (ids.arxivId ? sourceAllowed(ctx.opts, "arxiv") ? await checkArxiv(ctx, ids.arxivId, facts, ev) : await checkArxivDoi(ctx, ids.arxivId, facts, ev) : null) ?? await checkOtherIds(ctx, ids, facts, ev);
+  const viaId = (ids.doi && sourceAllowed(ctx.opts, "doi.org") ? await checkDoi(ctx, ids.doi, facts, ev) : null) ?? (ids.arxivId ? sourceAllowed(ctx.opts, "arxiv") ? await checkArxiv(ctx, ids.arxivId, facts, ev, ids.arxivVersion) : await checkArxivDoi(ctx, ids.arxivId, facts, ev) : null) ?? await checkOtherIds(ctx, ids, facts, ev);
   const withQuery = (r) => ({ ...r, query: ev.queries[0] ?? "" });
   const found = (a) => withQuery(withBrokenIds(withUncheckedDoi(fromAssessment(base, a, ev), a, ids, ev), ids, ev));
+  if (viaId && retitleUnsettled(viaId, ids, ev)) {
+    const title = stripTags(viaId.record.title);
+    const arxivFailed = ev.failures.some((f) => f.source === "arxiv");
+    const failed = [...new Set(ev.failures.map((f) => f.source))];
+    return withQuery({
+      ...base,
+      status: "error",
+      source: viaId.record.source,
+      matched: toMatched(viaId.record),
+      searched: [...ev.searched],
+      ...failed.length ? { failed, failures: lastFailures(ev.failures) } : {},
+      retitled: { eprint: ids.arxivId, title },
+      reason: `arXiv:${ids.arxivId} is now titled \u201C${title}\u201D, by the same authors; arXiv ${arxivFailed ? "did not answer" : "was not asked"} whether an earlier version had the entry's title`
+    });
+  }
   if (viaId) return found(viaId);
   await searchByTitle(ctx, facts, kind, ev);
   const best = ev.doiUnchecked ? bestForDoi(ev.assessments, ids.doi) : bestAssessment(ev.assessments);
   if (best) return found(best);
-  return withQuery(noMatch(ctx, base, entry, kind, ids, ev));
+  const none = noMatch(ctx, base, entry, kind, ids, ev);
+  const settled = none.ambiguous ? await settleSharedTitle(ctx, facts, ev) : void 0;
+  if (settled?.reason) return { ...found(settled.assessment), reason: settled.reason };
+  if (settled) return found(settled.assessment);
+  return withQuery(none);
+}
+async function settleSharedTitle(ctx, facts, ev) {
+  if (!facts.title || !facts.surnames.length || !sourceAllowed(ctx.opts, "crossref")) return;
+  if (!distinctiveTitle(facts.title)) return;
+  if (ctx.deadline !== void 0 && Date.now() > ctx.deadline) return;
+  const surnames = facts.surnames.slice(0, 5);
+  let records;
+  try {
+    records = await crossrefAuthorSearch(ctx, facts.title, surnames);
+  } catch (err) {
+    if (ctx.opts.signal?.aborted) throw err;
+    return;
+  }
+  ev.searched.add("crossref");
+  const found = records.map((r) => assess(facts, r, false));
+  ev.assessments.push(...found);
+  const own = bestAssessment(found);
+  if (own) return { assessment: own };
+  const sameTitle = ev.assessments.filter((a) => a.titleScore >= STRONG_TITLE).sort((a, b) => b.score - a.score);
+  const closest3 = sameTitle[0];
+  if (!closest3 || sameTitle.some((a) => sharesAnAuthor(facts, a.record))) return;
+  return {
+    assessment: asMismatch(facts, closest3),
+    reason: `no record with this title lists any of the entry's authors (${surnames.join(", ")})`
+  };
 }
 function bestForDoi(list2, doi) {
   const sameDoi = list2.filter((a) => doi && a.record.doi?.toLowerCase() === doi);
@@ -7579,18 +7764,30 @@ function problemFor(r, entry, requireProvenance = false) {
           fix: `Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with \`${citeHint(r, entry)}\`.`
         };
       }
-      const why2 = withoutLookupNote(r.reason);
+      const why = withoutLookupNote(r.reason);
       const lines = failureLines(r);
       return {
         ...common,
         rule: "reference-unverifiable",
         severity: "info",
-        message: `\`${r.key}\` could not be checked automatically${why2 ? `: ${why2}` : ""}`,
+        message: `\`${r.key}\` could not be checked automatically${why ? `: ${why}` : ""}`,
         ...lines ? { detail: `The lookup was incomplete. ${lines}` } : {},
         fix: "Check this entry by hand; add a DOI where one exists."
       };
     }
     case "error": {
+      if (r.retitled) {
+        const { eprint, title } = r.retitled;
+        return {
+          ...common,
+          rule: "reference-lookup-failed",
+          severity: "warning",
+          message: `\`${r.key}\` could not be checked: arXiv:${eprint} is now titled \u201C${title}\u201D, by the same authors`,
+          detail: `The paper may have been retitled after the version the entry cites. Only arXiv keeps the titles of earlier versions, and it ${r.failed?.includes("arxiv") ? "did not answer" : "was not asked"}.${failureLines(r) ? `
+${failureLines(r)}` : ""}`,
+          fix: `Compare the entry's title with the version you cite (https://arxiv.org/abs/${eprint} lists every version), then name that version in \`url\` or \`eprint\` (\`${eprint}v1\`) or update the title.`
+        };
+      }
       const lines = failureLines(r);
       return {
         ...common,
@@ -7772,6 +7969,14 @@ var init_check = __esm({
         fix: "Fix the path in `bib:` (overfull.yml) or in `\\addbibresource`, relative to the project root."
       },
       {
+        id: "refs-no-contact",
+        check: "references",
+        severity: "info",
+        title: "Reference lookups in CI without a contact address",
+        summary: "In CI, the indexes were asked with no contact e-mail (`mailto`) and no OpenAlex key. CrossRef answers such requests from its public pool, which is slower and rate-limits shared runners (HTTP 429); a lookup that is refused or times out leaves its entry unchecked.",
+        fix: "Set `OVERFULL_MAILTO` from a repository variable (the template workflows already pass `vars.OVERFULL_MAILTO`), `mailto:` on the Action, or `references.mailto` in overfull.yml. For OpenAlex title search, add `OPENALEX_API_KEY` as a secret."
+      },
+      {
         id: "refs-cache-ignored",
         check: "references",
         severity: "info",
@@ -7832,7 +8037,7 @@ var init_check = __esm({
         check: "references",
         severity: "warning",
         title: "Another work has this title",
-        summary: "An index has a work with this title but other authors or another year, and no index found the entry itself. A common title can rank the cited work lower; more often the authors or year in the entry are wrong (in the benchmark, most entries with wrong metadata end here and no real entry did).",
+        summary: "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
         fix: "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
       },
       {
@@ -8115,20 +8320,20 @@ function problemHtml(p) {
   return `<article class="p ${p.severity}">${parts.join("")}</article>`;
 }
 function formatHtml(report) {
-  const target = report.target ?? "LaTeX project";
+  const target2 = report.target ?? "LaTeX project";
   const rows = report.checks.map(
     (c) => `<tr><th scope="row">${esc(c.check)}</th><td class="st s-${c.status}">${CHECK_WORD[c.status]}</td><td>${inline(checkLine(c))}</td></tr>`
   ).join("");
   const sections = report.checks.filter((c) => c.problems.length > 0).map((c) => `<h2>${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join("")}`).join("");
-  const why2 = notCheckedLine(report);
+  const why = notCheckedLine(report);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Overfull report: ${esc(target)}</title>
+<title>Overfull report: ${esc(target2)}</title>
 <style>${CSS2}</style></head>
 <body><main>
-<header><h1>${esc(target)}</h1><div class="stamp s-${report.status}">${STATUS_WORD[report.status]}</div></header>
-${why2 ? `<p class="meta">${inline(why2)}</p>` : ""}
+<header><h1>${esc(target2)}</h1><div class="stamp s-${report.status}">${STATUS_WORD[report.status]}</div></header>
+${why ? `<p class="meta">${inline(why)}</p>` : ""}
 <p class="tally">${esc(tallyLine(tally(report)))}</p>
 <table><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Summary</th></tr></thead><tbody>${rows}</tbody></table>
 ${sections}
@@ -8194,16 +8399,6 @@ footer{margin-top:48px;color:var(--dim);font:13px/1.5 ui-sans-serif,system-ui,sa
   }
 });
 
-// ../packages/core/src/report/limit.ts
-function omittedLines(check2, code3) {
-  return (check2.omitted ?? []).map((o) => `${o.count} more ${code3(o.rule)} in ${check2.check}`);
-}
-var init_limit = __esm({
-  "../packages/core/src/report/limit.ts"() {
-    "use strict";
-  }
-});
-
 // ../packages/core/src/report/human.ts
 function palette(color) {
   const wrap = (open, close) => (s) => color ? `\x1B[${open}m${s}\x1B[${close}m` : s;
@@ -8237,8 +8432,8 @@ function formatHuman(report, opts = {}) {
     skipped: "NOTHING CHECKED",
     incomplete: "INCOMPLETE"
   }[report.status];
-  const target = report.target ? ` ${oneLine(report.target)}` : "";
-  lines.push(`${c.bold(`overfull${target}`)}  ${statusPaint[report.status](c.bold(statusWord))}`);
+  const target2 = report.target ? ` ${oneLine(report.target)}` : "";
+  lines.push(`${c.bold(`overfull${target2}`)}  ${statusPaint[report.status](c.bold(statusWord))}`);
   const nameWidth = Math.max(...report.checks.map((ch2) => ch2.check.length), 5) + 2;
   for (const ch2 of report.checks) {
     const glyph = statusPaint[ch2.status](STATUS_GLYPH[ch2.status]);
@@ -8257,14 +8452,18 @@ function formatHuman(report, opts = {}) {
     for (const p of problems)
       lines.push(...problemLines(p, locWidth, opts.verbose ?? false, c, sevPaint));
   }
-  const omitted = report.checks.flatMap((ch2) => omittedLines(ch2, (rule) => rule));
+  const omitted = report.checks.flatMap(
+    (ch2) => (ch2.omitted ?? []).map(
+      (o) => `  \u2026 ${o.count} more ${oneLine(o.rule)} in ${ch2.check} (--rule ${oneLine(o.rule)})`
+    )
+  );
   if (omitted.length > 0) {
     lines.push("");
-    for (const l of omitted) lines.push(c.dim(`  \u2026 ${l} (--max-problems)`));
+    for (const l of omitted) lines.push(c.dim(l));
   }
   lines.push("");
-  const why2 = notCheckedLine(report);
-  if (why2) lines.push(why2);
+  const why = notCheckedLine(report);
+  if (why) lines.push(why);
   lines.push(tallyLine(tally(report)));
   if (!opts.verbose && problems.some((p) => p.fix || p.detail)) {
     lines.push(c.dim("Run with --verbose for fixes, or `overfull explain <rule>`."));
@@ -8293,7 +8492,6 @@ var STATUS_GLYPH, SEVERITY_GLYPH;
 var init_human = __esm({
   "../packages/core/src/report/human.ts"() {
     "use strict";
-    init_limit();
     init_shared();
     STATUS_GLYPH = { pass: "\u2713", warn: "!", fail: "\u2715", skipped: "\u2013" };
     SEVERITY_GLYPH = { error: "\u2715", warning: "!", info: "i" };
@@ -8364,6 +8562,51 @@ var init_json = __esm({
   }
 });
 
+// ../packages/core/src/report/limit.ts
+function limitProblems(report, max, opts = {}) {
+  if (!(max >= 1)) return report;
+  const above = opts.above ?? 0;
+  return {
+    ...report,
+    checks: report.checks.map((c) => {
+      const counts = countRules(c.problems);
+      return omit(c, (p, n) => n > max && (counts.get(p.rule) ?? 0) > above);
+    })
+  };
+}
+function countRules(problems) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const p of problems) counts.set(p.rule, (counts.get(p.rule) ?? 0) + 1);
+  return counts;
+}
+function omit(check2, drop) {
+  const seen = /* @__PURE__ */ new Map();
+  const kept = [];
+  const omitted = /* @__PURE__ */ new Map();
+  for (const p of check2.problems) {
+    const n = (seen.get(p.rule) ?? 0) + 1;
+    seen.set(p.rule, n);
+    if (!drop(p, n)) {
+      kept.push(p);
+      continue;
+    }
+    const o = omitted.get(p.rule) ?? { rule: p.rule, severity: p.severity, count: 0 };
+    o.count++;
+    omitted.set(p.rule, o);
+  }
+  if (omitted.size === 0) return check2;
+  const before = check2.omitted ?? [];
+  return { ...check2, problems: kept, omitted: [...before, ...omitted.values()] };
+}
+function omittedLines(check2, code3) {
+  return (check2.omitted ?? []).map((o) => `${o.count} more ${code3(o.rule)} in ${check2.check}`);
+}
+var init_limit = __esm({
+  "../packages/core/src/report/limit.ts"() {
+    "use strict";
+  }
+});
+
 // ../packages/core/src/report/markdown.ts
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -8384,42 +8627,99 @@ function problemItem(p) {
   if (p.fix) sub.push(`  - Fix: ${inline2(p.fix)}`);
   return [head, ...sub].join("\n");
 }
-function formatMarkdown(report) {
+function vouchedLine(report) {
+  const vouched = report.checks.flatMap((c) => c.problems).filter((p) => p.data?.authorProvided === true);
+  if (!vouched.length) return void 0;
+  const items = vouched.slice(0, MAX_VOUCHED).map((p) => {
+    const loc = formatLocation(p.location);
+    return `<code>${escapeHtml(oneLine(String(p.data?.key ?? "")))}</code>${loc ? ` (${escapeHtml(oneLine(loc))})` : ""}`;
+  });
+  const more = vouched.length - items.length;
+  return `**Vouched for by the author, not verified (${vouched.length}):** ${items.join(", ")}${more > 0 ? `, and ${more} more` : ""}. Check them by hand before submission.`;
+}
+function problemCount(report) {
+  return report.checks.reduce(
+    (n, c) => n + c.problems.length + (c.omitted ?? []).reduce((m, o) => m + o.count, 0),
+    0
+  );
+}
+function formatMarkdown(report, opts = {}) {
+  const shown = limitProblems(report, opts.perRule ?? MARKDOWN_PER_RULE);
+  const budget = (opts.maxBytes ?? MARKDOWN_MAX_BYTES) - TAIL_BYTES;
   const out = [];
-  const target = report.target ? ` \u2014 ${escapeMarkdown(report.target)}` : "";
+  const target2 = report.target ? ` \u2014 ${escapeMarkdown(report.target)}` : "";
   const word = report.status === "skipped" ? "NOTHING CHECKED" : report.status.toUpperCase();
-  out.push(`## Overfull preflight: ${word}${target}`, "");
-  const why2 = notCheckedLine(report);
-  if (why2) out.push(inline2(why2), "");
+  out.push(`## Overfull preflight: ${word}${target2}`, "");
+  const why = notCheckedLine(report);
+  if (why) out.push(inline2(why), "");
   out.push("| Check | Status | Summary |", "| --- | --- | --- |");
   for (const c of report.checks) {
     out.push(`| ${c.check} | ${STATUS_TEXT[c.status]} | ${inline2(checkLine(c))} |`);
   }
   out.push("", tallyLine(tally(report)), "");
-  const problems = sortedProblems(report);
-  for (const c of report.checks) {
+  const vouched = vouchedLine(report);
+  if (vouched) out.push(vouched, "");
+  let size = bytes(out.join("\n"));
+  const add = (line) => {
+    out.push(line);
+    size += bytes(line) + 1;
+  };
+  let told = 0;
+  let full = false;
+  const problems = sortedProblems(shown);
+  for (const c of shown.checks) {
     const mine = problems.filter((p) => p.check === c.check);
     const more = omittedLines(c, (rule) => `\`${rule}\``);
     if (mine.length === 0 && more.length === 0) continue;
     const open = mine.some((p) => p.severity === "error") ? " open" : "";
+    const head = `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`;
+    if (size + bytes(head) > budget) {
+      full = true;
+      break;
+    }
+    add(head);
+    add("");
+    for (const p of mine) {
+      const item = problemItem(p);
+      if (size + bytes(item) > budget) {
+        full = true;
+        break;
+      }
+      add(item);
+      told++;
+    }
+    if (!full) {
+      for (const l of more) add(`- \u2026 ${l}`);
+      told += (c.omitted ?? []).reduce((n, o) => n + o.count, 0);
+    }
+    add("");
+    add("</details>");
+    add("");
+    if (full) break;
+  }
+  const left = problemCount(report) - told;
+  if (full && left > 0) {
+    const where = opts.fullReport ?? "`overfull check --json` lists every item.";
     out.push(
-      `<details${open}><summary><b>${c.check}</b>: ${mine.length} item${mine.length === 1 ? "" : "s"}</summary>`,
-      ""
+      `**${left} more item${left === 1 ? "" : "s"} not listed:** GitHub shows a job summary only up to 1 MiB. ${inline2(where)}`
     );
-    for (const p of mine) out.push(problemItem(p));
-    for (const l of more) out.push(`- \u2026 ${l}`);
-    out.push("", "</details>", "");
   }
   return `${neutralizeWorkflowCommands(out.join("\n").trimEnd())}
 `;
 }
-var STATUS_TEXT;
+var STATUS_TEXT, MAX_VOUCHED, MARKDOWN_PER_RULE, MARKDOWN_MAX_BYTES, TAIL_BYTES, encoder, bytes;
 var init_markdown = __esm({
   "../packages/core/src/report/markdown.ts"() {
     "use strict";
     init_limit();
     init_shared();
     STATUS_TEXT = { pass: "pass", warn: "warn", fail: "fail", skipped: "skipped" };
+    MAX_VOUCHED = 20;
+    MARKDOWN_PER_RULE = 20;
+    MARKDOWN_MAX_BYTES = 9e5;
+    TAIL_BYTES = 2e3;
+    encoder = new TextEncoder();
+    bytes = (s) => encoder.encode(s).length;
   }
 });
 
@@ -8781,6 +9081,20 @@ function classAnonymity(rule, sources) {
 function authorText(arg, macros = /* @__PURE__ */ new Map()) {
   return expandMacros(arg, macros).replace(/\\(and|And|AND|thanks|footnote|email|affil|inst|orcid)\b(\s*\{[^}]*\})?/g, " ").replace(/\\\\(\[[^\]]*\])?/g, " ").replace(/\\[A-Za-z@]+\*?/g, " ").replace(/[{}$^_~&,;]/g, " ").replace(/\s+/g, " ").trim();
 }
+function authorNames(files) {
+  const uses = findCommands(files, ["author"]);
+  const macros = uses.length ? simpleMacros(files) : /* @__PURE__ */ new Map();
+  const names = [];
+  for (const use of uses) {
+    const parts = expandMacros(use.arg, macros).replace(NOT_A_NAME, " ").split(/\\\\(?:\[[^\]]*\])?|\\(?:and|And|AND)\b|[,;]/);
+    for (const part of parts) {
+      if (AFFILIATION.test(part)) continue;
+      const name = authorText(part);
+      if (name && !ANON.test(name) && new RegExp("\\p{L}{2,}", "u").test(name)) names.push(name);
+    }
+  }
+  return names;
+}
 function authorFix(profile, cls) {
   const rule = profile?.anonymizedByClass;
   if (rule && cls?.reason) {
@@ -8832,7 +9146,7 @@ function anonymityProblems(ctx, profile) {
   }
   return problems;
 }
-var ANON, MAX_BODY, MAX_ROUNDS, ACK_SOURCE, ACK_HEADING;
+var ANON, MAX_BODY, MAX_ROUNDS, ACK_SOURCE, ACK_HEADING, NOT_A_NAME, AFFILIATION;
 var init_anonymity = __esm({
   "../packages/core/src/venue/anonymity.ts"() {
     "use strict";
@@ -8842,6 +9156,8 @@ var init_anonymity = __esm({
     MAX_ROUNDS = 4;
     ACK_SOURCE = /\\(?:section|chapter|subsection|paragraph|subsubsection)\*?\s*\{\s*Acknowledg|\\begin\{acknowledg|\\acknowledg(?:e)?ments\b/i;
     ACK_HEADING = /^\s*(?:(?:\d+(?:\.\d+)*|[A-Z])\.?\s+)?(?:[Aa]cknowledge?ments?|ACKNOWLEDGE?MENTS?)(?:\s*(?:[.:]\s*)?$|\s*[.:]\s+\S)/;
+    NOT_A_NAME = /\\(?:thanks|footnote|email|affil|affiliation|inst|orcid|IEEEauthorblockA)\s*(?:\[[^\]]*\])?\s*\{(?:[^{}]|\{[^{}]*\})*\}/g;
+    AFFILIATION = /@|\d|\b(?:Univ|University|Universit[äéà]t?|Institute|Institut|College|Department|Dept|School|Laborator(?:y|ies)|Lab|Inc|Corp(?:oration)?|Center|Centre|Research|Academy|Hospital|Google|Microsoft|Meta|DeepMind|OpenAI)\b/i;
   }
 });
 
@@ -9111,27 +9427,78 @@ var init_layout = __esm({
 });
 
 // ../packages/core/src/venue/links.ts
-function why(url) {
+function target(url) {
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
   if (ANONYMIZERS.some((a) => host === a || host.endsWith(`.${a}`))) return void 0;
   if (host === "osf.io" && url.searchParams.has("view_only")) return void 0;
+  const tilde = /\/~([^/]+)/.exec(url.pathname)?.[1];
   if (USER_HOSTS.includes(host)) {
     const user = url.pathname.split("/").filter(Boolean)[0];
-    return user ? `a ${host} page of "${user}"` : void 0;
+    return user ? { what: `a ${host} page of "${user}"`, owner: user } : void 0;
   }
-  if (host.endsWith(".github.io") || host.endsWith(".gitlab.io"))
-    return `a personal page (${host})`;
-  if (host === "sites.google.com") return "a personal Google Sites page";
-  if (/^[^/]*\/~[^/]+/.test(`${host}${url.pathname}`)) return "a personal page (a ~user path)";
+  const pages2 = /^([^.]+)\.(?:github|gitlab)\.io$/.exec(host);
+  if (pages2) return { what: `a personal page (${host})`, owner: pages2[1] };
+  if (host === "sites.google.com") {
+    const site = /^\/(?:site|view)\/([^/]+)/.exec(url.pathname)?.[1];
+    return { what: "a personal Google Sites page", ...site ? { owner: site } : {} };
+  }
+  if (tilde) return { what: "a personal page (a ~user path)", owner: tilde };
   if (/(^|\.)(edu|ac\.[a-z]{2}|edu\.[a-z]{2})$/.test(host))
-    return `an institutional page (${host})`;
+    return { what: `an institutional page (${host})` };
+  return void 0;
+}
+function letters(s) {
+  return s.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+function person(name) {
+  const words2 = name.split(/[\s~.]+/).map(letters).filter(Boolean);
+  const first3 = words2[0] ?? "";
+  const last = words2[words2.length - 1] ?? "";
+  const exact = /* @__PURE__ */ new Set();
+  const contained = /* @__PURE__ */ new Set();
+  if (words2.length >= 2 && first3 && last) {
+    for (const h of [
+      `${first3}${last}`,
+      `${first3[0]}${last}`,
+      `${last}${first3}`,
+      `${first3}${last[0]}`
+    ])
+      exact.add(h);
+    if (`${first3}${last}`.length >= 5) contained.add(`${first3}${last}`);
+  }
+  if (last.length >= 5) contained.add(last);
+  return { name, exact, contained };
+}
+function identities(ctx) {
+  const names = authorNames(ctx.texFiles ?? []);
+  const pdfAuthor = ctx.facts?.info.author ?? ctx.facts?.xmp.creators?.join(", ");
+  if (pdfAuthor && !/anonym/i.test(pdfAuthor))
+    names.push(
+      ...pdfAuthor.split(/[,;&]|\band\b/).map((n) => n.trim()).filter(Boolean)
+    );
+  return {
+    owners: new Set((ctx.repoOwners ?? []).map((o) => o.toLowerCase())),
+    people: names.map(person).filter((p) => p.exact.size || p.contained.size)
+  };
+}
+function whoseLink(owner, ids) {
+  if (ids.owners.has(owner.toLowerCase())) return `"${owner}" owns this project's git remote`;
+  const o = letters(owner);
+  for (const p of ids.people) {
+    const starts = [...p.exact].some((h) => o === h || h.length >= 4 && o.startsWith(h));
+    if (starts || [...p.contained].some((h) => o.includes(h)))
+      return `"${owner}" looks like the author ${p.name}`;
+  }
   return void 0;
 }
 function anonymityLinkProblems(ctx) {
+  const ids = identities(ctx);
+  const known2 = ids.owners.size > 0 || ids.people.length > 0;
   const out = [];
   for (const f of ctx.texFiles ?? []) {
     if (/\.(cls|sty)$/i.test(f.path)) continue;
-    stripComments(f.content).split("\n").forEach((line, i) => {
+    const lines = stripComments(f.content).split("\n");
+    lines.forEach((line, i) => {
       for (const m of line.matchAll(URL_RE)) {
         const raw = m[0].replace(/[.,;:)\]]+$/, "");
         let url;
@@ -9140,13 +9507,17 @@ function anonymityLinkProblems(ctx) {
         } catch {
           continue;
         }
-        const reason = why(url);
-        if (!reason) continue;
+        const t = target(url);
+        if (!t) continue;
+        const own = OWN_LINK.test(`${lines[i - 1] ?? ""}
+${line}`) ? "the text presents it as the authors\u2019 own" : void 0;
+        const because = (t.owner ? whoseLink(t.owner, ids) : void 0) ?? own;
+        if (known2 && !because) continue;
         out.push({
           rule: "anonymity-link",
           check: "venue",
           severity: "warning",
-          message: `Link to ${reason} can identify the authors: ${raw.slice(0, 80)}`,
+          message: `Link to ${t.what} can identify the authors: ${raw.slice(0, 80)}`,
           location: {
             file: f.path,
             line: i + 1,
@@ -9154,23 +9525,26 @@ function anonymityLinkProblems(ctx) {
             end_line: i + 1,
             end_column: codePointColumn(line, (m.index ?? 0) + raw.length)
           },
+          detail: because ? `Reported because ${because}.` : "Overfull found no git remote and no author names to compare the link with, so it cannot tell whose it is.",
           fix: "Use an anonymized copy (e.g. anonymous.4open.science), or remove the link for the review version. Ignore this if the link is not yours",
-          data: { url: raw }
+          data: { url: raw, ...t.owner ? { owner: t.owner } : {} }
         });
       }
     });
   }
   return out;
 }
-var URL_RE, ANONYMIZERS, USER_HOSTS;
+var URL_RE, ANONYMIZERS, USER_HOSTS, OWN_LINK;
 var init_links = __esm({
   "../packages/core/src/venue/links.ts"() {
     "use strict";
     init_types();
+    init_anonymity();
     init_tex2();
     URL_RE = /https?:\/\/[^\s{}\\|<>"^`]+/gi;
     ANONYMIZERS = ["anonymous.4open.science"];
     USER_HOSTS = ["github.com", "gitlab.com", "bitbucket.org"];
+    OWN_LINK = /\b(?:our|my)\s+(?:code(?:base)?|implementation|repository|repo|project(?:\s+page)?|website|web\s*page|homepage|page|data(?:set)?s?|models?|tool(?:kit)?|library|software|benchmark|demo)\b|\b(?:we|I)\s+(?:release|publish|provide|open[- ]?source|share|make\s+(?:\S+\s+){0,3}available)\b|\bcode\s+(?:is|will\s+be)\s+(?:publicly\s+)?(?:available|released)\b/i;
   }
 });
 
@@ -9347,7 +9721,7 @@ function mainTextExceeded(page, max, ctx, end) {
 }
 function withoutEndLabel(endLabel, max, ctx, entry) {
   const total = ctx.facts.pageCount;
-  const why2 = entry ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number` : `\\label{${endLabel}} not found in the .aux`;
+  const why = entry ? `\\label{${endLabel}} is on page "${entry.page}", which is not a page number` : `\\label{${endLabel}} not found in the .aux`;
   const missing = (message) => ({
     rule: "page-limit-label-missing",
     check: "venue",
@@ -9359,7 +9733,7 @@ function withoutEndLabel(endLabel, max, ctx, entry) {
   const end = inferMainTextEnd(ctx);
   if (end) {
     const where = `\u201C${end.heading}\u201D on page ${end.headingPage}`;
-    const problems = [missing(`${why2}; counted ${pages(end.page)} of main text, up to ${where}`)];
+    const problems = [missing(`${why}; counted ${pages(end.page)} of main text, up to ${where}`)];
     if (end.page > max)
       problems.push(
         mainTextExceeded(end.page, max, ctx, {
@@ -9372,10 +9746,10 @@ function withoutEndLabel(endLabel, max, ctx, entry) {
   if (total > max)
     return [
       missing(
-        `${why2}, and Overfull could not tell where the main text ends (no References or appendix heading); the paper is ${pages(total)} in total, the limit for the main text is ${max}`
+        `${why}, and Overfull could not tell where the main text ends (no References or appendix heading); the paper is ${pages(total)} in total, the limit for the main text is ${max}`
       )
     ];
-  return [missing(`${why2}; counted all pages`)];
+  return [missing(`${why}; counted all pages`)];
 }
 function pageLimitProblems(profile, ctx) {
   const limit = profile.pageLimit;
@@ -9451,9 +9825,9 @@ function floatsAfterEnd(aux, endPage, endLabel) {
 function paperSizeProblems(profile, ctx) {
   const want = profile.paper;
   if (!want || want === "any" || !ctx.facts) return [];
-  const target = PAPER[want];
+  const target2 = PAPER[want];
   const off = ctx.facts.pages.filter(
-    (p) => Math.abs(p.widthMm - target.w) > TOLERANCE_MM2 || Math.abs(p.heightMm - target.h) > TOLERANCE_MM2
+    (p) => Math.abs(p.widthMm - target2.w) > TOLERANCE_MM2 || Math.abs(p.heightMm - target2.h) > TOLERANCE_MM2
   );
   const first3 = off[0];
   if (!first3) return [];
@@ -9465,7 +9839,7 @@ function paperSizeProblems(profile, ctx) {
       rule: "paper-size-mismatch",
       check: "venue",
       severity: "warning",
-      message: `Page ${first3.number} is ${size}, venue expects ${target.label}${off.length > 1 ? ` (${off.length} pages differ)` : ""}`,
+      message: `Page ${first3.number} is ${size}, venue expects ${target2.label}${off.length > 1 ? ` (${off.length} pages differ)` : ""}`,
       location: { page: first3.number },
       fix: want === "a4" ? "Use `\\documentclass[a4paper]{...}` or `\\usepackage[a4paper]{geometry}`" : "Use `\\documentclass[letterpaper]{...}` or `\\usepackage[letterpaper]{geometry}`",
       data: { expected: want, widthMm: first3.widthMm, heightMm: first3.heightMm, pages: off.length }
@@ -9549,23 +9923,37 @@ function utcDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? "");
   return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : void 0;
 }
+function daysPastEdition(profile, now) {
+  const deadline = utcDate(profile.deadline);
+  if (!deadline) return void 0;
+  const days = Math.floor((now.getTime() - deadline.getTime()) / DAY_MS2);
+  return days > DEADLINE_GRACE_DAYS ? days : void 0;
+}
+function pastEditionLimits(profile, now, problems) {
+  if (daysPastEdition(profile, now) === void 0) return problems;
+  const edition = typeof profile.year === "number" ? `the ${profile.year} edition` : "a past edition";
+  return problems.map(
+    (p) => p.rule === "page-limit-exceeded" && p.severity === "error" ? {
+      ...p,
+      severity: "warning",
+      message: `${p.message}. That is the limit of ${edition}, whose deadline (${profile.deadline}) has passed: check the current call for papers`
+    } : p
+  );
+}
 function staleProfileProblems(profile, now) {
   const sources = profile.source?.length ? ` (${profile.source.join(", ")})` : "";
-  const deadline = utcDate(profile.deadline);
-  if (deadline) {
-    const days = Math.floor((now.getTime() - deadline.getTime()) / DAY_MS2);
-    if (days > DEADLINE_GRACE_DAYS) {
-      return [
-        {
-          rule: "venue-profile-stale",
-          check: "venue",
-          severity: "info",
-          message: `Profile ${profile.id} is for an edition whose submission deadline (${profile.deadline}) passed ${days} days ago; a later edition may have other rules`,
-          fix: `For a camera-ready version, follow the venue's final instructions. For a later edition, read its call for papers${sources} and use its profile when there is one`,
-          data: { profile: profile.id, deadline: profile.deadline, days }
-        }
-      ];
-    }
+  const days = daysPastEdition(profile, now);
+  if (days !== void 0) {
+    return [
+      {
+        rule: "venue-profile-stale",
+        check: "venue",
+        severity: "info",
+        message: `Profile ${profile.id} is for an edition whose submission deadline (${profile.deadline}) passed ${days} days ago; a later edition may have other rules`,
+        fix: `For a camera-ready version, follow the venue's final instructions. For a later edition, read its call for papers${sources} and use its profile when there is one`,
+        data: { profile: profile.id, deadline: profile.deadline, days }
+      }
+    ];
   }
   const checked = utcDate(profile.checkedOn);
   if (!checked) return [];
@@ -9628,6 +10016,11 @@ var init_style_file = __esm({
 });
 
 // ../packages/core/src/venue/check.ts
+function hasVenueRules(profile) {
+  return Boolean(
+    profile.pageLimit || profile.paper && profile.paper !== "any" || profile.anonymous || profile.disclosure && profile.disclosure !== "off" || profile.arxiv || profile.styleFiles?.length || profile.textBlock
+  );
+}
 function venueCheck(profile, ctx) {
   if (!ctx.facts && !ctx.texFiles?.length && !ctx.aux) {
     return {
@@ -9637,8 +10030,9 @@ function venueCheck(profile, ctx) {
       skippedReason: "No PDF or .tex sources to check"
     };
   }
+  const now = ctx.now ?? /* @__PURE__ */ new Date();
   const problems = [
-    ...pageLimitProblems(profile, ctx),
+    ...pastEditionLimits(profile, now, pageLimitProblems(profile, ctx)),
     ...paperSizeProblems(profile, ctx),
     ...profile.anonymous ? [...anonymityProblems(ctx, profile), ...anonymityLinkProblems(ctx)] : [],
     ...styleFileProblems(profile, ctx.texFiles ?? []),
@@ -9647,11 +10041,20 @@ function venueCheck(profile, ctx) {
     ...disclosureProblems(profile.disclosure, ctx),
     ...profile.arxiv ? arxivProblems(ctx) : [],
     ...reviewRecordProblems(profile, ctx),
-    ...staleProfileProblems(profile, ctx.now ?? /* @__PURE__ */ new Date())
+    ...staleProfileProblems(profile, now)
   ];
   const stats = {};
   if (ctx.facts) stats.pages = ctx.facts.pageCount;
   if (profile.pageLimit) stats.pageLimit = profile.pageLimit.max;
+  if (!problems.length && !hasVenueRules(profile)) {
+    return {
+      check: "venue",
+      status: "skipped",
+      problems: [],
+      skippedReason: `The ${profile.name} profile sets no page limit, paper size, anonymity, disclosure or style file to check: choose a venue profile`,
+      stats
+    };
+  }
   const errors = problems.filter((p) => p.severity === "error").length;
   const warnings = problems.filter((p) => p.severity === "warning").length;
   const parts = [`profile ${profile.id}`];
@@ -10162,8 +10565,8 @@ function lookup(name, venues) {
 function resolveProfile(nameOrInline, venues = venueProfileData) {
   if (typeof nameOrInline === "string") return lookup(nameOrInline, venues);
   const { extends: base, ...inline3 } = nameOrInline;
-  const baseName3 = base ?? (inline3.id && known(inline3.id, venues) ? inline3.id : "generic");
-  return merge(lookup(baseName3, venues), inline3);
+  const baseName4 = base ?? (inline3.id && known(inline3.id, venues) ? inline3.id : "generic");
+  return merge(lookup(baseName4, venues), inline3);
 }
 var ALL_CHECKS, builtinProfiles, UnknownProfileError;
 var init_profiles = __esm({
@@ -10244,7 +10647,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "error",
         title: "Page limit exceeded",
-        summary: "The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.",
+        summary: "The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows. A warning instead of an error when the profile is for a past edition (30 days after its deadline): the next edition may allow more.",
         fix: "Shorten the main text, or move material to an appendix if the venue does not count it."
       },
       {
@@ -10420,7 +10823,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "warning",
         title: "Link that can identify the authors",
-        summary: "An anonymous submission links to a personal repository (`github.com/<user>`, GitLab, Bitbucket), a personal page (`*.github.io`, Google Sites, `~user`) or an institutional page. Links to anonymous.4open.science are allowed. A link to someone else\u2019s page is reported too.",
+        summary: 'An anonymous submission links to a repository or page of the authors: its owner (`github.com/<user>`, GitLab, Bitbucket, `*.github.io`, Google Sites, `~user`) owns the project\u2019s git remote or looks like an author\u2019s name from `\\author` or the PDF metadata, or the text calls it the authors\u2019 own ("our code"). Other people\u2019s repositories are not reported, except when there is no git remote and no name to compare with. Links to anonymous.4open.science are allowed.',
         fix: "Use an anonymized copy such as anonymous.4open.science, or remove the link for the review version. Ignore the warning for links that are not yours."
       },
       {
@@ -10451,14 +10854,63 @@ var init_rules3 = __esm({
   }
 });
 
+// ../packages/core/src/venue/styles.ts
+function baseName3(file) {
+  return (file.split(/[\\/]/).pop() ?? file).toLowerCase();
+}
+function profilesForStyleFile(fileName, profiles = venueProfileData) {
+  const want = baseName3(fileName);
+  return Object.values(profiles).filter((p) => p.styleFiles?.some((f) => baseName3(f.name) === want)).map((p) => p.id).sort();
+}
+function documentClassName(source) {
+  return /\\documentclass(?:\[[^[\]]*\])?\{([^{}]+)\}/.exec(source)?.[1]?.trim() ?? null;
+}
+function guessVenue(input2, lookup2 = profilesForStyleFile) {
+  const { sources, documentClass } = input2;
+  const names = /* @__PURE__ */ new Set();
+  for (const f of input2.fileNames ?? []) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
+  for (const m of sources.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^[\]]*\])?\{([^{}]+)\}/g))
+    for (const p of m[1].split(",")) names.add(`${p.trim()}.sty`);
+  if (documentClass) names.add(`${documentClass}.cls`);
+  const styleFiles = [...names].sort().filter((n) => lookup2(n).length > 0);
+  const profiles = [...new Set(styleFiles.flatMap((n) => lookup2(n)))].sort();
+  const result = (profile, how) => ({ profile, how, styleFiles });
+  if (profiles.length === 1) {
+    const only = profiles[0];
+    return result(only, `the project uses a style file of the "${only}" venue`);
+  }
+  if (profiles.length > 1)
+    return result(
+      "generic",
+      `style files match several venues (${profiles.join(", ")}): choose one`
+    );
+  const looksLikeThesis = documentClass && (THESIS_CLASSES.has(documentClass) && /\\chapter\b/.test(sources) || /thesis|dissertation/i.test(documentClass));
+  if (looksLikeThesis)
+    return result(
+      "thesis",
+      `no known venue style file; class "${documentClass}" with chapters looks like a thesis`
+    );
+  return result("generic", "no known venue style file found, so no venue rules are assumed");
+}
+var THESIS_CLASSES;
+var init_styles = __esm({
+  "../packages/core/src/venue/styles.ts"() {
+    "use strict";
+    init_venues_generated();
+    THESIS_CLASSES = /* @__PURE__ */ new Set(["report", "book", "memoir", "scrreprt", "scrbook"]);
+  }
+});
+
 // ../packages/core/src/venue/index.ts
 var init_venue = __esm({
   "../packages/core/src/venue/index.ts"() {
     "use strict";
     init_check2();
+    init_links();
     init_profiles();
     init_review_records();
     init_rules3();
+    init_styles();
   }
 });
 
@@ -10634,110 +11086,6 @@ var init_src = __esm({
     init_rules4();
     init_types();
     init_venue();
-  }
-});
-
-// ../packages/cli/src/cache.ts
-import { createHash } from "node:crypto";
-import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname as dirname2, join, relative, sep } from "node:path";
-function userCacheDir(env, platform = process.platform) {
-  const home = env.HOME || env.USERPROFILE || homedir();
-  if (platform === "win32")
-    return join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "overfull");
-  return join(env.XDG_CACHE_HOME || join(home, ".cache"), "overfull");
-}
-function refsCacheMode(flag2, env) {
-  if (flag2) return "project";
-  return env.OVERFULL_REFS_CACHE?.trim().toLowerCase() === "project" ? "project" : "user";
-}
-function refsCachePath(root, mode, env) {
-  if (mode === "project") return join(root, ".overfull", "cache", "refs.json");
-  let real = root;
-  try {
-    real = realpathSync(root);
-  } catch {
-  }
-  const key = createHash("sha256").update(real).digest("hex").slice(0, 16);
-  return join(userCacheDir(env), key, "refs.json");
-}
-function symlinkOnPath(root, file) {
-  const parts = relative(root, file).split(sep).filter(Boolean);
-  let p = root;
-  for (const part of parts) {
-    p = join(p, part);
-    try {
-      if (lstatSync(p).isSymbolicLink()) return p;
-    } catch {
-      return void 0;
-    }
-  }
-  return void 0;
-}
-function storedAt(value) {
-  if (!value || typeof value !== "object") return void 0;
-  const at = value.cachedAt;
-  if (typeof at === "number") return at;
-  if (at && typeof at === "object") {
-    const times = Object.values(at).filter((t) => typeof t === "number");
-    return times.length ? Math.max(...times) : void 0;
-  }
-  return void 0;
-}
-var MemoryCache, PRUNE_AFTER_MS, FileCache;
-var init_cache2 = __esm({
-  "../packages/cli/src/cache.ts"() {
-    "use strict";
-    MemoryCache = class {
-      data = /* @__PURE__ */ new Map();
-      get(key) {
-        return this.data.get(key);
-      }
-      set(key, value) {
-        this.data.set(key, value);
-      }
-      save() {
-      }
-    };
-    PRUNE_AFTER_MS = 30 * 24 * 60 * 60 * 1e3;
-    FileCache = class {
-      constructor(path) {
-        this.path = path;
-        try {
-          const parsed = JSON.parse(readFileSync(path, "utf8"));
-          if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
-            this.data = parsed;
-        } catch {
-          this.data = {};
-        }
-      }
-      path;
-      data = {};
-      dirty = false;
-      get(key) {
-        return this.data[key];
-      }
-      set(key, value) {
-        this.data[key] = value;
-        this.dirty = true;
-      }
-      save() {
-        if (!this.dirty) return;
-        const now = Date.now();
-        for (const [key, value] of Object.entries(this.data)) {
-          const at = storedAt(value);
-          if (at !== void 0 && now - at > PRUNE_AFTER_MS) delete this.data[key];
-        }
-        try {
-          mkdirSync(dirname2(this.path), { recursive: true });
-          writeFileSync(this.path, `${JSON.stringify(this.data, null, 1)}
-`);
-          this.dirty = false;
-        } catch {
-        }
-      }
-    };
   }
 });
 
@@ -17119,12 +17467,12 @@ var require_parser = __commonJS({
       }
       return prev.splice(i, prev.length);
     }
-    function arrayPushArray(target, source) {
+    function arrayPushArray(target2, source) {
       if (source.length < 1e5)
-        Array.prototype.push.apply(target, source);
+        Array.prototype.push.apply(target2, source);
       else
         for (let i = 0; i < source.length; ++i)
-          target.push(source[i]);
+          target2.push(source[i]);
     }
     function fixFlowSeqItems(fc) {
       if (fc.start.type === "flow-seq-start") {
@@ -18107,13 +18455,13 @@ import {
   closeSync,
   constants,
   existsSync,
-  lstatSync as lstatSync2,
-  mkdirSync as mkdirSync2,
+  lstatSync,
+  mkdirSync,
   openSync,
-  realpathSync as realpathSync2,
-  writeFileSync as writeFileSync2
+  realpathSync,
+  writeFileSync
 } from "node:fs";
-import { dirname as dirname3, isAbsolute as isAbsolute2, relative as relative2, resolve, sep as sep2 } from "node:path";
+import { dirname as dirname2, isAbsolute as isAbsolute2, relative, resolve, sep } from "node:path";
 function checkName(value, what, allowSlash) {
   const segments = value.split("/");
   const ok = SAFE_NAME.test(value) && !value.startsWith("-") && !value.startsWith("/") && (allowSlash || !value.includes("/")) && !segments.includes("..") && !segments.some((s) => s.startsWith("-"));
@@ -18138,16 +18486,16 @@ function safeImage(value, where = "image") {
   }
   return value;
 }
-function isInside(root, target) {
-  const rel2 = relative2(root, target);
-  return rel2 === "" || !rel2.startsWith(`..${sep2}`) && rel2 !== ".." && !isAbsolute2(rel2);
+function isInside(root, target2) {
+  const rel2 = relative(root, target2);
+  return rel2 === "" || !rel2.startsWith(`..${sep}`) && rel2 !== ".." && !isAbsolute2(rel2);
 }
 function insideRoot(root, path, what) {
   const abs = resolve(root, path);
   let ok = isInside(root, abs);
   if (ok && existsSync(abs)) {
     try {
-      ok = isInside(realpathSync2(root), realpathSync2(abs));
+      ok = isInside(realpathSync(root), realpathSync(abs));
     } catch {
     }
   }
@@ -18167,14 +18515,14 @@ function insideRootOrUndefined(root, path) {
 }
 function insideRootForWrite(root, path, what) {
   const abs = insideRoot(root, path, what);
-  const refuse = (why2) => new UsageError(
-    `${what} "${path}" ${why2}. Overfull only writes files inside the project directory (${root}).`
+  const refuse = (why) => new UsageError(
+    `${what} "${path}" ${why}. Overfull only writes files inside the project directory (${root}).`
   );
   let probe = abs;
   for (; ; ) {
     let st;
     try {
-      st = lstatSync2(probe);
+      st = lstatSync(probe);
     } catch {
       st = void 0;
     }
@@ -18183,15 +18531,15 @@ function insideRootForWrite(root, path, what) {
         throw refuse("goes through a dangling symlink");
       break;
     }
-    const parent = dirname3(probe);
+    const parent = dirname2(probe);
     if (parent === probe) break;
     probe = parent;
   }
   let realRoot;
   let realProbe;
   try {
-    realRoot = realpathSync2(root);
-    realProbe = realpathSync2(probe);
+    realRoot = realpathSync(root);
+    realProbe = realpathSync(probe);
   } catch {
     throw refuse("cannot be resolved");
   }
@@ -18202,14 +18550,14 @@ function reportTarget(root, path, what) {
   const abs = resolve(root, path);
   let realRoot = root;
   try {
-    realRoot = realpathSync2(root);
+    realRoot = realpathSync(root);
   } catch {
   }
   if (isAbsolute2(path) && !isInside(root, abs) && !isInside(realRoot, abs))
     return { path: abs, inProject: false };
   let link = false;
   try {
-    link = lstatSync2(abs).isSymbolicLink();
+    link = lstatSync(abs).isSymbolicLink();
   } catch {
   }
   if (link) {
@@ -18219,23 +18567,23 @@ function reportTarget(root, path, what) {
   }
   return { path: insideRootForWrite(root, path, what), inProject: true };
 }
-function writeReport(target, text2) {
-  mkdirSync2(dirname3(target.path), { recursive: true });
-  if (!target.inProject) {
-    writeFileSync2(target.path, text2);
+function writeReport(target2, text2) {
+  mkdirSync(dirname2(target2.path), { recursive: true });
+  if (!target2.inProject) {
+    writeFileSync(target2.path, text2);
     return;
   }
   const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | (constants.O_NOFOLLOW ?? 0);
   let fd;
   try {
-    fd = openSync(target.path, flags, 438);
+    fd = openSync(target2.path, flags, 438);
   } catch (err) {
     if (err.code === "ELOOP")
-      throw new UsageError(`Report file "${target.path}" is a symlink; not written.`);
+      throw new UsageError(`Report file "${target2.path}" is a symlink; not written.`);
     throw err;
   }
   try {
-    writeFileSync2(fd, text2);
+    writeFileSync(fd, text2);
   } finally {
     closeSync(fd);
   }
@@ -18282,16 +18630,16 @@ import {
   fstatSync,
   openSync as openSync2,
   readdirSync,
-  readFileSync as readFileSync2,
-  realpathSync as realpathSync3,
+  readFileSync,
+  realpathSync as realpathSync2,
   statSync
 } from "node:fs";
-import { basename as basename2, join as join2, relative as relative3, sep as sep3 } from "node:path";
+import { basename as basename2, join, relative as relative2, sep as sep2 } from "node:path";
 function listProjectFiles(root, { maxEntries = MAX_ENTRIES } = {}) {
   const files = [];
   let realRoot = root;
   try {
-    realRoot = realpathSync3(root);
+    realRoot = realpathSync2(root);
   } catch {
   }
   let seen = 0;
@@ -18302,10 +18650,10 @@ function listProjectFiles(root, { maxEntries = MAX_ENTRIES } = {}) {
     const dirs = [];
     for (const entry of entries) {
       if (++seen > maxEntries) return { files: files.sort(), truncated: true };
-      const full = join2(dir, entry.name);
+      const full = join(dir, entry.name);
       const kind = kindOf(full, entry, realRoot);
       if (kind === "dir" && !SKIP_DIRS.has(entry.name)) dirs.push(full);
-      else if (kind === "file") files.push(relative3(root, full).split(sep3).join("/"));
+      else if (kind === "file") files.push(relative2(root, full).split(sep2).join("/"));
     }
     const hidden = (p) => basename2(p).startsWith(".");
     queue.push(...dirs.filter((d) => !hidden(d)), ...dirs.filter(hidden));
@@ -18328,7 +18676,7 @@ function kindOf(full, entry, realRoot) {
   if (!entry.isSymbolicLink()) return entry.isDirectory() ? "dir" : "file";
   try {
     if (statSync(full).isDirectory()) return "skip";
-    return insideRootOrUndefined(realRoot, realpathSync3(full)) ? "file" : "skip";
+    return insideRootOrUndefined(realRoot, realpathSync2(full)) ? "file" : "skip";
   } catch {
     return "skip";
   }
@@ -18341,7 +18689,7 @@ function readTexFiles(root, files, skipped3 = []) {
   const out = [];
   for (const path of files) {
     if (!/\.(tex|sty|cls)$/i.test(path) || isDiffArtifact(path)) continue;
-    const abs = join2(root, path);
+    const abs = join(root, path);
     let fd;
     try {
       fd = openSync2(abs, constants2.O_RDONLY | (constants2.O_NONBLOCK ?? 0));
@@ -18358,7 +18706,7 @@ function readTexFiles(root, files, skipped3 = []) {
         skipped3.push({ path, reason: `larger than ${MAX_TEX_BYTES / 1024 / 1024} MB` });
         continue;
       }
-      out.push({ path, content: readFileSync2(fd, "utf8") });
+      out.push({ path, content: readFileSync(fd, "utf8") });
     } catch (err) {
       skipped3.push({ path, reason: err instanceof Error ? err.message : String(err) });
     } finally {
@@ -18370,7 +18718,7 @@ function readTexFiles(root, files, skipped3 = []) {
 function readIfExists(path) {
   if (!existsSync2(path)) return void 0;
   requireRegularFile(path);
-  return readFileSync2(path, "utf8");
+  return readFileSync(path, "utf8");
 }
 function requireRegularFile(path) {
   let st;
@@ -18388,20 +18736,20 @@ function requireRegularFile(path) {
   }
 }
 function readAux(root, jobname, auxDir = ".") {
-  const dir = join2(root, auxDir);
-  const mainPath = insideRootOrUndefined(root, join2(dir, `${jobname}.aux`));
+  const dir = join(root, auxDir);
+  const mainPath = insideRootOrUndefined(root, join(dir, `${jobname}.aux`));
   const main2 = mainPath ? readIfExists(mainPath) : void 0;
   if (main2 === void 0) return void 0;
   const parts = [main2];
   for (const m of main2.matchAll(/\\@input\{([^}]+\.aux)\}/g)) {
-    const p = insideRootOrUndefined(root, join2(dir, m[1]));
+    const p = insideRootOrUndefined(root, join(dir, m[1]));
     const extra = p ? readIfExists(p) : void 0;
     if (extra) parts.push(extra);
   }
   return parts.join("\n");
 }
 function detectMain(root, outputDirs = ["."]) {
-  if (isRegular(join2(root, "main.tex")))
+  if (isRegular(join(root, "main.tex")))
     return { main: "main.tex", how: "main.tex", candidates: [] };
   let names;
   try {
@@ -18412,13 +18760,13 @@ function detectMain(root, outputDirs = ["."]) {
   const candidates = [];
   for (const name of names) {
     if (!/\.tex$/i.test(name) || isDiffArtifact(name)) continue;
-    const abs = join2(root, name);
+    const abs = join(root, name);
     let fd;
     try {
       fd = openSync2(abs, "r");
       const st = fstatSync(fd);
       if (!st.isFile() || st.size > MAX_TEX_BYTES) continue;
-      const text2 = readFileSync2(fd, "utf8").replace(/(^|[^\\])%.*$/gm, "$1");
+      const text2 = readFileSync(fd, "utf8").replace(/(^|[^\\])%.*$/gm, "$1");
       if (/\\documentclass\b/.test(text2)) candidates.push(name);
     } catch {
     } finally {
@@ -18431,7 +18779,7 @@ function detectMain(root, outputDirs = ["."]) {
     const built = candidates.filter((c) => {
       const stem2 = c.replace(/\.tex$/i, "");
       return outputDirs.some(
-        (d) => ["log", "pdf"].some((ext) => isRegular(join2(root, d, `${stem2}.${ext}`)))
+        (d) => ["log", "pdf"].some((ext) => isRegular(join(root, d, `${stem2}.${ext}`)))
       );
     });
     if (built.length === 1)
@@ -18486,14 +18834,14 @@ var init_project = __esm({
 });
 
 // ../packages/cli/src/config.ts
-import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync3 } from "node:fs";
-import { basename as basename3, dirname as dirname4, isAbsolute as isAbsolute3, join as join3, relative as relative4, resolve as resolve2 } from "node:path";
+import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync2 } from "node:fs";
+import { basename as basename3, dirname as dirname3, isAbsolute as isAbsolute3, join as join2, relative as relative3, resolve as resolve2 } from "node:path";
 function latexmkrcDirs(root) {
   const out = {};
   for (const name of [".latexmkrc", "latexmkrc"]) {
-    const p = join3(root, name);
+    const p = join2(root, name);
     if (!existsSync3(p)) continue;
-    const text2 = readFileSync3(p, "utf8").replace(/(^|[^\\$])#.*$/gm, "$1");
+    const text2 = readFileSync2(p, "utf8").replace(/(^|[^\\$])#.*$/gm, "$1");
     const o = /\$out_dir\s*=\s*['"]([^'"]+)['"]/.exec(text2);
     const a = /\$aux_dir\s*=\s*['"]([^'"]+)['"]/.exec(text2);
     const plain2 = (d) => d !== void 0 && /^[A-Za-z0-9._/-]+$/.test(d) && !d.startsWith("/") && !d.startsWith("-") && !d.split("/").includes("..");
@@ -18604,9 +18952,9 @@ function parseChecks(v, file, field = "checks") {
   return list2;
 }
 function discoverBib(root, main2) {
-  const mainPath = join3(root, main2);
+  const mainPath = join2(root, main2);
   if (existsSync3(mainPath)) {
-    const src = readFileSync3(mainPath, "utf8").replace(/(^|[^\\])%.*$/gm, "$1");
+    const src = readFileSync2(mainPath, "utf8").replace(/(^|[^\\])%.*$/gm, "$1");
     const found = [];
     for (const m of src.matchAll(/\\addbibresource(?:\[[^\]]*\])?\{([^}]+)\}/g))
       found.push(m[1].trim());
@@ -18616,8 +18964,8 @@ function discoverBib(root, main2) {
         if (name) found.push(name.endsWith(".bib") ? name : `${name}.bib`);
       }
     }
-    const rel2 = dirname4(main2);
-    const resolved = found.map((f) => rel2 === "." || isAbsolute3(f) ? f : join3(rel2, f));
+    const rel2 = dirname3(main2);
+    const resolved = found.map((f) => rel2 === "." || isAbsolute3(f) ? f : join2(rel2, f));
     if (resolved.length) return [...new Set(resolved)];
   }
   try {
@@ -18633,7 +18981,7 @@ function configFileIn(cwd, explicit) {
     return file;
   }
   for (const name of [CONFIG_FILE, "overfull.yaml"]) {
-    if (existsSync3(join3(cwd, name))) return join3(cwd, name);
+    if (existsSync3(join2(cwd, name))) return join2(cwd, name);
   }
   return void 0;
 }
@@ -18641,7 +18989,7 @@ function readRaw(file) {
   if (!file) return {};
   let data;
   try {
-    data = (0, import_yaml.parse)(readFileSync3(file, "utf8"));
+    data = (0, import_yaml.parse)(readFileSync2(file, "utf8"));
   } catch (err) {
     throw new ConfigError(
       file,
@@ -18659,7 +19007,7 @@ function readRaw(file) {
 function chooseMain(root, raw, rc, flag2) {
   if (flag2 !== void 0) {
     const main2 = safeRelPath(flag2);
-    if (!existsSync3(join3(root, main2))) throw new UsageError(`Main file not found: ${flag2}`);
+    if (!existsSync3(join2(root, main2))) throw new UsageError(`Main file not found: ${flag2}`);
     return { main: main2, mainSource: "--main" };
   }
   if (raw.main !== void 0)
@@ -18730,9 +19078,9 @@ function readBuild(raw, f, env, rc) {
 }
 function loadConfig(cwd, explicit, env = {}, opts = {}) {
   const file = configFileIn(cwd, explicit);
-  const root = file ? dirname4(file) : cwd;
+  const root = file ? dirname3(file) : cwd;
   const raw = readRaw(file);
-  const f = file ?? join3(root, CONFIG_FILE);
+  const f = file ?? join2(root, CONFIG_FILE);
   if (raw.main !== void 0 && typeof raw.main !== "string")
     throw new ConfigError(f, "`main` must be a file name");
   if (raw.jobname !== void 0 && typeof raw.jobname !== "string")
@@ -18804,6 +19152,330 @@ var init_config = __esm({
   }
 });
 
+// ../packages/cli/src/gcc.ts
+function gccLine(p) {
+  const severity = SEVERITY[p.severity];
+  const page = p.location?.page && !p.location.file ? `page ${p.location.page}: ` : "";
+  const message = `${page}${oneLine(p.message)} [${p.rule}]`;
+  const file = p.location?.file;
+  if (!file) return `overfull: ${severity}: ${message}`;
+  return `${oneLine(file)}:${p.location?.line ?? 1}:1: ${severity}: ${message}`;
+}
+function formatGcc(report) {
+  const lines = sortedProblems(report).map(gccLine);
+  return lines.length ? `${lines.join("\n")}
+` : "";
+}
+var SEVERITY, WORKSPACE, VSCODE_TASKS;
+var init_gcc = __esm({
+  "../packages/cli/src/gcc.ts"() {
+    "use strict";
+    init_src();
+    SEVERITY = { error: "error", warning: "warning", info: "note" };
+    WORKSPACE = "${workspaceFolder}";
+    VSCODE_TASKS = `${JSON.stringify(
+      {
+        version: "2.0.0",
+        tasks: [
+          {
+            label: "overfull check",
+            type: "shell",
+            command: "overfull",
+            args: ["check", "--gcc"],
+            options: { cwd: WORKSPACE },
+            group: "test",
+            presentation: { reveal: "silent", clear: true },
+            problemMatcher: {
+              owner: "overfull",
+              source: "overfull",
+              fileLocation: ["relative", WORKSPACE],
+              pattern: {
+                regexp: "^(.+?):(\\d+):(\\d+): (error|warning|note): (.*) \\[([a-z0-9-]+)\\]$",
+                file: 1,
+                line: 2,
+                column: 3,
+                severity: 4,
+                message: 5,
+                code: 6
+              }
+            }
+          }
+        ]
+      },
+      null,
+      2
+    )}
+`;
+  }
+});
+
+// ../packages/cli/src/guard/settings.ts
+var init_settings = __esm({
+  "../packages/cli/src/guard/settings.ts"() {
+    "use strict";
+  }
+});
+
+// ../packages/cli/src/templates.ts
+var init_templates = __esm({
+  "../packages/cli/src/templates.ts"() {
+    "use strict";
+  }
+});
+
+// ../packages/cli/src/adopt.ts
+import {
+  closeSync as closeSync3,
+  cpSync,
+  existsSync as existsSync4,
+  fstatSync as fstatSync2,
+  lstatSync as lstatSync2,
+  mkdirSync as mkdirSync2,
+  openSync as openSync3,
+  readdirSync as readdirSync3,
+  readFileSync as readFileSync3,
+  readlinkSync,
+  symlinkSync,
+  writeFileSync as writeFileSync2
+} from "node:fs";
+import { dirname as dirname4, join as join3 } from "node:path";
+function readSources(root) {
+  const out = [];
+  for (const path of listFiles(root)) {
+    if (!/\.tex$/i.test(path)) continue;
+    let fd;
+    try {
+      fd = openSync3(join3(root, path), "r");
+      if (fstatSync2(fd).size > MAX_TEX_BYTES) continue;
+      const raw = readFileSync3(fd, "utf8");
+      out.push({ path, raw, text: raw.replace(/(^|[^\\])%.*$/gm, "$1") });
+    } catch {
+    } finally {
+      if (fd !== void 0) closeSync3(fd);
+    }
+    if (out.length >= 400) break;
+  }
+  return out;
+}
+function detectProfile(root, all, documentClass, lookup2) {
+  const g = guessVenue({ sources: all, fileNames: listFiles(root), documentClass }, lookup2);
+  return { profile: g.profile, profileHow: g.how, styleFiles: g.styleFiles };
+}
+function documentClassOf(sources, main2, all) {
+  const mainSrc = sources.find((s) => s.path === main2);
+  return documentClassName(mainSrc?.text ?? all);
+}
+function detectVenue(root, main2, lookup2 = profilesForStyleFile) {
+  const sources = readSources(root);
+  const all = sources.map((s) => s.text).join("\n");
+  const found = detectProfile(root, all, documentClassOf(sources, main2, all), lookup2);
+  return { profile: found.profile, how: found.profileHow };
+}
+var init_adopt = __esm({
+  "../packages/cli/src/adopt.ts"() {
+    "use strict";
+    init_src();
+    init_config();
+    init_gcc();
+    init_settings();
+    init_io();
+    init_project();
+    init_safety();
+    init_templates();
+  }
+});
+
+// ../packages/cli/src/cache.ts
+import { createHash } from "node:crypto";
+import { lstatSync as lstatSync3, mkdirSync as mkdirSync3, readFileSync as readFileSync4, realpathSync as realpathSync3, writeFileSync as writeFileSync3 } from "node:fs";
+import { homedir } from "node:os";
+import { dirname as dirname5, join as join4, relative as relative4, sep as sep3 } from "node:path";
+function userCacheDir(env, platform = process.platform) {
+  const home = env.HOME || env.USERPROFILE || homedir();
+  if (platform === "win32")
+    return join4(env.LOCALAPPDATA || join4(home, "AppData", "Local"), "overfull");
+  return join4(env.XDG_CACHE_HOME || join4(home, ".cache"), "overfull");
+}
+function refsCacheMode(flag2, env) {
+  if (flag2) return "project";
+  return env.OVERFULL_REFS_CACHE?.trim().toLowerCase() === "project" ? "project" : "user";
+}
+function refsCachePath(root, mode, env) {
+  if (mode === "project") return join4(root, ".overfull", "cache", "refs.json");
+  let real = root;
+  try {
+    real = realpathSync3(root);
+  } catch {
+  }
+  const key = createHash("sha256").update(real).digest("hex").slice(0, 16);
+  return join4(userCacheDir(env), key, "refs.json");
+}
+function symlinkOnPath(root, file) {
+  const parts = relative4(root, file).split(sep3).filter(Boolean);
+  let p = root;
+  for (const part of parts) {
+    p = join4(p, part);
+    try {
+      if (lstatSync3(p).isSymbolicLink()) return p;
+    } catch {
+      return void 0;
+    }
+  }
+  return void 0;
+}
+function storedAt(value) {
+  if (!value || typeof value !== "object") return void 0;
+  const at = value.cachedAt;
+  if (typeof at === "number") return at;
+  if (at && typeof at === "object") {
+    const times = Object.values(at).filter((t) => typeof t === "number");
+    return times.length ? Math.max(...times) : void 0;
+  }
+  return void 0;
+}
+var MemoryCache, PRUNE_AFTER_MS, FileCache;
+var init_cache2 = __esm({
+  "../packages/cli/src/cache.ts"() {
+    "use strict";
+    MemoryCache = class {
+      data = /* @__PURE__ */ new Map();
+      get(key) {
+        return this.data.get(key);
+      }
+      set(key, value) {
+        this.data.set(key, value);
+      }
+      save() {
+      }
+    };
+    PRUNE_AFTER_MS = 30 * 24 * 60 * 60 * 1e3;
+    FileCache = class {
+      constructor(path) {
+        this.path = path;
+        try {
+          const parsed = JSON.parse(readFileSync4(path, "utf8"));
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+            this.data = parsed;
+        } catch {
+          this.data = {};
+        }
+      }
+      path;
+      data = {};
+      dirty = false;
+      get(key) {
+        return this.data[key];
+      }
+      set(key, value) {
+        this.data[key] = value;
+        this.dirty = true;
+      }
+      save() {
+        if (!this.dirty) return;
+        const now = Date.now();
+        for (const [key, value] of Object.entries(this.data)) {
+          const at = storedAt(value);
+          if (at !== void 0 && now - at > PRUNE_AFTER_MS) delete this.data[key];
+        }
+        try {
+          mkdirSync3(dirname5(this.path), { recursive: true });
+          writeFileSync3(this.path, `${JSON.stringify(this.data, null, 1)}
+`);
+          this.dirty = false;
+        } catch {
+        }
+      }
+    };
+  }
+});
+
+// ../packages/cli/src/git-remote.ts
+import { closeSync as closeSync4, fstatSync as fstatSync3, openSync as openSync4, readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
+import { dirname as dirname6, isAbsolute as isAbsolute4, join as join5, resolve as resolve3 } from "node:path";
+function readSmall(path) {
+  let fd;
+  try {
+    fd = openSync4(path, "r");
+    const st = fstatSync3(fd);
+    if (!st.isFile() || st.size > MAX_CONFIG_BYTES) return void 0;
+    return readFileSync5(fd, "utf8");
+  } catch {
+    return void 0;
+  } finally {
+    if (fd !== void 0) closeSync4(fd);
+  }
+}
+function isDirectory(path) {
+  try {
+    return statSync2(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
+function gitConfigText(root) {
+  let d = resolve3(root);
+  for (let level = 0; level < MAX_LEVELS; level++) {
+    const dotGit = join5(d, ".git");
+    const pointer = readSmall(dotGit);
+    let gitDir;
+    if (pointer !== void 0) {
+      const target2 = /^gitdir:(.*)$/m.exec(pointer)?.[1]?.trim();
+      if (!target2) return void 0;
+      gitDir = isAbsolute4(target2) ? target2 : resolve3(d, target2);
+    } else if (isDirectory(dotGit)) {
+      gitDir = dotGit;
+    }
+    if (gitDir) {
+      const common = readSmall(join5(gitDir, "commondir"))?.trim();
+      if (common) gitDir = isAbsolute4(common) ? common : resolve3(gitDir, common);
+      return readSmall(join5(gitDir, "config"));
+    }
+    const parent = dirname6(d);
+    if (parent === d) return void 0;
+    d = parent;
+  }
+  return void 0;
+}
+function remoteOwner(url) {
+  if (!url.includes("://")) {
+    const scp = /^(?:[^@/\s]+@)?([^:/\s]{2,}):\/?([^/\s]+)\//.exec(url);
+    return scp ? { host: scp[1].toLowerCase(), owner: scp[2] } : void 0;
+  }
+  try {
+    const u = new URL(url);
+    const owner = u.pathname.split("/").filter(Boolean)[0];
+    return owner ? { host: u.hostname.toLowerCase(), owner } : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function gitRemoteOwners(root) {
+  const text2 = gitConfigText(root);
+  if (!text2) return [];
+  const owners = /* @__PURE__ */ new Set();
+  let inRemote = false;
+  for (const line of text2.split(/\r?\n/)) {
+    const section2 = /^\s*\[([^\]]*)\]/.exec(line);
+    if (section2) {
+      inRemote = /^remote\s+"/.test(section2[1].trim());
+      continue;
+    }
+    const url = inRemote ? /^\s*(?:push)?url\s*=\s*"?([^"\s]+)"?\s*$/i.exec(line)?.[1] : void 0;
+    const r = url ? remoteOwner(url) : void 0;
+    if (r && USER_HOSTS.includes(r.host.replace(/^www\./, ""))) owners.add(r.owner);
+  }
+  return [...owners];
+}
+var MAX_CONFIG_BYTES, MAX_LEVELS;
+var init_git_remote = __esm({
+  "../packages/cli/src/git-remote.ts"() {
+    "use strict";
+    init_src();
+    MAX_CONFIG_BYTES = 1e6;
+    MAX_LEVELS = 40;
+  }
+});
+
 // ../packages/cli/src/locator.ts
 async function loadProofback() {
   try {
@@ -18830,15 +19502,15 @@ var init_locator = __esm({
 // ../packages/cli/src/tools.ts
 import { spawn } from "node:child_process";
 import { accessSync, constants as constants3 } from "node:fs";
-import { delimiter, isAbsolute as isAbsolute4, join as join4, win32 } from "node:path";
+import { delimiter, isAbsolute as isAbsolute5, join as join6, win32 } from "node:path";
 function which(cmd, env = process.env, opts = {}) {
   const win = (opts.platform ?? process.platform) === "win32";
   const exts = win ? (env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter((e) => e && (opts.allowBatch || !/^\.(bat|cmd)$/i.test(e))) : [""];
   const sepChar = win ? ";" : delimiter;
   for (const dir of (env.PATH ?? env.Path ?? "").split(sepChar)) {
-    if (!dir || !(win ? win32.isAbsolute(dir) : isAbsolute4(dir))) continue;
+    if (!dir || !(win ? win32.isAbsolute(dir) : isAbsolute5(dir))) continue;
     for (const ext of exts) {
-      const p = join4(dir, cmd + ext);
+      const p = join6(dir, cmd + ext);
       try {
         accessSync(p, win ? constants3.F_OK : constants3.X_OK);
         return p;
@@ -19052,19 +19724,19 @@ function util_shadow(obj, prop, value, nonSerializable2 = false) {
   });
   return value;
 }
-function bytesToString(bytes) {
-  if (typeof bytes !== "object" || bytes?.length === void 0) {
+function bytesToString(bytes2) {
+  if (typeof bytes2 !== "object" || bytes2?.length === void 0) {
     unreachable("Invalid argument for bytesToString");
   }
-  const length = bytes.length;
+  const length = bytes2.length;
   const MAX_ARGUMENT_COUNT = 8192;
   if (length < MAX_ARGUMENT_COUNT) {
-    return String.fromCharCode.apply(null, bytes);
+    return String.fromCharCode.apply(null, bytes2);
   }
   const strBuf = [];
   for (let i = 0; i < length; i += MAX_ARGUMENT_COUNT) {
     const chunkEnd = Math.min(i + MAX_ARGUMENT_COUNT, length);
-    const chunk = bytes.subarray(i, chunkEnd);
+    const chunk = bytes2.subarray(i, chunkEnd);
     strBuf.push(String.fromCharCode.apply(null, chunk));
   }
   return strBuf.join("");
@@ -19074,11 +19746,11 @@ function stringToBytes(str2) {
     unreachable("Invalid argument for stringToBytes");
   }
   const length = str2.length;
-  const bytes = new Uint8Array(length);
+  const bytes2 = new Uint8Array(length);
   for (let i = 0; i < length; ++i) {
-    bytes[i] = str2.charCodeAt(i) & 255;
+    bytes2[i] = str2.charCodeAt(i) & 255;
   }
-  return bytes;
+  return bytes2;
 }
 function stringToUTF8String(str2) {
   return decodeURIComponent(escape(str2));
@@ -20719,8 +21391,8 @@ async function JBig2(moduleArg = {}) {
     }
     var info3 = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    return new Promise((resolve6) => {
-      instantiateWasm(info3, (inst) => resolve6(receiveInstance(inst)));
+    return new Promise((resolve7) => {
+      instantiateWasm(info3, (inst) => resolve7(receiveInstance(inst)));
     });
   }
   class ExitStatus {
@@ -20893,7 +21565,7 @@ async function JBig2(moduleArg = {}) {
     var setStatus = Module["setStatus"];
     if (setStatus) {
       setStatus("Running...");
-      await new Promise((resolve6) => setTimeout(resolve6, 1));
+      await new Promise((resolve7) => setTimeout(resolve7, 1));
       setTimeout(setStatus, 1, "");
     }
     if (ABORT) return;
@@ -20987,8 +21659,8 @@ async function OpenJPEG(moduleArg = {}) {
     }
     var info3 = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    return new Promise((resolve6) => {
-      instantiateWasm(info3, (inst) => resolve6(receiveInstance(inst)));
+    return new Promise((resolve7) => {
+      instantiateWasm(info3, (inst) => resolve7(receiveInstance(inst)));
     });
   }
   class ExitStatus {
@@ -21176,7 +21848,7 @@ async function OpenJPEG(moduleArg = {}) {
     var setStatus = Module["setStatus"];
     if (setStatus) {
       setStatus("Running...");
-      await new Promise((resolve6) => setTimeout(resolve6, 1));
+      await new Promise((resolve7) => setTimeout(resolve7, 1));
       setTimeout(setStatus, 1, "");
     }
     if (ABORT) return;
@@ -21189,14 +21861,14 @@ async function OpenJPEG(moduleArg = {}) {
   await run3();
   return Module;
 }
-function getInlineImageCacheKey(bytes) {
-  const strBuf = [], ii = bytes.length;
+function getInlineImageCacheKey(bytes2) {
+  const strBuf = [], ii = bytes2.length;
   let i = 0;
   while (i < ii - 1) {
-    strBuf.push(bytes[i++] << 8 | bytes[i++]);
+    strBuf.push(bytes2[i++] << 8 | bytes2[i++]);
   }
   if (i < ii) {
-    strBuf.push(bytes[i]);
+    strBuf.push(bytes2[i]);
   }
   return ii + "_" + String.fromCharCode.apply(null, strBuf);
 }
@@ -21868,12 +22540,12 @@ function pruneCompositeGlyphCycles(glyfTable, locaEntries, numGlyphs) {
 }
 function encodeStrings(strings, obj) {
   const {
-    encoder
+    encoder: encoder2
   } = InfoUtils;
   const encodedStrings = /* @__PURE__ */ new Map();
   let stringsLength = 0;
   for (const prop of strings) {
-    const encoded = encoder.encode(obj[prop]), len = encoded.length;
+    const encoded = encoder2.encode(obj[prop]), len = encoded.length;
     encodedStrings.set(encoded, len);
     stringsLength += 4 + len;
   }
@@ -22927,19 +23599,19 @@ function amendFallbackToUnicode(properties) {
 function int16(b0, b1) {
   return (b0 << 8) + b1;
 }
-function writeSignedInt16(bytes, index, value) {
-  bytes[index + 1] = value;
-  bytes[index] = value >>> 8;
+function writeSignedInt16(bytes2, index, value) {
+  bytes2[index + 1] = value;
+  bytes2[index] = value >>> 8;
 }
 function signedInt16(b0, b1) {
   const value = (b0 << 8) + b1;
   return value & 1 << 15 ? value - 65536 : value;
 }
-function writeUint32(bytes, index, value) {
-  bytes[index + 3] = value & 255;
-  bytes[index + 2] = value >>> 8;
-  bytes[index + 1] = value >>> 16;
-  bytes[index] = value >>> 24;
+function writeUint32(bytes2, index, value) {
+  bytes2[index + 3] = value & 255;
+  bytes2[index + 2] = value >>> 8;
+  bytes2[index + 1] = value >>> 16;
+  bytes2[index] = value >>> 24;
 }
 function isTrueTypeFile(file) {
   const header = file.peekBytes(4), str2 = bytesToString(header);
@@ -23892,12 +24564,12 @@ function _makeWrapper(exports, nIn, nOut) {
   }
 }
 function buildPostScriptWasmFunction(source, domain, range) {
-  const bytes = compilePostScriptToWasm(source, domain, range);
-  if (!bytes) {
+  const bytes2 = compilePostScriptToWasm(source, domain, range);
+  if (!bytes2) {
     return null;
   }
   try {
-    const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes), _mathImportObject);
+    const instance = new WebAssembly.Instance(new WebAssembly.Module(bytes2), _mathImportObject);
     return _makeWrapper(instance.exports, domain.length >> 1, range.length >> 1);
   } catch {
     return null;
@@ -24696,13 +25368,13 @@ function applyPNGOptimumFilter(data, width, height, bytesPerPixel) {
   }
   return out;
 }
-async function deflate(bytes) {
+async function deflate(bytes2) {
   const cs = new CompressionStream("deflate");
   const writer = cs.writable.getWriter();
   const writePromise = (async () => {
     try {
       await writer.ready;
-      await writer.write(bytes);
+      await writer.write(bytes2);
       await writer.ready;
       await writer.close();
     } catch (reason) {
@@ -24802,7 +25474,7 @@ async function createImage(bitmap, xref, {
     imageStreamPromise = canvas.convertToBlob({
       type: "image/jpeg",
       quality: 1
-    }).then((blob) => blob.bytes()).then((bytes) => createRawImage(bytes, image));
+    }).then((blob) => blob.bytes()).then((bytes2) => createRawImage(bytes2, image));
   }
   let smaskStreamPromise = Promise.resolve(null);
   let smaskRenderStream = null;
@@ -26013,42 +26685,42 @@ function handleBreak(node) {
     return false;
   }
   const root = node[$getTemplateRoot]();
-  let target = null;
+  let target2 = null;
   if (node.target) {
-    target = root[$searchNode](node.target, node[$getParent]());
-    if (!target) {
+    target2 = root[$searchNode](node.target, node[$getParent]());
+    if (!target2) {
       return false;
     }
-    target = target[0];
+    target2 = target2[0];
   }
   const {
     currentPageArea,
     currentContentArea
   } = root[$extra];
   if (node.targetType === "pageArea") {
-    if (!(target instanceof PageArea)) {
-      target = null;
+    if (!(target2 instanceof PageArea)) {
+      target2 = null;
     }
     if (node.startNew) {
-      node[$extra].target = target || currentPageArea;
+      node[$extra].target = target2 || currentPageArea;
       return true;
-    } else if (target && target !== currentPageArea) {
-      node[$extra].target = target;
+    } else if (target2 && target2 !== currentPageArea) {
+      node[$extra].target = target2;
       return true;
     }
     return false;
   }
-  if (!(target instanceof ContentArea)) {
-    target = null;
+  if (!(target2 instanceof ContentArea)) {
+    target2 = null;
   }
-  const pageArea = target && target[$getParent]();
+  const pageArea = target2 && target2[$getParent]();
   let index;
   let nextPageArea = pageArea;
   if (node.startNew) {
-    if (target) {
+    if (target2) {
       const contentAreas = pageArea.contentArea.children;
       const indexForCurrent = contentAreas.indexOf(currentContentArea);
-      const indexForTarget = contentAreas.indexOf(target);
+      const indexForTarget = contentAreas.indexOf(target2);
       if (indexForCurrent !== -1 && indexForCurrent < indexForTarget) {
         nextPageArea = null;
       }
@@ -26056,9 +26728,9 @@ function handleBreak(node) {
     } else {
       index = currentPageArea.contentArea.children.indexOf(currentContentArea);
     }
-  } else if (target && target !== currentContentArea) {
+  } else if (target2 && target2 !== currentContentArea) {
     const contentAreas = pageArea.contentArea.children;
-    index = contentAreas.indexOf(target) - 1;
+    index = contentAreas.indexOf(target2) - 1;
     nextPageArea = pageArea === currentPageArea ? null : pageArea;
   } else {
     return false;
@@ -26647,7 +27319,7 @@ async function writeDict(dict, buffer, transform) {
 async function writeStream(stream, buffer, transform) {
   stream = stream.getOriginalStream();
   stream.reset();
-  let bytes = stream.getBytes();
+  let bytes2 = stream.getBytes();
   const {
     dict
   } = stream;
@@ -26681,17 +27353,17 @@ async function writeStream(stream, buffer, transform) {
   const isFilterZeroImageDecode = isName(filterZero, "DCTDecode") || isName(filterZero, "JPXDecode") || isName(filterZero, "JBIG2Decode") || isName(filterZero, "CCITTFaxDecode") || isName(filterZero, "LZWDecode");
   const isFilterZeroCompressedObject = isFilterZeroFlateDecode || isFilterZeroImageDecode || isName(filterZero, "BrotliDecode");
   const MIN_LENGTH_FOR_COMPRESSING = 256;
-  if (!isFilterZeroCompressedObject && !cryptFilterName && !isDict(dict, "Metadata") && bytes.length >= MIN_LENGTH_FOR_COMPRESSING) {
+  if (!isFilterZeroCompressedObject && !cryptFilterName && !isDict(dict, "Metadata") && bytes2.length >= MIN_LENGTH_FOR_COMPRESSING) {
     try {
       const cs = new CompressionStream("deflate");
       const writer = cs.writable.getWriter();
       await writer.ready;
-      writer.write(bytes).then(async () => {
+      writer.write(bytes2).then(async () => {
         await writer.ready;
         await writer.close();
       }).catch(() => {
       });
-      bytes = await new Response(cs.readable).bytes();
+      bytes2 = await new Response(cs.readable).bytes();
       let newFilter, newParams;
       if (!filter) {
         newFilter = Name.get("FlateDecode");
@@ -26711,7 +27383,7 @@ async function writeStream(stream, buffer, transform) {
       info(`writeStream - cannot compress data: "${ex}".`);
     }
   }
-  let string = bytesToString(bytes);
+  let string = bytesToString(bytes2);
   if (transform) {
     string = transform.encryptStream(string, dict, cryptFilterName);
   }
@@ -27695,14 +28367,14 @@ var init_pdf_worker = __esm({
       var ownKeys = own_keys_namespaceFn();
       var getOwnPropertyDescriptorModule = object_get_own_property_descriptor_namespaceFn();
       var definePropertyModule = object_define_property_namespaceFn();
-      module.exports = function(target, source, exceptions) {
+      module.exports = function(target2, source, exceptions) {
         var keys = ownKeys(source);
         var defineProperty = definePropertyModule.f;
         var getOwnPropertyDescriptor = getOwnPropertyDescriptorModule.f;
         for (var i = 0; i < keys.length; i++) {
           var key = keys[i];
-          if (!hasOwn(target, key) && !(exceptions && hasOwn(exceptions, key))) {
-            defineProperty(target, key, getOwnPropertyDescriptor(source, key));
+          if (!hasOwn(target2, key) && !(exceptions && hasOwn(exceptions, key))) {
+            defineProperty(target2, key, getOwnPropertyDescriptor(source, key));
           }
         }
       };
@@ -27752,10 +28424,10 @@ var init_pdf_worker = __esm({
     define_built_in_accessor_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var makeBuiltIn = make_built_in_namespaceFn();
       var defineProperty = object_define_property_namespaceFn();
-      module.exports = function(target, name, descriptor) {
+      module.exports = function(target2, name, descriptor) {
         if (descriptor.get) makeBuiltIn(descriptor.get, name, { getter: true });
         if (descriptor.set) makeBuiltIn(descriptor.set, name, { setter: true });
-        return defineProperty.f(target, name, descriptor);
+        return defineProperty.f(target2, name, descriptor);
       };
     });
     define_built_in_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
@@ -27790,9 +28462,9 @@ var init_pdf_worker = __esm({
     });
     define_built_ins_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var defineBuiltIn = define_built_in_namespaceFn();
-      module.exports = function(target, src, options) {
-        for (var key in src) defineBuiltIn(target, key, src[key], options);
-        return target;
+      module.exports = function(target2, src, options) {
+        for (var key in src) defineBuiltIn(target2, key, src[key], options);
+        return target2;
       };
     });
     define_global_property_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
@@ -27877,20 +28549,20 @@ var init_pdf_worker = __esm({
         var TARGET = options.target;
         var GLOBAL = options.global;
         var STATIC = options.stat;
-        var FORCED, target, key, targetProperty, sourceProperty, descriptor;
+        var FORCED, target2, key, targetProperty, sourceProperty, descriptor;
         if (GLOBAL) {
-          target = globalThis2;
+          target2 = globalThis2;
         } else if (STATIC) {
-          target = globalThis2[TARGET] || defineGlobalProperty(TARGET, {});
+          target2 = globalThis2[TARGET] || defineGlobalProperty(TARGET, {});
         } else {
-          target = globalThis2[TARGET] && globalThis2[TARGET].prototype;
+          target2 = globalThis2[TARGET] && globalThis2[TARGET].prototype;
         }
-        if (target) for (key in source) {
+        if (target2) for (key in source) {
           sourceProperty = source[key];
           if (options.dontCallGetSet) {
-            descriptor = getOwnPropertyDescriptor(target, key);
+            descriptor = getOwnPropertyDescriptor(target2, key);
             targetProperty = descriptor && descriptor.value;
-          } else targetProperty = target[key];
+          } else targetProperty = target2[key];
           FORCED = isForced(GLOBAL ? key : TARGET + (STATIC ? "." : "#") + key, options.forced);
           if (!FORCED && targetProperty !== void 0) {
             if (typeof sourceProperty == typeof targetProperty) continue;
@@ -27899,7 +28571,7 @@ var init_pdf_worker = __esm({
           if (options.sham || targetProperty && targetProperty.sham) {
             createNonEnumerableProperty(sourceProperty, "sham", true);
           }
-          defineBuiltIn(target, key, sourceProperty, options);
+          defineBuiltIn(target2, key, sourceProperty, options);
         }
       };
     });
@@ -28593,7 +29265,7 @@ var init_pdf_worker = __esm({
       var defineProperty = Object.defineProperty;
       var stringSlice = uncurryThis("".slice);
       var replace = uncurryThis("".replace);
-      var join7 = uncurryThis([].join);
+      var join9 = uncurryThis([].join);
       var CONFIGURABLE_LENGTH = DESCRIPTORS && !fails(function() {
         return defineProperty(function() {
         }, "length", { value: 8 }).length !== 8;
@@ -28620,7 +29292,7 @@ var init_pdf_worker = __esm({
         }
         var state = enforceInternalState(value);
         if (!hasOwn(state, "source")) {
-          state.source = join7(TEMPLATE, typeof name == "string" ? name : "");
+          state.source = join9(TEMPLATE, typeof name == "string" ? name : "");
         }
         return value;
       };
@@ -28653,13 +29325,13 @@ var init_pdf_worker = __esm({
       var aCallable = a_callable_namespaceFn();
       var $TypeError = TypeError;
       var PromiseCapability = function(C) {
-        var resolve6, reject;
+        var resolve7, reject;
         this.promise = new C(function($$resolve, $$reject) {
-          if (resolve6 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
-          resolve6 = $$resolve;
+          if (resolve7 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
+          resolve7 = $$resolve;
           reject = $$reject;
         });
-        this.resolve = aCallable(resolve6);
+        this.resolve = aCallable(resolve7);
         this.reject = aCallable(reject);
       };
       module.exports.f = function(C) {
@@ -28989,8 +29661,8 @@ var init_pdf_worker = __esm({
         anObject(C);
         if (isObject2(x) && x.constructor === C) return x;
         var promiseCapability = newPromiseCapability.f(C);
-        var resolve6 = promiseCapability.resolve;
-        resolve6(x);
+        var resolve7 = promiseCapability.resolve;
+        resolve7(x);
         return promiseCapability.promise;
       };
     });
@@ -29423,10 +30095,10 @@ var init_pdf_worker = __esm({
         }
         return chunkBytes;
       };
-      var writeBytes = function(bytes, elements, written) {
+      var writeBytes = function(bytes2, elements, written) {
         var elementsLength = elements.length;
         for (var index = 0; index < elementsLength; index++) {
-          bytes[written + index] = elements[index];
+          bytes2[written + index] = elements[index];
         }
         return written + elementsLength;
       };
@@ -29441,7 +30113,7 @@ var init_pdf_worker = __esm({
         }
         if (into) notDetached(into.buffer);
         var stringLength = string.length;
-        var bytes = into || $Array(floor(stringLength * 3 / 4));
+        var bytes2 = into || $Array(floor(stringLength * 3 / 4));
         var written = 0;
         var read = 0;
         var chunk = "";
@@ -29457,7 +30129,7 @@ var init_pdf_worker = __esm({
                 if (chunk.length === 1) {
                   throw new SyntaxError2("Malformed padding: exactly one additional character");
                 }
-                written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+                written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
               } else {
                 throw new SyntaxError2("Missing padding");
               }
@@ -29487,7 +30159,7 @@ var init_pdf_worker = __esm({
             if (index < stringLength) {
               throw new SyntaxError2("Unexpected character after padding");
             }
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
             read = stringLength;
             break;
           }
@@ -29500,7 +30172,7 @@ var init_pdf_worker = __esm({
           }
           chunk += chr;
           if (chunk.length === 4) {
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
             chunk = "";
             read = index;
             if (written === maxLength) {
@@ -29508,8 +30180,8 @@ var init_pdf_worker = __esm({
             }
           }
         }
-        if (!into) bytes.length = written;
-        return { bytes, read, written };
+        if (!into) bytes2.length = written;
+        return { bytes: bytes2, read, written };
       };
     });
     uint8_from_hex_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
@@ -29523,7 +30195,7 @@ var init_pdf_worker = __esm({
         var stringLength = string.length;
         if (stringLength % 2 !== 0) throw new SyntaxError2("String should be an even number of characters");
         var maxLength = into ? min(into.length, stringLength / 2) : stringLength / 2;
-        var bytes = into || new Uint8Array2(maxLength);
+        var bytes2 = into || new Uint8Array2(maxLength);
         var segments = stringMatch(string, /[\S\s]{2}/g);
         var written = 0;
         for (; written < maxLength; written++) {
@@ -29531,9 +30203,9 @@ var init_pdf_worker = __esm({
           if (result !== result) {
             throw new SyntaxError2("String should only contain hex characters");
           }
-          bytes[written] = result >> 4;
+          bytes2[written] = result >> 4;
         }
-        return { bytes, read: written << 1 };
+        return { bytes: bytes2, read: written << 1 };
       };
     });
     url_constructor_detection_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
@@ -30562,21 +31234,21 @@ var init_pdf_worker = __esm({
       var anUint8Array = an_uint8_array_namespaceFn();
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.setFromBase64 || !(function() {
-        var target = new Uint8Array2([255, 255, 255, 255, 255]);
+        var target2 = new Uint8Array2([255, 255, 255, 255, 255]);
         try {
-          target.setFromBase64("", null);
+          target2.setFromBase64("", null);
           return;
         } catch (error) {
         }
         try {
-          target.setFromBase64("a");
+          target2.setFromBase64("a");
           return;
         } catch (error) {
         }
         try {
-          target.setFromBase64("MjYyZg===");
+          target2.setFromBase64("MjYyZg===");
         } catch (error) {
-          return target[0] === 50 && target[1] === 54 && target[2] === 50 && target[3] === 255 && target[4] === 255;
+          return target2[0] === 50 && target2[1] === 54 && target2[2] === 50 && target2[3] === 255 && target2[4] === 255;
         }
       })();
       if (Uint8Array2) $({ target: "Uint8Array", proto: true, forced: INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS }, {
@@ -30628,11 +31300,11 @@ var init_pdf_worker = __esm({
       var charAt = uncurryThis("".charAt);
       var Uint8Array2 = globalThis2.Uint8Array;
       var $Array = globalThis2.Array;
-      var join7 = uncurryThis([].join);
+      var join9 = uncurryThis([].join);
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toBase64 || !(function() {
         try {
-          var target = new Uint8Array2();
-          target.toBase64(null);
+          var target2 = new Uint8Array2();
+          target2.toBase64(null);
         } catch (error) {
           return true;
         }
@@ -30674,7 +31346,7 @@ var init_pdf_worker = __esm({
               result[written++] = "=";
             }
           }
-          return join7(result, "");
+          return join9(result, "");
         }
       });
     });
@@ -30685,13 +31357,13 @@ var init_pdf_worker = __esm({
       var anUint8Array = an_uint8_array_namespaceFn();
       var notDetached = array_buffer_not_detached_namespaceFn();
       var numberToString = uncurryThis(1.1.toString);
-      var join7 = uncurryThis([].join);
+      var join9 = uncurryThis([].join);
       var $Array = Array;
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toHex || !(function() {
         try {
-          var target = new Uint8Array2([255, 255, 255, 255, 255, 255, 255, 255]);
-          return target.toHex() === "ffffffffffffffff";
+          var target2 = new Uint8Array2([255, 255, 255, 255, 255, 255, 255, 255]);
+          return target2.toHex() === "ffffffffffffffff";
         } catch (error) {
           return false;
         }
@@ -30705,7 +31377,7 @@ var init_pdf_worker = __esm({
             var hex = numberToString(this[i], 16);
             result[i] = hex.length === 1 ? "0" + hex : hex;
           }
-          return join7(result, "");
+          return join9(result, "");
         }
       });
     });
@@ -31737,9 +32409,9 @@ var init_pdf_worker = __esm({
         return peekedByte;
       }
       peekBytes(length) {
-        const bytes = this.getBytes(length);
-        this.pos -= bytes.length;
-        return bytes;
+        const bytes2 = this.getBytes(length);
+        this.pos -= bytes2.length;
+        return bytes2;
       }
       getUint16() {
         const b0 = this.getByte();
@@ -33475,14 +34147,14 @@ var init_pdf_worker = __esm({
       }
       async asyncGetBytesFromDecompressionStream(name) {
         this.stream.reset();
-        const bytes = this.stream.isAsync && await this.stream.asyncGetBytes() || this.stream.getBytes();
+        const bytes2 = this.stream.isAsync && await this.stream.asyncGetBytes() || this.stream.getBytes();
         try {
           const {
             readable,
             writable
           } = new DecompressionStream(name);
           const writer = writable.getWriter();
-          writer.write(bytes).catch(() => {
+          writer.write(bytes2).catch(() => {
           });
           writer.close().catch(() => {
           });
@@ -33503,7 +34175,7 @@ var init_pdf_worker = __esm({
           if (chunks.length === 1) {
             return {
               decompressed: chunks[0],
-              compressed: bytes
+              compressed: bytes2
             };
           }
           const data = new Uint8Array(totalLength);
@@ -33514,12 +34186,12 @@ var init_pdf_worker = __esm({
           }
           return {
             decompressed: data,
-            compressed: bytes
+            compressed: bytes2
           };
         } catch {
           return {
             decompressed: null,
-            compressed: bytes
+            compressed: bytes2
           };
         }
       }
@@ -34362,13 +35034,13 @@ var init_pdf_worker = __esm({
         }
         return data;
       }
-      decodeImage(bytes) {
+      decodeImage(bytes2) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes = this.#skipUselessBytes(bytes || this.bytes);
+        bytes2 = this.#skipUselessBytes(bytes2 || this.bytes);
         const jpegImage = new JpegImage(this.jpegOptions);
-        jpegImage.parse(bytes);
+        jpegImage.parse(bytes2);
         const data = jpegImage.getData({
           width: this.drawWidth,
           height: this.drawHeight,
@@ -34390,11 +35062,11 @@ var init_pdf_worker = __esm({
         const jpegOptions = this.jpegOptions;
         let decoder;
         try {
-          const bytes = this.canAsyncDecodeImageFromBuffer && await this.stream.asyncGetBytes() || this.bytes;
-          if (!bytes) {
+          const bytes2 = this.canAsyncDecodeImageFromBuffer && await this.stream.asyncGetBytes() || this.bytes;
+          if (!bytes2) {
             return null;
           }
-          let data = this.#skipUselessBytes(bytes);
+          let data = this.#skipUselessBytes(bytes2);
           const useImageDecoder = JpegImage.canUseImageDecoder(data, jpegOptions.colorTransform);
           if (!useImageDecoder) {
             return null;
@@ -35372,16 +36044,16 @@ var init_pdf_worker = __esm({
       }
       readBlock() {
         const UPSTREAM_BLOCK_SIZE = 8e3;
-        const bytes = this.stream.getBytes(UPSTREAM_BLOCK_SIZE);
-        if (!bytes.length) {
+        const bytes2 = this.stream.getBytes(UPSTREAM_BLOCK_SIZE);
+        if (!bytes2.length) {
           this.eof = true;
           return;
         }
-        const maxDecodeLength = bytes.length + 1 >> 1;
+        const maxDecodeLength = bytes2.length + 1 >> 1;
         const buffer = this.ensureBuffer(this.bufferLength + maxDecodeLength);
         let bufferLength = this.bufferLength;
         let firstDigit = this.firstDigit;
-        for (const ch2 of bytes) {
+        for (const ch2 of bytes2) {
           let digit;
           if (ch2 >= 48 && ch2 <= 57) {
             digit = ch2 & 15;
@@ -37298,9 +37970,9 @@ var init_pdf_worker = __esm({
         throw new Error("Brotli error code: " + code3);
       }
       let ByteBuffer;
-      function decode(bytes, options) {
+      function decode(bytes2, options) {
         let s = new State();
-        s.input = new InputStream(bytes);
+        s.input = new InputStream(bytes2);
         initState(s);
         if (options) {
           let customDictionary = options["customDictionary"];
@@ -37347,8 +38019,8 @@ var init_pdf_worker = __esm({
         this.dict = stream.dict;
       }
       readBlock() {
-        const bytes = this.stream.getBytes();
-        const decodedData = BrotliDecode(new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length));
+        const bytes2 = this.stream.getBytes();
+        const decodedData = BrotliDecode(new Int8Array(bytes2.buffer, bytes2.byteOffset, bytes2.length));
         this.buffer = new Uint8Array(decodedData.buffer, decodedData.byteOffset, decodedData.length);
         this.bufferLength = this.buffer.length;
         this.eof = true;
@@ -37460,16 +38132,16 @@ var init_pdf_worker = __esm({
         if (!this.#modulePromise) {
           const {
             promise,
-            resolve: resolve6
+            resolve: resolve7
           } = Promise.withResolvers();
           this.#modulePromise = Promise.race([promise, ImageDecoder2({
             warn,
-            instantiateWasm: this.#instantiateWasm.bind(this, resolve6)
+            instantiateWasm: this.#instantiateWasm.bind(this, resolve7)
           })]);
         }
         return this.#modulePromise;
       }
-      async decode(bytes, _params) {
+      async decode(bytes2, _params) {
         unreachable("Abstract method `decode` called");
       }
     };
@@ -37484,16 +38156,16 @@ var init_pdf_worker = __esm({
       static get instance() {
         return util_shadow(this, "instance", new _JBig2CCITTFaxImage(true));
       }
-      async decode(bytes, width, height, globals, CCITTOptions) {
+      async decode(bytes2, width, height, globals, CCITTOptions) {
         const module = await this._getModule(jbig2);
         if (!module) {
           throw new Jbig2Error("JBig2 failed to initialize");
         }
         let ptr, globalsPtr;
         try {
-          const size = bytes.length;
+          const size = bytes2.length;
           ptr = module._malloc(size);
-          module.writeArrayToMemory(bytes, ptr);
+          module.writeArrayToMemory(bytes2, ptr);
           if (CCITTOptions) {
             module._ccitt_decode(ptr, size, width, height, CCITTOptions.K, CCITTOptions.EndOfLine ? 1 : 0, CCITTOptions.EncodedByteAlign ? 1 : 0, CCITTOptions.BlackIs1 ? 1 : 0, CCITTOptions.Columns, CCITTOptions.Rows);
           } else {
@@ -37550,12 +38222,12 @@ var init_pdf_worker = __esm({
       get isAsyncDecoder() {
         return true;
       }
-      async decodeImage(bytes, length, _decoderOptions) {
+      async decodeImage(bytes2, length, _decoderOptions) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes ??= this.stream.isAsync ? await this.stream.asyncGetBytes() || this.bytes : this.bytes;
-        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes, this.dict.get("W", "Width"), this.dict.get("H", "Height"), null, this.params);
+        bytes2 ??= this.stream.isAsync ? await this.stream.asyncGetBytes() || this.bytes : this.bytes;
+        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes2, this.dict.get("W", "Width"), this.dict.get("H", "Height"), null, this.params);
         this.bufferLength = this.buffer.length;
         this.eof = true;
         return this.buffer;
@@ -37869,18 +38541,18 @@ var init_pdf_worker = __esm({
       get isImageStream() {
         return true;
       }
-      static stripFileHeader(bytes) {
-        if (bytes.length >= 9 && bytes[0] === 151 && bytes[1] === 74 && bytes[2] === 66 && bytes[3] === 50 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10) {
-          const headerLength = (bytes[8] & 2) === 0 ? 13 : 9;
-          return bytes.subarray(headerLength);
+      static stripFileHeader(bytes2) {
+        if (bytes2.length >= 9 && bytes2[0] === 151 && bytes2[1] === 74 && bytes2[2] === 66 && bytes2[3] === 50 && bytes2[4] === 13 && bytes2[5] === 10 && bytes2[6] === 26 && bytes2[7] === 10) {
+          const headerLength = (bytes2[8] & 2) === 0 ? 13 : 9;
+          return bytes2.subarray(headerLength);
         }
-        return bytes;
+        return bytes2;
       }
-      async decodeImage(bytes, length, _decoderOptions) {
+      async decodeImage(bytes2, length, _decoderOptions) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes = _Jbig2Stream.stripFileHeader(bytes || this.bytes);
+        bytes2 = _Jbig2Stream.stripFileHeader(bytes2 || this.bytes);
         let globals = null;
         if (this.params instanceof Dict) {
           const globalsStream = this.params.get("JBIG2Globals");
@@ -37888,7 +38560,7 @@ var init_pdf_worker = __esm({
             globals = _Jbig2Stream.stripFileHeader(globalsStream.getBytes());
           }
         }
-        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes, this.dict.get("Width"), this.dict.get("Height"), globals);
+        this.buffer = await JBig2CCITTFaxImage.instance.decode(bytes2, this.dict.get("Width"), this.dict.get("Height"), globals);
         this.bufferLength = this.buffer.length;
         this.eof = true;
         return this.buffer;
@@ -37909,7 +38581,7 @@ var init_pdf_worker = __esm({
       static get instance() {
         return util_shadow(this, "instance", new _JpxImage(true));
       }
-      async decode(bytes, {
+      async decode(bytes2, {
         numComponents,
         isIndexedColormap = false,
         smaskInData = false,
@@ -37923,9 +38595,9 @@ var init_pdf_worker = __esm({
         }
         let ptr;
         try {
-          const size = bytes.length;
+          const size = bytes2.length;
           ptr = module._malloc(size);
-          module.writeArrayToMemory(bytes, ptr);
+          module.writeArrayToMemory(bytes2, ptr);
           const ret = module._jp2_decode(ptr, size, numComponents > 0 ? numComponents : 0, !!isIndexedColormap, !!smaskInData, reducePower, padComponents);
           if (ret) {
             const {
@@ -37988,12 +38660,12 @@ var init_pdf_worker = __esm({
       get isAsyncDecoder() {
         return true;
       }
-      async decodeImage(bytes, _length, decoderOptions) {
+      async decodeImage(bytes2, _length, decoderOptions) {
         if (this.eof) {
           return this.buffer;
         }
-        bytes ||= this.bytes;
-        this.buffer = await JpxImage.instance.decode(bytes, decoderOptions);
+        bytes2 ||= this.bytes;
+        this.buffer = await JpxImage.instance.decode(bytes2, decoderOptions);
         this.bufferLength = this.buffer.length;
         this.eof = true;
         return this.buffer;
@@ -39480,9 +40152,9 @@ var init_pdf_worker = __esm({
           return createBuiltInCMap(encoding.name, fetchBuiltInCMap);
         } else if (encoding instanceof BaseStream) {
           if (encoding.isAsync) {
-            const bytes = await encoding.asyncGetBytes();
-            if (bytes) {
-              encoding = new Stream(bytes, 0, bytes.length, encoding.dict);
+            const bytes2 = await encoding.asyncGetBytes();
+            if (bytes2) {
+              encoding = new Stream(bytes2, 0, bytes2.length, encoding.dict);
             }
           }
           const parsedCMap = await parseCMap(new CMap(), new Lexer(encoding), fetchBuiltInCMap, useCMap);
@@ -44495,10 +45167,10 @@ var init_pdf_worker = __esm({
         return cff;
       }
       parseHeader() {
-        let bytes = this.bytes;
-        const bytesLength = bytes.length;
+        let bytes2 = this.bytes;
+        const bytesLength = bytes2.length;
         let offset = 0;
-        while (offset < bytesLength && bytes[offset] !== 1) {
+        while (offset < bytesLength && bytes2[offset] !== 1) {
           ++offset;
         }
         if (offset >= bytesLength) {
@@ -44506,13 +45178,13 @@ var init_pdf_worker = __esm({
         }
         if (offset !== 0) {
           info("cff data is shifted");
-          bytes = bytes.subarray(offset);
-          this.bytes = bytes;
+          bytes2 = bytes2.subarray(offset);
+          this.bytes = bytes2;
         }
-        const major = bytes[0];
-        const minor = bytes[1];
-        const hdrSize = bytes[2];
-        const offSize = bytes[3];
+        const major = bytes2[0];
+        const minor = bytes2[1];
+        const hdrSize = bytes2[2];
+        const offSize = bytes2[3];
         const header = new CFFHeader(major, minor, hdrSize, offSize);
         return {
           obj: header,
@@ -44585,23 +45257,23 @@ var init_pdf_worker = __esm({
       }
       parseIndex(pos) {
         const cffIndex = new CFFIndex();
-        const bytes = this.bytes;
-        const count = bytes[pos++] << 8 | bytes[pos++];
+        const bytes2 = this.bytes;
+        const count = bytes2[pos++] << 8 | bytes2[pos++];
         const offsets = [];
         let end = pos;
         let i, ii;
         if (count !== 0) {
-          const offsetSize = bytes[pos++];
+          const offsetSize = bytes2[pos++];
           if (offsetSize < 1 || offsetSize > 4) {
             throw new FormatError(`Invalid CFF INDEX offset size: ${offsetSize}`);
           }
           const startPos = pos + (count + 1) * offsetSize - 1;
-          const bytesLength = bytes.length;
+          const bytesLength = bytes2.length;
           let prevOffset = startPos;
           for (i = 0, ii = count + 1; i < ii; ++i) {
             let offset = 0;
             for (let j = 0; j < offsetSize; ++j) {
-              offset = offset << 8 | bytes[pos++];
+              offset = offset << 8 | bytes2[pos++];
             }
             prevOffset = MathClamp(startPos + offset, prevOffset, bytesLength);
             offsets.push(prevOffset);
@@ -44611,7 +45283,7 @@ var init_pdf_worker = __esm({
         for (i = 0, ii = offsets.length - 1; i < ii; ++i) {
           const offsetStart = offsets[i];
           const offsetEnd = offsets[i + 1];
-          cffIndex.add(bytes.subarray(offsetStart, offsetEnd));
+          cffIndex.add(bytes2.subarray(offsetStart, offsetEnd));
         }
         return {
           obj: cffIndex,
@@ -44975,27 +45647,27 @@ var init_pdf_worker = __esm({
           return new CFFCharset(true, CFFCharsetPredefinedTypes.EXPERT_SUBSET, ExpertSubsetCharset);
         }
         const {
-          bytes
+          bytes: bytes2
         } = this;
-        const format = bytes[pos++];
+        const format = bytes2[pos++];
         const charset = [cid ? 0 : ".notdef"];
         let id, count, i;
         length -= 1;
         switch (format) {
           case 0:
             for (i = 0; i < length; i++) {
-              id = bytes[pos++] << 8 | bytes[pos++];
+              id = bytes2[pos++] << 8 | bytes2[pos++];
               charset.push(cid ? id : strings.get(id));
             }
             break;
           case 1:
             while (charset.length <= length) {
-              if (pos + 3 > bytes.length) {
+              if (pos + 3 > bytes2.length) {
                 warn("parseCharsets: Truncated charset.");
                 break;
               }
-              id = bytes[pos++] << 8 | bytes[pos++];
-              count = bytes[pos++];
+              id = bytes2[pos++] << 8 | bytes2[pos++];
+              count = bytes2[pos++];
               for (i = 0; i <= count; i++) {
                 charset.push(cid ? id++ : strings.get(id++));
               }
@@ -45003,8 +45675,8 @@ var init_pdf_worker = __esm({
             break;
           case 2:
             while (charset.length <= length) {
-              id = bytes[pos++] << 8 | bytes[pos++];
-              count = bytes[pos++] << 8 | bytes[pos++];
+              id = bytes2[pos++] << 8 | bytes2[pos++];
+              count = bytes2[pos++] << 8 | bytes2[pos++];
               for (i = 0; i <= count; i++) {
                 charset.push(cid ? id++ : strings.get(id++));
               }
@@ -45017,15 +45689,15 @@ var init_pdf_worker = __esm({
       }
       parseEncoding(pos, properties, strings, charset) {
         const encoding = /* @__PURE__ */ Object.create(null);
-        const bytes = this.bytes;
+        const bytes2 = this.bytes;
         let predefined = false;
         let format, i, ii;
         let raw = null;
         function readSupplement() {
-          const supplementsCount = bytes[pos++];
+          const supplementsCount = bytes2[pos++];
           for (i = 0; i < supplementsCount; i++) {
-            const code3 = bytes[pos++];
-            const sid = (bytes[pos++] << 8) + (bytes[pos++] & 255);
+            const code3 = bytes2[pos++];
+            const sid = (bytes2[pos++] << 8) + (bytes2[pos++] & 255);
             encoding[code3] = charset.indexOf(strings.get(sid));
           }
         }
@@ -45041,20 +45713,20 @@ var init_pdf_worker = __esm({
           }
         } else {
           const dataStart = pos;
-          format = bytes[pos++];
+          format = bytes2[pos++];
           switch (format & 127) {
             case 0:
-              const glyphsCount = bytes[pos++];
+              const glyphsCount = bytes2[pos++];
               for (i = 1; i <= glyphsCount; i++) {
-                encoding[bytes[pos++]] = i;
+                encoding[bytes2[pos++]] = i;
               }
               break;
             case 1:
-              const rangesCount = bytes[pos++];
+              const rangesCount = bytes2[pos++];
               let gid = 1;
               for (i = 0; i < rangesCount; i++) {
-                const start = bytes[pos++];
-                const left = bytes[pos++];
+                const start = bytes2[pos++];
+                const left = bytes2[pos++];
                 for (let j = start; j <= start + left; j++) {
                   encoding[j] = gid++;
                 }
@@ -45065,36 +45737,36 @@ var init_pdf_worker = __esm({
           }
           const dataEnd = pos;
           if (format & 128) {
-            bytes[dataStart] &= 127;
+            bytes2[dataStart] &= 127;
             readSupplement();
           }
-          raw = bytes.subarray(dataStart, dataEnd);
+          raw = bytes2.subarray(dataStart, dataEnd);
         }
         format &= 127;
         return new CFFEncoding(predefined, format, encoding, raw);
       }
       parseFDSelect(pos, length) {
-        const bytes = this.bytes;
-        const format = bytes[pos++];
+        const bytes2 = this.bytes;
+        const format = bytes2[pos++];
         const fdSelect = [];
         let i;
         switch (format) {
           case 0:
             for (i = 0; i < length; ++i) {
-              const id = bytes[pos++];
+              const id = bytes2[pos++];
               fdSelect.push(id);
             }
             break;
           case 3:
-            const rangesCount = bytes[pos++] << 8 | bytes[pos++];
+            const rangesCount = bytes2[pos++] << 8 | bytes2[pos++];
             for (i = 0; i < rangesCount; ++i) {
-              let first3 = bytes[pos++] << 8 | bytes[pos++];
+              let first3 = bytes2[pos++] << 8 | bytes2[pos++];
               if (i === 0 && first3 !== 0) {
                 warn("parseFDSelect: The first range must have a first GID of 0 -- trying to recover.");
                 first3 = 0;
               }
-              const fdIndex = bytes[pos++];
-              const next = bytes[pos] << 8 | bytes[pos + 1];
+              const fdIndex = bytes2[pos++];
+              const next = bytes2[pos] << 8 | bytes2[pos + 1];
               if (next - first3 > length - fdSelect.length) {
                 throw new FormatError("parseFDSelect: Invalid font data.");
               }
@@ -51049,11 +51721,11 @@ var init_pdf_worker = __esm({
         } while (ch2 >= 0 && !isWhiteSpace(ch2) && !isSpecial(ch2));
         return token;
       }
-      readCharStrings(bytes, lenIV) {
+      readCharStrings(bytes2, lenIV) {
         if (lenIV === -1) {
-          return bytes;
+          return bytes2;
         }
-        return decrypt(bytes, CHAR_STRS_ENCRYPT_KEY, lenIV);
+        return decrypt(bytes2, CHAR_STRS_ENCRYPT_KEY, lenIV);
       }
       extractFontProgram(properties) {
         const stream = this.stream;
@@ -59674,7 +60346,7 @@ var init_pdf_worker = __esm({
         }
         const {
           promise,
-          resolve: resolve6
+          resolve: resolve7
         } = Promise.withResolvers();
         let preEvaluatedFont;
         try {
@@ -59731,10 +60403,10 @@ var init_pdf_worker = __esm({
               throw new Error(`Type3 font load error: ${reason}`);
             }
           }
-          resolve6(translated);
+          resolve7(translated);
         }).catch((reason) => {
           warn(`loadFont - translateFont failed: "${reason}".`);
-          resolve6(new TranslatedFont({
+          resolve7(new TranslatedFont({
             loadedName: font.loadedName,
             font: new ErrorFont(reason?.message),
             dict: font
@@ -59928,9 +60600,9 @@ var init_pdf_worker = __esm({
         prevRefs = null
       }) {
         if (stream.isAsync) {
-          const bytes = await stream.asyncGetBytes();
-          if (bytes) {
-            stream = new Stream(bytes, 0, bytes.length, stream.dict);
+          const bytes2 = await stream.asyncGetBytes();
+          if (bytes2) {
+            stream = new Stream(bytes2, 0, bytes2.length, stream.dict);
           }
         }
         const objId = stream.dict?.objId;
@@ -59969,11 +60641,11 @@ var init_pdf_worker = __esm({
             operatorList.addOp(OPS.endMarkedContent, []);
           }
         }
-        return new Promise(function promiseBody(resolve6, reject) {
+        return new Promise(function promiseBody(resolve7, reject) {
           const next = function(promise) {
             Promise.all([promise, operatorList.ready]).then(function() {
               try {
-                promiseBody(resolve6, reject);
+                promiseBody(resolve7, reject);
               } catch (ex) {
                 reject(ex);
               }
@@ -60471,7 +61143,7 @@ var init_pdf_worker = __esm({
           }
           closePendingMarkedContentOPS();
           closePendingRestoreOPS();
-          resolve6();
+          resolve7();
         }).catch((reason) => {
           if (reason instanceof AbortException) {
             return;
@@ -60501,9 +61173,9 @@ var init_pdf_worker = __esm({
         intersector = null
       }) {
         if (stream.isAsync) {
-          const bytes = await stream.asyncGetBytes();
-          if (bytes) {
-            stream = new Stream(bytes, 0, bytes.length, stream.dict);
+          const bytes2 = await stream.asyncGetBytes();
+          if (bytes2) {
+            stream = new Stream(bytes2, 0, bytes2.length, stream.dict);
           }
         }
         sink ??= textSinkWrapper(null);
@@ -61004,12 +61676,12 @@ var init_pdf_worker = __esm({
           textContent.styles = /* @__PURE__ */ Object.create(null);
         }
         const timeSlotManager = new TimeSlotManager();
-        return new Promise(function promiseBody(resolve6, reject) {
+        return new Promise(function promiseBody(resolve7, reject) {
           const next = function(promise) {
             enqueueChunk(true);
             Promise.all([promise, sink.ready]).then(function() {
               try {
-                promiseBody(resolve6, reject);
+                promiseBody(resolve7, reject);
               } catch (ex) {
                 reject(ex);
               }
@@ -61308,7 +61980,7 @@ var init_pdf_worker = __esm({
           flushTextContentItem();
           closePendingMarkedContentItems();
           enqueueChunk();
-          resolve6();
+          resolve7();
         }).catch((reason) => {
           if (reason instanceof AbortException) {
             return;
@@ -62032,9 +62704,9 @@ var init_pdf_worker = __esm({
               throw new FormatError("FontFile should be a stream");
             } else {
               if (fontFile.isAsync) {
-                const bytes = await fontFile.asyncGetBytes();
-                if (bytes) {
-                  fontFile = new Stream(bytes, 0, bytes.length, fontFile.dict);
+                const bytes2 = await fontFile.asyncGetBytes();
+                if (bytes2) {
+                  fontFile = new Stream(bytes2, 0, bytes2.length, fontFile.dict);
                 }
               }
               if (fontFile.isEmpty) {
@@ -62241,7 +62913,7 @@ var init_pdf_worker = __esm({
         util_assert(font.isType3Font, "Must be a Type3 font.");
         const {
           promise,
-          resolve: resolve6
+          resolve: resolve7
         } = Promise.withResolvers();
         this.#type3Loaded = promise;
         const type3Evaluator = evaluator.clone({
@@ -62293,7 +62965,7 @@ var init_pdf_worker = __esm({
           font.isCharBBox = true;
           font.bbox = this._bbox;
         }
-        resolve6();
+        resolve7();
         return this.#type3Loaded;
       }
       #removeType3ColorOperators(operatorList, fontBBoxSize = NaN) {
@@ -63374,9 +64046,9 @@ var init_pdf_worker = __esm({
         const xref = this.xref;
         let kidsOrEntries = xref.fetchIfRef(this.root);
         let loopCount = 0;
-        const MAX_LEVELS = 10;
+        const MAX_LEVELS2 = 10;
         while (kidsOrEntries.has("Kids")) {
-          if (++loopCount > MAX_LEVELS) {
+          if (++loopCount > MAX_LEVELS2) {
             warn(`Search depth limit reached for "${this._type}" tree.`);
             return null;
           }
@@ -63916,7 +64588,7 @@ var init_pdf_worker = __esm({
       }
       _repair(data) {
         return data.replace(/^[^<]+/, "").replaceAll(/>\\376\\377([^<]+)/g, function(all, codes) {
-          const bytes = codes.replaceAll(/\\([0-3])([0-7])([0-7])/g, (_, d1, d2, d3) => String.fromCharCode(d1 * 64 + d2 * 8 + d3 * 1)).replaceAll(/&(amp|apos|gt|lt|quot);/g, function(str2, name) {
+          const bytes2 = codes.replaceAll(/\\([0-3])([0-7])([0-7])/g, (_, d1, d2, d3) => String.fromCharCode(d1 * 64 + d2 * 8 + d3 * 1)).replaceAll(/&(amp|apos|gt|lt|quot);/g, function(str2, name) {
             switch (name) {
               case "amp":
                 return "&";
@@ -63932,8 +64604,8 @@ var init_pdf_worker = __esm({
             throw new Error(`_repair: ${name} isn't defined.`);
           });
           const charBuf = [">"];
-          for (let i = 0, ii = bytes.length; i < ii; i += 2) {
-            const code3 = bytes.charCodeAt(i) * 256 + bytes.charCodeAt(i + 1);
+          for (let i = 0, ii = bytes2.length; i < ii; i += 2) {
+            const code3 = bytes2.charCodeAt(i) * 256 + bytes2.charCodeAt(i + 1);
             if (code3 >= 32 && code3 < 127 && code3 !== 60 && code3 !== 62 && code3 !== 38) {
               charBuf.push(String.fromCharCode(code3));
             } else {
@@ -65849,12 +66521,12 @@ var init_pdf_worker = __esm({
         }
         const ref = this.#annotationAttachmentRefById.get(id);
         if (ref) {
-          const target = this.xref.fetch(ref);
-          if (target instanceof BaseStream) {
-            const content = FileSpec.readStreamContent(target);
-            return this.#soundAttachmentIds.has(id) ? soundStreamToWav(target, content) ?? content : content;
+          const target2 = this.xref.fetch(ref);
+          if (target2 instanceof BaseStream) {
+            const content = FileSpec.readStreamContent(target2);
+            return this.#soundAttachmentIds.has(id) ? soundStreamToWav(target2, content) ?? content : content;
           }
-          return target instanceof Dict ? FileSpec.readContent(target) : null;
+          return target2 instanceof Dict ? FileSpec.readContent(target2) : null;
         }
         return null;
       }
@@ -66398,11 +67070,11 @@ var init_pdf_worker = __esm({
               }
               break;
             case "GoToE":
-              const target = action.get("T");
+              const target2 = action.get("T");
               let id = null;
-              if (target instanceof Dict) {
-                const relationship = target.get("R");
-                const name = target.get("N");
+              if (target2 instanceof Dict) {
+                const relationship = target2.get("R");
+                const name = target2.get("N");
                 if (isName(relationship, "C") && typeof name === "string") {
                   id = stringToPDFString(name, true);
                 }
@@ -70629,11 +71301,11 @@ var init_pdf_worker = __esm({
         if (!this[$extra]) {
           const parent = this[$getParent]();
           const root = this[$getTemplateRoot]();
-          const target = root[$searchNode](this.target, parent);
+          const target2 = root[$searchNode](this.target, parent);
           const leader = root[$searchNode](this.leader, parent);
           const trailer = root[$searchNode](this.trailer, parent);
           this[$extra] = {
-            target: target?.[0] || null,
+            target: target2?.[0] || null,
             leader: leader?.[0] || null,
             trailer: trailer?.[0] || null,
             addLeader: false,
@@ -71720,9 +72392,9 @@ var init_pdf_worker = __esm({
           breakBeforeTarget = breakBefore.beforeTarget;
         }
         if (breakBefore) {
-          const target = this[$searchNode](breakBeforeTarget, breakBefore[$getParent]());
-          if (target instanceof PageArea) {
-            pageArea = target;
+          const target2 = this[$searchNode](breakBeforeTarget, breakBefore[$getParent]());
+          if (target2 instanceof PageArea) {
+            pageArea = target2;
             breakBefore[$extra] = {};
           }
         }
@@ -71833,16 +72505,16 @@ var init_pdf_worker = __esm({
               const node = this[$extra].overflowNode;
               this[$extra].overflowNode = null;
               const overflowExtra = node[$getExtra]();
-              const target = overflowExtra.target;
+              const target2 = overflowExtra.target;
               overflowExtra.addLeader = overflowExtra.leader !== null;
               overflowExtra.addTrailer = overflowExtra.trailer !== null;
               flush(i);
               const currentIndex = i;
               i = Infinity;
-              if (target instanceof PageArea) {
-                targetPageArea = target;
-              } else if (target instanceof ContentArea) {
-                const index = contentAreas.indexOf(target);
+              if (target2 instanceof PageArea) {
+                targetPageArea = target2;
+              } else if (target2 instanceof ContentArea) {
+                const index = contentAreas.indexOf(target2);
                 if (index !== -1) {
                   if (index > currentIndex) {
                     i = index - 1;
@@ -71850,8 +72522,8 @@ var init_pdf_worker = __esm({
                     startIndex = index;
                   }
                 } else {
-                  targetPageArea = target[$getParent]();
-                  startIndex = targetPageArea.contentArea.children.indexOf(target);
+                  targetPageArea = target2[$getParent]();
+                  startIndex = targetPageArea.contentArea.children.indexOf(target2);
                 }
               }
               continue;
@@ -72666,7 +73338,7 @@ var init_pdf_worker = __esm({
         }
         for (const {
           ref,
-          target,
+          target: target2,
           connection
         } of formNode.setProperty.children) {
           if (connection) {
@@ -72685,9 +73357,9 @@ var init_pdf_worker = __esm({
             warn(`XFA - Invalid node: must be a data node.`);
             continue;
           }
-          const targetNodes = searchNode(this.root, formNode, target, false, false);
+          const targetNodes = searchNode(this.root, formNode, target2, false, false);
           if (!targetNodes) {
-            warn(`XFA - Invalid target: ${target}.`);
+            warn(`XFA - Invalid target: ${target2}.`);
             continue;
           }
           const [targetNode] = targetNodes;
@@ -75576,12 +76248,12 @@ var init_pdf_worker = __esm({
       }
       _createPagesHelper() {
         const iterator = this.form[$toPages]();
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           const nextIteration = () => {
             try {
               const value = iterator.next();
               if (value.done) {
-                resolve6(value.value);
+                resolve7(value.value);
               } else {
                 setTimeout(nextIteration, 0);
               }
@@ -81532,9 +82204,9 @@ var init_pdf_worker = __esm({
         const content = await this.pdfManager.ensure(this, "content");
         if (content instanceof BaseStream && !content.isImageStream) {
           if (content.isAsync) {
-            const bytes = await content.asyncGetBytes();
-            if (bytes) {
-              return new Stream(bytes, 0, bytes.length, content.dict);
+            const bytes2 = await content.asyncGetBytes();
+            if (bytes2) {
+              return new Stream(bytes2, 0, bytes2.length, content.dict);
             }
           }
           return content;
@@ -81544,9 +82216,9 @@ var init_pdf_worker = __esm({
           for (let i = 0, ii = content.length; i < ii; i++) {
             const item = content[i];
             if (item instanceof BaseStream && item.isAsync) {
-              promises.push(item.asyncGetBytes().then((bytes) => {
-                if (bytes) {
-                  content[i] = new Stream(bytes, 0, bytes.length, item.dict);
+              promises.push(item.asyncGetBytes().then((bytes2) => {
+                if (bytes2) {
+                  content[i] = new Stream(bytes2, 0, bytes2.length, item.dict);
                 }
               }));
             }
@@ -83649,22 +84321,22 @@ var init_pdf_worker = __esm({
         await writeValue(dict, buffer, null);
         return buffer.join("");
       }
-      #resourceStreamKey(dictStr, bytes) {
+      #resourceStreamKey(dictStr, bytes2) {
         const SAMPLE_SIZE = 256;
         const SAMPLE_COUNT = 4;
         const {
           length
-        } = bytes;
+        } = bytes2;
         const hash = new MurmurHash3_64();
         hash.update(dictStr);
         hash.update(`#${length}`);
         if (length <= SAMPLE_SIZE * SAMPLE_COUNT) {
-          hash.update(bytes);
+          hash.update(bytes2);
         } else {
           const step = Math.floor((length - SAMPLE_SIZE) / (SAMPLE_COUNT - 1));
           for (let i = 0; i < SAMPLE_COUNT; i++) {
             const start = Math.min(i * step, length - SAMPLE_SIZE);
-            hash.update(bytes.subarray(start, start + SAMPLE_SIZE));
+            hash.update(bytes2.subarray(start, start + SAMPLE_SIZE));
           }
         }
         return hash.hexdigest();
@@ -83708,11 +84380,11 @@ var init_pdf_worker = __esm({
       }
       async #dedupResourceStream(stream) {
         const dictStr = await this.#serializeDict(stream.dict);
-        const bytes = this.#rawStreamBytes(stream);
-        const key = this.#resourceStreamKey(dictStr, bytes);
+        const bytes2 = this.#rawStreamBytes(stream);
+        const key = this.#resourceStreamKey(dictStr, bytes2);
         const bucket = this.#resourceStreamCache.getOrInsertComputed(key, makeArr);
         for (const entry of bucket) {
-          if (entry.dictStr === dictStr && isArrayEqual(this.#rawStreamBytes(entry.stream), bytes)) {
+          if (entry.dictStr === dictStr && isArrayEqual(this.#rawStreamBytes(entry.stream), bytes2)) {
             return entry.ref;
           }
         }
@@ -86174,7 +86846,7 @@ var init_pdf_worker = __esm({
           }), fullReader = pdfStream.getFullReader();
           const {
             promise,
-            resolve: resolve6,
+            resolve: resolve7,
             reject
           } = Promise.withResolvers();
           let newPdfManager, cachedChunks = [];
@@ -86191,7 +86863,7 @@ var init_pdf_worker = __esm({
               newPdfManager.sendProgressiveData(chunk);
             }
             cachedChunks = null;
-            resolve6(newPdfManager);
+            resolve7(newPdfManager);
             cancelXHRs = null;
           }).catch((reason) => {
             reject(reason);
@@ -86225,7 +86897,7 @@ var init_pdf_worker = __esm({
               pdfManagerArgs.source = arrayBuffersToBytes(cachedChunks);
               cachedChunks = null;
               newPdfManager = new LocalPdfManager(pdfManagerArgs);
-              resolve6(newPdfManager);
+              resolve7(newPdfManager);
             }
             cancelXHRs = null;
           }
@@ -86957,19 +87629,19 @@ function util_shadow2(obj, prop, value, nonSerializable2 = false) {
   });
   return value;
 }
-function bytesToString2(bytes) {
-  if (typeof bytes !== "object" || bytes?.length === void 0) {
+function bytesToString2(bytes2) {
+  if (typeof bytes2 !== "object" || bytes2?.length === void 0) {
     unreachable2("Invalid argument for bytesToString");
   }
-  const length = bytes.length;
+  const length = bytes2.length;
   const MAX_ARGUMENT_COUNT = 8192;
   if (length < MAX_ARGUMENT_COUNT) {
-    return String.fromCharCode.apply(null, bytes);
+    return String.fromCharCode.apply(null, bytes2);
   }
   const strBuf = [];
   for (let i = 0; i < length; i += MAX_ARGUMENT_COUNT) {
     const chunkEnd = Math.min(i + MAX_ARGUMENT_COUNT, length);
-    const chunk = bytes.subarray(i, chunkEnd);
+    const chunk = bytes2.subarray(i, chunkEnd);
     strBuf.push(String.fromCharCode.apply(null, chunk));
   }
   return strBuf.join("");
@@ -86979,11 +87651,11 @@ function stringToBytes2(str2) {
     unreachable2("Invalid argument for stringToBytes");
   }
   const length = str2.length;
-  const bytes = new Uint8Array(length);
+  const bytes2 = new Uint8Array(length);
   for (let i = 0; i < length; ++i) {
-    bytes[i] = str2.charCodeAt(i) & 255;
+    bytes2[i] = str2.charCodeAt(i) & 255;
   }
-  return bytes;
+  return bytes2;
 }
 function stringToUTF8String2(str2) {
   return decodeURIComponent(escape(str2));
@@ -87271,7 +87943,7 @@ async function fetchData(url, type = "text") {
     }
     return response.text();
   }
-  return new Promise((resolve6, reject) => {
+  return new Promise((resolve7, reject) => {
     const request = new XMLHttpRequest();
     request.open("GET", url, true);
     request.responseType = type === "bytes" ? "arraybuffer" : type;
@@ -87282,14 +87954,14 @@ async function fetchData(url, type = "text") {
       if (request.status === 200 || request.status === 0) {
         switch (type) {
           case "bytes":
-            resolve6(new Uint8Array(request.response));
+            resolve7(new Uint8Array(request.response));
             return;
           case "blob":
           case "json":
-            resolve6(request.response);
+            resolve7(request.response);
             return;
         }
-        resolve6(request.responseText);
+        resolve7(request.responseText);
         return;
       }
       reject(new Error(request.statusText));
@@ -87718,7 +88390,7 @@ function applyBoundingBox(ctx, bbox) {
 }
 function drawTriangle(data, context, p1, p2, p3, c1, c2, c3) {
   const coords = context.coords, colors = context.colors;
-  const bytes = data.data, rowSize = data.width * 4;
+  const bytes2 = data.data, rowSize = data.width * 4;
   let tmp;
   if (coords[p1 * 2 + 1] > coords[p2 * 2 + 1]) {
     tmp = p1;
@@ -87802,10 +88474,10 @@ function drawTriangle(data, context, p1, p2, p3, c1, c2, c3) {
       } else if (k > 1) {
         k = 1;
       }
-      bytes[j++] = car - (car - cbr) * k | 0;
-      bytes[j++] = cag - (cag - cbg) * k | 0;
-      bytes[j++] = cab - (cab - cbb) * k | 0;
-      bytes[j++] = 255;
+      bytes2[j++] = car - (car - cbr) * k | 0;
+      bytes2[j++] = cag - (cag - cbg) * k | 0;
+      bytes2[j++] = cab - (cab - cbb) * k | 0;
+      bytes2[j++] = 255;
     }
   }
 }
@@ -89260,14 +89932,14 @@ var init_pdf2 = __esm({
       var ownKeys = own_keys_namespaceFn2();
       var getOwnPropertyDescriptorModule = object_get_own_property_descriptor_namespaceFn2();
       var definePropertyModule = object_define_property_namespaceFn2();
-      module.exports = function(target, source, exceptions) {
+      module.exports = function(target2, source, exceptions) {
         var keys = ownKeys(source);
         var defineProperty = definePropertyModule.f;
         var getOwnPropertyDescriptor = getOwnPropertyDescriptorModule.f;
         for (var i = 0; i < keys.length; i++) {
           var key = keys[i];
-          if (!hasOwn(target, key) && !(exceptions && hasOwn(exceptions, key))) {
-            defineProperty(target, key, getOwnPropertyDescriptor(source, key));
+          if (!hasOwn(target2, key) && !(exceptions && hasOwn(exceptions, key))) {
+            defineProperty(target2, key, getOwnPropertyDescriptor(source, key));
           }
         }
       };
@@ -89317,10 +89989,10 @@ var init_pdf2 = __esm({
     define_built_in_accessor_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var makeBuiltIn = make_built_in_namespaceFn2();
       var defineProperty = object_define_property_namespaceFn2();
-      module.exports = function(target, name, descriptor) {
+      module.exports = function(target2, name, descriptor) {
         if (descriptor.get) makeBuiltIn(descriptor.get, name, { getter: true });
         if (descriptor.set) makeBuiltIn(descriptor.set, name, { setter: true });
-        return defineProperty.f(target, name, descriptor);
+        return defineProperty.f(target2, name, descriptor);
       };
     });
     define_built_in_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
@@ -89355,9 +90027,9 @@ var init_pdf2 = __esm({
     });
     define_built_ins_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var defineBuiltIn = define_built_in_namespaceFn2();
-      module.exports = function(target, src, options) {
-        for (var key in src) defineBuiltIn(target, key, src[key], options);
-        return target;
+      module.exports = function(target2, src, options) {
+        for (var key in src) defineBuiltIn(target2, key, src[key], options);
+        return target2;
       };
     });
     define_global_property_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
@@ -89461,20 +90133,20 @@ var init_pdf2 = __esm({
         var TARGET = options.target;
         var GLOBAL = options.global;
         var STATIC = options.stat;
-        var FORCED, target, key, targetProperty, sourceProperty, descriptor;
+        var FORCED, target2, key, targetProperty, sourceProperty, descriptor;
         if (GLOBAL) {
-          target = globalThis2;
+          target2 = globalThis2;
         } else if (STATIC) {
-          target = globalThis2[TARGET] || defineGlobalProperty(TARGET, {});
+          target2 = globalThis2[TARGET] || defineGlobalProperty(TARGET, {});
         } else {
-          target = globalThis2[TARGET] && globalThis2[TARGET].prototype;
+          target2 = globalThis2[TARGET] && globalThis2[TARGET].prototype;
         }
-        if (target) for (key in source) {
+        if (target2) for (key in source) {
           sourceProperty = source[key];
           if (options.dontCallGetSet) {
-            descriptor = getOwnPropertyDescriptor(target, key);
+            descriptor = getOwnPropertyDescriptor(target2, key);
             targetProperty = descriptor && descriptor.value;
-          } else targetProperty = target[key];
+          } else targetProperty = target2[key];
           FORCED = isForced(GLOBAL ? key : TARGET + (STATIC ? "." : "#") + key, options.forced);
           if (!FORCED && targetProperty !== void 0) {
             if (typeof sourceProperty == typeof targetProperty) continue;
@@ -89483,7 +90155,7 @@ var init_pdf2 = __esm({
           if (options.sham || targetProperty && targetProperty.sham) {
             createNonEnumerableProperty(sourceProperty, "sham", true);
           }
-          defineBuiltIn(target, key, sourceProperty, options);
+          defineBuiltIn(target2, key, sourceProperty, options);
         }
       };
     });
@@ -90191,7 +90863,7 @@ var init_pdf2 = __esm({
       var defineProperty = Object.defineProperty;
       var stringSlice = uncurryThis("".slice);
       var replace = uncurryThis("".replace);
-      var join7 = uncurryThis([].join);
+      var join9 = uncurryThis([].join);
       var CONFIGURABLE_LENGTH = DESCRIPTORS && !fails(function() {
         return defineProperty(function() {
         }, "length", { value: 8 }).length !== 8;
@@ -90218,7 +90890,7 @@ var init_pdf2 = __esm({
         }
         var state = enforceInternalState(value);
         if (!hasOwn(state, "source")) {
-          state.source = join7(TEMPLATE, typeof name == "string" ? name : "");
+          state.source = join9(TEMPLATE, typeof name == "string" ? name : "");
         }
         return value;
       };
@@ -90251,13 +90923,13 @@ var init_pdf2 = __esm({
       var aCallable = a_callable_namespaceFn2();
       var $TypeError = TypeError;
       var PromiseCapability = function(C) {
-        var resolve6, reject;
+        var resolve7, reject;
         this.promise = new C(function($$resolve, $$reject) {
-          if (resolve6 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
-          resolve6 = $$resolve;
+          if (resolve7 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
+          resolve7 = $$resolve;
           reject = $$reject;
         });
-        this.resolve = aCallable(resolve6);
+        this.resolve = aCallable(resolve7);
         this.reject = aCallable(reject);
       };
       module.exports.f = function(C) {
@@ -90596,8 +91268,8 @@ var init_pdf2 = __esm({
         anObject(C);
         if (isObject2(x) && x.constructor === C) return x;
         var promiseCapability = newPromiseCapability.f(C);
-        var resolve6 = promiseCapability.resolve;
-        resolve6(x);
+        var resolve7 = promiseCapability.resolve;
+        resolve7(x);
         return promiseCapability.promise;
       };
     });
@@ -91033,10 +91705,10 @@ var init_pdf2 = __esm({
         }
         return chunkBytes;
       };
-      var writeBytes = function(bytes, elements, written) {
+      var writeBytes = function(bytes2, elements, written) {
         var elementsLength = elements.length;
         for (var index = 0; index < elementsLength; index++) {
-          bytes[written + index] = elements[index];
+          bytes2[written + index] = elements[index];
         }
         return written + elementsLength;
       };
@@ -91051,7 +91723,7 @@ var init_pdf2 = __esm({
         }
         if (into) notDetached(into.buffer);
         var stringLength = string.length;
-        var bytes = into || $Array(floor(stringLength * 3 / 4));
+        var bytes2 = into || $Array(floor(stringLength * 3 / 4));
         var written = 0;
         var read = 0;
         var chunk = "";
@@ -91067,7 +91739,7 @@ var init_pdf2 = __esm({
                 if (chunk.length === 1) {
                   throw new SyntaxError2("Malformed padding: exactly one additional character");
                 }
-                written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+                written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
               } else {
                 throw new SyntaxError2("Missing padding");
               }
@@ -91097,7 +91769,7 @@ var init_pdf2 = __esm({
             if (index < stringLength) {
               throw new SyntaxError2("Unexpected character after padding");
             }
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, lastChunkHandling === "strict"), written);
             read = stringLength;
             break;
           }
@@ -91110,7 +91782,7 @@ var init_pdf2 = __esm({
           }
           chunk += chr;
           if (chunk.length === 4) {
-            written = writeBytes(bytes, decodeBase64Chunk(chunk, alphabet, false), written);
+            written = writeBytes(bytes2, decodeBase64Chunk(chunk, alphabet, false), written);
             chunk = "";
             read = index;
             if (written === maxLength) {
@@ -91118,8 +91790,8 @@ var init_pdf2 = __esm({
             }
           }
         }
-        if (!into) bytes.length = written;
-        return { bytes, read, written };
+        if (!into) bytes2.length = written;
+        return { bytes: bytes2, read, written };
       };
     });
     uint8_from_hex_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
@@ -91133,7 +91805,7 @@ var init_pdf2 = __esm({
         var stringLength = string.length;
         if (stringLength % 2 !== 0) throw new SyntaxError2("String should be an even number of characters");
         var maxLength = into ? min(into.length, stringLength / 2) : stringLength / 2;
-        var bytes = into || new Uint8Array2(maxLength);
+        var bytes2 = into || new Uint8Array2(maxLength);
         var segments = stringMatch(string, /[\S\s]{2}/g);
         var written = 0;
         for (; written < maxLength; written++) {
@@ -91141,9 +91813,9 @@ var init_pdf2 = __esm({
           if (result !== result) {
             throw new SyntaxError2("String should only contain hex characters");
           }
-          bytes[written] = result >> 4;
+          bytes2[written] = result >> 4;
         }
-        return { bytes, read: written << 1 };
+        return { bytes: bytes2, read: written << 1 };
       };
     });
     url_constructor_detection_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
@@ -92533,21 +93205,21 @@ var init_pdf2 = __esm({
       var anUint8Array = an_uint8_array_namespaceFn2();
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.setFromBase64 || !(function() {
-        var target = new Uint8Array2([255, 255, 255, 255, 255]);
+        var target2 = new Uint8Array2([255, 255, 255, 255, 255]);
         try {
-          target.setFromBase64("", null);
+          target2.setFromBase64("", null);
           return;
         } catch (error) {
         }
         try {
-          target.setFromBase64("a");
+          target2.setFromBase64("a");
           return;
         } catch (error) {
         }
         try {
-          target.setFromBase64("MjYyZg===");
+          target2.setFromBase64("MjYyZg===");
         } catch (error) {
-          return target[0] === 50 && target[1] === 54 && target[2] === 50 && target[3] === 255 && target[4] === 255;
+          return target2[0] === 50 && target2[1] === 54 && target2[2] === 50 && target2[3] === 255 && target2[4] === 255;
         }
       })();
       if (Uint8Array2) $({ target: "Uint8Array", proto: true, forced: INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS }, {
@@ -92599,11 +93271,11 @@ var init_pdf2 = __esm({
       var charAt = uncurryThis("".charAt);
       var Uint8Array2 = globalThis2.Uint8Array;
       var $Array = globalThis2.Array;
-      var join7 = uncurryThis([].join);
+      var join9 = uncurryThis([].join);
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toBase64 || !(function() {
         try {
-          var target = new Uint8Array2();
-          target.toBase64(null);
+          var target2 = new Uint8Array2();
+          target2.toBase64(null);
         } catch (error) {
           return true;
         }
@@ -92645,7 +93317,7 @@ var init_pdf2 = __esm({
               result[written++] = "=";
             }
           }
-          return join7(result, "");
+          return join9(result, "");
         }
       });
     });
@@ -92656,13 +93328,13 @@ var init_pdf2 = __esm({
       var anUint8Array = an_uint8_array_namespaceFn2();
       var notDetached = array_buffer_not_detached_namespaceFn2();
       var numberToString = uncurryThis(1.1.toString);
-      var join7 = uncurryThis([].join);
+      var join9 = uncurryThis([].join);
       var $Array = Array;
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toHex || !(function() {
         try {
-          var target = new Uint8Array2([255, 255, 255, 255, 255, 255, 255, 255]);
-          return target.toHex() === "ffffffffffffffff";
+          var target2 = new Uint8Array2([255, 255, 255, 255, 255, 255, 255, 255]);
+          return target2.toHex() === "ffffffffffffffff";
         } catch (error) {
           return false;
         }
@@ -92676,7 +93348,7 @@ var init_pdf2 = __esm({
             var hex = numberToString(this[i], 16);
             result[i] = hex.length === 1 ? "0" + hex : hex;
           }
-          return join7(result, "");
+          return join9(result, "");
         }
       });
     });
@@ -94292,11 +94964,11 @@ var init_pdf2 = __esm({
             const mustRemoveAspectRatioPromise = _ImageManager._isSVGFittingCanvas;
             const fileReader = new FileReader();
             const imageElement = new Image();
-            const imagePromise = new Promise((resolve6, reject) => {
+            const imagePromise = new Promise((resolve7, reject) => {
               imageElement.onload = () => {
                 data.bitmap = imageElement;
                 data.isSvg = true;
-                resolve6();
+                resolve7();
               };
               fileReader.onload = async () => {
                 const url = data.svgUrl = fileReader.result;
@@ -94974,13 +95646,13 @@ var init_pdf2 = __esm({
           return;
         }
         const {
-          resolve: resolve6,
+          resolve: resolve7,
           promise
         } = Promise.withResolvers();
         const onEditorsRendered = (evt) => {
           if (evt.pageNumber === pageNumber) {
             this._eventBus.off("editorsrendered", onEditorsRendered);
-            resolve6();
+            resolve7();
           }
         };
         this._eventBus.on("editorsrendered", onEditorsRendered, internalOpt);
@@ -97390,8 +98062,8 @@ var init_pdf2 = __esm({
         if (!this._focusEventsAllowed || !this.isAttachedToDOM) {
           return;
         }
-        const target = event.relatedTarget;
-        if (target?.closest(`#${this.id}`)) {
+        const target2 = event.relatedTarget;
+        if (target2?.closest(`#${this.id}`)) {
           return;
         }
         event.preventDefault();
@@ -100930,12 +101602,12 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } else {
           const data = tmpCanvas.context.createImageData(width, height);
           if (backgroundColor) {
-            const bytes = data.data;
-            for (let i = 0, ii = bytes.length; i < ii; i += 4) {
-              bytes[i] = backgroundColor[0];
-              bytes[i + 1] = backgroundColor[1];
-              bytes[i + 2] = backgroundColor[2];
-              bytes[i + 3] = 255;
+            const bytes2 = data.data;
+            for (let i = 0, ii = bytes2.length; i < ii; i += 4) {
+              bytes2[i] = backgroundColor[0];
+              bytes2[i + 1] = backgroundColor[1];
+              bytes2[i + 2] = backgroundColor[2];
+              bytes2[i + 3] = 255;
             }
           }
           for (let i = 0, ii = this._vertexCount; i < ii; i += 3) {
@@ -104334,11 +105006,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } = this;
         const {
           promise,
-          resolve: resolve6
+          resolve: resolve7
         } = Promise.withResolvers();
         const request = {
           done: false,
-          resolve: resolve6
+          resolve: resolve7
         };
         loadingRequests.push(request);
         this._loadTestFont ??= atob("T1RUTwALAIAAAwAwQ0ZGIDHtZg4AAAOYAAAAgUZGVE1lkzZwAAAEHAAAABxHREVGABQAFQAABDgAAAAeT1MvMlYNYwkAAAEgAAAAYGNtYXABDQLUAAACNAAAAUJoZWFk/xVFDQAAALwAAAA2aGhlYQdkA+oAAAD0AAAAJGhtdHgD6AAAAAAEWAAAAAZtYXhwAAJQAAAAARgAAAAGbmFtZVjmdH4AAAGAAAAAsXBvc3T/hgAzAAADeAAAACAAAQAAAAEAALZRFsRfDzz1AAsD6AAAAADOBOTLAAAAAM4KHDwAAAAAA+gDIQAAAAgAAgAAAAAAAAABAAADIQAAAFoD6AAAAAAD6AABAAAAAAAAAAAAAAAAAAAAAQAAUAAAAgAAAAQD6AH0AAUAAAKKArwAAACMAooCvAAAAeAAMQECAAACAAYJAAAAAAAAAAAAAQAAAAAAAAAAAAAAAFBmRWQAwAAuAC4DIP84AFoDIQAAAAAAAQAAAAAAAAAAACAAIAABAAAADgCuAAEAAAAAAAAAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAIAAQAAAAEAAAAAAAMAAQAAAAEAAAAAAAQAAQAAAAEAAAAAAAUAAQAAAAEAAAAAAAYAAQAAAAMAAQQJAAAAAgABAAMAAQQJAAEAAgABAAMAAQQJAAIAAgABAAMAAQQJAAMAAgABAAMAAQQJAAQAAgABAAMAAQQJAAUAAgABAAMAAQQJAAYAAgABWABYAAAAAAAAAwAAAAMAAAAcAAEAAAAAADwAAwABAAAAHAAEACAAAAAEAAQAAQAAAC7//wAAAC7////TAAEAAAAAAAABBgAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAD/gwAyAAAAAQAAAAAAAAAAAAAAAAAAAAABAAQEAAEBAQJYAAEBASH4DwD4GwHEAvgcA/gXBIwMAYuL+nz5tQXkD5j3CBLnEQACAQEBIVhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYAAABAQAADwACAQEEE/t3Dov6fAH6fAT+fPp8+nwHDosMCvm1Cvm1DAz6fBQAAAAAAAABAAAAAMmJbzEAAAAAzgTjFQAAAADOBOQpAAEAAAAAAAAADAAUAAQAAAABAAAAAgABAAAAAAAAAAAD6AAAAAAAAA==");
@@ -106792,11 +107464,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         }
         const {
           promise,
-          resolve: resolve6,
+          resolve: resolve7,
           reject
         } = Promise.withResolvers();
         this.#pendingRequests.add(reject);
-        handler.sendWithPromise(action, data).then(resolve6, reject);
+        handler.sendWithPromise(action, data).then(resolve7, reject);
         return promise.finally(() => {
           this.#pendingRequests.delete(reject);
         });
@@ -110384,9 +111056,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
       _getKeyModifier(event) {
         return FeatureTest2.platform.isMac ? event.metaKey : event.ctrlKey;
       }
-      _setEventListener(element, elementData, baseName3, eventName, valueGetter) {
-        if (baseName3.includes("mouse")) {
-          element.addEventListener(baseName3, (event) => {
+      _setEventListener(element, elementData, baseName4, eventName, valueGetter) {
+        if (baseName4.includes("mouse")) {
+          element.addEventListener(baseName4, (event) => {
             this.linkService.eventBus?.dispatch("dispatcheventinsandbox", {
               source: this,
               detail: {
@@ -110399,13 +111071,13 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
             });
           });
         } else {
-          element.addEventListener(baseName3, (event) => {
-            if (baseName3 === "blur") {
+          element.addEventListener(baseName4, (event) => {
+            if (baseName4 === "blur") {
               if (!elementData.focused || !event.relatedTarget) {
                 return;
               }
               elementData.focused = false;
-            } else if (baseName3 === "focus") {
+            } else if (baseName4 === "focus") {
               if (elementData.focused) {
                 return;
               }
@@ -110429,14 +111101,14 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         const {
           actions
         } = this.data;
-        for (const [baseName3, eventName] of names) {
+        for (const [baseName4, eventName] of names) {
           if (eventName === "Action" || actions?.has(eventName)) {
             if (eventName === "Focus" || eventName === "Blur") {
               elementData ||= {
                 focused: false
               };
             }
-            this._setEventListener(element, elementData, baseName3, eventName, getter);
+            this._setEventListener(element, elementData, baseName4, eventName, getter);
             if (eventName === "Focus" && !actions?.has("Blur")) {
               this._setEventListener(element, elementData, "blur", "Blur", null);
             } else if (eventName === "Blur" && !actions?.has("Focus")) {
@@ -110593,12 +111265,12 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
                 return;
               }
               const {
-                target
+                target: target2
               } = event;
               if (hasDateOrTime) {
-                target.type = datetimeType;
+                target2.type = datetimeType;
                 if (timeStep) {
-                  target.step = timeStep;
+                  target2.step = timeStep;
                 }
               }
               if (elementData.userValue) {
@@ -110607,15 +111279,15 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
                   if (datetimeType === "time") {
                     const date = new Date(value);
                     const parts = [date.getHours(), date.getMinutes(), date.getSeconds()];
-                    target.value = parts.map((v) => v.toString().padStart(2, "0")).join(":");
+                    target2.value = parts.map((v) => v.toString().padStart(2, "0")).join(":");
                   } else {
-                    target.value = new Date(value - TIMEZONE_OFFSET).toISOString().split(datetimeType === "date" ? "T" : ".", 1)[0];
+                    target2.value = new Date(value - TIMEZONE_OFFSET).toISOString().split(datetimeType === "date" ? "T" : ".", 1)[0];
                   }
                 } else {
-                  target.value = value;
+                  target2.value = value;
                 }
               }
-              elementData.lastCommittedValue = target.value;
+              elementData.lastCommittedValue = target2.value;
               elementData.commitKey = 1;
               if (!this.data.actions?.has("Focus")) {
                 elementData.focused = true;
@@ -110657,19 +111329,19 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
                     charLimit
                   } = event.detail;
                   const {
-                    target
+                    target: target2
                   } = event;
                   if (charLimit === 0) {
-                    target.removeAttribute("maxLength");
+                    target2.removeAttribute("maxLength");
                     return;
                   }
-                  target.setAttribute("maxLength", charLimit);
+                  target2.setAttribute("maxLength", charLimit);
                   let value = elementData.userValue;
                   if (!value || value.length <= charLimit) {
                     return;
                   }
                   value = value.slice(0, charLimit);
-                  target.value = elementData.userValue = value;
+                  target2.value = elementData.userValue = value;
                   storage.setValue(id, {
                     value
                   });
@@ -110681,8 +111353,8 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
                       value,
                       willCommit: true,
                       commitKey: 1,
-                      selStart: target.selectionStart,
-                      selEnd: target.selectionEnd
+                      selStart: target2.selectionStart,
+                      selEnd: target2.selectionEnd
                     }
                   });
                 }
@@ -110733,23 +111405,23 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
                 elementData.focused = false;
               }
               const {
-                target
+                target: target2
               } = event;
               let {
                 value
-              } = target;
+              } = target2;
               if (hasDateOrTime) {
                 if (value && datetimeType === "time") {
                   const parts = value.split(":").map((v) => parseInt(v, 10));
                   value = new Date(2e3, 0, 1, parts[0], parts[1], parts[2] || 0).valueOf();
-                  target.step = "";
+                  target2.step = "";
                 } else {
                   if (!value.includes("T")) {
                     value = `${value}T00:00`;
                   }
                   value = new Date(value).valueOf();
                 }
-                target.type = "text";
+                target2.type = "text";
               }
               elementData.userValue = value;
               if (elementData.lastCommittedValue !== value) {
@@ -110773,13 +111445,13 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
                 elementData.lastCommittedValue = null;
                 const {
                   data,
-                  target
+                  target: target2
                 } = event;
                 const {
                   value,
                   selectionStart,
                   selectionEnd
-                } = target;
+                } = target2;
                 let selStart = selectionStart, selEnd = selectionEnd;
                 switch (event.inputType) {
                   case "deleteWordBackward": {
@@ -114147,9 +114819,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         unreachable2("Not implemented");
       }
       static _getDrawingTarget(_parent2, {
-        target
+        target: target2
       }) {
-        return target;
+        return target2;
       }
       static _getPointerCoords({
         offsetX,
@@ -114188,7 +114860,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         if (CurrentPointers.isInitializedAndDifferentPointerType(pointerType)) {
           return;
         }
-        const target = this._getDrawingTarget(parent, event);
+        const target2 = this._getDrawingTarget(parent, event);
         const [x, y] = this._getPointerCoords(event);
         const {
           viewport: {
@@ -114200,7 +114872,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
           y: boxY,
           width: parentWidth,
           height: parentHeight
-        } = target.getBoundingClientRect();
+        } = target2.getBoundingClientRect();
         const ac = _DrawingEditor.#currentDrawingAC = new AbortController();
         const signal = parent.combinedSignal(ac);
         CurrentPointers.setPointer(pointerType, pointerId);
@@ -114239,17 +114911,17 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         window.addEventListener("contextmenu", noContextMenu, {
           signal
         });
-        target.addEventListener("pointermove", this._drawMove.bind(this), {
+        target2.addEventListener("pointermove", this._drawMove.bind(this), {
           signal
         });
-        target.addEventListener("touchmove", (e) => {
+        target2.addEventListener("touchmove", (e) => {
           if (CurrentPointers.isSameTimeStamp(e.timeStamp)) {
             stopEvent(e);
           }
         }, {
           signal
         });
-        this._addDrawingListeners(target, signal);
+        this._addDrawingListeners(target2, signal);
         parent.toggleDrawing();
         uiManager._editorUndoBar?.hide();
         if (_DrawingEditor.#currentDraw) {
@@ -115552,9 +116224,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         return new FreeHighlightDrawer(x, y, box, parent.scale, this._defaultDrawingOptions.thickness / 2, isLTR, 1e-3);
       }
       static _getDrawingTarget(parent, {
-        target
+        target: target2
       }) {
-        return target.closest(".textLayer");
+        return target2.closest(".textLayer");
       }
       static _getPointerCoords({
         x,
@@ -115562,9 +116234,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
       }) {
         return [x, y];
       }
-      static _addDrawingListeners(target, signal) {
-        target.classList.add("free");
-        signal.addEventListener("abort", () => target.classList.remove("free"), {
+      static _addDrawingListeners(target2, signal) {
+        target2.classList.add("free");
+        signal.addEventListener("abort", () => target2.classList.remove("free"), {
           once: true
         });
         window.addEventListener("blur", () => this._endDraw(null), {
@@ -117311,19 +117983,19 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
           writer.write(diffs);
         }
         writer.close();
-        const bytes = await new Response(cs.readable).bytes();
-        return bytes.toBase64();
+        const bytes2 = await new Response(cs.readable).bytes();
+        return bytes2.toBase64();
       }
       static async decompressSignature(signatureData) {
         try {
-          const bytes = Uint8Array.fromBase64(signatureData);
+          const bytes2 = Uint8Array.fromBase64(signatureData);
           const {
             readable,
             writable
           } = new DecompressionStream("deflate-raw");
           const writer = writable.getWriter();
           await writer.ready;
-          writer.write(bytes).then(async () => {
+          writer.write(bytes2).then(async () => {
             await writer.ready;
             await writer.close();
           }).catch(() => {
@@ -117920,7 +118592,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         input2.type = "file";
         input2.accept = SupportedImageMimeTypes.keys().join(",");
         const signal = this._uiManager._signal;
-        this.#bitmapPromise = new Promise((resolve6) => {
+        this.#bitmapPromise = new Promise((resolve7) => {
           input2.addEventListener("change", async () => {
             if (!input2.files || input2.files.length === 0) {
               this.remove();
@@ -117935,13 +118607,13 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
               });
               this.#getBitmapFetched(data);
             }
-            resolve6();
+            resolve7();
           }, {
             signal
           });
           input2.addEventListener("cancel", () => {
             this.remove();
-            resolve6();
+            resolve7();
           }, {
             signal
           });
@@ -118748,9 +119420,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
       #textLayerPointerDown(event) {
         this.#uiManager.unselectAll();
         const {
-          target
+          target: target2
         } = event;
-        if (target === this.#textLayer.div || (target.getAttribute("role") === "img" || target.classList.contains("endOfContent") || target.classList.contains("textLayerImages") || target.classList.contains("textLayerImagePlaceholder")) && this.#textLayer.div.contains(target)) {
+        if (target2 === this.#textLayer.div || (target2.getAttribute("role") === "img" || target2.classList.contains("endOfContent") || target2.classList.contains("textLayerImages") || target2.classList.contains("textLayerImagePlaceholder")) && this.#textLayer.div.contains(target2)) {
           const {
             isMac
           } = FeatureTest2.platform;
@@ -119863,7 +120535,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
 });
 
 // ../packages/cli/src/pdf.ts
-import { readFileSync as readFileSync4 } from "node:fs";
+import { readFileSync as readFileSync6 } from "node:fs";
 import { relative as relative5 } from "node:path";
 function loadPdfjs() {
   pdfjsPromise ??= (async () => {
@@ -119884,7 +120556,7 @@ function loadPdfjs() {
   return pdfjsPromise;
 }
 async function readPdfFacts(path, opts = {}) {
-  const data = new Uint8Array(readFileSync4(path));
+  const data = new Uint8Array(readFileSync6(path));
   const facts = await extractPdfFacts(data, await loadPdfjs());
   const pdffonts = which("pdffonts");
   const docker = pdffonts ? void 0 : opts.docker && which("docker");
@@ -119973,8 +120645,8 @@ var init_verapdf2 = __esm({
 });
 
 // ../packages/cli/src/check.ts
-import { existsSync as existsSync4, readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
-import { join as join5, posix, relative as relative7, resolve as resolve3 } from "node:path";
+import { existsSync as existsSync5, readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
+import { join as join7, posix, relative as relative7, resolve as resolve4 } from "node:path";
 function sourcesOf(inp) {
   if (!inp.sources) {
     const { files, truncated } = listProjectFiles(inp.root);
@@ -119988,7 +120660,7 @@ function missingInputError(what, given, config) {
   let hint = "";
   if (what !== "bib") {
     const dir = what === "pdf" ? config.build.outDir : config.build.auxDir;
-    const expected = join5(dir, `${config.jobname}.${what}`).split("\\").join("/");
+    const expected = join7(dir, `${config.jobname}.${what}`).split("\\").join("/");
     hint = ` The jobname is "${config.jobname}" (from ${config.jobnameSource}), so the build writes ${expected}. Check the path and the jobname (\`jobname:\` in overfull.yml, \`$jobname\` in .latexmkrc), or build the document before this step.`;
   } else hint = " Check the path (relative to the project directory).";
   return new UsageError(`${label} not found: ${given} (given as \`${what}\`).${hint}`);
@@ -120013,14 +120685,14 @@ async function gather(opts, config, needPdf) {
   const root = config.root;
   const out = config.build.outDir;
   const aux = config.build.auxDir;
-  const logAbs = opts.log ? insideRoot(root, opts.log, "Log file") : insideRoot(root, join5(aux, `${config.jobname}.log`), "Log file");
-  const pdfAbs = opts.pdf ? insideRoot(root, opts.pdf, "PDF") : insideRoot(root, join5(out, `${config.jobname}.pdf`), "PDF");
-  if (opts.pdf && needPdf && !existsSync4(pdfAbs)) throw missingInputError("pdf", opts.pdf, config);
-  if (opts.log && !existsSync4(logAbs)) throw missingInputError("log", opts.log, config);
-  if (opts.aux && !existsSync4(insideRoot(root, opts.aux, "Aux file")))
+  const logAbs = opts.log ? insideRoot(root, opts.log, "Log file") : insideRoot(root, join7(aux, `${config.jobname}.log`), "Log file");
+  const pdfAbs = opts.pdf ? insideRoot(root, opts.pdf, "PDF") : insideRoot(root, join7(out, `${config.jobname}.pdf`), "PDF");
+  if (opts.pdf && needPdf && !existsSync5(pdfAbs)) throw missingInputError("pdf", opts.pdf, config);
+  if (opts.log && !existsSync5(logAbs)) throw missingInputError("log", opts.log, config);
+  if (opts.aux && !existsSync5(insideRoot(root, opts.aux, "Aux file")))
     throw missingInputError("aux", opts.aux, config);
   for (const b of opts.bib ?? []) {
-    if (!existsSync4(insideRoot(root, b, "Bibliography file")))
+    if (!existsSync5(insideRoot(root, b, "Bibliography file")))
       throw missingInputError("bib", b, config);
   }
   const inputs = {
@@ -120034,10 +120706,10 @@ async function gather(opts, config, needPdf) {
   if (log !== void 0) inputs.log = log;
   const auxText = opts.aux ? readIfExists(insideRoot(root, opts.aux, "Aux file")) : readAux(root, config.jobname, aux);
   if (auxText !== void 0) inputs.aux = auxText;
-  const bcf = readIfExists(insideRoot(root, join5(aux, `${config.jobname}.bcf`), "Bcf file"));
+  const bcf = readIfExists(insideRoot(root, join7(aux, `${config.jobname}.bcf`), "Bcf file"));
   if (bcf !== void 0) inputs.bcf = bcf;
-  if (needPdf && existsSync4(pdfAbs)) requireRegularFile(pdfAbs);
-  if (needPdf && existsSync4(pdfAbs)) {
+  if (needPdf && existsSync5(pdfAbs)) requireRegularFile(pdfAbs);
+  if (needPdf && existsSync5(pdfAbs)) {
     if (opts.verapdf !== false && (opts.checks ?? config.checks).includes("accessibility"))
       inputs.docker = await dockerTools(opts, config);
     try {
@@ -120059,7 +120731,7 @@ function missingPdfReason(inp) {
 }
 function bibliographyAttribution(config, bib = config.bib, texFiles) {
   const root = config.root;
-  const bblRel = join5(config.build.auxDir, `${config.jobname}.bbl`).split("\\").join("/");
+  const bblRel = join7(config.build.auxDir, `${config.jobname}.bbl`).split("\\").join("/");
   const bblAbs = insideRootOrUndefined(root, bblRel);
   let bblText;
   try {
@@ -120107,6 +120779,18 @@ function buildAndOutput(inp, wanted) {
   if (wanted.has("output"))
     out.push(inp.facts ? mergeOutput(output, pdfOutputProblems(inp.facts)) : output);
   return out;
+}
+function noContactNote(env, opts, contacts, entries) {
+  if (!isCI(env) || opts.offline || contacts.some(Boolean) || entries === 0) return [];
+  return [
+    {
+      rule: "refs-no-contact",
+      check: "references",
+      severity: "info",
+      message: "Reference lookups ran without a contact e-mail: in CI they are slower, and CrossRef may refuse some (HTTP 429)",
+      fix: "Set OVERFULL_MAILTO from a repository variable, `mailto:` on the Action, or `references.mailto` in overfull.yml"
+    }
+  ];
 }
 async function references(inp, opts) {
   const { config, root } = inp;
@@ -120196,7 +120880,7 @@ async function references(inp, opts) {
     const link = project ? symlinkOnPath(root, path) : void 0;
     if (project && isCI(env)) {
       cache2 = new MemoryCache();
-      if (existsSync4(path) || link) {
+      if (existsSync5(path) || link) {
         extra.push({
           rule: "refs-cache-ignored",
           check: "references",
@@ -120219,6 +120903,7 @@ async function references(inp, opts) {
   const mailto = opts.mailto ?? config.references.mailto ?? env.OVERFULL_MAILTO;
   const openalexKey = env.OPENALEX_API_KEY;
   const semanticScholarKey = env.SEMANTIC_SCHOLAR_API_KEY;
+  extra.push(...noContactNote(env, opts, [mailto, openalexKey], toVerify.length));
   const refsOptions = {
     ...opts.fetch ? { fetch: opts.fetch } : {},
     ...mailto ? { mailto } : {},
@@ -120288,7 +120973,7 @@ async function accessibility(inp, opts, results) {
   if (!inp.facts) return skipped2("accessibility", missingPdfReason(inp));
   let verapdf;
   if (opts.verapdf !== false)
-    verapdf = await runVeraPdf(join5(inp.root, inp.pdfPath), opts.env, {
+    verapdf = await runVeraPdf(join7(inp.root, inp.pdfPath), opts.env, {
       ...inp.facts.pdfua !== void 0 ? { pdfuaPart: inp.facts.pdfua } : {},
       ...inp.docker ? { docker: inp.docker } : {}
     });
@@ -120319,7 +121004,7 @@ function reviewRounds(config, files) {
   for (const path of files.filter(isReviewRoundFile).slice(0, 50)) {
     const abs = insideRootOrUndefined(config.root, path);
     try {
-      if (!abs || statSync2(abs).size > MAX_ROUND_BYTES) continue;
+      if (!abs || statSync3(abs).size > MAX_ROUND_BYTES) continue;
       const text2 = readIfExists(abs);
       if (text2 !== void 0) rounds.push({ path, text: text2 });
     } catch {
@@ -120329,7 +121014,7 @@ function reviewRounds(config, files) {
 }
 function venue(inp) {
   const { config } = inp;
-  if (!inp.facts && !existsSync4(join5(config.root, config.main)))
+  if (!inp.facts && !existsSync5(join7(config.root, config.main)))
     return skipped2("venue", missingPdfReason(inp));
   const { files, truncated, texFiles, skipped: skippedFiles } = sourcesOf(inp);
   const result = venueCheck(config.profile, {
@@ -120340,9 +121025,11 @@ function venue(inp) {
     files,
     main: config.main,
     ...arxivBbl(config, files),
-    ...reviewRounds(config, files)
+    ...reviewRounds(config, files),
+    ...config.profile.anonymous ? { repoOwners: gitRemoteOwners(config.root) } : {}
   });
-  if (result.status === "skipped" && !inp.facts) return skipped2("venue", missingPdfReason(inp));
+  if (result.status === "skipped" && !inp.facts && hasVenueRules(config.profile))
+    return skipped2("venue", missingPdfReason(inp));
   if (skippedFiles.length) {
     result.problems.push(
       ...skippedFiles.map(
@@ -120378,20 +121065,20 @@ async function locateSources(inp, results, opts, cwd) {
   if (!asked.length) return;
   const pdfDir = posix.dirname(inp.pdfPath);
   const jobname = posix.basename(inp.pdfPath).replace(/\.pdf$/i, "");
-  const synctexRel = opts.synctex ? relative7(inp.root, resolve3(cwd, opts.synctex)).split("\\").join("/") : posix.join(pdfDir, `${jobname}.synctex.gz`);
-  const note = (missing, why2) => {
+  const synctexRel = opts.synctex ? relative7(inp.root, resolve4(cwd, opts.synctex)).split("\\").join("/") : posix.join(pdfDir, `${jobname}.synctex.gz`);
+  const note = (missing, why) => {
     const host = results.find((r) => r.check === "output") ?? results.find((r) => r.problems.includes(asked[0]));
     host?.problems.push({
       rule: "pdf-source-unlocated",
       check: host.check,
       severity: "info",
       message: `${asked.length} PDF finding${asked.length === 1 ? " has" : "s have"} a page only: ${missing}`,
-      fix: why2,
+      fix: why,
       data: { missing }
     });
   };
   const synctexAbs = insideRootOrUndefined(inp.root, synctexRel);
-  if (!synctexAbs || !existsSync4(synctexAbs)) {
+  if (!synctexAbs || !existsSync5(synctexAbs)) {
     note(
       `no SyncTeX file (${synctexRel})`,
       "Build with `overfull build` (it passes `-synctex=1`), or pass `--synctex <file>`."
@@ -120399,8 +121086,8 @@ async function locateSources(inp, results, opts, cwd) {
     return;
   }
   try {
-    const pdf = new Uint8Array(readFileSync5(join5(inp.root, inp.pdfPath)));
-    const synctex = new Uint8Array(readFileSync5(synctexAbs));
+    const pdf = new Uint8Array(readFileSync7(join7(inp.root, inp.pdfPath)));
+    const synctex = new Uint8Array(readFileSync7(synctexAbs));
     const sources = Object.fromEntries(sourcesOf(inp).texFiles.map((f) => [f.path, f.content]));
     const make = opts.locator ?? (async (p, s, src) => {
       const pb = await loadProofback();
@@ -120422,6 +121109,14 @@ async function locateSources(inp, results, opts, cwd) {
     );
   }
 }
+function assumeVenue(config) {
+  const found = detectVenue(config.root, config.main);
+  if (found.profile !== config.profile.id) {
+    config.profile = resolveProfile({ ...config.venue, extends: found.profile });
+    config.checks = config.profile.checks ?? [...CHECK_IDS];
+  }
+  return found.how;
+}
 async function runCheck(opts = {}) {
   const cwd = opts.cwd ?? process.cwd();
   const env = opts.env ?? process.env;
@@ -120434,6 +121129,7 @@ async function runCheck(opts = {}) {
       throw err;
     }
   }
+  const profileHow = config.file || opts.profile ? void 0 : assumeVenue(config);
   const selected = opts.checks ?? config.checks;
   const wanted = new Set(selected);
   if (selected.some((c) => c !== "references")) requireMain(config);
@@ -120448,17 +121144,18 @@ async function runCheck(opts = {}) {
   mergeDuplicateFindings(results);
   await locateSources(inp, results, opts, cwd);
   for (const r of results) r.problems = sortProblems(r.problems);
-  const target = existsSync4(join5(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
+  const target2 = existsSync5(join7(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
   return {
     tool: "overfull",
     version: VERSION,
-    target,
+    target: target2,
     ...config.file ? {} : {
       assumed: {
         main: config.main,
         mainSource: config.mainSource,
         jobname: config.jobname,
         profile: config.profile.id,
+        ...profileHow ? { profileHow } : {},
         bib: config.bib
       }
     },
@@ -120469,7 +121166,7 @@ async function runCheck(opts = {}) {
 function sarifFallbackFile(cwd, env, configPath, main2) {
   try {
     const cfg = loadConfig(cwd, configPath, env, main2 ? { main: main2 } : {});
-    return existsSync4(join5(cfg.root, cfg.main)) ? cfg.main : void 0;
+    return existsSync5(join7(cfg.root, cfg.main)) ? cfg.main : void 0;
   } catch {
     return void 0;
   }
@@ -120486,8 +121183,10 @@ var init_check3 = __esm({
   "../packages/cli/src/check.ts"() {
     "use strict";
     init_src();
+    init_adopt();
     init_cache2();
     init_config();
+    init_git_remote();
     init_io();
     init_locator();
     init_pdf3();
@@ -120508,63 +121207,6 @@ var init_check3 = __esm({
   }
 });
 
-// ../packages/cli/src/gcc.ts
-function gccLine(p) {
-  const severity = SEVERITY[p.severity];
-  const page = p.location?.page && !p.location.file ? `page ${p.location.page}: ` : "";
-  const message = `${page}${oneLine(p.message)} [${p.rule}]`;
-  const file = p.location?.file;
-  if (!file) return `overfull: ${severity}: ${message}`;
-  return `${oneLine(file)}:${p.location?.line ?? 1}:1: ${severity}: ${message}`;
-}
-function formatGcc(report) {
-  const lines = sortedProblems(report).map(gccLine);
-  return lines.length ? `${lines.join("\n")}
-` : "";
-}
-var SEVERITY, WORKSPACE, VSCODE_TASKS;
-var init_gcc = __esm({
-  "../packages/cli/src/gcc.ts"() {
-    "use strict";
-    init_src();
-    SEVERITY = { error: "error", warning: "warning", info: "note" };
-    WORKSPACE = "${workspaceFolder}";
-    VSCODE_TASKS = `${JSON.stringify(
-      {
-        version: "2.0.0",
-        tasks: [
-          {
-            label: "overfull check",
-            type: "shell",
-            command: "overfull",
-            args: ["check", "--gcc"],
-            options: { cwd: WORKSPACE },
-            group: "test",
-            presentation: { reveal: "silent", clear: true },
-            problemMatcher: {
-              owner: "overfull",
-              source: "overfull",
-              fileLocation: ["relative", WORKSPACE],
-              pattern: {
-                regexp: "^(.+?):(\\d+):(\\d+): (error|warning|note): (.*) \\[([a-z0-9-]+)\\]$",
-                file: 1,
-                line: 2,
-                column: 3,
-                severity: 4,
-                message: 5,
-                code: 6
-              }
-            }
-          }
-        ]
-      },
-      null,
-      2
-    )}
-`;
-  }
-});
-
 // ../packages/cli/src/report.ts
 function renderReport(report, format, opts) {
   const root = opts.root ? { root: opts.root } : {};
@@ -120572,7 +121214,7 @@ function renderReport(report, format, opts) {
     case "json":
       return formatJson(report);
     case "markdown":
-      return formatMarkdown(report);
+      return formatMarkdown(report, opts.fullReport ? { fullReport: opts.fullReport } : {});
     case "html":
       return formatHtml(report);
     case "gcc":
@@ -120638,12 +121280,12 @@ init_safety();
 init_version();
 
 // src/main.ts
-import { appendFileSync, mkdtempSync, writeFileSync as writeFileSync3 } from "node:fs";
+import { appendFileSync, mkdtempSync, writeFileSync as writeFileSync4 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join as join6, relative as relative8, resolve as resolve5 } from "node:path";
+import { join as join8, relative as relative8, resolve as resolve6 } from "node:path";
 
 // src/inputs.ts
-import { isAbsolute as isAbsolute5, resolve as resolve4 } from "node:path";
+import { isAbsolute as isAbsolute6, resolve as resolve5 } from "node:path";
 function input(env, name) {
   const v = env[`INPUT_${name.replace(/ /g, "_").toUpperCase()}`];
   const t = v?.trim();
@@ -120667,7 +121309,7 @@ function readInputs(env, workspace) {
   const bib = splitList(input(env, "bib"));
   const opt = (name) => input(env, name);
   const check2 = {
-    cwd: isAbsolute5(workingDirectory) ? workingDirectory : resolve4(workspace, workingDirectory),
+    cwd: isAbsolute6(workingDirectory) ? workingDirectory : resolve5(workspace, workingDirectory),
     env,
     // The Action only checks existing outputs; it never starts containers.
     engine: "local",
@@ -120722,21 +121364,25 @@ async function run2(env, write) {
   write(
     `${guard.start}${neutralizeWorkflowCommands(formatHuman(report, { color: true, verbose: true }))}${guard.end}`
   );
-  const cwd = resolve5(inputs.check.cwd ?? workspace);
+  const cwd = resolve6(inputs.check.cwd ?? workspace);
   const render = { cwd, env, root: relative8(workspace, cwd) || "." };
   if (inputs.annotations)
     write(renderReport(report, "annotations", { ...render, annotationLimit: 50 }));
+  const reportDir = env.RUNNER_TEMP ?? mkdtempSync(join8(tmpdir(), "overfull-"));
+  const reportPath = join8(reportDir, "overfull-report.json");
+  writeFileSync4(reportPath, renderReport(report, "json", render));
   if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `${renderReport(report, "markdown", render)}
-`);
+    const fullReport = "Every item is in the JSON report named by this step's `report` output; upload it with `actions/upload-artifact` to keep it.";
+    appendFileSync(
+      env.GITHUB_STEP_SUMMARY,
+      `${renderReport(report, "markdown", { ...render, fullReport })}
+`
+    );
   }
-  const reportDir = env.RUNNER_TEMP ?? mkdtempSync(join6(tmpdir(), "overfull-"));
-  const reportPath = join6(reportDir, "overfull-report.json");
-  writeFileSync3(reportPath, renderReport(report, "json", render));
   if (inputs.sarif) {
-    const target = reportTarget(workspace, inputs.sarif, 'Input "sarif"');
-    writeReport(target, renderReport(report, "sarif", render));
-    setOutput("sarif", target.path);
+    const target2 = reportTarget(workspace, inputs.sarif, 'Input "sarif"');
+    writeReport(target2, renderReport(report, "sarif", render));
+    setOutput("sarif", target2.path);
   }
   setOutput("status", report.status);
   setOutput("report", reportPath);

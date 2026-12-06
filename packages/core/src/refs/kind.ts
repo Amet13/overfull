@@ -49,6 +49,8 @@ const NOT_INDEXED = new Set([
 export interface Identifiers {
   doi?: string;
   arxivId?: string;
+  /** The arXiv version the entry names (`2602.12250v1` in `url` or `eprint`), if any. */
+  arxivVersion?: number;
   /** ACL Anthology id (`2020.acl-main.1`), from the `url` or an ACL DOI. */
   aclId?: string;
   /** PubMed id, from `pmid`, `eprint` with `eprinttype = {pubmed}`, or a PubMed URL. */
@@ -132,6 +134,15 @@ function otherIdentifiers(entry: BibEntry, doi: string | null): Identifiers {
 }
 
 /** DOI and arXiv id from doi/eprint/archiveprefix/journal/url/howpublished/note fields. */
+/** The version written right after an arXiv id in some text (`…2602.12250v1`). */
+function versionNamed(text: string, id: string): number | undefined {
+  const lower = text.toLowerCase();
+  const at = lower.indexOf(`${id.toLowerCase()}v`);
+  if (at < 0) return undefined;
+  const digits = /^\d+/.exec(lower.slice(at + id.length + 1))?.[0];
+  return digits ? Number(digits) : undefined;
+}
+
 export function identifiersOf(entry: BibEntry): Identifiers {
   const f = idFields(entry);
   const ids: Identifiers = {};
@@ -160,6 +171,11 @@ export function identifiersOf(entry: BibEntry): Identifiers {
     const id = c ? parseArxivId(c) : null;
     if (id) {
       ids.arxivId = id;
+      const version = versionNamed(
+        [f.eprint, f.url, f.journal, f.journaltitle, f.note, f.howpublished].join(' '),
+        id,
+      );
+      if (version) ids.arxivVersion = version;
       break;
     }
   }

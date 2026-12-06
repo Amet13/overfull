@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Prepare a branch for the author's review as a pull request, with a highlighted-changes PDF from `overfull diff`, a summary of what changed and why, what could not be verified, and the remaining check warnings. Use when finishing a task, before asking the author to merge, or when the author asks what changed.
+description: Prepare a branch for the author's review as a pull request with a highlighted-changes PDF from `overfull diff`, what changed, what could not be verified, and remaining warnings. Use when finishing a task or the author asks what changed.
 ---
 
 # Prepare changes for review

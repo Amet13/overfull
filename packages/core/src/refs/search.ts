@@ -75,6 +75,8 @@ export interface TitleSearch {
   year?: number;
   /** A user-supplied author hint narrows results, so it must be part of the cache key. */
   hinted?: boolean;
+  /** Indexes not to ask: the search for a preprint's published version skips arXiv. */
+  skip?: RefSource[];
 }
 
 /** Records per source, with the time each source's answer was stored. */
@@ -110,6 +112,28 @@ export async function arxivByIdCached(ctx: Ctx, id: string): Promise<WorkRecord 
         ctx.arxivBatch?.get(id.replace(/v\d+$/, '').toLowerCase()) ??
         (await arxivById(ctx.client, id)),
     }),
+    {
+      isNegative: (v) => !v.record,
+      maxAge: cacheMaxAge(ctx.opts.cacheMaxAgeDays),
+      refresh: ctx.opts.refresh === true,
+    },
+  );
+  return value.record;
+}
+
+/** The record of one version of an arXiv paper (cached apart from the newest version). */
+export async function arxivVersionCached(
+  ctx: Ctx,
+  id: string,
+  version: number,
+): Promise<WorkRecord | null> {
+  const value = await cached(
+    ctx.opts.cache,
+    `${arxivCacheKey(id)}v${version}`,
+    async () => {
+      const record = await arxivById(ctx.client, `${id}v${version}`);
+      return { record: record && { ...record, arxivVersion: version } };
+    },
     {
       isNegative: (v) => !v.record,
       maxAge: cacheMaxAge(ctx.opts.cacheMaxAgeDays),
@@ -196,7 +220,7 @@ function titleSources(ctx: Ctx, q: TitleSearch): [RefSource, () => Promise<WorkR
   ];
   const key = opts.openalexKey;
   if (key) list.push(['openalex', () => openalexSearch(client, plain, key, opts.mailto)]);
-  return list.filter(([source]) => sourceAllowed(opts, source));
+  return list.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
 }
 
 const writes = new WeakMap<RefCache, Promise<void>>();
@@ -245,8 +269,26 @@ async function searchOne(
 }
 
 /**
- * Searches CrossRef, dblp, arXiv (and OpenAlex with a key), concurrently within each
- * wave. `visit` sees each source's candidates in source order and returns true to stop early.
+ * CrossRef records with this title whose author field matches any of `surnames`: one
+ * targeted query, for an entry whose title search found only a same-title work by other
+ * authors. Cached like a title search. Throws when CrossRef cannot answer.
+ */
+export function crossrefAuthorSearch(
+  ctx: Ctx,
+  title: string,
+  surnames: string[],
+): Promise<WorkRecord[]> {
+  const plain = texToPlain(title);
+  const key = `${titleCacheKey(title, undefined, true)}|authors:${surnames.join(' ')}`;
+  return searchOne(ctx, key, 'crossref', () =>
+    crossrefSearch(ctx.client, { title: plain, authors: surnames }, ctx.opts.mailto),
+  );
+}
+
+/**
+ * Searches CrossRef, then dblp, then arXiv (and OpenAlex with a key), each wave only when
+ * the earlier ones did not settle the entry. `visit` sees each source's candidates in
+ * source order and returns true to stop early.
  */
 export async function titleSearch(
   ctx: Ctx,
@@ -261,13 +303,18 @@ export async function titleSearch(
   // author is part of the key whenever it is sent.
   const author = q.firstAuthor ? foldName(q.firstAuthor) : '';
   const cacheKey = titleCacheKey(q.title, q.year, q.isTex) + (author ? `|author:${author}` : '');
-  // Independent indexes are asked at the same time, in two waves: CrossRef and dblp first,
-  // then (only when neither verified) the rest. arXiv has a strict request spacing, so it
-  // is not queried for entries the first wave already settled. Answers are visited in the
-  // usual source order, and a `visit` that returns true stops the search.
+  // The indexes are asked in waves, each only when the ones before did not settle the
+  // entry: CrossRef, then dblp, then the rest at the same time. dblp's SPARQL service (used
+  // while its search API is behind a bot wall) takes one query a second and two per title,
+  // and arXiv one request every three seconds, so neither is asked about an entry that
+  // CrossRef already found. Answers are visited in the usual source order, and a `visit`
+  // that returns true stops the search.
   const sources = titleSources(ctx, q);
-  const first = sources.filter(([s]) => s === 'crossref' || s === 'dblp');
-  const waves = [first, sources.filter((entry) => !first.includes(entry))];
+  const waves = [
+    sources.filter(([s]) => s === 'crossref'),
+    sources.filter(([s]) => s === 'dblp'),
+    sources.filter(([s]) => s !== 'crossref' && s !== 'dblp'),
+  ].filter((wave) => wave.length > 0);
   for (const wave of waves) {
     const pending = wave.map(([source, run]) => {
       if (ctx.deadline !== undefined && Date.now() > ctx.deadline) {

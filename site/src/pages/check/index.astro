@@ -97,6 +97,7 @@ const venues = Object.entries(venueProfileData)
             <span>Venue profile</span>
             <select id="profile" class="field" aria-describedby="profile-note">
               <optgroup label="General">
+                <option value="auto" selected>Detect from the files</option>
                 {general.map((p) => <option value={p.id}>{p.name}</option>)}
               </optgroup>
               <optgroup label="Venues">

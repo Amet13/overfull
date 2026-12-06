@@ -1,6 +1,6 @@
 ---
 name: start-paper
-description: Set up a new paper or thesis from a fresh Overfull template, filling metadata.tex, outlining sections or chapters from the author's notes, choosing the profile and venue rules in overfull.yml with the author, switching to a venue's official style kit when the venue requires one, and running the first build and check. Use when the repository was just created from a template, metadata still holds placeholders, the author names a target venue, or the author says they are starting a new document.
+description: Set up a new paper or thesis from a template, with metadata, an outline from the notes, and the venue profile and style kit chosen with the author. Use when a template is new or the author names a venue.
 ---
 
 # Start a paper

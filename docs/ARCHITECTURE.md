@@ -9,7 +9,9 @@ Product principles:
 - **Verification, not generation.** Overfull never writes research content. Every
   check adds information the author or their coding agent does not have: whether a
   reference exists, what the PDF really contains, what the venue requires.
-- **Deterministic and explainable.** No model decides anything. Every finding has a
+- **No model, and explainable.** No model decides anything: the log, PDF and venue
+  checks are deterministic, and the reference verdicts depend only on what the
+  indexes answer. Every finding has a
   stable rule id, a file and line or page, and a fix (`overfull explain <rule>`).
 - **Never "fake".** A reference is verified, differs from its record, is not found,
   or could not be checked. Absence is claimed only when enough indexes agree.
@@ -135,9 +137,10 @@ Order for one entry:
 1. A DOI: doi.org (CSL), then the publisher's BibTeX for `cite`. An arXiv id: the
    arXiv API. An ACL Anthology id: the Anthology. A PMID or PMCID: Europe PMC. An
    identifier decides on its own.
-2. Otherwise by title: CrossRef and dblp at the same time, then arXiv, then OpenAlex
-   (always with `OPENALEX_API_KEY`; without a key, when dblp gave no answer), then
-   Semantic Scholar and Europe PMC until three sources have answered. dblp's
+2. Otherwise by title: CrossRef, then dblp, then arXiv and OpenAlex (always with
+   `OPENALEX_API_KEY`; without a key, when dblp gave no answer), each only when the
+   ones before did not find the work, then Semantic Scholar and Europe PMC until
+   three sources have answered. dblp's
    search API is behind a bot wall; when it cannot answer, dblp's SPARQL service is
    asked instead (after a wall, for the rest of the run): a word search for candidate
    titles, then the details of the five closest.
@@ -224,8 +227,10 @@ automation only reports changes (see `MAINTAINING.md`).
 - **Executables** for Linux, macOS and Windows: a Node.js single-executable
   application (`scripts/build-standalone.mjs --sea`), about 150 MB, almost all of
   it the Node runtime; a gzip copy (about 50 MB) ships next to each. `overfull.cjs`
-  is the same program for an existing Node 22 or newer. `install.sh` and `install.ps1`
-  check downloads against `SHA256SUMS`. Homebrew and Scoop files are generated
+  is the same program (about 2.6 MB) for an existing Node 22 or newer: `install.sh`
+  installs it with a two-line launcher when Node 22+ is on `PATH`, and the executable
+  otherwise; `install.ps1` always installs the executable (a `.cmd` launcher would put
+  arguments through cmd.exe). Both check downloads against `SHA256SUMS`. Homebrew and Scoop files are generated
   per release. Releases carry build provenance.
 - **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:4-slim` (TeX Live's
   basic scheme plus LuaTeX, the recommended LaTeX packages and fonts, and what the

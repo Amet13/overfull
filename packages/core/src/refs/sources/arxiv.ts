@@ -1,5 +1,5 @@
 import { parseNames } from '../../bib/names.js';
-import { type HttpClient, SourceUnavailableError } from '../http.js';
+import { type HttpClient, type RequestOptions, SourceUnavailableError } from '../http.js';
 import { decodeNumericEntities, normalizeTitle, stripCdata } from '../normalize.js';
 import type { WorkRecord } from '../types.js';
 
@@ -74,6 +74,8 @@ export function parseArxivFeed(xml: string): WorkRecord[] {
     if (arxivId) {
       record.arxivId = arxivId;
       record.url = `https://arxiv.org/abs/${arxivId}`;
+      const version = /v(\d+)$/.exec(idUrl)?.[1];
+      if (version) record.arxivVersion = Number(version);
     }
     const doi = tag(entry, 'arxiv:doi');
     if (doi) record.doi = doi.toLowerCase();
@@ -84,8 +86,12 @@ export function parseArxivFeed(xml: string): WorkRecord[] {
   return records;
 }
 
-async function query(client: HttpClient, url: string): Promise<WorkRecord[]> {
-  const res = await client.get(url, 'application/atom+xml');
+async function query(
+  client: HttpClient,
+  url: string,
+  opts?: RequestOptions,
+): Promise<WorkRecord[]> {
+  const res = await client.get(url, 'application/atom+xml', undefined, opts);
   if (res.status !== 200 || !res.body.includes('<feed')) {
     throw new SourceUnavailableError(
       'export.arxiv.org',
@@ -114,6 +120,17 @@ export async function arxivById(client: HttpClient, id: string): Promise<WorkRec
 /** Most ids asked for in one request (arXiv accepts a comma-separated `id_list`). */
 const BATCH = 50;
 
+/**
+ * arXiv took 15 to 45 s to answer a batch of 50 ids on 2026-12-05, far beyond the 4 s
+ * allowed for one record's headers. A batch is waited for as long as asking for its ids
+ * one by one would take (3 s apart, as arXiv asks), at most a minute. It is best effort:
+ * when it fails, every id is asked on its own, so its failure must not take arXiv out
+ * for the run.
+ */
+function batchRequest(ids: number): RequestOptions {
+  return { timeoutMs: Math.min(60_000, 3000 * ids), bestEffort: true };
+}
+
 const bare = (id: string) => id.replace(/v\d+$/, '').toLowerCase();
 
 /**
@@ -130,7 +147,7 @@ export async function arxivByIds(
   for (let i = 0; i < ids.length; i += BATCH) {
     const chunk = ids.slice(i, i + BATCH);
     const url = `${API}?id_list=${chunk.map(encodeURIComponent).join(',')}&max_results=${chunk.length}`;
-    for (const record of await query(client, url)) {
+    for (const record of await query(client, url, batchRequest(chunk.length))) {
       if (record.arxivId) found.set(bare(record.arxivId), record);
     }
   }

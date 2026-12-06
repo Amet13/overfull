@@ -1,6 +1,7 @@
 /** dblp: the search API, and the SPARQL fallback when the search API is walled. */
 import { describe, expect, it } from 'vitest';
 import { parseBib } from '../src/bib/index.js';
+import { entryFromRecord } from '../src/refs/entry.js';
 import { HttpClient, SourceUnavailableError } from '../src/refs/http.js';
 import { verifyEntries } from '../src/refs/index.js';
 import { dblpSearch, sparqlWords } from '../src/refs/sources/dblp.js';
@@ -240,6 +241,58 @@ describe('dblp SPARQL fallback', () => {
     const records = await dblpSearch(new HttpClient({ fetch: f.fetch, ...fast }), 'A Paper');
     expect(records).toMatchObject([{ source: 'dblp', title: 'A Paper', years: [2020] }]);
     expect(f.calls.every((c) => c.startsWith('https://dblp.org/'))).toBe(true);
+  });
+
+  it('reads the arXiv id of a CoRR copy from its DOI or its arXiv link', async () => {
+    const corr = (info: Record<string, string>) => ({
+      info: { title: 'A Paper.', venue: 'CoRR', type: 'Informal and Other Publications', ...info },
+    });
+    const f = handlerFetch(() =>
+      json({
+        result: {
+          hits: {
+            hit: [
+              corr({ doi: '10.48550/ARXIV.2101.00001' }),
+              corr({ ee: 'https://arxiv.org/abs/cs/0112017v2' }),
+              { info: { title: 'A Paper.', ee: 'https://doi.org/10.1/x', doi: '10.1/x' } },
+            ],
+          },
+        },
+      }),
+    );
+    const records = await dblpSearch(new HttpClient({ fetch: f.fetch, ...fast }), 'A Paper');
+    expect(records.map((r) => r.arxivId)).toEqual(['2101.00001', 'cs/0112017', undefined]);
+  });
+});
+
+describe('dblp venues in written entries', () => {
+  const rec = (source: 'dblp' | 'crossref', venue: string, type: string) =>
+    entryFromRecord({ source, title: 'A Paper', authors: [], years: [2020], venue, type });
+
+  it('writes the full name for a short one, without the volume suffix', () => {
+    expect(rec('dblp', 'NeurIPS', 'Conference and Workshop Papers').fields.booktitle).toBe(
+      'Advances in Neural Information Processing Systems',
+    );
+    expect(rec('dblp', 'ECCV (1)', 'Conference and Workshop Papers').fields.booktitle).toBe(
+      'European Conference on Computer Vision (ECCV)',
+    );
+    expect(rec('dblp', 'J. Mach. Learn. Res.', 'Journal Articles').fields.journal).toBe(
+      'Journal of Machine Learning Research',
+    );
+  });
+
+  it('reads a long venue name in linear time', () => {
+    const venue = `A${' '.repeat(50_000)}(1x`;
+    const t = performance.now();
+    expect(rec('dblp', venue, 'Journal Articles').fields.journal).toBe(venue);
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+
+  it('keeps a venue it does not know, and the venues of other indexes', () => {
+    expect(rec('dblp', 'SIGBOVIK (2)', 'Conference and Workshop Papers').fields.booktitle).toBe(
+      'SIGBOVIK',
+    );
+    expect(rec('crossref', 'ICLR', 'proceedings-article').fields.booktitle).toBe('ICLR');
   });
 });
 

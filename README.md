@@ -28,7 +28,9 @@ three questions in plain language, with the file and line:
   rules. Profiles for NeurIPS, ICLR, ICML, CVPR, ECCV, AISTATS, AAAI, ACL, EMNLP,
   IEEE and ACM conferences and Springer LNCS, each with its source and the date it was checked.
 
-The checks are deterministic and need no AI. They work the same whether you
+No model decides anything: the checks are fixed rules over the log, the PDF and
+the sources, plus lookups whose verdicts depend only on what the indexes answer.
+They work the same whether you
 write by hand or with a coding agent. Overfull never writes research content and
 never calls a reference "fake": an entry is verified, differs from its record,
 was not found, or could not be checked.
@@ -43,7 +45,8 @@ overfull check
 
 On Windows: `irm https://amet13.github.io/overfull/install.ps1 | iex`. The
 installer verifies the download against the release's `SHA256SUMS` and needs no
-administrator rights. Or use a package manager:
+administrator rights. On Linux and macOS with Node.js 22 or newer it installs the
+2.6 MB `overfull.cjs`; otherwise an executable that carries its own Node.js. Or use a package manager:
 
 ```bash
 brew tap amet13/overfull https://github.com/Amet13/overfull && brew install amet13/overfull/overfull
@@ -111,8 +114,8 @@ Measured on 2026-12-04 against the live indexes, with 124 real and 90 fabricated
 
 - **1.6% (2 of 124)** of real works were reported as not found
   (95% CI 0.4% to 5.7%).
-- **73.3% (66 of 90)** of fabricated entries were reported
-  (95% CI 63.4% to 81.4%).
+- **90.0% (81 of 90)** of fabricated entries were reported
+  (95% CI 82.1% to 94.6%).
 - Of the real works with no DOI or other identifier (looked up by title only),
   **5.0% (2 of 40)** were reported as not found and
   **12.5% (5 of 40)** could not be checked.

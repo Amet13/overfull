@@ -22,10 +22,12 @@ function unbuilt(): string {
   return dir;
 }
 
-const check = (cwd: string, checks?: string[]) =>
+/** Offline, with the arXiv profile: its venue rules read the sources, so the venue check runs. */
+const check = (cwd: string, checks?: string[], profile = 'arxiv') =>
   runCheck({
     cwd,
     offline: true,
+    profile,
     ...(checks ? { checks: checks as never } : {}),
     env: { PATH: process.env.PATH },
   });
@@ -41,18 +43,30 @@ describe('a run that never saw the document', () => {
   it('says so in the terminal and in Markdown', async () => {
     const dir = unbuilt();
     const io = memIo(dir);
-    expect(await main(['check', '--offline'], io)).toBe(1);
+    expect(await main(['check', '--offline', '--profile', 'arxiv'], io)).toBe(1);
     expect(io.stdoutText()).toContain('INCOMPLETE');
     expect(io.stdoutText()).not.toContain('PASS');
     expect(io.stdoutText()).toContain('The PDF and the log were not checked: No main.log');
     const md = memIo(dir);
-    await main(['check', '--offline', '--markdown'], md);
+    await main(['check', '--offline', '--profile', 'arxiv', '--markdown'], md);
     expect(md.stdoutText()).toContain('## Overfull preflight: INCOMPLETE');
   });
 
   it('is a pass when only the source checks were asked for', async () => {
     const report = await check(unbuilt(), ['references', 'venue']);
     expect(report.status).toBe('pass');
+  });
+
+  it('with no venue rules and no lookups, nothing was checked', async () => {
+    // Generic sets no venue rule, so its venue check has nothing to pass.
+    const report = await check(unbuilt(), undefined, 'generic');
+    const venue = report.checks.find((c) => c.check === 'venue');
+    expect(venue?.status).toBe('skipped');
+    expect(venue?.skippedReason).toMatch(/Generic profile sets no page limit.*choose a venue/);
+    expect(report.status).toBe('skipped');
+    expect(exitCodeFor(report, 'error')).toBe(1);
+    const sources = await check(unbuilt(), ['references', 'venue'], 'generic');
+    expect(sources.status).toBe('skipped');
   });
 
   it('is not incomplete when the document was built', async () => {

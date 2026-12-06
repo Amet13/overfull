@@ -7,7 +7,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'error',
     title: 'Page limit exceeded',
     summary:
-      'The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows.',
+      'The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows. A warning instead of an error when the profile is for a past edition (30 days after its deadline): the next edition may allow more.',
     fix: 'Shorten the main text, or move material to an appendix if the venue does not count it.',
   },
   {
@@ -197,7 +197,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'warning',
     title: 'Link that can identify the authors',
     summary:
-      'An anonymous submission links to a personal repository (`github.com/<user>`, GitLab, Bitbucket), a personal page (`*.github.io`, Google Sites, `~user`) or an institutional page. Links to anonymous.4open.science are allowed. A link to someone else’s page is reported too.',
+      'An anonymous submission links to a repository or page of the authors: its owner (`github.com/<user>`, GitLab, Bitbucket, `*.github.io`, Google Sites, `~user`) owns the project’s git remote or looks like an author’s name from `\\author` or the PDF metadata, or the text calls it the authors’ own ("our code"). Other people’s repositories are not reported, except when there is no git remote and no name to compare with. Links to anonymous.4open.science are allowed.',
     fix: 'Use an anonymized copy such as anonymous.4open.science, or remove the link for the review version. Ignore the warning for links that are not yours.',
   },
   {

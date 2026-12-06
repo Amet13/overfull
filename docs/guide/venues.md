@@ -25,12 +25,23 @@ overfull check --profile arxiv
 | --- | --- | --- |
 | `generic` | Any LaTeX document | Accessibility `recommended`, disclosure `off` |
 | `thesis` | Theses and dissertations | Accessibility `required` (PDF/UA output), disclosure `off`, no page limit |
-| `paper` | Conference and journal papers | Disclosure and accessibility `recommended` |
+| `paper` | Conference and journal papers | Disclosure `recommended`, accessibility `required` |
 | `arxiv` | Source packages for arXiv | arXiv packaging rules on, accessibility `recommended`, disclosure `off` |
 | `double-blind` | Anonymous review | Anonymity checks on, disclosure and accessibility `recommended` |
 
 No profile sets a page limit, and all of them accept any paper size. Set
 `pageLimit` and `paper` under `venue:`. All profiles run all five checks.
+
+`generic` and `thesis` set no venue rule: no page limit, paper size, anonymity,
+disclosure or style file. Under them the venue check reports *not checked* (choose a
+venue profile), not a pass, unless a rule every profile runs, such as
+`review-records-in-source`, finds something.
+
+Without `overfull.yml`, `overfull check` uses the profile `init --here` would write:
+the venue whose style or class file the project has or loads (`\usepackage{iclr2027_conference}`
+gives `iclr-2027`), `thesis` for a report-like class with chapters, else `generic`.
+The browser check does the same with its default, "Detect from the files", and names
+the venue it found under the menu.
 
 Fields under `venue:` in `overfull.yml` override the profile.
 
@@ -88,7 +99,10 @@ A profile whose `checkedOn` is more than 14 months old adds an info note,
 
 The same note appears when the profile's `deadline` passed more than 30 days ago:
 the profile describes that edition, and the next one may have other rules. For a
-camera-ready version, follow the venue's final instructions.
+camera-ready version, follow the venue's final instructions. A page limit over
+the past edition's limit is then a warning, not an error, and says which
+edition the limit is from; paper size, anonymity and style-file rules keep their
+severity.
 
 ## Venues included
 
@@ -227,9 +241,15 @@ With `anonymous: true` (or the `double-blind` profile), Overfull checks:
 
 - links that can identify the authors (`anonymity-link`, warning): your own
   `github.com/<user>` (or GitLab, Bitbucket) pages, `*.github.io`, Google Sites
-  or `~user` pages, and institutional (`.edu`, `.ac.*`) pages. Links to
-  `anonymous.4open.science` are allowed. A link to someone else's page is
-  reported too, because the check cannot tell whose it is; ignore it then.
+  or `~user` pages, and institutional (`.edu`, `.ac.*`) pages. A link counts as
+  yours when its owner owns the project's git remote (read from `.git/config`),
+  when it looks like an author's name (from `\author`, even when the venue class
+  hides it in review mode, or from the PDF metadata), or when the text presents
+  it as your own ("our code", "we release", "code is available at"). Links to
+  other people's repositories, such as a library the paper uses, are not
+  reported. With no git remote and no names to compare with, every such link is
+  reported, because the check cannot tell whose it is; ignore it then. Links to
+  `anonymous.4open.science` are allowed.
 
 It cannot catch everything. Also check for other first-person self-citations,
 links to repositories or websites the check does not know, file names and comments in the

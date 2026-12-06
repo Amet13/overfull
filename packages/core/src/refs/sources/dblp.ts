@@ -45,6 +45,18 @@ function dblpPerson(text: string): { given?: string; family: string } {
   return name.given ? { given: name.given, family: name.family } : { family: name.family };
 }
 
+/** The arXiv id of dblp's CoRR copy of a preprint, from its DOI or its arXiv link. */
+function arxivIdOf(info: DblpInfo): string | undefined {
+  const fromDoi = /^10\.48550\/arxiv\.(.+)$/i.exec(info.doi ?? '')?.[1];
+  if (fromDoi) return fromDoi;
+  const ees = Array.isArray(info.ee) ? info.ee : info.ee ? [info.ee] : [];
+  for (const ee of ees) {
+    const id = /^https?:\/\/arxiv\.org\/abs\/(.+?)(?:v\d+)?$/i.exec(ee)?.[1];
+    if (id) return id;
+  }
+  return undefined;
+}
+
 function fromDblp(info: DblpInfo): WorkRecord | null {
   if (!info.title) return null;
   const authorField = info.authors?.author;
@@ -64,6 +76,8 @@ function fromDblp(info: DblpInfo): WorkRecord | null {
   const ee = Array.isArray(info.ee) ? info.ee[0] : info.ee;
   if (ee ?? info.url) record.url = (ee ?? info.url) as string;
   if (info.type) record.type = info.type;
+  const arxivId = arxivIdOf(info);
+  if (arxivId) record.arxivId = arxivId;
   return record;
 }
 

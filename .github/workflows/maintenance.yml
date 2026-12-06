@@ -3,7 +3,7 @@
 #   update-pins         Tuesdays: Node.js, veraPDF and pnpm pins Dependabot cannot update (pull request).
 #   sources-health      Wednesdays: every reference source answers for a known work and an invented title,
 #                       and the OVERFULL_LIVE lookup tests pass (issue; a source only after two runs in a row).
-#   bench               3rd of the month: the reference-check benchmark against the live indexes (pull request).
+#   bench               3rd of the month: the reference-check benchmark and HALLMARK against the live indexes (pull request).
 #   venues-watch        5th of the month: venue pages changed since last read, next editions, style-file hashes (issue, pull request).
 #   refresh-recordings  9th of the month: the live answers the offline reference tests replay, recorded again (pull request).
 #   usage               1st of the month: public usage counts (downloads, stars, code search) added to metrics/usage.json (pull request).
@@ -152,7 +152,7 @@ jobs:
       group: maintenance-bench
       cancel-in-progress: false
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: write
       pull-requests: write
@@ -173,6 +173,20 @@ jobs:
       - name: Write the headline numbers into README.md
         # bench/refs/test/headline.test.ts fails when README.md and results.json differ.
         run: node bench/refs/headline.mjs --write
+      # HALLMARK (github.com/rpatrik96/hallmark), the public benchmark of citation
+      # hallucination detection: its dev_public split at a pinned commit, about 40 minutes.
+      # A partial run (an index left more than 1% of the entries without an answer) is
+      # shown in the job summary only.
+      - name: Run HALLMARK dev_public (live network)
+        timeout-minutes: 75
+        run: |
+          node bench/hallmark/run.mjs --out "$RUNNER_TEMP/hallmark.json" --summary "$GITHUB_STEP_SUMMARY"
+          if jq -e '.partial == false' "$RUNNER_TEMP/hallmark.json" > /dev/null; then
+            cp "$RUNNER_TEMP/hallmark.json" bench/hallmark/results.json
+            node bench/hallmark/docs.mjs
+          else
+            echo "::warning::The HALLMARK run was partial: its numbers are not published this month."
+          fi
       # A complete live run is published: a pull request with results.json, merged by
       # automerge.yml when CI passes. The site's accuracy page renders it.
       - name: Open a pull request with the results
@@ -185,6 +199,10 @@ jobs:
             echo "The accuracy page (docs/guide/accuracy.md), README.md and the landing page show these numbers."
             echo
             node bench/refs/headline.mjs | sed '1d;$d'
+            if ! git diff --quiet -- bench/hallmark/results.json; then
+              echo
+              echo "HALLMARK \`dev_public\`: $(jq -r '"detection \(.metrics.detectionRate.rate * 1000 | round / 10)%, false positives \(.metrics.falsePositiveRate.rate * 1000 | round / 10)%"' bench/hallmark/results.json)."
+            fi
             rate="$(jq -r '.metrics.falseNotFoundOnReal.rate // 0' bench/refs/results.json)"
             # A source the circuit breaker switched off (timeouts) leaves entries undecided:
             # the run then measures an outage, not the matching. A person decides.
@@ -207,7 +225,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-results
-          path: bench/refs/results.json
+          path: |
+            bench/refs/results.json
+            ${{ runner.temp }}/hallmark.json
           if-no-files-found: error
 
   venues-watch:

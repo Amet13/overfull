@@ -11,18 +11,23 @@ import {
 } from './kind.js';
 import {
   type Assessment,
+  asMismatch,
   assess,
   type BibFacts,
   bestAssessment,
   bibFacts,
+  distinctiveTitle,
   STRONG_TITLE,
+  sharesAnAuthor,
 } from './match.js';
-import { asciiNormalizeTitle, normalizeTitle, stripTags } from './normalize.js';
+import { asciiNormalizeTitle, normalizeTitle, stripTags, titleSimilarity } from './normalize.js';
 import { attachRetractions } from './retraction.js';
 import {
   aclByIdCached,
   arxivByIdCached,
+  arxivVersionCached,
   type Ctx,
+  crossrefAuthorSearch,
   europepmcByIdCached,
   failureReason,
   openalexByDoiCached,
@@ -89,6 +94,10 @@ interface Evidence {
   /** doi.org could not answer for the entry's DOI, and no other index confirmed it. */
   doiUnchecked: boolean;
   queries: string[];
+  /** The entry has the title of an earlier arXiv version than the newest. */
+  retitled?: { record: WorkRecord; newest: WorkRecord };
+  /** arXiv failed when asked for an earlier version of the entry's paper. */
+  versionsUnchecked?: boolean;
 }
 
 function isSkipped(entry: BibEntry, ignore: Set<string>): boolean {
@@ -114,6 +123,10 @@ function fromAssessment(base: RefResult, a: Assessment, ev: Evidence): RefResult
   }
   if (a.verdict === 'verified' && a.yearDiff === 1) {
     result.reason = 'year differs by one (common between preprint, online and print versions)';
+  }
+  const r = ev.retitled;
+  if (a.verdict === 'verified' && r && a.record === r.record) {
+    result.reason = `the title of arXiv v${r.record.arxivVersion}; v${r.newest.arxivVersion} is titled “${stripTags(r.newest.title)}”`;
   }
   return result;
 }
@@ -195,11 +208,57 @@ function sourceFailed(ctx: Ctx, ev: Evidence, source: RefSource, err: unknown): 
   return null;
 }
 
+/**
+ * arXiv answers with a paper's newest version, and papers get retitled. When the newest
+ * title is not the entry's, the version the entry names is asked for, or else v1 and the
+ * one before the newest: the version whose title the entry has, or null. A failure here
+ * leaves the newest version to decide, as before.
+ */
+async function titledArxivVersion(
+  ctx: Ctx,
+  id: string,
+  facts: BibFacts,
+  newest: WorkRecord,
+  cited: number | undefined,
+  ev: Evidence,
+): Promise<WorkRecord | null> {
+  const last = newest.arxivVersion ?? 1;
+  if (!facts.title || last < 2 || titleSimilarity(facts.title, newest.title) >= STRONG_TITLE) {
+    return null;
+  }
+  const versions = cited ? (cited < last ? [cited] : []) : [...new Set([1, last - 1])];
+  for (const v of versions) {
+    try {
+      const record = await arxivVersionCached(ctx, id, v);
+      if (record && titleSimilarity(facts.title, record.title) >= STRONG_TITLE) return record;
+    } catch (err) {
+      sourceFailed(ctx, ev, 'arxiv', err);
+      ev.versionsUnchecked = true;
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * The record of the entry's arXiv id lists the entry's authors under another title, and
+ * arXiv could not say whether an earlier version had the entry's title: the record came
+ * from OpenAlex or doi.org (they know only the newest version), or arXiv failed when
+ * asked for the versions. A retitled paper is not another work, so the entry is left
+ * undecided instead.
+ */
+function retitleUnsettled(a: Assessment, ids: Identifiers, ev: Evidence): boolean {
+  if (!ids.arxivId || !a.differentWork || a.differences[0]?.field !== 'eprint') return false;
+  if (a.record.source === 'arxiv' && !ev.versionsUnchecked) return false;
+  return (a.authorOverlap ?? 0) >= 0.5 && !a.differences.some((d) => d.field === 'author');
+}
+
 async function checkArxiv(
   ctx: Ctx,
   id: string,
   facts: BibFacts,
   ev: Evidence,
+  cited?: number,
 ): Promise<Assessment | null> {
   ev.queries.push(arxivCacheKey(id));
   try {
@@ -209,7 +268,9 @@ async function checkArxiv(
       ev.arxivMissing = true;
       return null;
     }
-    return assessIdentified(facts, record, ev, 'eprint', id, 'is');
+    const earlier = await titledArxivVersion(ctx, id, facts, record, cited, ev);
+    if (earlier) ev.retitled = { record: earlier, newest: record };
+    return assessIdentified(facts, earlier ?? record, ev, 'eprint', id, 'is');
   } catch (err) {
     sourceFailed(ctx, ev, 'arxiv', err);
     return checkOpenalexDoi(ctx, arxivDoi(id), facts, ev, 'eprint', id);
@@ -525,13 +586,28 @@ async function verifyEntry(entry: BibEntry, ctx: Ctx, ignore: Set<string>): Prom
       : null) ??
     (ids.arxivId
       ? sourceAllowed(ctx.opts, 'arxiv')
-        ? await checkArxiv(ctx, ids.arxivId, facts, ev)
+        ? await checkArxiv(ctx, ids.arxivId, facts, ev, ids.arxivVersion)
         : await checkArxivDoi(ctx, ids.arxivId, facts, ev)
       : null) ??
     (await checkOtherIds(ctx, ids, facts, ev));
   const withQuery = (r: RefResult): RefResult => ({ ...r, query: ev.queries[0] ?? '' });
   const found = (a: Assessment) =>
     withQuery(withBrokenIds(withUncheckedDoi(fromAssessment(base, a, ev), a, ids, ev), ids, ev));
+  if (viaId && retitleUnsettled(viaId, ids, ev)) {
+    const title = stripTags(viaId.record.title);
+    const arxivFailed = ev.failures.some((f) => f.source === 'arxiv');
+    const failed = [...new Set(ev.failures.map((f) => f.source))];
+    return withQuery({
+      ...base,
+      status: 'error',
+      source: viaId.record.source,
+      matched: toMatched(viaId.record),
+      searched: [...ev.searched],
+      ...(failed.length ? { failed, failures: lastFailures(ev.failures) } : {}),
+      retitled: { eprint: ids.arxivId as string, title },
+      reason: `arXiv:${ids.arxivId} is now titled “${title}”, by the same authors; arXiv ${arxivFailed ? 'did not answer' : 'was not asked'} whether an earlier version had the entry's title`,
+    });
+  }
   if (viaId) return found(viaId);
 
   await searchByTitle(ctx, facts, kind, ev);
@@ -539,7 +615,52 @@ async function verifyEntry(entry: BibEntry, ctx: Ctx, ignore: Set<string>): Prom
     ? bestForDoi(ev.assessments, ids.doi)
     : bestAssessment(ev.assessments);
   if (best) return found(best);
-  return withQuery(noMatch(ctx, base, entry, kind, ids, ev));
+  const none = noMatch(ctx, base, entry, kind, ids, ev);
+  const settled = none.ambiguous ? await settleSharedTitle(ctx, facts, ev) : undefined;
+  if (settled?.reason) return { ...found(settled.assessment), reason: settled.reason };
+  if (settled) return found(settled.assessment);
+  return withQuery(none);
+}
+
+/**
+ * The title search found only works that share the entry's title, by other authors and
+ * from another year. For a title long enough that unrelated works rarely share it, one
+ * CrossRef query for the title and the entry's authors decides: it finds the entry's own
+ * record (verified, or a mismatch on the year), or, when no record with this title lists
+ * any of the entry's authors, the entry is a mismatch with the closest same-title record.
+ * Undefined (still ambiguous) for a short title, when CrossRef cannot be asked, or when a
+ * same-title record does list one of the entry's authors.
+ */
+async function settleSharedTitle(
+  ctx: Ctx,
+  facts: BibFacts,
+  ev: Evidence,
+): Promise<{ assessment: Assessment; reason?: string } | undefined> {
+  if (!facts.title || !facts.surnames.length || !sourceAllowed(ctx.opts, 'crossref')) return;
+  if (!distinctiveTitle(facts.title)) return;
+  if (ctx.deadline !== undefined && Date.now() > ctx.deadline) return;
+  const surnames = facts.surnames.slice(0, 5);
+  let records: WorkRecord[];
+  try {
+    records = await crossrefAuthorSearch(ctx, facts.title, surnames);
+  } catch (err) {
+    if (ctx.opts.signal?.aborted) throw err;
+    return;
+  }
+  ev.searched.add('crossref');
+  const found = records.map((r) => assess(facts, r, false));
+  ev.assessments.push(...found);
+  const own = bestAssessment(found);
+  if (own) return { assessment: own };
+  const sameTitle = ev.assessments
+    .filter((a) => a.titleScore >= STRONG_TITLE)
+    .sort((a, b) => b.score - a.score);
+  const closest = sameTitle[0];
+  if (!closest || sameTitle.some((a) => sharesAnAuthor(facts, a.record))) return;
+  return {
+    assessment: asMismatch(facts, closest),
+    reason: `no record with this title lists any of the entry's authors (${surnames.join(', ')})`,
+  };
 }
 
 /** Best assessment, preferring a record that carries the entry's own DOI. */

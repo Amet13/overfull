@@ -5,13 +5,11 @@ import { CHECK_LABELS, REPO_URL, url } from '../lib/paths';
 import { benchHeadline } from '../lib/results';
 import { rulesByCheck } from '../lib/rules';
 import { sampleReport } from '../lib/sample';
-import { renderSheet } from '../lib/sheet';
 
 const groups = rulesByCheck();
 // The same two numbers as README.md, from bench/refs/results.json.
 const bench = benchHeadline();
 const ruleCount = (check: string) => groups.find((g) => g.check === check)?.rules.length ?? 0;
-const sheet = renderSheet(sampleReport(), { ruleHref: (r) => url(`rules/${r}/`), headingLevel: 3 });
 const checks = ['build', 'output', 'references', 'accessibility', 'venue'] as const;
 // What `overfull check` prints for the sample report, from the CLI's own formatter:
 // the terminal panel in the hero shows real output, not a mock-up.
@@ -32,16 +30,16 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-grid">
       <div class="hero-measure">
-        <h1 id="hero-title"><span class="l">Preflight for the paper</span> <span class="l l-over">you already have, before you submit.<span class="slug" aria-hidden="true"></span><span class="slug-note" aria-hidden="true">Overfull \hbox (14.2pt too wide) in paragraph at line 1</span></span> <span class="l">With an agent or by hand.</span></h1>
+        <h1 id="hero-title"><span class="l">Catch invented</span> <span class="l l-over">references before the venue does.<span class="slug" aria-hidden="true"></span><span class="slug-note" aria-hidden="true">Overfull \hbox (14.2pt too wide) in paragraph at line 1</span></span></h1>
       </div>
       <div class="hero-text">
-        <p class="lede">Overfull is a free, open preflight for any LaTeX project. It looks up every reference in CrossRef, arXiv, DBLP, Semantic Scholar and more, reads the build log and the PDF, applies the venue's rules, and tells you what is wrong in plain language, with the file and line to fix.</p>
         <p class="hero-links">
-          <a class="cta" href={url('check/')}>Check a project in your browser</a>
-          <a class="caret-link" href={url('docs/')}>Read the guide</a>
+          <a class="cta" href={url('check/')}>Check your references</a>
           <a class="caret-link" href="#start-title">Install the command</a>
+          <a class="caret-link" href={url('docs/')}>Read the guide</a>
         </p>
-        <p class="hero-note">Drop a .zip (Overleaf's source download works), a folder, a log, a .bib or a PDF. It runs on this page; your files are not uploaded.</p>
+        <p class="hero-note">Drop a .bib, or the whole project as a .zip (Overleaf's source download works). It runs on this page; your files are not uploaded.</p>
+        <p class="lede">Overfull looks up every entry of a LaTeX bibliography in CrossRef, doi.org, arXiv, DBLP, OpenAlex and more, then reads the build log and the PDF and applies the venue's rules. It says what is wrong, with the file and line to fix. Free and open, and no model decides: in your browser, your CI or your coding agent's loop.</p>
       </div>
       <figure class="term" aria-label="Example: what overfull check prints for a draft with problems">
         <pre class="term-body" tabindex="0"><code><span class="term-cmd"><span class="term-ps" aria-hidden="true">$ </span>overfull check</span>
@@ -60,11 +58,11 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
 
   <section class="block" aria-labelledby="gap-title">
     <div class="galley">
-      <aside class="marginal">
+      <div class="marginal">
         <p>Overfull never writes research content, and never calls a reference fake. It reports what the indexes say: verified, metadata differs, not found, or cannot be checked automatically.</p>
-      </aside>
+      </div>
       <h2 id="gap-title"><span class="secno">1</span>What goes wrong before a deadline</h2>
-      <p>A citation to a paper that does not exist, or exists with a different year. <code>??</code> where a figure number should be. A figure without alt text. Ten pages when the workshop allows nine. Whether you typed the LaTeX or an agent did, these slip through on the last night, and none of them needs judgement to find: they are facts about the log, the PDF and public indexes, so a program can check them.</p>
+      <p>A citation to a paper that does not exist, or exists with a different year. <code>??</code> where a figure number should be. A figure without alt text. Ten pages when the workshop allows nine. Whether you typed the LaTeX or an agent did, these slip through on the last night, and none of them needs judgement to find: they are facts about the log, the PDF and public indexes, so a program can check them. Venues now check references too, and desk-reject papers with invented ones.</p>
     </div>
 
     <figure class="specimen" aria-labelledby="specimen-cap">
@@ -95,32 +93,44 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
     </figure>
   </section>
 
-  <section class="block" aria-labelledby="ways-title">
-    <h2 id="ways-title"><span class="secno">2</span>Three ways to work</h2>
+  <section class="block" aria-labelledby="start-title">
+    <div class="galley">
+      <h2 id="start-title"><span class="secno">2</span>Start where you write</h2>
+      <p>Each path ends with a report on the paper you already have. Your <code>.tex</code> and <code>.bib</code> files are not changed.</p>
+    </div>
     <div class="ways">
       <div class="way">
-        <h3>By hand</h3>
-        <p>Write LaTeX the way you always have, in your editor or on Overleaf. <code>overfull check</code> prints the report in plain language, with the file and line of each problem; <code>--watch</code> checks again after every build.</p>
-        <p><a href={url('docs/by-hand/')} class="caret-link">Working by hand</a></p>
+        <h3>On Overleaf</h3>
+        <div class="way-body">
+          <p>Download the source (Menu, Download, Source) and drop the zip on the browser check. A <code>.bib</code> alone works too. Nothing to install.</p>
+        </div>
+        <p><a href={url('check/')} class="caret-link">Browser check</a></p>
       </div>
       <div class="way">
-        <h3>With an agent</h3>
-        <p><code>overfull init --here --agents</code> adds <code>AGENTS.md</code> and skills that coding agents read; in Claude Code the plugin installs them. The agent adds references only through <code>overfull cite</code>, which writes the entry from the indexes, and a hook stops it from editing <code>.bib</code> files by hand. It runs <code>overfull check --json</code> after each change. Agents without a shell use <code>overfull mcp</code>.</p>
+        <h3>With a coding agent</h3>
+        <div class="way-body">
+          <p>In Claude Code, install the plugin. For Codex, Cursor, Copilot or Gemini CLI, <code>overfull init --here --agents</code> adds <code>AGENTS.md</code>, skills and the guard hooks: the agent adds references only through <code>overfull cite</code>, and a hand-written <code>.bib</code> entry is caught. Agents without a shell use <code>overfull mcp</code>.</p>
+          <div class="cmd" tabindex="0" role="region" aria-label="Install the Claude Code plugin"><span class="ln"><span class="p">$ </span>claude plugin marketplace add amet13/overfull</span><span class="ln"><span class="p">$ </span>claude plugin install overfull@overfull</span></div>
+        </div>
         <p><a href={url('docs/with-an-agent/')} class="caret-link">Working with an agent</a></p>
       </div>
       <div class="way">
-        <h3>In CI</h3>
-        <p>The GitHub Action reads the log, PDF and <code>.bib</code> your workflow already builds, annotates the pull request at the right lines and writes a summary; it can also write SARIF for code scanning. <code>overfull init --here --ci</code> writes a workflow for your project.</p>
-        <p><a href={url('docs/action/')} class="caret-link">The GitHub Action</a></p>
+        <h3>Building locally</h3>
+        <div class="way-body">
+          <p>Install the <code>overfull</code> command (one file, checked against the release checksums; on Windows, <code>irm https://amet13.github.io/overfull/install.ps1 | iex</code>). Build with your usual tools, then check. Without TeX installed, <code>overfull build</code> uses Docker.</p>
+          <div class="cmd" tabindex="0" role="region" aria-label="Install and check"><span class="ln"><span class="p">$ </span>curl -fsSL https://amet13.github.io/overfull/install.sh | sh</span><span class="ln"><span class="p">$ </span>cd my-paper</span><span class="ln"><span class="p">$ </span>overfull check</span></div>
+        </div>
+        <p><a href={url('docs/install/')} class="caret-link">Other ways to install</a></p>
       </div>
     </div>
-    <p class="ways-joint">All three give the same report, and so does the browser check on this site.</p>
+    <p class="ways-joint">In CI, add <code>uses: amet13/overfull@v4</code> or let <code>overfull init --here --ci</code> write a workflow (<a href={url('docs/action/')}>the GitHub Action</a>). Starting a new document? <a href={url('templates/')}>The thesis and paper templates</a> build tagged, accessible PDFs. All of these give the same report. How accurate the reference check is: <a href={url('docs/accuracy/')}>measured numbers, method and limits</a>.</p>
   </section>
 
   <section class="block" aria-labelledby="checks-title">
     <div class="galley">
-      <aside class="marginal"><p>Reports list the checks in this order. A check is <em>skipped</em>, with a reason, when its inputs are missing: no PDF yet, or offline.</p></aside>
+      <div class="marginal"><p>Reports list the checks in this order. A check is <em>skipped</em>, with a reason, when its inputs are missing: no PDF yet, or offline. The same report comes out as terminal text, JSON for agents, Markdown, SARIF and GitHub annotations.</p></div>
       <h2 id="checks-title"><span class="secno">3</span>What a check covers</h2>
+      <p>Every problem carries a rule id, a location and a fix. Log cascades fold under their root cause, so one missing brace is one problem, not forty.</p>
     </div>
     <ol class="checks">
       {checks.map((c) => (
@@ -131,87 +141,7 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
         </li>
       ))}
     </ol>
-  </section>
-
-  <section class="block" aria-labelledby="session-title">
-    <div class="galley">
-      <aside class="marginal">
-        <p>The agent never types a BibTeX entry. <code>overfull cite</code> fetches the record, and <code>check</code> catches anything that slipped in another way.</p>
-        <p>JSON output is the <code>Report</code> type: stable rule ids, locations and fixes.</p>
-      </aside>
-      <h2 id="session-title"><span class="secno">4</span>Cite, check, fix, repeat</h2>
-      <p>A workshop paper, a nine-page limit, one request. This is the loop the template’s instructions put an agent in.</p>
-    </div>
-    <figure class="transcript" aria-label="Example agent session">
-      <p class="t-you"><span class="t-who">you</span><span class="t-say">Add the Vaswani et al. transformer paper to related work. We need to stay under the 9-page limit.</span></p>
-      <p class="t-agent"><span class="t-who">agent</span><span class="t-say">I’ll look the paper up instead of writing the entry from memory.</span></p>
-      <pre class="t-cmd" tabindex="0"><span class="t-ps">$</span> overfull cite arXiv:1706.03762
-<span class="t-out">found  arXiv 1706.03762  Attention Is All You Need
-       Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin (2017)
-added  vaswani2017attention → references.bib</span></pre>
-      <p class="t-agent"><span class="t-who">agent</span><span class="t-say">Cited it in <code>sections/related.tex</code> as <code>\citet&#123;vaswani2017attention&#125;</code>. Building and checking.</span></p>
-      <pre class="t-cmd" tabindex="0"><span class="t-ps">$</span> overfull build && overfull check --json
-<span class="t-out">&#123; "status": "fail", "checks": [ …
-  &#123; "check": "venue", "status": "fail", "problems": [
-    &#123; "rule": "page-limit-exceeded", "severity": "error",
-      "message": "The main text is 10 pages; the limit is 9 (11 pages in total)",
-      "location": &#123; "page": 10 &#125; &#125; ] &#125; ] &#125;</span></pre>
-      <p class="t-agent"><span class="t-who">agent</span><span class="t-say">Over by about half a page. Table 3 floats onto page 10. I’ll move the per-dataset rows to the appendix and keep the summary row in the main text.</span></p>
-      <pre class="t-cmd" tabindex="0"><span class="t-ps">$</span> overfull build && overfull check
-<span class="t-out">build          pass
-output         pass
-references     pass   32 of 32 verified
-accessibility  pass   tagged, PDF/UA-2
-venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
-      <p class="t-agent"><span class="t-who">agent</span><span class="t-say">All five checks pass. Opened pull request #42, “Cite Vaswani et al.; move Table 3 detail to appendix”, with the report and a PDF showing the changes.</span></p>
-    </figure>
-  </section>
-
-  <section class="block" aria-labelledby="report-title">
-    <div class="report-grid">
-      <div>
-        <h2 id="report-title"><span class="secno">5</span>One sheet per build</h2>
-        <p>Every problem carries a rule id, a location and a fix. Log cascades fold under their root cause, so one missing brace is one problem, not forty.</p>
-        <p>The same report comes out as terminal text, JSON for agents, Markdown for pull request comments, and GitHub annotations.</p>
-        <p><a class="caret-link" href={url('check/')}>Make one from your own files</a></p>
-      </div>
-      <div class="report-sheet" set:html={sheet} />
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="templates-title">
-    <div class="galley">
-      <aside class="marginal"><p>Both use LuaLaTeX, biblatex and TeX Live 2026, and are licensed MIT-0: copy them, owe nothing.</p></aside>
-      <h2 id="templates-title"><span class="secno">6</span>Start from a template</h2>
-      <p>The thesis and paper templates produce tagged PDF/UA-2. Each template sets its language and title, requires alt text on figures, and ships agent instructions, a Makefile and a CI workflow. A fresh copy builds without errors; the paper template warns until you write its AI-use statement.</p>
-      <dl class="tpl-list">
-        <dt>Thesis</dt><dd>Bachelor’s, master’s and PhD. A4, chapters, front matter, PDF/UA-2. <code>overfull init thesis</code></dd>
-        <dt>Paper</dt><dd>Research papers and preprints, with a page-limit marker and arXiv packaging. <code>overfull init paper</code></dd>
-      </dl>
-      <p><a class="caret-link" href={url('templates/')}>What is in each template</a></p>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="start-title">
-    <div class="galley">
-      <h2 id="start-title"><span class="secno">7</span>Check your paper in one minute</h2>
-      <p>Install the <code>overfull</code> command (a single file, checked against the release checksums), then run it in the folder of the paper you already have. Build with your usual tools first, or let <code>overfull build</code> use a local TeX Live or Docker.</p>
-      <ol class="steps">
-        <li>
-          <p>Install. On Windows: <code>irm https://amet13.github.io/overfull/install.ps1 | iex</code>. Or skip it and use the Docker image <code>ghcr.io/amet13/overfull:4-slim</code>.</p>
-          <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 1"><span class="ln"><span class="p">$ </span>curl -fsSL https://amet13.github.io/overfull/install.sh | sh</span></div>
-        </li>
-        <li>
-          <p>Check the project you have.</p>
-          <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 2"><span class="ln"><span class="p">$ </span>cd my-paper</span><span class="ln"><span class="p">$ </span>overfull check</span></div>
-        </li>
-        <li>
-          <p>Keep the settings and add what you use: agent instructions, a CI workflow, a pre-commit hook. Your <code>.tex</code> and <code>.bib</code> files are not touched. In CI, add <code>uses: amet13/overfull@v4</code>; for a new document, <code>overfull init paper</code>.</p>
-          <div class="cmd" tabindex="0" role="region" aria-label="Commands for step 3"><span class="p">$ </span>overfull init --here --all</div>
-        </li>
-      </ol>
-      <p>On Overleaf? <a href={url('check/')}>Drop the source zip on the browser check</a>. How accurate is the reference check: <a href={url('docs/accuracy/')}>measured numbers, method and limits</a>. Source and issues are on <a href={REPO_URL}>GitHub</a>.</p>
-    </div>
+    <p><a class="caret-link" href={url('rules/')}>All rules</a> · Source and issues on <a href={REPO_URL}>GitHub</a></p>
   </section>
 </Base>
 
@@ -252,7 +182,8 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
       position: absolute;
       right: 0.78em;
       top: -1.6em;
-      bottom: -1.6em;
+      /* The last line of the heading: the rule stops above the terminal. */
+      bottom: -0.9em;
       border-right: 1px dashed var(--hair-strong);
     }
     .slug {
@@ -365,7 +296,8 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
   .term-line.ok {
     color: #8fd19e;
   }
-  @media (prefers-reduced-motion: no-preference) {
+  /* On narrow screens the terminal is below the fold: it shows its final frame. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1000px) {
     .term-line {
       animation: term-in 180ms ease-out both;
       animation-delay: calc(500ms + var(--i) * 70ms);
@@ -554,6 +486,12 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
   .way p {
     font-size: var(--s-1);
   }
+  .way-body {
+    min-width: 0;
+  }
+  .way-body .cmd {
+    margin: 0.5rem 0 0.6rem;
+  }
   @media (min-width: 900px) {
     .way {
       display: grid;
@@ -564,7 +502,7 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
     .way h3 {
       margin: 0;
     }
-    .way p:last-child {
+    .way > p:last-child {
       text-align: right;
     }
   }
@@ -632,104 +570,6 @@ venue          pass   main text 9 pages, limit 9 (11 in total)</span></pre>
     }
   }
 
-  /* ----- Transcript ----- */
-  .transcript {
-    margin: 1.25rem 0 0;
-    background: var(--code-paper);
-    padding: 1.25rem clamp(0.9rem, 3vw, 1.75rem);
-    font-size: var(--s-1);
-    max-width: calc(var(--measure) + var(--margin-w) + var(--gap));
-  }
-  .transcript p {
-    margin: 0 0 0.8rem;
-    display: grid;
-    grid-template-columns: 3.75rem minmax(0, 1fr);
-  }
-  .t-say {
-    min-width: 0;
-  }
-  .t-who {
-    font-family: var(--sans);
-    font-size: var(--s-1);
-    font-weight: 600;
-    color: var(--ink-3);
-    text-transform: capitalize;
-  }
-  .t-you {
-    font-style: italic;
-  }
-  .t-you .t-who {
-    font-style: normal;
-  }
-  .t-cmd {
-    margin: 0 0 0.9rem 3.75rem;
-    padding: 0.6rem 0.8rem;
-    background: var(--paper);
-    font-size: 0.72rem;
-  }
-  .t-ps {
-    color: var(--slug);
-    user-select: none;
-  }
-  .t-out {
-    color: var(--ink-2);
-  }
-  @media (max-width: 560px) {
-    .transcript p {
-      grid-template-columns: 1fr;
-    }
-    .t-cmd {
-      margin-left: 0;
-    }
-  }
-
-  /* ----- Report ----- */
-  .report-grid {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (min-width: 960px) {
-    .report-grid {
-      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-      gap: 3rem;
-    }
-  }
-
-  /* ----- Templates and steps ----- */
-  .tpl-list {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    gap: 0.6rem 1rem;
-    margin: 1.25rem 0 1.5rem;
-  }
-  .tpl-list dt {
-    font-weight: 600;
-  }
-  .tpl-list dd {
-    margin: 0;
-  }
-  .tpl-list code {
-    white-space: nowrap;
-  }
-  @media (max-width: 480px) {
-    .tpl-list {
-      grid-template-columns: 1fr;
-      gap: 0.1rem;
-    }
-    .tpl-list dd {
-      margin-bottom: 0.7rem;
-    }
-  }
-  .steps {
-    padding-left: 1.5em;
-    margin: 1.25rem 0 1.5rem;
-  }
-  .steps li::marker {
-    font-weight: 700;
-  }
-  .steps p {
-    margin-bottom: 0.4rem;
-  }
   .block .galley h2 {
     margin-bottom: 0.75rem;
   }
