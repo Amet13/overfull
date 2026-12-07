@@ -1,6 +1,7 @@
 # Design: `overfull fix` with a preview, and a shareable report
 
-Status: proposal, not implemented. Needs approval because it adds to the v4
+Status: approved. Steps 1 and 2 of the rollout are implemented (`fix` preview and
+`--apply`, two fixers); the HTML section and the MCP tool are not. Needs approval because it adds to the v4
 interface (a command, a JSON field, an MCP tool). Nothing here removes or
 renames anything, so `packages/cli/test/contract-v4.test.ts` stays valid.
 
@@ -39,8 +40,8 @@ overfull fix [--apply] [--rule id] [--json | --html] [--main file] [--config fil
 - **`--rule id`** limits the run to one rule (repeatable).
 - `--json` prints `{patches, skipped}` (below). `--html` prints the report
   page with a "Proposed fixes" section.
-- It runs `check` first (build, output and venue checks), so it works from the
-  same log and PDF the user already has. The references check is never fixed
+- It runs the build check first, so it works from the same log the user
+  already has (output and venue problems have no fixers yet). The references check is never fixed
   here: those problems need a human or `overfull cite`.
 
 ### Fixers
@@ -56,9 +57,9 @@ text and returns edits `{file, start, end, old, new}`, or nothing. Rules:
 - Verbatim, comments and math are respected: a fixer must not edit inside
   `verbatim`, `lstlisting`, `minted` or after `%`.
 
-First set, each backed by an existing corpus `fixed.tex`: `&`, `_`, `^` and
-`#` in running text, `ampersand-in-text`, `caret-in-text`, underscores
-cascade. Every fixer ships with a corpus case whose `fixed.tex` is the
+First set, each backed by an existing corpus `fixed.tex`: `&` and `_` in running
+text (`ampersand-in-text`, `underscore-in-text`). `^` is left out: `x^2` could
+be wrapped in `$` or rewritten, so it has no single right answer. Every fixer ships with a corpus case whose `fixed.tex` is the
 expected output, and `scripts/corpus.mjs` checks that applying the fixer to
 `main.tex` gives `fixed.tex` byte for byte and that `check` is clean after.
 

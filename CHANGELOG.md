@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `overfull fix`: shows, as a diff, the mechanical fixes for the build log's errors, and
+  writes them with `--apply` (refused over uncommitted changes in Git; outside Git the
+  originals are saved as `.orig`). The first fixers escape an `&` or `_` in running
+  text; a `.bib` file is never touched. Design: `docs/design/fix-preview-and-report.md`.
 - A guide shared with proofback, From draft to camera-ready: the browser check before
   you submit, proofback's app after the reviews, and how the two tools meet. The README
   and the home page lead with the Overleaf browser path.

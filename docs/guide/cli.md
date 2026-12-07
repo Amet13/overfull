@@ -23,6 +23,7 @@ overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [--bib file] [-
 overfull pages <range> [--main file] [--pdf file] [--out dir] [--dpi n] [--json] [--config file]
 overfull diff [--base ref] [--main file] [--out file] [--engine auto|local|docker] [--json]
               [--config file]
+overfull fix [--apply] [--force] [--rule id] [--main file] [--log file] [--json] [--config file]
 overfull explain <rule> [--json]
 overfull explain --list [--json]
 overfull doctor [--json] [--config file]
@@ -345,6 +346,37 @@ Prints the path of the PDF. The project must be in a Git repository.
 When the diff document had LaTeX errors, the PDF is still written, but `diff`
 exits with 1, with or without `--json`.
 
+## fix
+
+```sh
+overfull build
+overfull fix            # shows a diff, writes nothing
+overfull fix --apply    # writes it
+```
+
+Shows the changes that fix what the build log reports, as a unified diff, and
+writes nothing. With `--apply` it writes them. It reads the log that the last
+build wrote, so build first, and check again after `--apply`.
+
+Only mechanical edits of `.tex` files that have one right answer are made. Today
+that is an unescaped `&` (`misplaced-alignment-tab`) or `_` (`missing-dollar`) in
+running text, which becomes `\&` or `\_`. Math, comments, verbatim blocks,
+tables, file names, keys and URLs are left alone, and so is everything before
+`\begin{document}`. `fix` never touches a `.bib` file, never uses the network and
+never uses a model. Every other problem is listed as not fixed.
+
+| Flag | Effect |
+| --- | --- |
+| `--apply` | Write the changes. A file with uncommitted changes in Git is refused, so that `git checkout` can undo the fix. Outside Git, each file is first saved as `<file>.orig`. |
+| `--force` | With `--apply`: write over uncommitted changes. |
+| `--rule id` | Only fix the problems of this rule (repeat it or use commas). |
+| `--main file`, `--log file`, `--config file` | As for `check`. |
+| `--json` | Print `{patches, skipped, applied, remaining}`. Each patch is `{rule, file, line, diff, applied}`; each skipped entry is `{rule, reason, count}`; `remaining` is the number of errors with no mechanical fix. |
+
+Exit codes: 0 when no error is left once the changes are made, 1 when errors are
+left (or there was nothing to fix), 2 usage error (also `--apply` over uncommitted
+changes), 70 internal error.
+
 ## explain
 
 ```sh
@@ -464,6 +496,7 @@ which overfull shares with proofback.
 | `cite` | `{key, entry, source, confidence, added, bib}`. Ambiguous title: `{ambiguous: true, message, candidates}`. No match or no network: `{found: false, query, searched, failures, message}`. Both exit with 1. |
 | `pages` | `{pages: [{page, file}]}`. |
 | `diff` | `{pdf, base, sha, complete}`. |
+| `fix` | `{patches, skipped, applied, remaining}`. |
 | `explain <rule>` | `{id, check, severity, title, summary, fix, corpus?}`. With `--list`, an array of these. |
 | `doctor` | `{canBuild, configValid, message, items: [{name, ok, detail, needFor?, status?, error?}]}`. `status` is the HTTP status of the CrossRef probe; `error: true` marks an invalid or missing config file. |
 | `guard --staged` | `{status, files, checked, passed, blocked}`. |
