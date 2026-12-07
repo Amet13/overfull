@@ -177,6 +177,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
     `$${\mathrm{…}}$$` in its metadata), and with math in the entry's title the
     words outside it are compared too, so CrossRef writing `$\varepsilon$` as
     "e" is not a different title.
+- The venue watcher ignores page chrome when it compares an official page with the
+  text last read: cookie banners and short menu-like lines that name no rule no
+  longer open a "Venue profiles need a look" issue.
 
 ## [v4.1.0] - 2026-12-04
 

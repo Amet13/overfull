@@ -100,6 +100,28 @@ export function pageText(html) {
     .join('\n');
 }
 
+/**
+ * Page chrome that says nothing about a venue's rules: cookie and consent banners, and
+ * short menu-like lines (up to five words, no sentence punctuation) unless they name a
+ * rule. Applied to both the stored and the fresh text before comparing, so stored
+ * fingerprints stay valid and a changed menu opens no issue.
+ */
+const CHROME =
+  /cookie|gdpr|consent|privacy (?:policy|settings)|skip to (?:main )?content|opens in a new (?:tab|window)/i;
+const RULE_WORD =
+  /\b(?:pages?|limit|words?|mb|deadline|anonym\w*|double|blind|template|format|font|margin|ethic\w*|llm|ai)\b/i;
+
+export function denoise(text) {
+  return text
+    .split('\n')
+    .filter((l) => {
+      if (CHROME.test(l)) return false;
+      const short = l.split(' ').length <= 5 && !/[.:;,?!]/.test(l);
+      return !(short && !RULE_WORD.test(l));
+    })
+    .join('\n');
+}
+
 export const textHash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 
 /** Lines removed from and added to a page's text, in page order, at most `max` of each. */
@@ -191,8 +213,10 @@ async function watch(now) {
     }
     if (!stored || !s.ok || !/html/i.test(s.type ?? '')) return;
     const text = pageText(s.text);
-    if (textHash(text) !== stored.hash)
-      findings.push(changedPageFinding(label, url, stored.text, text));
+    if (textHash(text) === stored.hash) return;
+    const before = denoise(stored.text);
+    const after = denoise(text);
+    if (before !== after) findings.push(changedPageFinding(label, url, before, after));
   };
   for (const { file, v } of profiles()) {
     const id = v.id ?? file;
