@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- The build-log rules are scored per rule (recall and precision) on the recorded
+  logs of `corpus/` with `node bench/rules/run.mjs`; the numbers and their limits are
+  on the accuracy page, and the tests fail when they are out of date.
 - `overfull fix --html` and `overfull check --html --with-fixes`: the HTML report gets a "Proposed fixes" section with the diffs `fix` would make. The MCP server has a read-only `fix_preview` tool with the same result as `overfull fix --json`; it cannot apply changes.
 - `overfull fix`: shows, as a diff, the mechanical fixes for the build log's errors, and
   writes them with `--apply` (refused over uncommitted changes in Git; outside Git the
