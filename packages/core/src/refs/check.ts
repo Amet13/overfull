@@ -10,6 +10,7 @@ import {
   retractionUncheckedProblems,
   uncitedProblems,
 } from './extra.js';
+import { reviewerFlaggedProblems } from './reviewer.js';
 import type { RefResult } from './types.js';
 import { hasValidProvenance, isUnproven, sourceName } from './verify.js';
 
@@ -173,6 +174,15 @@ export const refsRules: RuleInfo[] = [
     summary:
       'Two entries have the same DOI, the same arXiv id, or the same title and year. The reference list may show the work twice, under two keys. Checked offline, from the .bib file alone.',
     fix: 'Keep one entry, use its key in every `\\cite{}`, and delete the other.',
+  },
+  {
+    id: 'reviewer-flagged-reference',
+    check: 'references',
+    severity: 'warning',
+    title: 'Open reviewer note on a reference that could not be confirmed',
+    summary:
+      'proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.',
+    fix: 'Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`.',
   },
   {
     id: 'reference-uncited',
@@ -484,6 +494,9 @@ export interface RefsCheckOptions {
   reportUncited?: boolean;
   /** Keys the document cites. Without them `reference-uncited` cannot tell and reports nothing. */
   citedKeys?: string[];
+  /** proofback round files (`.proofback/rounds/*.json`) and the `.tex` sources: `reviewer-flagged-reference`. */
+  reviewRounds?: { path: string; text: string }[];
+  texFiles?: TexFile[];
 }
 
 /** `1 reference`, `2 references`. */
@@ -588,6 +601,9 @@ export function refsCheck(results: RefResult[], opts: RefsCheckOptions = {}): Ch
     ...retractionUncheckedProblems(results),
     ...publishedVersionProblems(results, byKey),
     ...(opts.entries ? duplicateProblems(opts.entries) : []),
+    ...(opts.reviewRounds?.length && opts.entries
+      ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results)
+      : []),
     ...(opts.reportUncited && opts.entries && opts.citedKeys
       ? uncitedProblems(opts.entries, opts.citedKeys)
       : []),
