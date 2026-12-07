@@ -9,4 +9,4 @@ export * from './rules.js';
 export * from './types.js';
 export * from './venue/index.js';
 
-export const VERSION = '4.1.0';
+export const VERSION = '4.2.0';
