@@ -13,7 +13,8 @@ overfull build [main.tex] [--engine auto|local|docker] [--image name] [--verbose
                [--json] [--config file]
 overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offline] [--refresh]
                [--project-cache] [--watch] [--fail-on error|warning|never]
-               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--max-problems N] [--rule id]
+               [--json | --markdown | --annotations | --sarif | --html | --gcc] [--with-fixes]
+               [--max-problems N] [--rule id]
                [--verbose] [--write format=file ...]
                [--pdf file] [--log file] [--aux file] [--synctex file] [--bib a.bib,b.bib]
                [--mailto address] [--no-verapdf] [--engine auto|local|docker] [--image name]
@@ -23,7 +24,8 @@ overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [--bib file] [-
 overfull pages <range> [--main file] [--pdf file] [--out dir] [--dpi n] [--json] [--config file]
 overfull diff [--base ref] [--main file] [--out file] [--engine auto|local|docker] [--json]
               [--config file]
-overfull fix [--apply] [--force] [--rule id] [--main file] [--log file] [--json] [--config file]
+overfull fix [--apply] [--force] [--rule id] [--main file] [--log file] [--json | --html]
+             [--config file]
 overfull explain <rule> [--json]
 overfull explain --list [--json]
 overfull doctor [--json] [--config file]
@@ -201,6 +203,7 @@ those files. Any other extension is a usage error (exit 2).
 | `--sarif` | Print a SARIF 2.1.0 log, for GitHub code scanning (see [the Action](./action.md#code-scanning-sarif)). Problems without a source file point at the main file, line 1. |
 | `--html` | Print the report as one self-contained HTML page (light and dark, printable, no scripts): to keep, attach to a CI run or send to a co-author. |
 | `--gcc` | Print one line per problem in the format compilers use, `file:line:col: error\|warning\|note: message [rule]`, errors first. Editors read it without an extension: a VS Code task (`init --here --vscode`), Vim's quickfix (`:set makeprg=overfull\ check\ --gcc`), Emacs `M-x compile`. The column is always 1, and the line is 1 for a problem in a whole file. A problem in no file (a PDF page, the bibliography as a whole) starts with `overfull:` instead, which editors show in the output but do not attach to a file. |
+| `--with-fixes` | With `--html` (or `--write html=file`): add a "Proposed fixes" section with the diffs that [`overfull fix`](#fix) would make. Nothing is written. |
 | `--write format=file` | Also write the report to a file, in `json`, `markdown`, `annotations`, `sarif`, `html` or `gcc`. Repeat it for several formats from one run: `--write json=report.json --write html=report.html`. A relative path (or an absolute one inside the project) must stay inside the project and must not be a symlink; an absolute path outside the project, such as `$GITHUB_STEP_SUMMARY`, is fine. |
 | `--max-problems N` | Show at most `N` problems of each rule, the first ones, in every output format. Each check's `omitted` (JSON) or a closing line (terminal, Markdown) says how many more there are. The status, the counts and the exit code still include them. For agents: `--json --max-problems 20`. |
 | `--rule id` | Show only the problems of this rule; repeat it, or separate ids with commas, for several. The others are counted in `omitted` (JSON) or a closing line, and the status, the counts and the exit code still include them. An unknown id is a usage error (exit 2). In the terminal, without `--rule`, `--max-problems` or `--verbose`, a rule with more than 20 problems in a check shows its first 10 and a line such as `… 1594 more undefined-reference in output (--rule undefined-reference)`. |
@@ -371,6 +374,7 @@ never uses a model. Every other problem is listed as not fixed.
 | `--force` | With `--apply`: write over uncommitted changes. |
 | `--rule id` | Only fix the problems of this rule (repeat it or use commas). |
 | `--main file`, `--log file`, `--config file` | As for `check`. |
+| `--html` | Print the report as an HTML page with a "Proposed fixes" section (one diff per change; `+` and `-` are in the text, not only in colour). Nothing is written. |
 | `--json` | Print `{patches, skipped, applied, remaining}`. Each patch is `{rule, file, line, diff, applied}`; each skipped entry is `{rule, reason, count}`; `remaining` is the number of errors with no mechanical fix. |
 
 Exit codes: 0 when no error is left once the changes are made, 1 when errors are

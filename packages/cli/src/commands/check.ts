@@ -38,6 +38,7 @@ Options:
   --annotations       Print GitHub workflow annotations
   --sarif             Print a SARIF 2.1.0 log (GitHub code scanning upload)
   --html              Print a self-contained HTML page of the report (to share or attach)
+  --with-fixes        With --html (or --write html=…): add the diffs that overfull fix would make
   --gcc               Print one line per problem for editors (VS Code tasks, Vim
                       quickfix, Emacs): file:line:col: error|warning|note: message [rule]
   --write fmt=file    Also write the report to a file: json, markdown, annotations, sarif,
@@ -222,6 +223,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       annotations: { type: 'boolean' },
       sarif: { type: 'boolean' },
       html: { type: 'boolean' },
+      'with-fixes': { type: 'boolean' },
       gcc: { type: 'boolean' },
       write: { type: 'string', multiple: true },
       verbose: { type: 'boolean', short: 'v' },
@@ -264,6 +266,12 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
   const files = classifyFiles(positionals, values, location.rebase);
   const checksArg = list(values.checks) ?? (files.onlyBib ? ['references'] : undefined);
   const machine = formats.length > 0;
+  if (
+    values['with-fixes'] &&
+    values.html !== true &&
+    !(Array.isArray(values.write) && values.write.length)
+  )
+    throw new UsageError('--with-fixes goes with --html or --write html=file');
   const writes = writeTargets(values.write, cwd, location.rebase);
   noteProject(io, location);
   if (values.watch && machine)
@@ -311,6 +319,12 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
     const view = onlyRuleIds ? onlyRules(report, onlyRuleIds) : report;
     const shown = maxProblems ? limitProblems(view, maxProblems) : view;
     const fullReport = fullReportOf(writes, cwd);
+    const fixes = values['with-fixes']
+      ? (await import('./fix.js')).proposeFor(
+          cwd,
+          report.checks.flatMap((c) => c.problems),
+        ).patches
+      : undefined;
     const render = (format: ReportFormat): string =>
       renderReport(shown, format, {
         cwd,
@@ -318,6 +332,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
         ...(configPath ? { configPath } : {}),
         ...(files.main ? { main: files.main } : {}),
         ...(fullReport ? { fullReport } : {}),
+        ...(fixes ? { fixes } : {}),
       });
     for (const w of writes) writeReport(w.target, render(w.format));
     const stdoutFormat = formats[0];

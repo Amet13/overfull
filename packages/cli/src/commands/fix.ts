@@ -7,11 +7,12 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { applyEdits, type Edit, type Patch, proposeFixes } from '@overfull/core';
+import { applyEdits, type Edit, type Patch, type Problem, proposeFixes } from '@overfull/core';
 import { parse, str } from '../args.js';
 import { runCheck } from '../check.js';
 import { locateProject } from '../config.js';
 import { type Io, jsonOut, noteProject, UsageError } from '../io.js';
+import { renderReport } from '../report.js';
 import { insideRoot } from '../safety.js';
 import { run } from '../tools.js';
 
@@ -27,6 +28,7 @@ Options:
                   (unless --force); outside git, saves each file as <file>.orig first
   --force         With --apply: write even over uncommitted changes
   --rule id       Only fix the problems of this rule (repeat it or use commas)
+  --html          Print the report as an HTML page with a "Proposed fixes" section
   --json          Print {patches, skipped, applied, remaining} (or {error}) as JSON
   --main file     Main .tex file (default from overfull.yml, else detected)
   --log file      Build log (default <jobname>.log)
@@ -53,6 +55,11 @@ function readSource(root: string, file: string): string | undefined {
   } finally {
     if (fd !== undefined) closeSync(fd);
   }
+}
+
+/** The mechanical fixes for `problems` (nothing is written), reading sources inside `root`. */
+export function proposeFor(root: string, problems: Problem[]) {
+  return proposeFixes(problems, (f) => readSource(root, f));
 }
 
 /** Refuses to write over uncommitted changes, or tells that there is no git to ask. */
@@ -100,6 +107,7 @@ export async function fixCommand(args: string[], io: Io): Promise<number> {
       force: { type: 'boolean' },
       rule: { type: 'string', multiple: true },
       json: { type: 'boolean' },
+      html: { type: 'boolean' },
       main: { type: 'string' },
       log: { type: 'string' },
       config: { type: 'string' },
@@ -135,7 +143,7 @@ export async function fixCommand(args: string[], io: Io): Promise<number> {
   const problems = report.checks
     .flatMap((c) => c.problems)
     .filter((p) => only.length === 0 || only.includes(p.rule));
-  const { patches, skipped, fixed } = proposeFixes(problems, (f) => readSource(root, f));
+  const { patches, skipped, fixed } = proposeFor(root, problems);
   const remaining = problems.filter((p) => p.severity === 'error' && !fixed.includes(p)).length;
   let applied = false;
   if (values.apply && patches.length) {
@@ -149,7 +157,11 @@ export async function fixCommand(args: string[], io: Io): Promise<number> {
     );
     applied = true;
   }
-  if (values.json) {
+  if (values.json && values.html)
+    throw new UsageError('Choose one output format, not --json and --html');
+  if (values.html) {
+    io.stdout(renderReport(report, 'html', { cwd: root, env: io.env, fixes: patches }));
+  } else if (values.json) {
     io.stdout(
       jsonOut({
         patches: patches.map(({ rule, file, line, diff }) => ({ rule, file, line, diff, applied })),

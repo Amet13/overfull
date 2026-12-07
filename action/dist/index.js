@@ -8668,12 +8668,24 @@ function problemHtml(p) {
   }
   return `<article class="p ${p.severity}">${parts.join("")}</article>`;
 }
-function formatHtml(report) {
+function diffLine(line) {
+  const kind = line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : line.startsWith("@@") ? "hunk" : "";
+  return `<span${kind ? ` class="${kind}"` : ""}>${esc(line) || " "}</span>`;
+}
+function fixesHtml(fixes) {
+  const items = fixes.map((f) => {
+    const body = f.diff.split("\n").filter((l, i, all) => !(l === "" && i === all.length - 1)).map(diffLine).join("");
+    return `<article class="p info"><h3>${esc(f.file)}:${f.line}</h3><div class="where">${esc(f.rule)}</div><pre class="diff">${body}</pre></article>`;
+  });
+  return `<h2>Proposed fixes</h2><p class="meta">Nothing has been written. <code>overfull fix --apply</code> writes these changes.</p>${items.join("")}`;
+}
+function formatHtml(report, opts = {}) {
   const target2 = report.target ?? "LaTeX project";
   const rows = report.checks.map(
     (c) => `<tr><th scope="row">${esc(c.check)}</th><td class="st s-${c.status}">${CHECK_WORD[c.status]}</td><td>${inline(checkLine(c))}</td></tr>`
   ).join("");
   const sections = report.checks.filter((c) => c.problems.length > 0).map((c) => `<h2>${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join("")}`).join("");
+  const fixes = opts.fixes?.length ? fixesHtml(opts.fixes) : "";
   const why = notCheckedLine(report);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -8686,6 +8698,7 @@ ${why ? `<p class="meta">${inline(why)}</p>` : ""}
 <p class="tally">${esc(tallyLine(tally(report)))}</p>
 <table><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Summary</th></tr></thead><tbody>${rows}</tbody></table>
 ${sections}
+${fixes}
 <footer>Overfull ${esc(report.version)} \xB7 <code>overfull explain &lt;rule&gt;</code> explains a rule.</footer>
 </main></body></html>
 `;
@@ -8741,6 +8754,9 @@ border-radius:4px;padding:12px 14px;margin:10px 0}
 padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
 pre{margin:8px 0 0;padding:10px;background:var(--code);border-radius:4px;overflow:auto;
 font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre.diff{padding:0;overflow:auto}.diff span{display:block;padding:0 10px;white-space:pre}
+.diff .add{background:color-mix(in srgb,var(--pass) 18%,transparent)}.diff .del{background:color-mix(in srgb,var(--fail) 18%,transparent)}
+.diff .hunk{color:var(--dim)}
 summary{cursor:pointer;color:var(--dim);font:13px/1.4 ui-sans-serif,system-ui,sans-serif;margin-top:8px}
 footer{margin-top:48px;color:var(--dim);font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
 @media print{body{background:#fff}.p{break-inside:avoid}}
@@ -121573,7 +121589,7 @@ function renderReport(report, format, opts) {
     case "markdown":
       return formatMarkdown(report, opts.fullReport ? { fullReport: opts.fullReport } : {});
     case "html":
-      return formatHtml(report);
+      return formatHtml(report, opts.fixes ? { fixes: opts.fixes } : {});
     case "gcc":
       return formatGcc(report);
     case "sarif": {

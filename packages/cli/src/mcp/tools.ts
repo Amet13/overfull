@@ -436,6 +436,57 @@ export function createTools(ctx: ToolContext): ToolDef[] {
     },
   };
 
+  const fixPreview: ToolDef = {
+    name: 'fix_preview',
+    title: 'Preview mechanical fixes',
+    description:
+      'Shows, as unified diffs, the mechanical fixes that `overfull fix` would make for the errors in the build log (today an unescaped & or _ in running text), and what has no mechanical fix. It writes nothing and this server cannot apply them: a person runs `overfull fix --apply`. It reads the last build log, so build first.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        main: {
+          type: 'string',
+          maxLength: 260,
+          description:
+            'Main .tex file, relative to the project. Default: from overfull.yml or detected.',
+        },
+        rule: {
+          type: 'string',
+          maxLength: 100,
+          pattern: '^[a-z0-9-]+$',
+          description: 'Only the problems of this rule id.',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Preview mechanical fixes',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    async run(args) {
+      const argv = ['fix', '--json'];
+      const main = str(args.main);
+      if (main !== undefined) {
+        try {
+          insideRoot(ctx.cwd, safeRelPath(main), 'Main file');
+        } catch (e) {
+          if (e instanceof UsageError) return failure(e.message);
+          throw e;
+        }
+        argv.push(`--main=${main}`);
+      }
+      if (str(args.rule)) argv.push(`--rule=${args.rule}`);
+      const r = await cli(ctx, argv);
+      // Exit 1 means errors remain: still a result.
+      const out = asObject(r.json);
+      if ((r.code === 0 || r.code === 1) && out && !out.error) return jsonResult(out);
+      return failure(message(r, 'fix_preview'));
+    },
+  };
+
   const explain: ToolDef = {
     name: 'explain',
     title: 'Explain a rule',
@@ -607,6 +658,6 @@ export function createTools(ctx: ToolContext): ToolDef[] {
   };
 
   return allowBuild
-    ? [build, check, cite, explain, pages, doctor]
-    : [check, cite, explain, pages, doctor];
+    ? [build, check, cite, fixPreview, explain, pages, doctor]
+    : [check, cite, fixPreview, explain, pages, doctor];
 }

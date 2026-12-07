@@ -106,4 +106,30 @@ describe('overfull fix', () => {
     expect(await main(['fix', '--apply'], io)).toBe(1);
     expect(readFileSync(join(dir, 'main.tex'), 'utf8')).toBe('\\documentclass{article}\n');
   });
+
+  it('--html shows the diff in a "Proposed fixes" section and writes nothing', async () => {
+    const dir = project('ampersand-in-text');
+    const before = readFileSync(join(dir, 'main.tex'), 'utf8');
+    const io = memIo(dir);
+    expect(await main(['fix', '--html'], io)).toBe(0);
+    const html = io.stdoutText();
+    expect(html).toContain('<h2>Proposed fixes</h2>');
+    expect(html).toContain(
+      '<span class="add">+This work was funded by the Research \\&#38; Development',
+    );
+    expect(html).toContain('<span class="del">-This work');
+    expect(readFileSync(join(dir, 'main.tex'), 'utf8')).toBe(before);
+    expect(await main(['fix', '--html', '--json'], memIo(dir))).toBe(2);
+  });
+
+  it('check --html --with-fixes adds the section; --with-fixes alone is a usage error', async () => {
+    const dir = project('ampersand-in-text');
+    const io = memIo(dir);
+    await main(['check', '--html', '--with-fixes', '--offline', '--checks', 'build'], io);
+    expect(io.stdoutText()).toContain('Proposed fixes');
+    const plain = memIo(dir);
+    await main(['check', '--html', '--offline', '--checks', 'build'], plain);
+    expect(plain.stdoutText()).not.toContain('Proposed fixes');
+    expect(await main(['check', '--with-fixes', '--offline'], memIo(dir))).toBe(2);
+  });
 });
