@@ -22,13 +22,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@types/node": "^26.6.7",
-    "@vitest/coverage-v8": "5.1.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "fast-check": "4.11.0",
     "markdownlint-cli2": "0.24.2",
     "typescript": "7.0.2",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "yaml": "2.9.1"
   }
 }
