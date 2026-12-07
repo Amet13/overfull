@@ -179,6 +179,7 @@ Five more rules look at the entries themselves:
 | `reference-retracted` | error | CrossRef records the matched work as retracted or withdrawn (its `updated-by` data, which includes Retraction Watch). The message names the notice. Asked once per 40 DOIs; answers are kept for one day. |
 | `reference-published-version` | info | An arXiv entry whose arXiv record names a published DOI. Cite the published version with `overfull cite <doi>` if your venue prefers it. |
 | `reference-duplicate` | warning | Two entries with the same DOI, the same arXiv id, or the same title and year. Works offline. |
+| `reviewer-flagged-reference` | warning | proofback placed a note that is still open (`open` or `discuss`) on a line that cites the reference, or on its `.bib` entry, and the reference differs from its record, was not found or could not be verified. Reads `.proofback/rounds/`; never prints reviewer text. Run `proofback show` to read the note. |
 | `reference-uncited` | info | No `\cite` uses the entry. Off by default: set `references.reportUncited: true`. Needs the cited keys from the `.aux`, `.bcf` or sources. |
 | `reference-retraction-unchecked` | info | CrossRef could not be asked about some matched works (a request failed). The ones it answered for were checked; the message names the reason and the entries. |
 

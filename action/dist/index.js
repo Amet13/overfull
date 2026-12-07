@@ -6305,6 +6305,81 @@ var init_extra = __esm({
   }
 });
 
+// ../packages/core/src/refs/reviewer.ts
+function openItemPlaces(text2) {
+  let doc;
+  try {
+    doc = JSON.parse(text2);
+  } catch {
+    return [];
+  }
+  const items = doc?.items;
+  if (!Array.isArray(items)) return [];
+  const out = [];
+  for (const it of items.slice(0, MAX_ITEMS)) {
+    const i = it;
+    const t = i?.target;
+    const status = i?.status ?? "open";
+    if (typeof status !== "string" || !OPEN.has(status) || !t) continue;
+    if (typeof t.file !== "string" || !Number.isInteger(t.line) || t.line < 1) continue;
+    const line = t.line;
+    const end = Number.isInteger(t.end_line) ? Math.max(line, t.end_line) : line;
+    out.push({ file: t.file, line, endLine: Math.min(end, line + MAX_RANGE_LINES - 1) });
+  }
+  return out;
+}
+function keysAt(flag2, texFiles, entries) {
+  if (/\.bib$/i.test(flag2.file)) {
+    return entries.filter((e) => e.file === flag2.file && e.line !== void 0).filter((e) => e.line >= flag2.line && e.line <= flag2.endLine).map((e) => e.key);
+  }
+  const file = texFiles.find((f) => f.path === flag2.file);
+  if (!file) return [];
+  const lines = file.content.split("\n").slice(flag2.line - 1, flag2.endLine);
+  return [...citeLocations([{ path: file.path, content: lines.join("\n") }]).keys()];
+}
+function reviewerFlaggedProblems(rounds, texFiles, entries, results) {
+  const byKey = new Map(results.map((r) => [r.key, r]));
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const round of rounds) {
+    for (const flag2 of openItemPlaces(round.text)) {
+      for (const key of keysAt(flag2, texFiles, entries)) {
+        const r = byKey.get(key);
+        const id = `${flag2.file}:${flag2.line}:${key}`;
+        if (!r || !DOUBTFUL.has(r.status) || r.reason === "offline" || seen.has(id)) continue;
+        seen.add(id);
+        out.push({
+          rule: "reviewer-flagged-reference",
+          check: "references",
+          severity: "warning",
+          message: `A reviewer note is open on \`${key}\`, and the reference ${WHAT2[r.status]}`,
+          location: { file: flag2.file, line: flag2.line },
+          detail: "proofback placed an open reviewer note on this line. Overfull never prints reviewer text; read the note with `proofback show`.",
+          fix: "Check the entry against the publisher page and fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`.",
+          data: { key, status: r.status }
+        });
+      }
+    }
+  }
+  return out;
+}
+var MAX_RANGE_LINES, MAX_ITEMS, OPEN, DOUBTFUL, WHAT2;
+var init_reviewer = __esm({
+  "../packages/core/src/refs/reviewer.ts"() {
+    "use strict";
+    init_tex2();
+    MAX_RANGE_LINES = 20;
+    MAX_ITEMS = 5e3;
+    OPEN = /* @__PURE__ */ new Set(["open", "discuss"]);
+    DOUBTFUL = /* @__PURE__ */ new Set(["mismatch", "not-found", "unverifiable"]);
+    WHAT2 = {
+      mismatch: "differs from its record",
+      "not-found": "was not found in any index",
+      unverifiable: "could not be verified"
+    };
+  }
+});
+
 // ../packages/core/src/refs/sources/crossref.ts
 function crossrefSearchUrl(q, mailto) {
   const text2 = [q.title, q.firstAuthor, q.year].filter(Boolean).join(" ");
@@ -7907,6 +7982,7 @@ function refsCheck(results, opts = {}) {
     ...retractionUncheckedProblems(results),
     ...publishedVersionProblems(results, byKey),
     ...opts.entries ? duplicateProblems(opts.entries) : [],
+    ...opts.reviewRounds?.length && opts.entries ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results) : [],
     ...opts.reportUncited && opts.entries && opts.citedKeys ? uncitedProblems(opts.entries, opts.citedKeys) : []
   ];
   collapseNetworkFailures(problems, results);
@@ -7957,6 +8033,7 @@ var init_check = __esm({
     init_tex2();
     init_entry();
     init_extra();
+    init_reviewer();
     init_verify();
     UNPROVEN_FIX = "Ask the author for a DOI/arXiv id and add it with `overfull cite`, or remove the \\cite. If you wrote this entry yourself, add `note = {overfull: author-provided}` to it.";
     refsRules = [
@@ -8095,6 +8172,14 @@ var init_check = __esm({
         title: "Two entries for the same work",
         summary: "Two entries have the same DOI, the same arXiv id, or the same title and year. The reference list may show the work twice, under two keys. Checked offline, from the .bib file alone.",
         fix: "Keep one entry, use its key in every `\\cite{}`, and delete the other."
+      },
+      {
+        id: "reviewer-flagged-reference",
+        check: "references",
+        severity: "warning",
+        title: "Open reviewer note on a reference that could not be confirmed",
+        summary: "proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.",
+        fix: "Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`."
       },
       {
         id: "reference-uncited",
@@ -120925,6 +121010,8 @@ async function references(inp, opts) {
     entries: toVerify,
     extra,
     requireProvenance: config.references.requireCite,
+    // Open proofback notes on a doubtful reference (reviewer-flagged-reference).
+    ...reviewRoundsFor(inp),
     ...config.references.reportUncited && keys && !citeAll ? { reportUncited: true, citedKeys: keys } : {}
   });
   if (!keys) {
@@ -120997,9 +121084,9 @@ function arxivBbl(config, files) {
     return {};
   }
 }
-function reviewRounds(config, files) {
+function reviewRounds(config, files, always = false) {
   const p = config.profile;
-  if (p.reviewRecords === "ignore" || !(p.arxiv || p.anonymous)) return {};
+  if (!always && (p.reviewRecords === "ignore" || !(p.arxiv || p.anonymous))) return {};
   const rounds = [];
   for (const path of files.filter(isReviewRoundFile).slice(0, 50)) {
     const abs = insideRootOrUndefined(config.root, path);
@@ -121011,6 +121098,11 @@ function reviewRounds(config, files) {
     }
   }
   return rounds.length ? { reviewRounds: rounds } : {};
+}
+function reviewRoundsFor(inp) {
+  const { files, texFiles } = sourcesOf(inp);
+  const rounds = reviewRounds(inp.config, files, true);
+  return rounds.reviewRounds ? { ...rounds, texFiles } : {};
 }
 function venue(inp) {
   const { config } = inp;

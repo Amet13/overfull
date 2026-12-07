@@ -508,6 +508,8 @@ async function references(inp: Inputs, opts: CheckOptions): Promise<CheckResult>
     entries: toVerify,
     extra,
     requireProvenance: config.references.requireCite,
+    // Open proofback notes on a doubtful reference (reviewer-flagged-reference).
+    ...reviewRoundsFor(inp),
     ...(config.references.reportUncited && keys && !citeAll
       ? { reportUncited: true, citedKeys: keys }
       : {}),
@@ -622,9 +624,10 @@ function arxivBbl(config: Config, files: string[]): { bbl?: { path: string; text
 function reviewRounds(
   config: Config,
   files: string[],
+  always = false,
 ): { reviewRounds?: { path: string; text: string }[] } {
   const p = config.profile;
-  if (p.reviewRecords === 'ignore' || !(p.arxiv || p.anonymous)) return {};
+  if (!always && (p.reviewRecords === 'ignore' || !(p.arxiv || p.anonymous))) return {};
   const rounds: { path: string; text: string }[] = [];
   for (const path of files.filter(isReviewRoundFile).slice(0, 50)) {
     const abs = insideRootOrUndefined(config.root, path);
@@ -637,6 +640,16 @@ function reviewRounds(
     }
   }
   return rounds.length ? { reviewRounds: rounds } : {};
+}
+
+/** The round files and sources for `reviewer-flagged-reference`; none when there is no `.proofback/`. */
+function reviewRoundsFor(inp: Inputs): {
+  reviewRounds?: { path: string; text: string }[];
+  texFiles?: TexFile[];
+} {
+  const { files, texFiles } = sourcesOf(inp);
+  const rounds = reviewRounds(inp.config, files, true);
+  return rounds.reviewRounds ? { ...rounds, texFiles } : {};
 }
 
 function venue(inp: Inputs): CheckResult {
