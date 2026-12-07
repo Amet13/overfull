@@ -1,0 +1,40 @@
+# Runs the install script people actually use (the one on the website) on a fresh Linux
+# runner every night, in both modes, and checks that the installed program starts: the
+# overfull.cjs launcher (Node.js 22 or newer is on the runner) and the native executable.
+# A broken release asset, a bad checksum or a stale website script is found the next
+# morning, not by a user. Linux only: macOS runners cost minutes on a free plan, and
+# scripts/test-install.sh covers the other systems in ci. The watchdog opens an issue
+# when the nightly run fails.
+name: Install nightly
+
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  pull_request:
+    paths: [.github/workflows/install-nightly.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-sh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [node, native]
+    steps:
+      - name: Install the latest release with the published script
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          if [ "$MODE" = native ]; then export OVERFULL_NATIVE=1; fi
+          curl -fsSL --retry 3 https://amet13.github.io/overfull/install.sh | sh
+      - name: The program starts
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          command -v overfull
+          overfull --version
+          overfull --help > /dev/null
