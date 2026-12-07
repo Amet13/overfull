@@ -126,7 +126,14 @@ describe('overfull mcp over stdio', () => {
     const at = (id: number | null) => byId.get(id) ?? ({} as Record<string, unknown>);
     expect((at(1).result as { serverInfo: { name: string } }).serverInfo.name).toBe('overfull');
     const tools = (at(2).result as { tools: { name: string }[] }).tools;
-    expect(tools.map((t) => t.name)).toEqual(['check', 'cite', 'explain', 'pages', 'doctor']);
+    expect(tools.map((t) => t.name)).toEqual([
+      'check',
+      'cite',
+      'fix_preview',
+      'explain',
+      'pages',
+      'doctor',
+    ]);
     const check = at(3).result as { content: { text: string }[]; isError?: boolean };
     expect(check.isError).toBeUndefined();
     expect(

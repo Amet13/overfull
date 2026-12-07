@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - The build-log rules are scored per rule (recall and precision) on the recorded
   logs of `corpus/` with `node bench/rules/run.mjs`; the numbers and their limits are
   on the accuracy page, and the tests fail when they are out of date.
+- `overfull fix --html` and `overfull check --html --with-fixes`: the HTML report gets a "Proposed fixes" section with the diffs `fix` would make. The MCP server has a read-only `fix_preview` tool with the same result as `overfull fix --json`; it cannot apply changes.
+- `overfull fix`: shows, as a diff, the mechanical fixes for the build log's errors, and
+  writes them with `--apply` (refused over uncommitted changes in Git; outside Git the
+  originals are saved as `.orig`). The first fixers escape an `&` or `_` in running
+  text; a `.bib` file is never touched. Design: `docs/design/fix-preview-and-report.md`.
 - A guide shared with proofback, From draft to camera-ready: the browser check before
   you submit, proofback's app after the reviews, and how the two tools meet. The README
   and the home page lead with the Overleaf browser path.

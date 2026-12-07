@@ -1,4 +1,4 @@
-/** MCP server: protocol handling and the five tools, driven through the message handler. */
+/** MCP server: protocol handling and the six tools, driven through the message handler. */
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -138,7 +138,7 @@ describe('MCP protocol', () => {
     };
     const list = (await send('tools/list', { _meta: meta })).result as Msg;
     expect(list.resultType).toBe('complete');
-    expect((list.tools as Msg[]).length).toBe(5);
+    expect((list.tools as Msg[]).length).toBe(6);
     expect(list._meta).toMatchObject({
       'io.modelcontextprotocol/serverInfo': { name: 'overfull' },
     });
@@ -163,7 +163,14 @@ describe('MCP tools', () => {
   it('tools/list lists the five tools with schemas and annotations', async () => {
     const { send } = await ready(tempDir());
     const tools = ((await send('tools/list')).result as { tools: Msg[] }).tools;
-    expect(tools.map((t) => t.name)).toEqual(['check', 'cite', 'explain', 'pages', 'doctor']);
+    expect(tools.map((t) => t.name)).toEqual([
+      'check',
+      'cite',
+      'fix_preview',
+      'explain',
+      'pages',
+      'doctor',
+    ]);
     for (const t of tools) {
       expect(t.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
       expect(typeof t.description).toBe('string');
@@ -244,6 +251,34 @@ describe('MCP tools', () => {
     const res = await call('doctor');
     expect(res.isError).toBeUndefined();
     expect(res.structuredContent).toHaveProperty('items');
+  });
+
+  it('fix_preview shows diffs, writes nothing and cannot apply', async () => {
+    const dir = tempDir();
+    const corpus = new URL('../../../corpus/ampersand-in-text/', import.meta.url);
+    for (const f of ['main.tex', 'main.log'])
+      writeFileSync(join(dir, f), readFileSync(new URL(f, corpus), 'utf8'));
+    const before = readFileSync(join(dir, 'main.tex'), 'utf8');
+    const { call, send } = await ready(dir);
+    const tool = ((await send('tools/list')).result as { tools: Msg[] }).tools.find(
+      (t) => t.name === 'fix_preview',
+    );
+    expect(tool?.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    expect(Object.keys(((tool as Msg).inputSchema as { properties: Msg }).properties)).toEqual([
+      'main',
+      'rule',
+    ]);
+    const res = await call('fix_preview');
+    expect(res.isError).toBeUndefined();
+    const out = res.structuredContent as {
+      patches: { rule: string; diff: string }[];
+      applied: boolean;
+    };
+    expect(out.applied).toBe(false);
+    expect(out.patches[0]?.diff).toContain('+This work was funded by the Research \\& Development');
+    expect(readFileSync(join(dir, 'main.tex'), 'utf8')).toBe(before);
+    expect((await call('fix_preview', { main: '../x.tex' })).isError).toBe(true);
+    expect((await call('fix_preview', { apply: true })).isError).toBe(true);
   });
 
   it('cite with dryRun and a fake fetch finds the work and writes nothing', async () => {

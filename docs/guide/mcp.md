@@ -91,6 +91,7 @@ not read the registry is configured by hand as shown here.
 | --- | --- | --- |
 | `check` | The report of `overfull check --json --max-problems 20`, without `evidence`: at most 20 problems of each rule, with the rest counted in each check's `omitted`. A long draft's full report is more than an agent can read; each `omitted` entry has a `cursor` that pages through the rest (see below). | `checks` (list), `profile`, `offline`, `main`, `maxProblems` (default 20; 0 for every problem), `cursor` |
 | `cite` | The result of `overfull cite --json`: looks the work up and appends a verified entry to the project bibliography. | `query` (required), `key`, `author`, `year`, `dryRun` |
+| `fix_preview` | The result of `overfull fix --json`: diffs of the mechanical fixes for the build log's errors, and what has none. It writes nothing and the server cannot apply them: a person runs `overfull fix --apply`. | `main`, `rule` |
 | `explain` | What a rule id means and how to fix it; without `rule`, every rule id. | `rule` |
 | `pages` | Renders PDF pages to PNG under `.overfull/pages` and returns the paths, with the images for up to five small pages. | `range` (required) |
 | `doctor` | Which tools are available on this machine. | none |
@@ -142,7 +143,7 @@ Statuses and counts are always those of the whole run. Each call runs the check
 again, so a page reflects the files as they are at that call.
 
 `check` and `doctor` may contact reference indexes; pass `offline: true` to
-`check` to stay local. `check` and `explain` change nothing in the project.
+`check` to stay local. `check`, `fix_preview` and `explain` change nothing in the project.
 `cite` appends one entry to the bibliography and `pages` writes PNG files, both
 inside the project; `build` writes the build output. Clients that show tool
 annotations will see `readOnlyHint: false` on those.

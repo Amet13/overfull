@@ -8,6 +8,7 @@ import {
   formatMarkdown,
   formatSarif,
   githubAnnotations,
+  type ProposedFix,
   type Report,
 } from '@overfull/core';
 import { sarifFallbackFile } from './check.js';
@@ -34,6 +35,8 @@ export interface RenderOptions {
    * `backtick` pairs are code.
    */
   fullReport?: string;
+  /** Changes to show in the HTML report (`fix --html`, `check --with-fixes`). */
+  fixes?: ProposedFix[];
 }
 
 /** The report in one machine format, as the text to print or write. */
@@ -45,7 +48,7 @@ export function renderReport(report: Report, format: ReportFormat, opts: RenderO
     case 'markdown':
       return formatMarkdown(report, opts.fullReport ? { fullReport: opts.fullReport } : {});
     case 'html':
-      return formatHtml(report);
+      return formatHtml(report, opts.fixes ? { fixes: opts.fixes } : {});
     case 'gcc':
       return formatGcc(report);
     case 'sarif': {

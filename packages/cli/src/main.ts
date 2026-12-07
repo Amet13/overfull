@@ -14,6 +14,7 @@ Commands:
   init [thesis|paper] [dir]          Create a project from a template
   build [main.tex]                   Compile with latexmk (local or Docker) and check the log
   check                              Check log, PDF, references, accessibility, venue rules
+  fix [--apply]                      Show (or write) the mechanical fixes for the build log's errors
   cite <doi | arXiv:id | ACL id | PMID | PMCID | "title">
                                      Add a verified BibTeX entry; prints its key
   pages <range>                      Render PDF pages to PNG (e.g. 3, 2-5, 1,4,7)
@@ -36,6 +37,7 @@ const COMMANDS: Record<string, Command> = {
   adopt: async (a, io) => (await import('./commands/init.js')).adoptCommand(a, io),
   build: async (a, io) => (await import('./commands/build.js')).buildCommand(a, io),
   check: async (a, io) => (await import('./commands/check.js')).checkCommand(a, io),
+  fix: async (a, io) => (await import('./commands/fix.js')).fixCommand(a, io),
   cite: async (a, io) => (await import('./commands/cite.js')).citeCommand(a, io),
   pages: async (a, io) => (await import('./commands/pages.js')).pagesCommand(a, io),
   diff: async (a, io) => (await import('./commands/diff.js')).diffCommand(a, io),
