@@ -51,3 +51,24 @@ describe('formatHtml', () => {
     expect(html).toContain('refs.bib:3');
   });
 });
+
+describe('formatHtml with proposed fixes', () => {
+  const fix = {
+    rule: 'missing-dollar',
+    file: 'a<b>.tex',
+    line: 3,
+    diff: '--- a/x.tex\n+++ b/x.tex\n@@ -1,1 +1,1 @@\n-a_b <script>\n+a\\_b <script>\n',
+  };
+  it('shows the diff with the + and - kept in the text, all of it escaped', () => {
+    const html = formatHtml(report('x'), { fixes: [fix] });
+    expect(html).toContain('<h2>Proposed fixes</h2>');
+    expect(html).toContain('<span class="del">-a_b &#60;script&#62;</span>');
+    expect(html).toContain('<span class="add">+a\\_b &#60;script&#62;</span>');
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('a<b>.tex');
+  });
+  it('has no section without fixes', () => {
+    expect(formatHtml(report('x'))).not.toContain('Proposed fixes');
+    expect(formatHtml(report('x'), { fixes: [] })).not.toContain('Proposed fixes');
+  });
+});

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `overfull fix --html` and `overfull check --html --with-fixes`: the HTML report gets a "Proposed fixes" section with the diffs `fix` would make. The MCP server has a read-only `fix_preview` tool with the same result as `overfull fix --json`; it cannot apply changes.
 - `overfull fix`: shows, as a diff, the mechanical fixes for the build log's errors, and
   writes them with `--apply` (refused over uncommitted changes in Git; outside Git the
   originals are saved as `.orig`). The first fixers escape an `&` or `_` in running
