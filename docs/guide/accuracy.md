@@ -63,6 +63,88 @@ during the run that it was switched off, the entries it alone could settle end a
 "lookup incomplete", and the run measures the outage rather than the check: that
 pull request waits for a person instead of merging itself.
 
+## On the build-log rules
+
+The reference check is one part of Overfull. The build-log rules (undefined
+commands, missing files, overfull boxes, stale references and the rest) have their
+own measurement, `bench/rules/`. Each case in `corpus/` is a small LaTeX project
+that fails in one known way, with the log of a real TeX Live run committed next to
+it. The benchmark runs the rules on those logs and counts, per rule, whether the
+expected rule is raised (recall) and whether the rules raised on a case were the
+expected ones (precision). It needs no Docker and no network, and CI fails when the
+table below is out of date.
+
+Read the numbers for what they are. The rules were written against these cases, so
+the table shows that no rule has regressed and which rules have no case yet. It
+does not say how often a rule is right on your own document: that needs logs from
+real papers, which the corpus does not have yet. It holds one clean document, so
+the false-alarm figure is weak evidence. Cases from real build failures are
+welcome as issues.
+
+<!-- rules:start (written by bench/rules/run.mjs --write) -->
+
+Build-log rules on the 55 cases of `corpus/`:
+
+| Measure | Value | Count |
+|---|---:|---:|
+| Cases where the rules raised exactly the expected set | 100.0% (95% CI 93.5–100.0%) | 55/55 |
+| Recall (expected rule raised) | 100.0% (95% CI 93.8–100.0%) | 58/58 |
+| Precision (raised rule was expected) | 100.0% (95% CI 93.8–100.0%) | 58/58 |
+| Clean documents with a false alarm | 0/1 | |
+| Rules with a corpus case | 95.6% | 43/45 |
+
+No corpus case yet: `tex-error`, `font-feature-missing`.
+
+| Rule | Expected | Raised | Recall | Precision |
+|---|---:|---:|---:|---:|
+| `biblatex-error` | 1 | 1 | 100.0% | 100.0% |
+| `bibliography-missing` | 1 | 1 | 100.0% | 100.0% |
+| `bibliography-stale` | 1 | 1 | 100.0% | 100.0% |
+| `command-already-defined` | 1 | 1 | 100.0% | 100.0% |
+| `dimension-too-large` | 1 | 1 | 100.0% | 100.0% |
+| `double-script` | 1 | 1 | 100.0% | 100.0% |
+| `duplicate-label` | 1 | 1 | 100.0% | 100.0% |
+| `empty-bibliography` | 1 | 1 | 100.0% | 100.0% |
+| `environment-mismatch` | 1 | 1 | 100.0% | 100.0% |
+| `environment-undefined` | 2 | 2 | 100.0% | 100.0% |
+| `extra-brace` | 2 | 2 | 100.0% | 100.0% |
+| `float-too-large` | 1 | 1 | 100.0% | 100.0% |
+| `font-not-found` | 1 | 1 | 100.0% | 100.0% |
+| `font-substitution` | 1 | 1 | 100.0% | 100.0% |
+| `hyperref-error` | 1 | 1 | 100.0% | 100.0% |
+| `illegal-parameter-number` | 1 | 1 | 100.0% | 100.0% |
+| `lonely-item` | 1 | 1 | 100.0% | 100.0% |
+| `misplaced-alignment-tab` | 1 | 1 | 100.0% | 100.0% |
+| `missing-begin-document` | 1 | 1 | 100.0% | 100.0% |
+| `missing-brace` | 1 | 1 | 100.0% | 100.0% |
+| `missing-dollar` | 6 | 6 | 100.0% | 100.0% |
+| `missing-figure` | 1 | 1 | 100.0% | 100.0% |
+| `missing-file` | 1 | 1 | 100.0% | 100.0% |
+| `missing-glyph` | 1 | 1 | 100.0% | 100.0% |
+| `missing-item` | 1 | 1 | 100.0% | 100.0% |
+| `missing-package` | 1 | 1 | 100.0% | 100.0% |
+| `no-line-to-end` | 1 | 1 | 100.0% | 100.0% |
+| `not-in-outer-par-mode` | 1 | 1 | 100.0% | 100.0% |
+| `option-clash` | 1 | 1 | 100.0% | 100.0% |
+| `overfull-box` | 1 | 1 | 100.0% | 100.0% |
+| `pdf-string-token` | 1 | 1 | 100.0% | 100.0% |
+| `preamble-only` | 1 | 1 | 100.0% | 100.0% |
+| `rerun-needed` | 1 | 1 | 100.0% | 100.0% |
+| `runaway-argument` | 1 | 1 | 100.0% | 100.0% |
+| `tex-capacity-exceeded` | 1 | 1 | 100.0% | 100.0% |
+| `tikz-error` | 1 | 1 | 100.0% | 100.0% |
+| `undefined-citation` | 2 | 2 | 100.0% | 100.0% |
+| `undefined-color` | 1 | 1 | 100.0% | 100.0% |
+| `undefined-control-sequence` | 7 | 7 | 100.0% | 100.0% |
+| `undefined-reference` | 2 | 2 | 100.0% | 100.0% |
+| `unicode-character` | 1 | 1 | 100.0% | 100.0% |
+| `unknown-graphics-extension` | 1 | 1 | 100.0% | 100.0% |
+| `unknown-package-option` | 1 | 1 | 100.0% | 100.0% |
+
+<!-- rules:end -->
+
+Run it: `node bench/rules/run.mjs`.
+
 ## On HALLMARK, the public benchmark
 
 [HALLMARK](https://github.com/rpatrik96/hallmark) (MIT licence) is a public

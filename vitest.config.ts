@@ -19,6 +19,7 @@ export default defineConfig({
       'scripts/test/**/*.test.ts',
       'site/tests/**/*.test.ts',
       'bench/refs/test/**/*.test.ts',
+      'bench/rules/test/**/*.test.ts',
       'bench/hallmark/test/**/*.test.ts',
       'evals/test/**/*.test.ts',
       'packaging/*.test.ts',

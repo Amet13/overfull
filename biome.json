@@ -8,6 +8,7 @@
       "!site/.astro",
       "!action/dist",
       "!corpus/**/*.log",
+      "!bench/rules/results.json",
       "!templates",
       "!**/*.tex",
       "!**/*.md",

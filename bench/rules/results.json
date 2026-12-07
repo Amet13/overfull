@@ -1,0 +1,942 @@
+{
+  "cases": 55,
+  "exactCases": {
+    "k": 55,
+    "n": 55,
+    "rate": 1,
+    "low": 0.9347150988829137,
+    "high": 1
+  },
+  "recall": {
+    "k": 58,
+    "n": 58,
+    "rate": 1,
+    "low": 0.9378821442127971,
+    "high": 1
+  },
+  "precision": {
+    "k": 58,
+    "n": 58,
+    "rate": 1,
+    "low": 0.9378821442127971,
+    "high": 1
+  },
+  "cleanCases": {
+    "cases": 1,
+    "withFalsePositive": 0
+  },
+  "coverage": {
+    "rules": 45,
+    "withCorpusCase": 43,
+    "without": [
+      "tex-error",
+      "font-feature-missing"
+    ]
+  },
+  "misses": [],
+  "perRule": [
+    {
+      "rule": "biblatex-error",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "bibliography-missing",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "bibliography-stale",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "command-already-defined",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "dimension-too-large",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "double-script",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "duplicate-label",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "empty-bibliography",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "environment-mismatch",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "environment-undefined",
+      "expected": 2,
+      "hit": 2,
+      "raised": 2,
+      "falsePositive": 0,
+      "recall": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      },
+      "precision": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      }
+    },
+    {
+      "rule": "extra-brace",
+      "expected": 2,
+      "hit": 2,
+      "raised": 2,
+      "falsePositive": 0,
+      "recall": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      },
+      "precision": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      }
+    },
+    {
+      "rule": "float-too-large",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "font-not-found",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "font-substitution",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "hyperref-error",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "illegal-parameter-number",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "lonely-item",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "misplaced-alignment-tab",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-begin-document",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-brace",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-dollar",
+      "expected": 6,
+      "hit": 6,
+      "raised": 6,
+      "falsePositive": 0,
+      "recall": {
+        "k": 6,
+        "n": 6,
+        "rate": 1,
+        "low": 0.6096657120978346,
+        "high": 1
+      },
+      "precision": {
+        "k": 6,
+        "n": 6,
+        "rate": 1,
+        "low": 0.6096657120978346,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-figure",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-file",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-glyph",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-item",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "missing-package",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "no-line-to-end",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "not-in-outer-par-mode",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "option-clash",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "overfull-box",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "pdf-string-token",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "preamble-only",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "rerun-needed",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "runaway-argument",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "tex-capacity-exceeded",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "tikz-error",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "undefined-citation",
+      "expected": 2,
+      "hit": 2,
+      "raised": 2,
+      "falsePositive": 0,
+      "recall": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      },
+      "precision": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      }
+    },
+    {
+      "rule": "undefined-color",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "undefined-control-sequence",
+      "expected": 7,
+      "hit": 7,
+      "raised": 7,
+      "falsePositive": 0,
+      "recall": {
+        "k": 7,
+        "n": 7,
+        "rate": 1,
+        "low": 0.6456695649333126,
+        "high": 1
+      },
+      "precision": {
+        "k": 7,
+        "n": 7,
+        "rate": 1,
+        "low": 0.6456695649333126,
+        "high": 1
+      }
+    },
+    {
+      "rule": "undefined-reference",
+      "expected": 2,
+      "hit": 2,
+      "raised": 2,
+      "falsePositive": 0,
+      "recall": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      },
+      "precision": {
+        "k": 2,
+        "n": 2,
+        "rate": 1,
+        "low": 0.34238022750665303,
+        "high": 1
+      }
+    },
+    {
+      "rule": "unicode-character",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "unknown-graphics-extension",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    },
+    {
+      "rule": "unknown-package-option",
+      "expected": 1,
+      "hit": 1,
+      "raised": 1,
+      "falsePositive": 0,
+      "recall": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      },
+      "precision": {
+        "k": 1,
+        "n": 1,
+        "rate": 1,
+        "low": 0.20654931437723745,
+        "high": 1
+      }
+    }
+  ]
+}

@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- The build-log rules are scored per rule (recall and precision) on the recorded
+  logs of `corpus/` with `node bench/rules/run.mjs`; the numbers and their limits are
+  on the accuracy page, and the tests fail when they are out of date.
 - Overfull is measured on HALLMARK, the public benchmark of citation
   hallucination detection (github.com/rpatrik96/hallmark, MIT): its `dev_public`
   split (501 valid and 618 hallucinated entries, pinned by commit and SHA-256),

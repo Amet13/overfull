@@ -124,6 +124,10 @@ Each class, the undecided entries, the time per entry and the method are in
 [How accurate is the reference check](https://amet13.github.io/overfull/docs/accuracy/).
 <!-- bench:end -->
 
+The build-log rules are scored on every pull request against the 55 recorded logs of
+`corpus/` (per-rule recall and precision on the same page); that shows no rule has
+regressed, not how often one is right on a paper you have not tried.
+
 ## Commands
 
 ```text
