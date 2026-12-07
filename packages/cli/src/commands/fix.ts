@@ -1,4 +1,12 @@
-import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fstatSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { applyEdits, type Edit, type Patch, proposeFixes } from '@overfull/core';
 import { parse, str } from '../args.js';
 import { runCheck } from '../check.js';
@@ -29,14 +37,21 @@ Exit codes: 0 no error is left once the changes are made, 1 errors are left
 (or nothing could be fixed), 2 usage error, 70 internal error.
 `;
 
-/** The file's text, or undefined for anything but a regular file inside the project. */
+/**
+ * The file's text, or undefined for anything but a regular file inside the project. The
+ * file is opened without following a symlink and checked through the open handle, so it
+ * cannot change between the check and the read.
+ */
 function readSource(root: string, file: string): string | undefined {
+  let fd: number | undefined;
   try {
     const abs = insideRoot(root, file, 'File');
-    if (lstatSync(abs).isSymbolicLink() || !lstatSync(abs).isFile()) return undefined;
-    return readFileSync(abs, 'utf8');
+    fd = openSync(abs, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+    return fstatSync(fd).isFile() ? readFileSync(fd, 'utf8') : undefined;
   } catch {
     return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
   }
 }
 
