@@ -180,6 +180,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - The venue watcher ignores page chrome when it compares an official page with the
   text last read: cookie banners and short menu-like lines that name no rule no
   longer open a "Venue profiles need a look" issue.
+- A weekly check (and one on every pull request that touches it) that `docs/interop.md`
+  is the same file as proofback's copy, so the two tools' shared specification
+  cannot drift when only one repository gets a change.
 
 ## [v4.1.0] - 2026-12-04
 
