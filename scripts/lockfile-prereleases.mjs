@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prints each pre-release version that a diff of pnpm-lock.yaml adds, one `name@version`
-// per line, and nothing when it adds none. automerge.sh and dependabot-automerge.yml use
+// per line, and nothing when it adds none. automerge.sh uses
 // it (through .github/scripts/prerelease-guard.sh) so that an `automerge` pull request
 // never brings a beta into main: pnpm's minimumReleaseAge only looks at a version's age,
 // and a peer range such as `^1.7.1 || 2.0.0-beta.2` lets pnpm pick the beta (issue 127).

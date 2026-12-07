@@ -6,8 +6,12 @@ import { parse } from 'yaml';
 const config = parse(
   readFileSync(new URL('../../.github/dependabot.yml', import.meta.url), 'utf8'),
 );
+const script = readFileSync(
+  new URL('../../.github/scripts/label-dependabot.sh', import.meta.url),
+  'utf8',
+);
 const workflow = readFileSync(
-  new URL('../../.github/workflows/dependabot-automerge.yml', import.meta.url),
+  new URL('../../.github/workflows/automerge.yml', import.meta.url),
   'utf8',
 );
 
@@ -45,8 +49,12 @@ describe('dependabot.yml', () => {
   });
 
   it('the labeller holds back a pull request with any major update', () => {
-    expect(workflow).toContain('updated-dependencies-json');
-    expect(workflow).toContain('select(.updateType == "version-update:semver-major")');
-    expect(workflow).toContain('prerelease-guard.sh');
+    expect(workflow).toContain('label-dependabot.sh');
+    expect(script).toContain('major updates wait for a person');
+    expect(script).toContain('Updates `');
+    // A pre-release in pnpm-lock.yaml is held back when merging.
+    expect(
+      readFileSync(new URL('../../.github/scripts/automerge.sh', import.meta.url), 'utf8'),
+    ).toContain('prerelease-guard.sh');
   });
 });

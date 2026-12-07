@@ -1,7 +1,7 @@
 version: 2
 # One weekly pull request for every ecosystem (npm, GitHub Actions also in the
 # templates' workflows, Docker base images), instead of one per ecosystem.
-# dependabot-automerge.yml labels it `automerge` when it holds only patch, minor and
+# automerge.yml (label-dependabot.sh) labels it `automerge` when it holds only patch, minor and
 # digest updates; a week with a major update waits for a person, and so does one that
 # adds a pre-release version to pnpm-lock.yaml (.github/scripts/prerelease-guard.sh).
 multi-ecosystem-groups:
