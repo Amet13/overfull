@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error: plain .mjs scripts without type declarations
 import { fileFromKit, setHash, sha256, unzip } from '../venues-kits.mjs';
 // @ts-expect-error: plain .mjs scripts without type declarations
-import { changedPageFinding, lineDiff, nextEditionUrl, pageText } from '../venues-watch.mjs';
+import {
+  changedPageFinding,
+  denoise,
+  lineDiff,
+  nextEditionUrl,
+  pageText,
+} from '../venues-watch.mjs';
 
 /** A minimal ZIP with the given files; `deflate` picks method 8, else stored (0). */
 function zip(files: Record<string, string>, deflate = true): Buffer {
@@ -103,5 +109,21 @@ describe('venues-watch', () => {
       'https://aaai.org/authorkit28/',
     );
     expect(nextEditionUrl('https://ctan.org/pkg/acmart', 2026)).toBeUndefined();
+  });
+});
+
+describe('denoise', () => {
+  it('drops cookie banners and short menu lines but keeps rules', () => {
+    const text = [
+      'Powered by GDPR Cookie Compliance',
+      'Workshop Program',
+      'AAAI-27 Sponsors',
+      'Page limit',
+      'Submissions may have at most 7 pages, excluding references.',
+    ].join('\n');
+    expect(denoise(text).split('\n')).toEqual([
+      'Page limit',
+      'Submissions may have at most 7 pages, excluding references.',
+    ]);
   });
 });
