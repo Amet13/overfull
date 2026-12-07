@@ -25,6 +25,7 @@ on:
       - automerge
       - mcp-registry
       - OpenSSF Scorecard
+      - Interop
     types: [completed]
   schedule:
     - cron: "41 */6 * * *"
