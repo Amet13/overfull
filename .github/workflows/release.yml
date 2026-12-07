@@ -122,11 +122,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-26.04, target: linux-x64 }
-          - { os: ubuntu-26.04-arm, target: linux-arm64 }
-          - { os: macos-26, target: darwin-arm64 }
-          - { os: macos-26-intel, target: darwin-x64 }
-          - { os: windows-2025, target: win-x64 }
+          - { os: ubuntu-26.04, target: linux-x64, node-arch: x64 }
+          - { os: ubuntu-26.04-arm, target: linux-arm64, node-arch: arm64 }
+          - { os: macos-26, target: darwin-arm64, node-arch: arm64 }
+          # Intel macOS runners are scarce: the Intel executable is built on an Apple
+          # Silicon runner with an x64 Node.js (which runs under Rosetta 2).
+          - { os: macos-26, target: darwin-x64, node-arch: x64 }
+          - { os: windows-2025, target: win-x64, node-arch: x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -139,6 +141,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
+          architecture: ${{ matrix.node-arch }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         timeout-minutes: 5
