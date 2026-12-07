@@ -704,6 +704,270 @@ var init_bib = __esm({
   }
 });
 
+// ../packages/core/src/fix/scan.ts
+function endOfGroup(src, i) {
+  let depth = 0;
+  for (let j = i; j < src.length; j++) {
+    const c = src[j];
+    if (c === "\\") j++;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return j + 1;
+  }
+  return src.length;
+}
+function endOfOptional(src, i) {
+  const close = src.indexOf("]", i);
+  const nl = src.indexOf("\n\n", i);
+  return close < 0 || nl >= 0 && nl < close ? i : close + 1;
+}
+function envName(src, i) {
+  const m = /^\{([A-Za-z]+\*?)\}/.exec(src.slice(i, i + 40));
+  return m ? { name: m[1].replace(/\*$/, ""), end: i + m[0].length } : void 0;
+}
+var RAW, MATH, ALIGN, VERBATIM_ENVS, MATH_ENVS, ALIGN_ENVS, RAW_COMMAND, isLetter, Scanner, classify;
+var init_scan = __esm({
+  "../packages/core/src/fix/scan.ts"() {
+    "use strict";
+    RAW = 1;
+    MATH = 2;
+    ALIGN = 4;
+    VERBATIM_ENVS = /* @__PURE__ */ new Set([
+      "verbatim",
+      "Verbatim",
+      "lstlisting",
+      "minted",
+      "comment",
+      "filecontents",
+      "tikzpicture",
+      "pgfpicture"
+    ]);
+    MATH_ENVS = /* @__PURE__ */ new Set([
+      "math",
+      "displaymath",
+      "equation",
+      "align",
+      "alignat",
+      "flalign",
+      "gather",
+      "multline",
+      "eqnarray",
+      "split",
+      "subequations"
+    ]);
+    ALIGN_ENVS = /* @__PURE__ */ new Set([
+      "tabular",
+      "tabularx",
+      "tabulary",
+      "tabu",
+      "longtable",
+      "supertabular",
+      "array",
+      "matrix",
+      "pmatrix",
+      "bmatrix",
+      "Bmatrix",
+      "vmatrix",
+      "Vmatrix",
+      "smallmatrix",
+      "cases",
+      "align",
+      "alignat",
+      "flalign",
+      "eqnarray",
+      "split",
+      "aligned",
+      "alignedat",
+      "IEEEeqnarray"
+    ]);
+    RAW_COMMAND = /^(?:(?:no)?[a-z]*cite[a-z]*|[a-z]*ref|label|input|include|subfile|includegraphics|includepdf|url|href|nolinkurl|path|bibliography|bibliographystyle|addbibresource|usepackage|RequirePackage|documentclass|LoadClass|usetikzlibrary|graphicspath|hypersetup|lstinputlisting|verbatiminput|lstset|setmainfont|setsansfont|setmonofont|newcommand|renewcommand|providecommand|DeclareRobustCommand|newenvironment|renewenvironment|def|edef|gdef|xdef|let|newif|setlength|addtolength|counterwithin|newcounter|setcounter|addtocounter|DeclareMathOperator|DeclareMathAlphabet|hyperlink|hypertarget|pdfbookmark|index|glossary|newglossaryentry|newacronym|bibitem|begin|end|pagestyle|thispagestyle|geometry|color|textcolor|definecolor|colorlet)\*?$/;
+    isLetter = (c) => c !== void 0 && /[A-Za-z]/.test(c);
+    Scanner = class {
+      constructor(src) {
+        this.src = src;
+        this.flags = new Uint8Array(src.length);
+      }
+      src;
+      flags;
+      stack = [];
+      mathUntil;
+      mathFrom = 0;
+      alignFrom = -1;
+      mark(from, to, f) {
+        for (let k = from; k < to && k < this.flags.length; k++)
+          this.flags[k] = this.flags[k] | f;
+      }
+      count(set) {
+        return this.stack.filter((n) => set.has(n)).length;
+      }
+      run() {
+        const { src } = this;
+        const doc = src.indexOf("\\begin{document}");
+        if (doc >= 0) this.mark(0, doc, RAW);
+        let i = 0;
+        while (i < src.length) i = this.step(i);
+        this.finish();
+        return this.flags;
+      }
+      /** Handles what starts at `i`; returns where to go on. */
+      step(i) {
+        const c = this.src[i];
+        if (c === "%") return this.comment(i);
+        if (c === "$") return this.dollar(i);
+        if (c !== "\\") return i + 1;
+        const next = this.src[i + 1];
+        if (next === "(" || next === "[" || next === ")" || next === "]")
+          return this.mathDelim(i, next);
+        if (!isLetter(next)) {
+          this.mark(i, i + 2, RAW);
+          return i + 2;
+        }
+        return this.command(i);
+      }
+      comment(i) {
+        const nl = this.src.indexOf("\n", i);
+        const end = nl < 0 ? this.src.length : nl;
+        this.mark(i, end, RAW);
+        return end;
+      }
+      dollar(i) {
+        const token = this.src[i + 1] === "$" ? "$$" : "$";
+        if (this.mathUntil === token) {
+          this.mark(this.mathFrom, i + token.length, MATH);
+          this.mathUntil = void 0;
+        } else if (this.mathUntil === void 0) {
+          this.mathUntil = token;
+          this.mathFrom = i;
+        }
+        return i + token.length;
+      }
+      mathDelim(i, next) {
+        if (next === "(" || next === "[") {
+          if (this.mathUntil === void 0) {
+            this.mathUntil = next === "(" ? ")" : "]";
+            this.mathFrom = i;
+          }
+        } else if (this.mathUntil === next) {
+          this.mark(this.mathFrom, i + 2, MATH);
+          this.mathUntil = void 0;
+        }
+        return i + 2;
+      }
+      command(i) {
+        const { src } = this;
+        let j = i + 1;
+        while (isLetter(src[j])) j++;
+        const name = src.slice(i + 1, j);
+        if (name === "verb") return this.verb(i, j);
+        if (name === "begin" || name === "end") {
+          const env = envName(src, j);
+          if (env) return name === "begin" ? this.begin(i, env) : this.end(i, env);
+        }
+        if (RAW_COMMAND.test(name)) return this.rawCommand(i, j, name);
+        if (name === "makeatletter") {
+          const close = src.indexOf("\\makeatother", j);
+          const end = close < 0 ? src.length : close;
+          this.mark(i, end, RAW);
+          return end;
+        }
+        return j;
+      }
+      verb(i, j) {
+        const { src } = this;
+        const delim = src[j] === "*" ? src[j + 1] : src[j];
+        const from = src[j] === "*" ? j + 2 : j + 1;
+        const close = delim ? src.indexOf(delim, from) : -1;
+        const end = close < 0 ? src.length : close + 1;
+        this.mark(i, end, RAW);
+        return end;
+      }
+      begin(i, env) {
+        const { src } = this;
+        if (VERBATIM_ENVS.has(env.name)) {
+          const close = src.indexOf(`\\end{${env.name}`, env.end);
+          const end = close < 0 ? src.length : close;
+          this.mark(i, end, RAW);
+          return end;
+        }
+        if (ALIGN_ENVS.has(env.name) && this.count(ALIGN_ENVS) === 0) this.alignFrom = env.end;
+        this.stack.push(env.name);
+        if (MATH_ENVS.has(env.name) && this.count(MATH_ENVS) === 1) this.mathFrom = env.end;
+        return env.end;
+      }
+      end(i, env) {
+        const at = this.stack.lastIndexOf(env.name);
+        if (at < 0) return env.end;
+        this.stack.length = at;
+        if (ALIGN_ENVS.has(env.name) && this.count(ALIGN_ENVS) === 0 && this.alignFrom >= 0)
+          this.mark(this.alignFrom, i, ALIGN);
+        if (MATH_ENVS.has(env.name) && this.count(MATH_ENVS) === 0) this.mark(this.mathFrom, i, MATH);
+        return env.end;
+      }
+      /** A command whose arguments are not running text: the command and its arguments. */
+      rawCommand(i, j, name) {
+        const { src } = this;
+        let end = j;
+        if (src[end] === "*") end++;
+        for (; ; ) {
+          const before = end;
+          if (src[end] === "[") end = endOfOptional(src, end);
+          else if (src[end] === "{") end = endOfGroup(src, end);
+          else if (src[end] === "=" || src[end] === "\\" && name === "let") end++;
+          else if (/[ \t]/.test(src[end] ?? "") && /^\s*[[{]/.test(src.slice(end, end + 8))) end++;
+          if (end === before) break;
+        }
+        this.mark(i, end, RAW);
+        return Math.max(end, j);
+      }
+      /** Math or an environment left open: what follows is not trusted. */
+      finish() {
+        const { src } = this;
+        if (this.mathUntil !== void 0) this.mark(this.mathFrom, src.length, MATH);
+        if (this.count(ALIGN_ENVS) > 0 && this.alignFrom >= 0)
+          this.mark(this.alignFrom, src.length, ALIGN);
+        if (this.count(MATH_ENVS) > 0) this.mark(this.mathFrom, src.length, MATH);
+      }
+    };
+    classify = (src) => new Scanner(src).run();
+  }
+});
+
+// ../packages/core/src/fix/index.ts
+function lineRange(src, n) {
+  let from = 0;
+  for (let k = 1; k < n; k++) {
+    const nl2 = src.indexOf("\n", from);
+    if (nl2 < 0) return void 0;
+    from = nl2 + 1;
+  }
+  const nl = src.indexOf("\n", from);
+  return { from, to: nl < 0 ? src.length : nl };
+}
+function escapeInText(char, skip) {
+  return (src, line) => {
+    const range = lineRange(src, line);
+    if (!range) return "the line is not in the file";
+    const flags = classify(src);
+    const edits = [];
+    for (let k = range.from; k < range.to; k++) {
+      if (src[k] !== char || (flags[k] & skip) !== 0) continue;
+      if (src[k - 1] === "\\") continue;
+      edits.push({ start: k, end: k + 1, text: `\\${char}` });
+    }
+    return edits.length ? edits : `no \`${char}\` in running text on that line`;
+  };
+}
+var FIXERS;
+var init_fix = __esm({
+  "../packages/core/src/fix/index.ts"() {
+    "use strict";
+    init_scan();
+    FIXERS = {
+      "misplaced-alignment-tab": escapeInText("&", RAW | MATH | ALIGN),
+      "missing-dollar": escapeInText("_", RAW | MATH)
+    };
+  }
+});
+
 // ../packages/core/src/locate.ts
 function pageOnlyProblems(report) {
   return report.checks.flatMap(
@@ -4582,7 +4846,7 @@ function titleWords(title, isTex = true) {
   return wordsOf(isTex ? texToPlain(title) : stripMarkup(title));
 }
 function recordPlain(title) {
-  return stripMarkup(title).replace(MATH, (m) => texToPlain(`$${m.replace(/^\$+|\$+$/g, "")}$`));
+  return stripMarkup(title).replace(MATH2, (m) => texToPlain(`$${m.replace(/^\$+|\$+$/g, "")}$`));
 }
 function asciiNormalizeTitle(title) {
   return texToPlain(title).toLowerCase().replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -4621,8 +4885,8 @@ function titleSimilarity(bibTitle, recordTitle) {
   const subtitleMatch = aMain.length >= 2 && aMain.join(" ") === b.join(" ") && aMain.length < a.length || bMain.length >= 2 && bMain.join(" ") === a.join(" ") && bMain.length < b.length;
   if (subtitleMatch) score = Math.max(score, 0.92);
   if (score < 1 && bibTitle.includes("$")) {
-    const aText = wordsOf(texToPlain(bibTitle.replace(MATH, " ")));
-    const bText = wordsOf(stripMarkup(recordTitle).replace(MATH, " "));
+    const aText = wordsOf(texToPlain(bibTitle.replace(MATH2, " ")));
+    const bText = wordsOf(stripMarkup(recordTitle).replace(MATH2, " "));
     if (aText.length >= 4 && aText.length < a.length) score = Math.max(score, dice(aText, bText));
   }
   return score;
@@ -4642,7 +4906,7 @@ function namesMatch(a, b) {
   const [small, large] = sa.length <= sb.length ? [sa, sb] : [sb, sa];
   return small.every((w) => large.includes(w));
 }
-var GREEK_NAMES, FOLD, ENTITIES, NO_SPACE_SCRIPTS, MATH, PARTICLES;
+var GREEK_NAMES, FOLD, ENTITIES, NO_SPACE_SCRIPTS, MATH2, PARTICLES;
 var init_normalize = __esm({
   "../packages/core/src/refs/normalize.ts"() {
     "use strict";
@@ -4695,7 +4959,7 @@ var init_normalize = __esm({
       nbsp: " "
     };
     NO_SPACE_SCRIPTS = /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu;
-    MATH = /\$\$?[^$]+\$\$?/g;
+    MATH2 = /\$\$?[^$]+\$\$?/g;
     PARTICLES = /* @__PURE__ */ new Set([
       "van",
       "von",
@@ -11163,6 +11427,7 @@ var init_src = __esm({
   "../packages/core/src/index.ts"() {
     "use strict";
     init_bib();
+    init_fix();
     init_locate();
     init_log();
     init_pdf();
@@ -121353,6 +121618,7 @@ Commands:
   init [thesis|paper] [dir]          Create a project from a template
   build [main.tex]                   Compile with latexmk (local or Docker) and check the log
   check                              Check log, PDF, references, accessibility, venue rules
+  fix [--apply]                      Show (or write) the mechanical fixes for the build log's errors
   cite <doi | arXiv:id | ACL id | PMID | PMCID | "title">
                                      Add a verified BibTeX entry; prints its key
   pages <range>                      Render PDF pages to PNG (e.g. 3, 2-5, 1,4,7)
