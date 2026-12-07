@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - The build-log rules are scored per rule (recall and precision) on the recorded
   logs of `corpus/` with `node bench/rules/run.mjs`; the numbers and their limits are
   on the accuracy page, and the tests fail when they are out of date.
+- A guide shared with proofback, From draft to camera-ready: the browser check before
+  you submit, proofback's app after the reviews, and how the two tools meet. The README
+  and the home page lead with the Overleaf browser path.
+- `reviewer-flagged-reference` (references, warning): an open note from proofback on a
+  line that cites a reference overfull could not confirm, or on its `.bib` entry. It
+  reads `.proofback/rounds/` and never prints reviewer text or names.
 - Overfull is measured on HALLMARK, the public benchmark of citation
   hallucination detection (github.com/rpatrik96/hallmark, MIT): its `dev_public`
   split (501 valid and 618 hallucinated entries, pinned by commit and SHA-256),

@@ -28,6 +28,7 @@ export {
 } from './lookup.js';
 export { normalizeTitle, titleSimilarity } from './normalize.js';
 export { findRetractions, retractionOf } from './retraction.js';
+export { openItemPlaces, reviewerFlaggedProblems } from './reviewer.js';
 export { parseAclBib, parseAclId } from './sources/acl.js';
 export { parseArxivFeed, parseArxivId } from './sources/arxiv.js';
 export { parseDoi } from './sources/doi.js';

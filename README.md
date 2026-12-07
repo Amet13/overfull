@@ -67,6 +67,12 @@ workflow, agent instructions and a pre-commit hook; it never touches your
 
 ## Where you work
 
+**In your browser, on Overleaf.** Choose Menu, Download, Source and drop the zip on
+the [browser check](https://amet13.github.io/overfull/check/). Nothing is installed
+or uploaded. After the reviews, [proofback](https://amet13.github.io/proofback/app/)
+maps their marks to your source. The whole loop is in
+[From draft to camera-ready](https://amet13.github.io/overfull/docs/paper-workflow/).
+
 **On every pull request.** The Action reads the log, PDF and `.bib` your
 workflow already produces, annotates the changes and writes a summary. It can
 also write SARIF for code scanning.
@@ -96,9 +102,7 @@ MCP server in one step:
 Agents without a shell can use `overfull mcp`. See
 [Working with an agent](https://amet13.github.io/overfull/docs/with-an-agent/).
 
-**On Overleaf.** Download the project source as a `.zip` and drop it on the
-[browser check](https://amet13.github.io/overfull/check/): it runs in your
-browser and uploads nothing. For every change, sync the project to GitHub and
+**More on Overleaf.** For a check on every change, sync the project to GitHub and
 use the Action. See
 [Use with Overleaf](https://amet13.github.io/overfull/docs/migrate-from-overleaf/).
 
