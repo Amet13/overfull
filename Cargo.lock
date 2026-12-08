@@ -216,6 +216,7 @@ dependencies = [
 name = "overfull-log"
 version = "0.1.0"
 dependencies = [
+ "overfull-bib",
  "overfull-model",
  "regex",
  "serde",

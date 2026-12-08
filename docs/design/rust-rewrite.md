@@ -125,8 +125,10 @@ Status of phase 1: the crate `overfull-log` parses and analyses build logs and r
 the `build`, `output` and `parsed` sections of all 55 golden log files (`cargo test -p
 overfull-log`). The rule registry (`log_rules`) equals `tests/golden/rules/log.json`, and
 `scripts/log-fuzz.mjs` compares the TypeScript and Rust analysis on mutated corpus logs
-(truncation, wrapping, non-ASCII, CRLF; 2,700 cases agree). Left: the bibliography
-attribution (it needs the bib parser, phase 2) and a CI job for the fuzz script.
+(truncation, wrapping, non-ASCII, CRLF; 2,700 cases agree). The bibliography attribution
+(`attribute_bibliography`, using `overfull-bib`) is ported with its unit tests, and
+`scripts/bibliography-fuzz.mjs` compares it with the TypeScript on generated `.bbl`, `.bib` and
+`.tex` sources (4,000 cases agree). Phase 1 is complete. Left: a CI job for the fuzz scripts.
 
 Status of the report half of phase 2: the crate `overfull-report` ports the human, JSON,
 Markdown, SARIF and HTML formats, the GitHub annotations, and the sort, limit and dedupe
@@ -143,7 +145,7 @@ splitting, TeX-to-text, cited keys from `.aux` and `.bcf` files and entry format
 reproduces `tests/golden/bib/` (all 30 `.bib` files of the repository, as JSON) in `cargo test
 -p overfull-bib`, and `scripts/bib-fuzz.mjs` compares it with the TypeScript on mutated copies
 (1,500 cases agree). Left: the report formats (`overfull-report`) and the bibliography
-attribution of build-log problems (`bibliography.ts`), which can now use this crate.
+attribution of build-log problems (`bibliography.ts`, now ported in `overfull-log`).
 
 ## Speed
 
