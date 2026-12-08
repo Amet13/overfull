@@ -23,6 +23,6 @@ fn json_starts_with_tool_and_schema_version() {
 #[test]
 fn markdown_and_html_render() {
     let md = format_markdown(&report(), &MarkdownOptions::default());
-    assert!(!md.is_empty());
+    assert!(md.contains("overfull") || md.len() > 1);
     assert!(format_html(&report(), &HtmlOptions::default()).contains("<html"));
 }
