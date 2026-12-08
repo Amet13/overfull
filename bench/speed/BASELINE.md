@@ -15,3 +15,5 @@ the Rust build is judged against a number and not a feeling.
 
 Targets are in the design doc: `--version` under 10 ms, a clean one-page check
 under 50 ms.
+
+Re-measure any build with `bench/speed/run.sh` (set `OVERFULL_BIN` for the Rust binary).
