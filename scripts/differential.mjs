@@ -45,7 +45,8 @@ const run = (cmd, cwd, flag) => {
   const r = spawnSync(exe, [...pre, 'check', '--offline', `--${flag}`], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1', CI: '' },
+    // Under GITHUB_ACTIONS the CLI wraps its output in a random stop-commands token.
+    env: { ...process.env, NO_COLOR: '1', CI: '', GITHUB_ACTIONS: '' },
   });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 };
