@@ -1,0 +1,91 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{knuth1984,\n  author  = {Donald E. Knuth},\n  title   = {Literate Programming},\n  journal = {The Computer Journal},\n  year    = {1984},\n  volume  = {27},\n  number  = {2},\n  pages   = {97--111},\n  doi     = {10.1093/comjnl/27.2.97},\n}\n",
+  "@misc{rfc9110,\n  author = {Roy Fielding and Mark Nottingham and Julian Reschke},\n  title  = {{HTTP} Semantics},\n  year   = {2022},\n  note   = {RFC 9110},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Knuth",
+     "given": "Donald E."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Fielding",
+     "given": "Roy"
+    },
+    {
+     "corporate": false,
+     "family": "Nottingham",
+     "given": "Mark"
+    },
+    {
+     "corporate": false,
+     "family": "Reschke",
+     "given": "Julian"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Donald E. Knuth",
+     "doi": "10.1093/comjnl/27.2.97",
+     "journal": "The Computer Journal",
+     "number": "2",
+     "pages": "97--111",
+     "title": "Literate Programming",
+     "volume": "27",
+     "year": "1984"
+    },
+    "key": "knuth1984",
+    "line": 1,
+    "raw": "@article{knuth1984,\n  author  = {Donald E. Knuth},\n  title   = {Literate Programming},\n  journal = {The Computer Journal},\n  year    = {1984},\n  volume  = {27},\n  number  = {2},\n  pages   = {97--111},\n  doi     = {10.1093/comjnl/27.2.97},\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Roy Fielding and Mark Nottingham and Julian Reschke",
+     "note": "RFC 9110",
+     "title": "{HTTP} Semantics",
+     "year": "2022"
+    },
+    "key": "rfc9110",
+    "line": 12,
+    "raw": "@misc{rfc9110,\n  author = {Roy Fielding and Mark Nottingham and Julian Reschke},\n  title  = {{HTTP} Semantics},\n  year   = {2022},\n  note   = {RFC 9110},\n}",
+    "type": "misc"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Donald E. Knuth",
+   "doi": "10.1093/comjnl/27.2.97",
+   "journal": "The Computer Journal",
+   "number": "2",
+   "pages": "97–111",
+   "title": "Literate Programming",
+   "volume": "27",
+   "year": "1984"
+  },
+  {
+   "author": "Roy Fielding and Mark Nottingham and Julian Reschke",
+   "note": "RFC 9110",
+   "title": "HTTP Semantics",
+   "year": "2022"
+  }
+ ]
+}

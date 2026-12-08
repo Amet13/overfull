@@ -1,0 +1,53 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{alpha2020,\n  author  = {Alpha, Ann and Beta, Bob},\n  title   = {A Synthetic Result About Nothing},\n  journal = {Journal of Examples},\n  year    = {2020},\n  volume  = {1},\n  pages   = {1--10},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Alpha",
+     "given": "Ann"
+    },
+    {
+     "corporate": false,
+     "family": "Beta",
+     "given": "Bob"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Alpha, Ann and Beta, Bob",
+     "journal": "Journal of Examples",
+     "pages": "1--10",
+     "title": "A Synthetic Result About Nothing",
+     "volume": "1",
+     "year": "2020"
+    },
+    "key": "alpha2020",
+    "line": 1,
+    "raw": "@article{alpha2020,\n  author  = {Alpha, Ann and Beta, Bob},\n  title   = {A Synthetic Result About Nothing},\n  journal = {Journal of Examples},\n  year    = {2020},\n  volume  = {1},\n  pages   = {1--10},\n}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Alpha, Ann and Beta, Bob",
+   "journal": "Journal of Examples",
+   "pages": "1–10",
+   "title": "A Synthetic Result About Nothing",
+   "volume": "1",
+   "year": "2020"
+  }
+ ]
+}

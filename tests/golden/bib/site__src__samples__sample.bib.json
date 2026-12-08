@@ -1,0 +1,162 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{lecun2015deep,\n  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},\n  title   = {Deep Learning},\n  journal = {Nature},\n  year    = {2015},\n  volume  = {521},\n  number  = {7553},\n  pages   = {436--444},\n  doi     = {10.1038/nature14539},\n}\n",
+  "@article{lamport1978time,\n  author  = {Lamport, Leslie},\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM},\n  year    = {1978},\n  volume  = {21},\n  number  = {7},\n  pages   = {558--565},\n  doi     = {10.1145/359545.359563},\n}\n",
+  "@inproceedings{chen2024scaling,\n  author    = {Chen, Lia and Okafor, Rémi},\n  title     = {Scaling Laws for Retrieval-Augmented Proof Search in Typed Lambda Calculi},\n  booktitle = {International Conference on Learning Representations},\n  year      = {2024},\n}\n",
+  "@book{knuth1984texbook,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  year      = {1984},\n  publisher = {Addison-Wesley},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "LeCun",
+     "given": "Yann"
+    },
+    {
+     "corporate": false,
+     "family": "Bengio",
+     "given": "Yoshua"
+    },
+    {
+     "corporate": false,
+     "family": "Hinton",
+     "given": "Geoffrey"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Chen",
+     "given": "Lia"
+    },
+    {
+     "corporate": false,
+     "family": "Okafor",
+     "given": "Rémi"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Knuth",
+     "given": "Donald E."
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey",
+     "doi": "10.1038/nature14539",
+     "journal": "Nature",
+     "number": "7553",
+     "pages": "436--444",
+     "title": "Deep Learning",
+     "volume": "521",
+     "year": "2015"
+    },
+    "key": "lecun2015deep",
+    "line": 4,
+    "raw": "@article{lecun2015deep,\n  title   = {Deep Learning},\n  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},\n  journal = {Nature},\n  volume  = {521},\n  number  = {7553},\n  pages   = {436--444},\n  year    = {2015},\n  doi     = {10.1038/nature14539}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lamport, Leslie",
+     "doi": "10.1145/359545.359563",
+     "journal": "Communications of the ACM",
+     "number": "7",
+     "pages": "558--565",
+     "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+     "volume": "21",
+     "year": "1978"
+    },
+    "key": "lamport1978time",
+    "line": 15,
+    "raw": "@article{lamport1978time,\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  author  = {Lamport, Leslie},\n  journal = {Communications of the ACM},\n  volume  = {21},\n  number  = {7},\n  pages   = {558--565},\n  year    = {1978},\n  doi     = {10.1145/359545.359563}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Chen, Lia and Okafor, Rémi",
+     "booktitle": "International Conference on Learning Representations",
+     "title": "Scaling Laws for Retrieval-Augmented Proof Search in Typed Lambda Calculi",
+     "year": "2024"
+    },
+    "key": "chen2024scaling",
+    "line": 26,
+    "raw": "@inproceedings{chen2024scaling,\n  title     = {Scaling Laws for Retrieval-Augmented Proof Search in Typed Lambda Calculi},\n  author    = {Chen, Lia and Okafor, Rémi},\n  booktitle = {International Conference on Learning Representations},\n  year      = {2024}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Knuth, Donald E.",
+     "publisher": "Addison-Wesley",
+     "title": "The {\\TeX}book",
+     "year": "1984"
+    },
+    "key": "knuth1984texbook",
+    "line": 33,
+    "raw": "@book{knuth1984texbook,\n  title     = {The {\\TeX}book},\n  author    = {Knuth, Donald E.},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}",
+    "type": "book"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey",
+   "doi": "10.1038/nature14539",
+   "journal": "Nature",
+   "number": "7553",
+   "pages": "436–444",
+   "title": "Deep Learning",
+   "volume": "521",
+   "year": "2015"
+  },
+  {
+   "author": "Lamport, Leslie",
+   "doi": "10.1145/359545.359563",
+   "journal": "Communications of the ACM",
+   "number": "7",
+   "pages": "558–565",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "volume": "21",
+   "year": "1978"
+  },
+  {
+   "author": "Chen, Lia and Okafor, Rémi",
+   "booktitle": "International Conference on Learning Representations",
+   "title": "Scaling Laws for Retrieval-Augmented Proof Search in Typed Lambda Calculi",
+   "year": "2024"
+  },
+  {
+   "author": "Knuth, Donald E.",
+   "publisher": "Addison-Wesley",
+   "title": "The TeXbook",
+   "year": "1984"
+  }
+ ]
+}

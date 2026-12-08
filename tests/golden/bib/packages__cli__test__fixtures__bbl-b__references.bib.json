@@ -1,0 +1,73 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{good,\n  author  = {Doe, Jane},\n  title   = {A good title},\n  journal = {J},\n  year    = {2020},\n}\n",
+  "@article{bad,\n  author  = {Roe, Rick},\n  title   = {Speedups in R&D with snake_case names},\n  journal = {J},\n  year    = {2021},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Doe",
+     "given": "Jane"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Roe",
+     "given": "Rick"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Doe, Jane",
+     "journal": "J",
+     "title": "A good title",
+     "year": "2020"
+    },
+    "key": "good",
+    "line": 1,
+    "raw": "@article{good,\n  title = {A good title},\n  author = {Doe, Jane},\n  journal = {J},\n  year = {2020},\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Roe, Rick",
+     "journal": "J",
+     "title": "Speedups in R&D with snake_case names",
+     "year": "2021"
+    },
+    "key": "bad",
+    "line": 8,
+    "raw": "@article{bad,\n  title = {Speedups in R&D with snake_case names},\n  author = {Roe, Rick},\n  journal = {J},\n  year = {2021},\n}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Doe, Jane",
+   "journal": "J",
+   "title": "A good title",
+   "year": "2020"
+  },
+  {
+   "author": "Roe, Rick",
+   "journal": "J",
+   "title": "Speedups in R&D with snake_case names",
+   "year": "2021"
+  }
+ ]
+}

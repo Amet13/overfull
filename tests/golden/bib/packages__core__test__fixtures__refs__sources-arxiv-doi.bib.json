@@ -1,0 +1,188 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{planck2018vi,\n  author        = {{Planck Collaboration}},\n  title         = {Planck 2018 results. VI. Cosmological parameters},\n  journal       = {arXiv preprint},\n  year          = {2018},\n  eprint        = {1807.06209},\n  archiveprefix = {arXiv},\n}\n",
+  "@article{atlas2012higgs,\n  author        = {{ATLAS Collaboration}},\n  title         = {Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC},\n  journal       = {arXiv preprint},\n  year          = {2012},\n  eprint        = {1207.7214},\n  archiveprefix = {arXiv},\n}\n",
+  "@article{cms2012higgs,\n  author        = {{CMS Collaboration}},\n  title         = {Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC},\n  journal       = {arXiv preprint},\n  year          = {2012},\n  eprint        = {1207.7235},\n  archiveprefix = {arXiv},\n}\n",
+  "@article{ligo2016gw150914,\n  author        = {{LIGO Scientific Collaboration and Virgo Collaboration}},\n  title         = {Observation of Gravitational Waves from a Binary Black Hole Merger},\n  journal       = {arXiv preprint},\n  year          = {2016},\n  eprint        = {1602.03837},\n  archiveprefix = {arXiv},\n}\n",
+  "@misc{vaswani2017attention,\n  author        = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki},\n  title         = {Attention Is All You Need},\n  year          = {2017},\n  eprint        = {1706.03762},\n  archiveprefix = {arXiv},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "Planck Collaboration",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "ATLAS Collaboration",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "CMS Collaboration",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "LIGO Scientific Collaboration and Virgo Collaboration",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Vaswani",
+     "given": "Ashish"
+    },
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    },
+    {
+     "corporate": false,
+     "family": "Parmar",
+     "given": "Niki"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "{Planck Collaboration}",
+     "eprint": "1807.06209",
+     "journal": "arXiv preprint",
+     "title": "Planck 2018 results. VI. Cosmological parameters",
+     "year": "2018"
+    },
+    "key": "planck2018vi",
+    "line": 3,
+    "raw": "@article{planck2018vi,\n  author = {{Planck Collaboration}},\n  title = {Planck 2018 results. VI. Cosmological parameters},\n  journal = {arXiv preprint}, year = {2018}, eprint = {1807.06209}, archiveprefix = {arXiv}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "{ATLAS Collaboration}",
+     "eprint": "1207.7214",
+     "journal": "arXiv preprint",
+     "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC",
+     "year": "2012"
+    },
+    "key": "atlas2012higgs",
+    "line": 8,
+    "raw": "@article{atlas2012higgs,\n  author = {{ATLAS Collaboration}},\n  title = {Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC},\n  journal = {arXiv preprint}, year = {2012}, eprint = {1207.7214}, archiveprefix = {arXiv}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "{CMS Collaboration}",
+     "eprint": "1207.7235",
+     "journal": "arXiv preprint",
+     "title": "Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC",
+     "year": "2012"
+    },
+    "key": "cms2012higgs",
+    "line": 13,
+    "raw": "@article{cms2012higgs,\n  author = {{CMS Collaboration}},\n  title = {Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC},\n  journal = {arXiv preprint}, year = {2012}, eprint = {1207.7235}, archiveprefix = {arXiv}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "{LIGO Scientific Collaboration and Virgo Collaboration}",
+     "eprint": "1602.03837",
+     "journal": "arXiv preprint",
+     "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+     "year": "2016"
+    },
+    "key": "ligo2016gw150914",
+    "line": 18,
+    "raw": "@article{ligo2016gw150914,\n  author = {{LIGO Scientific Collaboration and Virgo Collaboration}},\n  title = {Observation of Gravitational Waves from a Binary Black Hole Merger},\n  journal = {arXiv preprint}, year = {2016}, eprint = {1602.03837}, archiveprefix = {arXiv}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki",
+     "eprint": "1706.03762",
+     "title": "Attention Is All You Need",
+     "year": "2017"
+    },
+    "key": "vaswani2017attention",
+    "line": 23,
+    "raw": "@misc{vaswani2017attention,\n  author = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki},\n  title = {Attention Is All You Need}, year = {2017}, eprint = {1706.03762}, archiveprefix = {arXiv}}",
+    "type": "misc"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "archiveprefix": "arXiv",
+   "author": "Planck Collaboration",
+   "eprint": "1807.06209",
+   "journal": "arXiv preprint",
+   "title": "Planck 2018 results. VI. Cosmological parameters",
+   "year": "2018"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "ATLAS Collaboration",
+   "eprint": "1207.7214",
+   "journal": "arXiv preprint",
+   "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC",
+   "year": "2012"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "CMS Collaboration",
+   "eprint": "1207.7235",
+   "journal": "arXiv preprint",
+   "title": "Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC",
+   "year": "2012"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "LIGO Scientific Collaboration and Virgo Collaboration",
+   "eprint": "1602.03837",
+   "journal": "arXiv preprint",
+   "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+   "year": "2016"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki",
+   "eprint": "1706.03762",
+   "title": "Attention Is All You Need",
+   "year": "2017"
+  }
+ ]
+}

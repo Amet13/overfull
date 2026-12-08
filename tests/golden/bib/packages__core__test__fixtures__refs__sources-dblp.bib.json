@@ -1,0 +1,205 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{decandia2007dynamo,\n  author    = {DeCandia, Giuseppe and Hastorun, Deniz and Jampani, Madan},\n  title     = {Dynamo: Amazon's Highly Available Key-value Store},\n  booktitle = {SOSP},\n  year      = {2007},\n}\n",
+  "@article{hochreiter1997long,\n  author  = {Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen},\n  title   = {Long Short-Term Memory},\n  journal = {Neural Computation},\n  year    = {1997},\n}\n",
+  "@inproceedings{corbett2012spanner,\n  author    = {Corbett, James C. and Dean, Jeffrey and Epstein, Michael},\n  title     = {Spanner: Google's Globally-Distributed Database},\n  booktitle = {OSDI},\n  year      = {2012},\n}\n",
+  "@inproceedings{he2016deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {CVPR},\n  year      = {2016},\n}\n",
+  "@article{zhang2023certificates,\n  author  = {Zhang, Li and Okafor, Chidi},\n  title   = {Neural Certificates for Byzantine Fault-Tolerant Replication},\n  journal = {ACM Transactions on Computer Systems},\n  year    = {2023},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "DeCandia",
+     "given": "Giuseppe"
+    },
+    {
+     "corporate": false,
+     "family": "Hastorun",
+     "given": "Deniz"
+    },
+    {
+     "corporate": false,
+     "family": "Jampani",
+     "given": "Madan"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hochreiter",
+     "given": "Sepp"
+    },
+    {
+     "corporate": false,
+     "family": "Schmidhuber",
+     "given": "Jürgen"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Corbett",
+     "given": "James C."
+    },
+    {
+     "corporate": false,
+     "family": "Dean",
+     "given": "Jeffrey"
+    },
+    {
+     "corporate": false,
+     "family": "Epstein",
+     "given": "Michael"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "He",
+     "given": "Kaiming"
+    },
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Xiangyu"
+    },
+    {
+     "corporate": false,
+     "family": "Ren",
+     "given": "Shaoqing"
+    },
+    {
+     "corporate": false,
+     "family": "Sun",
+     "given": "Jian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Li"
+    },
+    {
+     "corporate": false,
+     "family": "Okafor",
+     "given": "Chidi"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "DeCandia, Giuseppe and Hastorun, Deniz and Jampani, Madan",
+     "booktitle": "SOSP",
+     "title": "Dynamo: Amazon's Highly Available Key-value Store",
+     "year": "2007"
+    },
+    "key": "decandia2007dynamo",
+    "line": 3,
+    "raw": "@inproceedings{decandia2007dynamo,\n  author = {DeCandia, Giuseppe and Hastorun, Deniz and Jampani, Madan},\n  title = {Dynamo: Amazon's Highly Available Key-value Store},\n  booktitle = {SOSP}, year = {2007}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen",
+     "journal": "Neural Computation",
+     "title": "Long Short-Term Memory",
+     "year": "1997"
+    },
+    "key": "hochreiter1997long",
+    "line": 8,
+    "raw": "@article{hochreiter1997long,\n  author = {Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen},\n  title = {Long Short-Term Memory},\n  journal = {Neural Computation}, year = {1997}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Corbett, James C. and Dean, Jeffrey and Epstein, Michael",
+     "booktitle": "OSDI",
+     "title": "Spanner: Google's Globally-Distributed Database",
+     "year": "2012"
+    },
+    "key": "corbett2012spanner",
+    "line": 13,
+    "raw": "@inproceedings{corbett2012spanner,\n  author = {Corbett, James C. and Dean, Jeffrey and Epstein, Michael},\n  title = {Spanner: Google's Globally-Distributed Database},\n  booktitle = {OSDI}, year = {2012}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+     "booktitle": "CVPR",
+     "title": "Deep Residual Learning for Image Recognition",
+     "year": "2016"
+    },
+    "key": "he2016deep",
+    "line": 18,
+    "raw": "@inproceedings{he2016deep,\n  author = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title = {Deep Residual Learning for Image Recognition},\n  booktitle = {CVPR}, year = {2016}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Zhang, Li and Okafor, Chidi",
+     "journal": "ACM Transactions on Computer Systems",
+     "title": "Neural Certificates for Byzantine Fault-Tolerant Replication",
+     "year": "2023"
+    },
+    "key": "zhang2023certificates",
+    "line": 24,
+    "raw": "@article{zhang2023certificates,\n  author = {Zhang, Li and Okafor, Chidi},\n  title = {Neural Certificates for Byzantine Fault-Tolerant Replication},\n  journal = {ACM Transactions on Computer Systems}, year = {2023}}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "DeCandia, Giuseppe and Hastorun, Deniz and Jampani, Madan",
+   "booktitle": "SOSP",
+   "title": "Dynamo: Amazon's Highly Available Key-value Store",
+   "year": "2007"
+  },
+  {
+   "author": "Hochreiter, Sepp and Schmidhuber, Jürgen",
+   "journal": "Neural Computation",
+   "title": "Long Short-Term Memory",
+   "year": "1997"
+  },
+  {
+   "author": "Corbett, James C. and Dean, Jeffrey and Epstein, Michael",
+   "booktitle": "OSDI",
+   "title": "Spanner: Google's Globally-Distributed Database",
+   "year": "2012"
+  },
+  {
+   "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+   "booktitle": "CVPR",
+   "title": "Deep Residual Learning for Image Recognition",
+   "year": "2016"
+  },
+  {
+   "author": "Zhang, Li and Okafor, Chidi",
+   "journal": "ACM Transactions on Computer Systems",
+   "title": "Neural Certificates for Byzantine Fault-Tolerant Replication",
+   "year": "2023"
+  }
+ ]
+}

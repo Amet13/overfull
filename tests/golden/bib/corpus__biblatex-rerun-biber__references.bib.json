@@ -1,0 +1,44 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  year      = {1984},\n  publisher = {Addison-Wesley},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Knuth",
+     "given": "Donald E."
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Knuth, Donald E.",
+     "publisher": "Addison-Wesley",
+     "title": "The {\\TeX}book",
+     "year": "1984"
+    },
+    "key": "knuth1984",
+    "line": 1,
+    "raw": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}",
+    "type": "book"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Knuth, Donald E.",
+   "publisher": "Addison-Wesley",
+   "title": "The TeXbook",
+   "year": "1984"
+  }
+ ]
+}

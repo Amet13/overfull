@@ -1,0 +1,46 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{gamma2021,\n  author    = {Gamma, Gail},\n  title     = {Another Synthetic Result},\n  booktitle = {Proceedings of the Example Workshop},\n  year      = {2021},\n  pages     = {11--20},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Gamma",
+     "given": "Gail"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Gamma, Gail",
+     "booktitle": "Proceedings of the Example Workshop",
+     "pages": "11--20",
+     "title": "Another Synthetic Result",
+     "year": "2021"
+    },
+    "key": "gamma2021",
+    "line": 1,
+    "raw": "@inproceedings{gamma2021,\n  author    = {Gamma, Gail},\n  title     = {Another Synthetic Result},\n  booktitle = {Proceedings of the Example Workshop},\n  year      = {2021},\n  pages     = {11--20},\n}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Gamma, Gail",
+   "booktitle": "Proceedings of the Example Workshop",
+   "pages": "11–20",
+   "title": "Another Synthetic Result",
+   "year": "2021"
+  }
+ ]
+}

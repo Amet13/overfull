@@ -1,0 +1,338 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{hitchcock1929gelatin,\n  author  = {Hitchcock, David I.},\n  title   = {The Combination of Gelatin with Hydrochloric Acid: II. New Determinations of the Isoelectric Point and Combining Capacity of a Purified Gelatin},\n  journal = {Journal of General Physiology},\n  year    = {1929},\n  pmid    = {19872477},\n}\n",
+  "@article{lander2001initial,\n  author  = {Lander, Eric S. and Linton, Lauren M. and Birren, Bruce},\n  title   = {Initial sequencing and analysis of the human genome},\n  journal = {Nature},\n  year    = {2001},\n  pmid    = {11237011},\n}\n",
+  "@article{jinek2012programmable,\n  author  = {Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle},\n  title   = {A Programmable Dual-RNA-Guided DNA Endonuclease in Adaptive Bacterial Immunity},\n  journal = {Science},\n  year    = {2012},\n  pmid    = {22745249},\n}\n",
+  "@article{silver2016mastering,\n  author  = {Silver, David and Huang, Aja and Maddison, Chris J.},\n  title   = {Mastering the game of Go with deep neural networks and tree search},\n  journal = {Nature},\n  year    = {2016},\n  pmid    = {26819042},\n}\n",
+  "@article{jumper2021highly,\n  author  = {Jumper, John and Evans, Richard and Pritzel, Alexander},\n  title   = {Highly accurate protein structure prediction with AlphaFold},\n  journal = {Nature},\n  year    = {2021},\n  pmid    = {34265844},\n}\n",
+  "@article{sholts2015craniofacial,\n  author  = {Sholts, Sabrina B. and Esteban, Javier and Herlin, Maria},\n  title   = {Craniofacial form is altered by chronic adult exposure to 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) in Han/Wistar and Long-Evans rats with different aryl hydrocarbon receptor (AhR) structures},\n  journal = {Toxicology Reports},\n  year    = {2015},\n  pmcid   = {PMC5598109},\n}\n",
+  "@article{wrongpmid2016,\n  author  = {Silver, David and Huang, Aja},\n  title   = {Mastering the game of Go with deep neural networks and tree search},\n  journal = {Nature},\n  year    = {2016},\n  pmid    = {11237011},\n}\n",
+  "@article{missingpmid2021,\n  author  = {Jumper, John and Evans, Richard},\n  title   = {Highly accurate protein structure prediction with AlphaFold},\n  journal = {Nature},\n  year    = {2021},\n  pmid    = {999999999},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hitchcock",
+     "given": "David I."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lander",
+     "given": "Eric S."
+    },
+    {
+     "corporate": false,
+     "family": "Linton",
+     "given": "Lauren M."
+    },
+    {
+     "corporate": false,
+     "family": "Birren",
+     "given": "Bruce"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jinek",
+     "given": "Martin"
+    },
+    {
+     "corporate": false,
+     "family": "Chylinski",
+     "given": "Krzysztof"
+    },
+    {
+     "corporate": false,
+     "family": "Fonfara",
+     "given": "Ines"
+    },
+    {
+     "corporate": false,
+     "family": "Hauer",
+     "given": "Michael"
+    },
+    {
+     "corporate": false,
+     "family": "Doudna",
+     "given": "Jennifer A."
+    },
+    {
+     "corporate": false,
+     "family": "Charpentier",
+     "given": "Emmanuelle"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Silver",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Huang",
+     "given": "Aja"
+    },
+    {
+     "corporate": false,
+     "family": "Maddison",
+     "given": "Chris J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jumper",
+     "given": "John"
+    },
+    {
+     "corporate": false,
+     "family": "Evans",
+     "given": "Richard"
+    },
+    {
+     "corporate": false,
+     "family": "Pritzel",
+     "given": "Alexander"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Sholts",
+     "given": "Sabrina B."
+    },
+    {
+     "corporate": false,
+     "family": "Esteban",
+     "given": "Javier"
+    },
+    {
+     "corporate": false,
+     "family": "Herlin",
+     "given": "Maria"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Silver",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Huang",
+     "given": "Aja"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jumper",
+     "given": "John"
+    },
+    {
+     "corporate": false,
+     "family": "Evans",
+     "given": "Richard"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Hitchcock, David I.",
+     "journal": "Journal of General Physiology",
+     "pmid": "19872477",
+     "title": "The Combination of Gelatin with Hydrochloric Acid: II. New Determinations of the Isoelectric Point and Combining Capacity of a Purified Gelatin",
+     "year": "1929"
+    },
+    "key": "hitchcock1929gelatin",
+    "line": 2,
+    "raw": "@article{hitchcock1929gelatin,\n  author = {Hitchcock, David I.},\n  title = {The Combination of Gelatin with Hydrochloric Acid: II. New Determinations of the Isoelectric Point and Combining Capacity of a Purified Gelatin},\n  journal = {Journal of General Physiology}, year = {1929}, pmid = {19872477}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lander, Eric S. and Linton, Lauren M. and Birren, Bruce",
+     "journal": "Nature",
+     "pmid": "11237011",
+     "title": "Initial sequencing and analysis of the human genome",
+     "year": "2001"
+    },
+    "key": "lander2001initial",
+    "line": 7,
+    "raw": "@article{lander2001initial,\n  author = {Lander, Eric S. and Linton, Lauren M. and Birren, Bruce},\n  title = {Initial sequencing and analysis of the human genome},\n  journal = {Nature}, year = {2001}, pmid = {11237011}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle",
+     "journal": "Science",
+     "pmid": "22745249",
+     "title": "A Programmable Dual-RNA-Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+     "year": "2012"
+    },
+    "key": "jinek2012programmable",
+    "line": 12,
+    "raw": "@article{jinek2012programmable,\n  author = {Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle},\n  title = {A Programmable Dual-RNA-Guided DNA Endonuclease in Adaptive Bacterial Immunity},\n  journal = {Science}, year = {2012}, pmid = {22745249}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Silver, David and Huang, Aja and Maddison, Chris J.",
+     "journal": "Nature",
+     "pmid": "26819042",
+     "title": "Mastering the game of Go with deep neural networks and tree search",
+     "year": "2016"
+    },
+    "key": "silver2016mastering",
+    "line": 17,
+    "raw": "@article{silver2016mastering,\n  author = {Silver, David and Huang, Aja and Maddison, Chris J.},\n  title = {Mastering the game of Go with deep neural networks and tree search},\n  journal = {Nature}, year = {2016}, pmid = {26819042}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Jumper, John and Evans, Richard and Pritzel, Alexander",
+     "journal": "Nature",
+     "pmid": "34265844",
+     "title": "Highly accurate protein structure prediction with AlphaFold",
+     "year": "2021"
+    },
+    "key": "jumper2021highly",
+    "line": 22,
+    "raw": "@article{jumper2021highly,\n  author = {Jumper, John and Evans, Richard and Pritzel, Alexander},\n  title = {Highly accurate protein structure prediction with AlphaFold},\n  journal = {Nature}, year = {2021}, pmid = {34265844}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Sholts, Sabrina B. and Esteban, Javier and Herlin, Maria",
+     "journal": "Toxicology Reports",
+     "pmcid": "PMC5598109",
+     "title": "Craniofacial form is altered by chronic adult exposure to 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) in Han/Wistar and Long-Evans rats with different aryl hydrocarbon receptor (AhR) structures",
+     "year": "2015"
+    },
+    "key": "sholts2015craniofacial",
+    "line": 27,
+    "raw": "@article{sholts2015craniofacial,\n  author = {Sholts, Sabrina B. and Esteban, Javier and Herlin, Maria},\n  title = {Craniofacial form is altered by chronic adult exposure to 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) in Han/Wistar and Long-Evans rats with different aryl hydrocarbon receptor (AhR) structures},\n  journal = {Toxicology Reports}, year = {2015}, pmcid = {PMC5598109}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Silver, David and Huang, Aja",
+     "journal": "Nature",
+     "pmid": "11237011",
+     "title": "Mastering the game of Go with deep neural networks and tree search",
+     "year": "2016"
+    },
+    "key": "wrongpmid2016",
+    "line": 33,
+    "raw": "@article{wrongpmid2016,\n  author = {Silver, David and Huang, Aja},\n  title = {Mastering the game of Go with deep neural networks and tree search},\n  journal = {Nature}, year = {2016}, pmid = {11237011}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Jumper, John and Evans, Richard",
+     "journal": "Nature",
+     "pmid": "999999999",
+     "title": "Highly accurate protein structure prediction with AlphaFold",
+     "year": "2021"
+    },
+    "key": "missingpmid2021",
+    "line": 39,
+    "raw": "@article{missingpmid2021,\n  author = {Jumper, John and Evans, Richard},\n  title = {Highly accurate protein structure prediction with AlphaFold},\n  journal = {Nature}, year = {2021}, pmid = {999999999}}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Hitchcock, David I.",
+   "journal": "Journal of General Physiology",
+   "pmid": "19872477",
+   "title": "The Combination of Gelatin with Hydrochloric Acid: II. New Determinations of the Isoelectric Point and Combining Capacity of a Purified Gelatin",
+   "year": "1929"
+  },
+  {
+   "author": "Lander, Eric S. and Linton, Lauren M. and Birren, Bruce",
+   "journal": "Nature",
+   "pmid": "11237011",
+   "title": "Initial sequencing and analysis of the human genome",
+   "year": "2001"
+  },
+  {
+   "author": "Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle",
+   "journal": "Science",
+   "pmid": "22745249",
+   "title": "A Programmable Dual-RNA-Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+   "year": "2012"
+  },
+  {
+   "author": "Silver, David and Huang, Aja and Maddison, Chris J.",
+   "journal": "Nature",
+   "pmid": "26819042",
+   "title": "Mastering the game of Go with deep neural networks and tree search",
+   "year": "2016"
+  },
+  {
+   "author": "Jumper, John and Evans, Richard and Pritzel, Alexander",
+   "journal": "Nature",
+   "pmid": "34265844",
+   "title": "Highly accurate protein structure prediction with AlphaFold",
+   "year": "2021"
+  },
+  {
+   "author": "Sholts, Sabrina B. and Esteban, Javier and Herlin, Maria",
+   "journal": "Toxicology Reports",
+   "pmcid": "PMC5598109",
+   "title": "Craniofacial form is altered by chronic adult exposure to 2,3,7,8-tetrachlorodibenzo-p-dioxin (TCDD) in Han/Wistar and Long-Evans rats with different aryl hydrocarbon receptor (AhR) structures",
+   "year": "2015"
+  },
+  {
+   "author": "Silver, David and Huang, Aja",
+   "journal": "Nature",
+   "pmid": "11237011",
+   "title": "Mastering the game of Go with deep neural networks and tree search",
+   "year": "2016"
+  },
+  {
+   "author": "Jumper, John and Evans, Richard",
+   "journal": "Nature",
+   "pmid": "999999999",
+   "title": "Highly accurate protein structure prediction with AlphaFold",
+   "year": "2021"
+  }
+ ]
+}

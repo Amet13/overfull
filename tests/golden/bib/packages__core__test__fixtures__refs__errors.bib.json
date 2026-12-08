@@ -1,0 +1,278 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{lamport1981time,\n  author  = {Lamport, Leslie},\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM},\n  year    = {1981},\n  doi     = {10.1145/359545.359563},\n}\n",
+  "@article{franklin1953molecular,\n  author  = {Franklin, Rosalind and Wilkins, Maurice},\n  title   = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},\n  journal = {Nature},\n  year    = {1953},\n  doi     = {10.1038/171737a0},\n}\n",
+  "@inproceedings{he2013deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {CVPR},\n  year      = {2013},\n}\n",
+  "@article{weaver1948mathematical,\n  author  = {Weaver, Warren},\n  title   = {A Mathematical Theory of Communication},\n  journal = {Bell System Technical Journal},\n  year    = {1948},\n  doi     = {10.1002/j.1538-7305.1948.tb01338.x},\n}\n",
+  "@inproceedings{devlin2019wrongdoi,\n  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},\n  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},\n  booktitle = {NAACL},\n  year      = {2019},\n  doi       = {10.1109/CVPR.2016.90},\n}\n",
+  "@article{hassabis2021highly,\n  author  = {Hassabis, Demis and Jumper, John and Evans, Richard},\n  title   = {Highly accurate protein structure prediction with {AlphaFold}},\n  journal = {Nature},\n  year    = {2021},\n  doi     = {10.1038/s41586-021-03819-2},\n}\n",
+  "@article{hochreiter2001long,\n  author  = {Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen},\n  title   = {Long Short-Term Memory},\n  journal = {Neural Computation},\n  year    = {2001},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Franklin",
+     "given": "Rosalind"
+    },
+    {
+     "corporate": false,
+     "family": "Wilkins",
+     "given": "Maurice"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "He",
+     "given": "Kaiming"
+    },
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Xiangyu"
+    },
+    {
+     "corporate": false,
+     "family": "Ren",
+     "given": "Shaoqing"
+    },
+    {
+     "corporate": false,
+     "family": "Sun",
+     "given": "Jian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Weaver",
+     "given": "Warren"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Devlin",
+     "given": "Jacob"
+    },
+    {
+     "corporate": false,
+     "family": "Chang",
+     "given": "Ming-Wei"
+    },
+    {
+     "corporate": false,
+     "family": "Lee",
+     "given": "Kenton"
+    },
+    {
+     "corporate": false,
+     "family": "Toutanova",
+     "given": "Kristina"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hassabis",
+     "given": "Demis"
+    },
+    {
+     "corporate": false,
+     "family": "Jumper",
+     "given": "John"
+    },
+    {
+     "corporate": false,
+     "family": "Evans",
+     "given": "Richard"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hochreiter",
+     "given": "Sepp"
+    },
+    {
+     "corporate": false,
+     "family": "Schmidhuber",
+     "given": "Jürgen"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Lamport, Leslie",
+     "doi": "10.1145/359545.359563",
+     "journal": "Communications of the ACM",
+     "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+     "year": "1981"
+    },
+    "key": "lamport1981time",
+    "line": 3,
+    "raw": "@article{lamport1981time,\n  author  = {Lamport, Leslie},\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM},\n  year    = {1981},\n  doi     = {10.1145/359545.359563}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Franklin, Rosalind and Wilkins, Maurice",
+     "doi": "10.1038/171737a0",
+     "journal": "Nature",
+     "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+     "year": "1953"
+    },
+    "key": "franklin1953molecular",
+    "line": 11,
+    "raw": "@article{franklin1953molecular,\n  author  = {Franklin, Rosalind and Wilkins, Maurice},\n  title   = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},\n  journal = {Nature},\n  year    = {1953},\n  doi     = {10.1038/171737a0}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+     "booktitle": "CVPR",
+     "title": "Deep Residual Learning for Image Recognition",
+     "year": "2013"
+    },
+    "key": "he2013deep",
+    "line": 19,
+    "raw": "@inproceedings{he2013deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {CVPR},\n  year      = {2013}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Weaver, Warren",
+     "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+     "journal": "Bell System Technical Journal",
+     "title": "A Mathematical Theory of Communication",
+     "year": "1948"
+    },
+    "key": "weaver1948mathematical",
+    "line": 26,
+    "raw": "@article{weaver1948mathematical,\n  author  = {Weaver, Warren},\n  title   = {A Mathematical Theory of Communication},\n  journal = {Bell System Technical Journal},\n  year    = {1948},\n  doi     = {10.1002/j.1538-7305.1948.tb01338.x}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina",
+     "booktitle": "NAACL",
+     "doi": "10.1109/CVPR.2016.90",
+     "title": "{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+     "year": "2019"
+    },
+    "key": "devlin2019wrongdoi",
+    "line": 34,
+    "raw": "@inproceedings{devlin2019wrongdoi,\n  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},\n  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},\n  booktitle = {NAACL},\n  year      = {2019},\n  doi       = {10.1109/CVPR.2016.90}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Hassabis, Demis and Jumper, John and Evans, Richard",
+     "doi": "10.1038/s41586-021-03819-2",
+     "journal": "Nature",
+     "title": "Highly accurate protein structure prediction with {AlphaFold}",
+     "year": "2021"
+    },
+    "key": "hassabis2021highly",
+    "line": 42,
+    "raw": "@article{hassabis2021highly,\n  author  = {Hassabis, Demis and Jumper, John and Evans, Richard},\n  title   = {Highly accurate protein structure prediction with {AlphaFold}},\n  journal = {Nature},\n  year    = {2021},\n  doi     = {10.1038/s41586-021-03819-2}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen",
+     "journal": "Neural Computation",
+     "title": "Long Short-Term Memory",
+     "year": "2001"
+    },
+    "key": "hochreiter2001long",
+    "line": 50,
+    "raw": "@article{hochreiter2001long,\n  author  = {Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen},\n  title   = {Long Short-Term Memory},\n  journal = {Neural Computation},\n  year    = {2001}\n}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Lamport, Leslie",
+   "doi": "10.1145/359545.359563",
+   "journal": "Communications of the ACM",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "year": "1981"
+  },
+  {
+   "author": "Franklin, Rosalind and Wilkins, Maurice",
+   "doi": "10.1038/171737a0",
+   "journal": "Nature",
+   "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+   "year": "1953"
+  },
+  {
+   "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+   "booktitle": "CVPR",
+   "title": "Deep Residual Learning for Image Recognition",
+   "year": "2013"
+  },
+  {
+   "author": "Weaver, Warren",
+   "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+   "journal": "Bell System Technical Journal",
+   "title": "A Mathematical Theory of Communication",
+   "year": "1948"
+  },
+  {
+   "author": "Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina",
+   "booktitle": "NAACL",
+   "doi": "10.1109/CVPR.2016.90",
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "year": "2019"
+  },
+  {
+   "author": "Hassabis, Demis and Jumper, John and Evans, Richard",
+   "doi": "10.1038/s41586-021-03819-2",
+   "journal": "Nature",
+   "title": "Highly accurate protein structure prediction with AlphaFold",
+   "year": "2021"
+  },
+  {
+   "author": "Hochreiter, Sepp and Schmidhuber, Jürgen",
+   "journal": "Neural Computation",
+   "title": "Long Short-Term Memory",
+   "year": "2001"
+  }
+ ]
+}
