@@ -127,6 +127,13 @@ overfull-log`). The rule registry (`log_rules`) equals `tests/golden/rules/log.j
 (truncation, wrapping, non-ASCII, CRLF; 2,700 cases agree). Left: the bibliography
 attribution (it needs the bib parser, phase 2) and a CI job for the fuzz script.
 
+Status of the report half of phase 2: the crate `overfull-report` ports the human, JSON,
+Markdown, SARIF and HTML formats, the GitHub annotations, and the sort, limit and dedupe
+helpers. `scripts/report-fuzz.mjs` builds reports from the golden checks and from hostile
+text (workflow commands, Markdown and HTML metacharacters, non-ASCII) and compares all eight
+outputs with the TypeScript; 3,500 generated reports agree. Left: golden output files, and
+`fix` preview wiring once the CLI crate exists.
+
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
 
