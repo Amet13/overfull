@@ -126,10 +126,36 @@ starts() {
 # The files the squash commit will change; when they cannot be read, everything starts.
 files="$(gh api "repos/$GH_REPO/pulls/$pr/files?per_page=100" --paginate --jq '.[].filename')" || files=""
 
-gh pr merge "$pr" --squash --delete-branch
+# A pull request the rules do not let through yet (a ruleset requirement, say) is reported
+# in an issue, not as a red job: the pull request still shows what is missing, and the issue
+# closes itself when it is merged.
+blocked_title="Automation pull request #$pr cannot be merged yet"
+if ! out="$(gh pr merge "$pr" --squash --delete-branch 2>&1)"; then
+  echo "$out"
+  if [ "$(gh pr view "$pr" --json state --jq .state)" = "MERGED" ]; then
+    echo "#$pr was merged meanwhile."
+  elif grep -qi 'not mergeable\|merge commit cannot be cleanly\|base branch policy\|required' <<< "$out"; then
+    body="$(mktemp)"
+    {
+      echo "Pull request #$pr passed CI but GitHub will not merge it yet:"
+      echo
+      echo '```'
+      echo "$out"
+      echo '```'
+      echo
+      echo "Look at the pull request for what is missing (an approval, a conflict, a required"
+      echo "check) and merge it by hand. This issue closes itself when the pull request is merged."
+    } > "$body"
+    bash "$here/issue.sh" "$blocked_title" "$body"
+    exit 0
+  else
+    exit 1
+  fi
+fi
 empty="$(mktemp)"
 : > "$empty"
 bash "$here/issue.sh" "$behind_title" "$empty" > /dev/null || true
+bash "$here/issue.sh" "$blocked_title" "$empty" > /dev/null || true
 started=()
 for w in ci.yml codeql.yml regenerate.yml image.yml pages.yml; do
   if starts "$w"; then
