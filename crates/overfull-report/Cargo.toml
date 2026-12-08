@@ -1,0 +1,20 @@
+[package]
+name = "overfull-report"
+description = "Report formats of Overfull: human, JSON, Markdown, SARIF, HTML and annotations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+icu_collator = "2"
+overfull-log = { path = "../overfull-log" }
+overfull-model = { path = "../overfull-model" }
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
