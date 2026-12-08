@@ -162,7 +162,7 @@ export function identifiersOf(entry: BibEntry): Identifiers {
     doi?.startsWith('10.48550/') ? doi : undefined,
     ...[f.journal, f.journaltitle, f.url, f.note, f.howpublished].map(
       (v) =>
-        /arxiv[.:/\s]*(?:abs\/|org\/abs\/)?\s*([a-z-]+(?:\.[A-Z]{2})?\/\d{7}|\d{4}\.\d{4,5})(v\d+)?/i.exec(
+        /arxiv[.:/\s]{0,8}(?:abs\/|org\/abs\/)?\s{0,8}([a-z-]+(?:\.[A-Z]{2})?\/\d{7}|\d{4}\.\d{4,5})(v\d+)?/i.exec(
           v ?? '',
         )?.[1],
     ),

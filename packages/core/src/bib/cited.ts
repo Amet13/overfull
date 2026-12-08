@@ -9,7 +9,7 @@ function unescapeXml(s: string): string {
 
 function* auxKeys(text: string): Generator<string> {
   // \citation{a,b} (BibTeX) and \abx@aux@cite{refsection}{key} / older \abx@aux@cite{key} (biblatex).
-  const re = /\\citation\{([^}]*)\}|\\abx@aux@cite\{([^}]*)\}(?:\{([^}]*)\})?/g;
+  const re = /\\citation\{([^{}]*)\}|\\abx@aux@cite\{([^{}]*)\}(?:\{([^{}]*)\})?/g;
   for (const m of text.matchAll(re)) {
     if (m[1] !== undefined) yield* m[1].split(',');
     else yield (m[3] ?? m[2]) as string;

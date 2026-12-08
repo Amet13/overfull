@@ -54,7 +54,7 @@ function unescapeXml(s) {
   return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 }
 function* auxKeys(text2) {
-  const re = /\\citation\{([^}]*)\}|\\abx@aux@cite\{([^}]*)\}(?:\{([^}]*)\})?/g;
+  const re = /\\citation\{([^{}]*)\}|\\abx@aux@cite\{([^{}]*)\}(?:\{([^{}]*)\})?/g;
   for (const m of text2.matchAll(re)) {
     if (m[1] !== void 0) yield* m[1].split(",");
     else yield m[3] ?? m[2];
@@ -3477,9 +3477,14 @@ function lastAtOrBefore(entries, field, value) {
   }
   return entries[lo - 1];
 }
+function stripTrailingSpecials(s) {
+  let end = s.length;
+  while (end > 0 && /[\s&_^#$%\\]/.test(s.charAt(end - 1))) end--;
+  return s.slice(0, end).trim();
+}
 function argumentSnippet(evidence2) {
   const m = /^<argument> (.+)$/m.exec(evidence2 ?? "");
-  const text2 = m?.[1]?.replace(/[&_^#$%\\]+\s*$/, "").trim();
+  const text2 = m?.[1] ? stripTrailingSpecials(m[1]) : void 0;
   return text2 && text2.length >= 8 ? text2 : void 0;
 }
 function attributeBibliography(problems, src) {
@@ -5002,7 +5007,7 @@ function decodeXml(s) {
 }
 function attrs(tag2) {
   const out = {};
-  const re = /([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+  const re = /([\w:-]{1,64})\s{0,8}=\s{0,8}("([^"]*)"|'([^']*)')/g;
   for (let m = re.exec(tag2); m; m = re.exec(tag2)) {
     out[m[1]] = decodeXml(m[3] ?? m[4] ?? "");
   }
@@ -5060,9 +5065,12 @@ function parseXml(xml) {
     if (a.status && a.status !== "failed") continue;
     const inner = m[2] ?? "";
     const all = [];
-    const checkRe = /<check\b[^>]*status="failed"[^>]*>([\s\S]*?)<\/check>/g;
-    for (let c = checkRe.exec(inner); c; c = checkRe.exec(inner)) {
-      const ctx = childText(c[1] ?? "", "context");
+    for (const chunk of inner.split(/<check\b/).slice(1)) {
+      const close = chunk.indexOf("</check>");
+      const gt = chunk.indexOf(">");
+      if (close < 0 || gt < 0 || gt > close) continue;
+      if (!chunk.slice(0, gt).includes('status="failed"')) continue;
+      const ctx = childText(chunk.slice(gt + 1, close), "context");
       if (ctx) all.push(ctx);
     }
     const contexts = all.slice(0, MAX_CONTEXTS);
@@ -6151,7 +6159,7 @@ function identifiersOf(entry) {
     archive === "arxiv" || !archive && f.eprint ? f.eprint : void 0,
     doi?.startsWith("10.48550/") ? doi : void 0,
     ...[f.journal, f.journaltitle, f.url, f.note, f.howpublished].map(
-      (v) => /arxiv[.:/\s]*(?:abs\/|org\/abs\/)?\s*([a-z-]+(?:\.[A-Z]{2})?\/\d{7}|\d{4}\.\d{4,5})(v\d+)?/i.exec(
+      (v) => /arxiv[.:/\s]{0,8}(?:abs\/|org\/abs\/)?\s{0,8}([a-z-]+(?:\.[A-Z]{2})?\/\d{7}|\d{4}\.\d{4,5})(v\d+)?/i.exec(
         v ?? ""
       )?.[1]
     )
