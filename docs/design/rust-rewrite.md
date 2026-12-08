@@ -115,10 +115,11 @@ TypeScript build keeps shipping until phase 8.
 | 8 | Switch and release | **Needs Amet's approval.** The release pipeline builds the Rust binaries, the npm package becomes a thin wrapper like proofback's, Homebrew, Scoop, Docker and `install.sh` take the new binary. Ships as 4.x with an unchanged contract, or 5.0 if Amet prefers. |
 | 9 | Removal | The TypeScript packages, Node tooling and `pdf.js` are deleted once the new release has run a month without a contract bug. |
 
-Status of phase 0: golden log reports, speed baseline, the differential script
-(`scripts/differential.mjs`, `OVERFULL_BIN=… node scripts/differential.mjs`) and the
-neutral contract test (`scripts/contract.mjs`, `OVERFULL_BIN=… node scripts/contract.mjs`)
-are in. Left: CLI-level golden reports and the `hyperfine` script in `bench/speed/`.
+Status of phase 0: done. Golden log reports (`scripts/golden.mjs`), CLI-level golden
+reports (`scripts/cli-golden.mjs`, `tests/golden/cli/`, exit code, stdout and stderr in four
+formats for every corpus case), the differential script (`scripts/differential.mjs`), the
+neutral contract test (`scripts/contract.mjs`; `OVERFULL_BIN=… node scripts/…` for the last
+three) and the speed baseline with its `hyperfine` script (`bench/speed/run.sh`) are in.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
