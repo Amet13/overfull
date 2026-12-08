@@ -120,6 +120,11 @@ Status of phase 0: golden log reports, speed baseline, the differential script
 neutral contract test (`scripts/contract.mjs`, `OVERFULL_BIN=… node scripts/contract.mjs`)
 are in. Left: CLI-level golden reports and the `hyperfine` script in `bench/speed/`.
 
+Status of phase 1: the crate `overfull-log` parses and analyses build logs and reproduces
+the `build`, `output` and `parsed` sections of all 55 golden log files (`cargo test -p
+overfull-log`). Left: the rule registry (`logRules`, for `explain`) and the Vitest cases that
+are not covered by the goldens.
+
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
 
