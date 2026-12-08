@@ -38,7 +38,7 @@ process.emit = function quiet(event, warning, ...rest) {
   return originalEmit.call(this, event, warning, ...rest);
 };
 
-const { analyzeLog } = await import('../packages/core/src/log/index.ts');
+const { analyzeLog, logRules } = await import('../packages/core/src/log/index.ts');
 
 const cases = readdirSync(join(ROOT, 'corpus'), { withFileTypes: true })
   .filter((d) => d.isDirectory())
@@ -76,6 +76,23 @@ for (const id of cases) {
       console.error(`golden differs: ${id}`);
       bad++;
     }
+  }
+}
+
+// The rule registry the Rust crate must equal (crates/overfull-log/tests/rules.rs).
+const rulesFile = join(ROOT, 'tests/golden/rules/log.json');
+const rulesText = `${JSON.stringify(logRules, null, 2)}\n`;
+if (mode === '--capture') {
+  mkdirSync(join(ROOT, 'tests/golden/rules'), { recursive: true });
+  writeFileSync(rulesFile, rulesText);
+} else {
+  let want = null;
+  try {
+    want = readFileSync(rulesFile, 'utf8');
+  } catch {}
+  if (want !== rulesText) {
+    console.error('golden differs: rules/log.json');
+    bad++;
   }
 }
 if (bad) process.exit(1);
