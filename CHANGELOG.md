@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- Venues: an `icml-2027` profile (8 pages, references, impact statement and appendices
+  excluded, AI disclosure required, full-paper deadline 2027-01-22), read from the official
+  call and `icml2027.sty`.
+
 ## [v4.2.0] - 2026-12-07
 
 Changes merged since v4.1.0, each after the full test suite and the template
