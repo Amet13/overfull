@@ -419,7 +419,7 @@ jobs:
     needs: passed
     if: >-
       always() && !cancelled() && github.event_name == 'workflow_dispatch' &&
-      (startsWith(github.ref, 'refs/heads/automation/') || startsWith(github.ref, 'refs/heads/dependabot/'))
+      (startsWith(github.ref, 'refs/heads/automation/') || startsWith(github.ref, 'refs/heads/dependabot/') || startsWith(github.ref, 'refs/heads/claude/'))
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
