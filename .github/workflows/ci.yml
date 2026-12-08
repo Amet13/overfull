@@ -175,6 +175,47 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
 
+  # Differential fuzzing of the Rust crates against the TypeScript code (phases 1 and 2 of the
+  # rewrite). Fixed seeds and modest rounds, so a failure always reproduces.
+  rust-fuzz:
+    name: Rust differential fuzz
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 5
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: rust-fuzz-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-fuzz-${{ runner.os }}-
+      - run: >-
+          cargo build --release --locked
+          -p overfull-log --example analyze --example attribute
+          -p overfull-bib --example bib
+          -p overfull-report --example report
+      - run: node scripts/log-fuzz.mjs --rounds 100 --seed 1
+      - run: node scripts/bibliography-fuzz.mjs --rounds 100 --seed 1
+      - run: node scripts/bib-fuzz.mjs --rounds 200 --seed 1
+      - run: node scripts/bib-fuzz.mjs --verify
+      - run: node scripts/report-fuzz.mjs --rounds 100 --seed 1
+
   changes:
     name: What changed
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
@@ -421,7 +462,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [node, rust, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
+    needs: [node, rust, rust-fuzz, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
