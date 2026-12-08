@@ -8,8 +8,9 @@
 // Exits 1 on the first divergence it cannot attribute and prints a reduced case.
 
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -121,7 +122,9 @@ for (let round = 0; round < rounds && bad === 0; round++) {
         }
       }
     }
-    (await import('node:fs')).writeFileSync('/tmp/fuzz-case.log', text);
+    const file = join(mkdtempSync(join(tmpdir(), 'log-fuzz-')), 'case.log');
+    writeFileSync(file, text);
+    console.error(`  case written to ${file}`);
     bad++;
   }
 }
