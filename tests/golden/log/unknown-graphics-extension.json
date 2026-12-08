@@ -1,0 +1,99 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "unknown-graphics-extension",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\includegraphics` cannot use `.svg` files: `figures/diagram.svg`",
+        "location": {
+          "file": "main.tex",
+          "line": 6
+        },
+        "detail": "pdfLaTeX, LuaLaTeX and XeLaTeX include PDF, PNG and JPEG images (and EPS via conversion). Other formats must be converted first.",
+        "fix": "Convert it to PDF (e.g. `inkscape figures/diagram.svg --export-filename=figures/diagram.pdf`) and include `figures/diagram.pdf`, or use the svg package's `\\includesvg`.",
+        "data": {
+          "extension": ".svg",
+          "file": "figures/diagram.svg",
+          "tex": "LaTeX Error: Unknown graphics extension: .svg."
+        },
+        "evidence": "! LaTeX Error: Unknown graphics extension: .svg.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 ...s[width=0.5\\linewidth]{figures/diagram.svg}\n                                                  \nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Unknown graphics extension: .svg.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.6 ...s[width=0.5\\linewidth]{figures/diagram.svg}",
+          "                                                  "
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! LaTeX Error: Unknown graphics extension: .svg.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 ...s[width=0.5\\linewidth]{figures/diagram.svg}\n                                                  \nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 95,
+        "source": {
+          "before": "...s[width=0.5\\linewidth]{figures/diagram.svg}",
+          "after": ""
+        },
+        "line": 6,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "graphicx.sty",
+      "keyval.sty",
+      "graphics.sty",
+      "trig.sty",
+      "graphics.cfg",
+      "pdftex.def",
+      "l3backend-pdftex.def",
+      "main.aux",
+      "supp-pdf.mkii",
+      "epstopdf-base.sty",
+      "epstopdf-sys.cfg"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 14427
+    }
+  }
+}

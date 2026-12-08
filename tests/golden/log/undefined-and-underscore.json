@@ -1,0 +1,216 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-control-sequence",
+        "check": "build",
+        "severity": "error",
+        "message": "Unknown command `\\foobar`",
+        "location": {
+          "file": "main.tex",
+          "line": 5
+        },
+        "detail": "`\\foobar` is not defined by LaTeX or by any package this document loads.",
+        "fix": "Check the spelling, load the package that defines `\\foobar`, or define it with `\\newcommand{\\foobar}{…}`.",
+        "data": {
+          "command": "\\foobar",
+          "tex": "Undefined control sequence."
+        },
+        "evidence": "! Undefined control sequence.\nl.5 We start with \\foobar\n                         {} and continue.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n"
+      },
+      {
+        "rule": "missing-dollar",
+        "check": "build",
+        "severity": "error",
+        "message": "The underscore `_` in `my_data` needs escaping",
+        "location": {
+          "file": "main.tex",
+          "line": 7
+        },
+        "detail": "In running text `_` starts a subscript, which only works in math mode, so TeX inserted a `$` and typeset the rest as a formula.",
+        "fix": "Write `my\\_data`, or for file names and identifiers use `\\path{my_data}` (url package) or `\\texttt{my\\_data}`.",
+        "data": {
+          "text": "my_data",
+          "char": "_",
+          "replacement": "my\\_data",
+          "tex": "Missing $ inserted."
+        },
+        "related": 3,
+        "evidence": "! Missing $ inserted.\n<inserted text> \n                $\nl.7 The variable my_\n                    data holds the input.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n\n! File ended while scanning use of \\__math_grab_dollar_delim:w.\n<inserted text> \n                \\par \n<*> main.tex\n            \nI suspect you have forgotten a `}', causing me\nto read past where you wanted me to stop.\nI'll try to recover; but if the error is serious,\nyou'd better type `E' or `X' now and fix your file.\n\n! Emergency stop.\n<*> main.tex\n            \n*** (job aborted, no legal \\end found)\n\n!  ==> Fatal error occurred, no output PDF file produced!"
+      }
+    ],
+    "summary": "2 errors (no PDF produced)",
+    "stats": {
+      "errors": 2,
+      "texErrors": 5,
+      "warnings": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.5 We start with \\foobar",
+          "                         {} and continue."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\nl.5 We start with \\foobar\n                         {} and continue.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 502,
+        "source": {
+          "before": "We start with \\foobar",
+          "after": "{} and continue."
+        },
+        "line": 5,
+        "file": "main.tex"
+      },
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.7 The variable my_",
+          "                    data holds the input."
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.7 The variable my_\n                    data holds the input.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 511,
+        "source": {
+          "before": "The variable my_",
+          "after": "data holds the input."
+        },
+        "line": 7,
+        "file": "main.tex"
+      },
+      {
+        "message": "File ended while scanning use of \\__math_grab_dollar_delim:w.",
+        "context": [
+          "<inserted text> ",
+          "                \\par ",
+          "<*> main.tex",
+          "            "
+        ],
+        "help": [
+          "I suspect you have forgotten a `}', causing me",
+          "to read past where you wanted me to stop.",
+          "I'll try to recover; but if the error is serious,",
+          "you'd better type `E' or `X' now and fix your file."
+        ],
+        "raw": "! File ended while scanning use of \\__math_grab_dollar_delim:w.\n<inserted text> \n                \\par \n<*> main.tex\n            \nI suspect you have forgotten a `}', causing me\nto read past where you wanted me to stop.\nI'll try to recover; but if the error is serious,\nyou'd better type `E' or `X' now and fix your file.\n",
+        "logLine": 522,
+        "runaway": "_data holds the input. \\par \\input {sections/results} \\end {document}\\ETC.",
+        "file": "main.tex"
+      },
+      {
+        "message": "Emergency stop.",
+        "context": [
+          "<*> main.tex",
+          "            "
+        ],
+        "help": [
+          "*** (job aborted, no legal \\end found)"
+        ],
+        "raw": "! Emergency stop.\n<*> main.tex\n            \n*** (job aborted, no legal \\end found)\n",
+        "logLine": 532,
+        "file": "main.tex"
+      },
+      {
+        "message": "==> Fatal error occurred, no output PDF file produced!",
+        "context": [],
+        "help": [],
+        "raw": "!  ==> Fatal error occurred, no output PDF file produced!",
+        "logLine": 549,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "other",
+        "message": "Neither unicode-math nor lua-unicode-math has been loaded. luamml will not create a MathML file. To avoid this warning load unicode-math or lua-unicode-math or disable luamml with \\tagpdfsetup {math/mathml/luamml/load=false} or force luamml with \\tagpdfsetup {math/mathml/luamml/load=true}",
+        "source": "tagpdf",
+        "data": {},
+        "raw": "Package tagpdf Warning: Neither unicode-math nor lua-unicode-math has been\n(tagpdf)                loaded.\n(tagpdf)                luamml will not create a MathML file.\n(tagpdf)                To avoid this warning load unicode-math \n(tagpdf)                or lua-unicode-math or disable luamml with \n(tagpdf)                \\tagpdfsetup {math/mathml/luamml/load=false}\n(tagpdf)                or force luamml with \n(tagpdf)                \\tagpdfsetup {math/mathml/luamml/load=true}",
+        "logLine": 470,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": true,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "documentmetadata-support.ltx",
+      "pdfmanagement-init.sty",
+      "tagpdf-base.sty",
+      "pdfmanagement.ltx",
+      "l3backend-luatex.def",
+      "l3backend-testphase-luatex.def",
+      "latex-lab-testphase-latest.sty",
+      "tagpdf.sty",
+      "tagpdf-luatex.def",
+      "tagpdf-mc-code-lua.sty",
+      "latex-lab-testphase-names.sty",
+      "latex-lab-testphase-new-or-2.sty",
+      "latex-lab-footnotes.ltx",
+      "latex-lab-testphase-block.sty",
+      "latex-lab-enumitem.sty",
+      "latex-lab-testphase-context.sty",
+      "latex-lab-kernel-changes.sty",
+      "latex-lab-testphase-sec.sty",
+      "latex-lab-testphase-sec-template.sty",
+      "latex-lab-testphase-toc.sty",
+      "latex-lab-testphase-minipage.sty",
+      "latex-lab-testphase-graphic.sty",
+      "latex-lab-testphase-float.sty",
+      "latex-lab-testphase-bib.sty",
+      "latex-lab-testphase-text.sty",
+      "latex-lab-testphase-marginpar.sty",
+      "latex-lab-testphase-title.sty",
+      "latex-lab-testphase-table.sty",
+      "array.sty",
+      "latex-lab-testphase-math.sty",
+      "latex-lab-math.ltx",
+      "latex-lab-mathpkg.ltx",
+      "latex-lab-mathintent.ltx",
+      "latex-lab-testphase-firstaid.sty",
+      "latex-lab-testphase-tikz.sty",
+      "pdfmanagement-firstaid.sty",
+      "article.cls",
+      "size10.clo",
+      "amsmath.sty",
+      "amstext.sty",
+      "amsgen.sty",
+      "amsbsy.sty",
+      "amsopn.sty",
+      "latex-lab-amsmath.ltx",
+      "main.aux"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex"
+  }
+}

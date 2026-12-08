@@ -9,6 +9,7 @@
       "!action/dist",
       "!corpus/**/*.log",
       "!bench/rules/results.json",
+      "!tests/golden",
       "!templates",
       "!**/*.tex",
       "!**/*.md",

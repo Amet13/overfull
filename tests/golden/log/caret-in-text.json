@@ -1,0 +1,112 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-dollar",
+        "check": "build",
+        "severity": "error",
+        "message": "`x^2` uses a superscript outside math mode",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "The caret `^` only works inside a formula, so TeX inserted a `$` and continued in math mode.",
+        "fix": "Write `$x^2$`.",
+        "data": {
+          "text": "x^2",
+          "char": "^",
+          "tex": "Missing $ inserted."
+        },
+        "related": 1,
+        "evidence": "! Missing $ inserted.\n<inserted text> \n                $\nl.3 The area of the square grows as x^\n                                      2 when the side is doubled.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n\n! Missing $ inserted.\n<inserted text> \n                $\nl.4 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.3 The area of the square grows as x^",
+          "                                      2 when the side is doubled."
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.3 The area of the square grows as x^\n                                      2 when the side is doubled.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 85,
+        "source": {
+          "before": "The area of the square grows as x^",
+          "after": "2 when the side is doubled."
+        },
+        "line": 3,
+        "file": "main.tex"
+      },
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.4 \\end{document}",
+          "                  "
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.4 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 97,
+        "source": {
+          "before": "\\end{document}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-luatex.def",
+      "main.aux"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 22699
+    }
+  }
+}

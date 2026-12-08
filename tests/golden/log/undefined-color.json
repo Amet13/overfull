@@ -1,0 +1,94 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-color",
+        "check": "build",
+        "severity": "error",
+        "message": "Color `darkred` is not defined",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "xcolor knows only a few base color names unless more are loaded or defined.",
+        "fix": "Define it, e.g. `\\definecolor{darkred}{RGB}{139,0,0}`, or load `\\usepackage[dvipsnames,svgnames]{xcolor}` for named colors (such as `DarkRed` or `BrickRed`), or use a base name like `red`.",
+        "data": {
+          "color": "darkred",
+          "tex": "Package xcolor Error: Undefined color `darkred'."
+        },
+        "evidence": "! Package xcolor Error: Undefined color `darkred'.\n\nSee the xcolor package documentation for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\textcolor{darkred}{Warning:}\n                                  the results are preliminary.\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Package xcolor Error: Undefined color `darkred'.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 \\textcolor{darkred}{Warning:}",
+          "                                  the results are preliminary."
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! Package xcolor Error: Undefined color `darkred'.\n\nSee the xcolor package documentation for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\textcolor{darkred}{Warning:}\n                                  the results are preliminary.\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 85,
+        "source": {
+          "before": "\\textcolor{darkred}{Warning:}",
+          "after": " the results are preliminary."
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "xcolor.sty",
+      "color.cfg",
+      "pdftex.def",
+      "mathcolor.ltx",
+      "l3backend-pdftex.def",
+      "main.aux",
+      "supp-pdf.mkii"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 14725
+    }
+  }
+}

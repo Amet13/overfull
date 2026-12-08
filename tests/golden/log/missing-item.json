@@ -1,0 +1,88 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-item",
+        "check": "build",
+        "severity": "error",
+        "message": "LaTeX expected `\\item` here",
+        "location": {
+          "file": "main.tex",
+          "line": 5
+        },
+        "detail": "Common causes: text inside a list before the first `\\item`, `\\\\` at the start of a paragraph, or an empty `thebibliography`.",
+        "fix": "Start each list entry with `\\item`, move text before `\\begin{itemize}`, and remove `\\\\` after blank lines.",
+        "data": {
+          "tex": "LaTeX Error: Something's wrong--perhaps a missing \\item."
+        },
+        "evidence": "! LaTeX Error: Something's wrong--perhaps a missing \\item.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5   \\item a\n              new dataset;\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Something's wrong--perhaps a missing \\item.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.5   \\item a",
+          "              new dataset;"
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! LaTeX Error: Something's wrong--perhaps a missing \\item.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5   \\item a\n              new dataset;\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 49,
+        "source": {
+          "before": "  \\item a",
+          "after": " new dataset;"
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 21096
+    }
+  }
+}

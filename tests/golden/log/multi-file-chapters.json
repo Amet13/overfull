@@ -1,0 +1,204 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-control-sequence",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\citeauthor` needs a citation package (natbib or biblatex)",
+        "location": {
+          "file": "chapters/introduction.tex",
+          "line": 7
+        },
+        "detail": "`\\citeauthor` is not part of plain LaTeX; it is defined by natbib (and, for some names, by biblatex).",
+        "fix": "Add `\\usepackage{natbib}` to the preamble, or with biblatex write `\\citeauthor{…}`.",
+        "data": {
+          "command": "\\citeauthor",
+          "package": "natbib",
+          "tex": "Undefined control sequence."
+        },
+        "evidence": "! Undefined control sequence.\nl.7 ...on \\ref{chap:methods} describes \\citeauthor\n                                                  {lamport1994} style checks.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n"
+      },
+      {
+        "rule": "missing-dollar",
+        "check": "build",
+        "severity": "error",
+        "message": "The underscore `_` in `build_dir/main.log` needs escaping",
+        "location": {
+          "file": "chapters/methods.tex",
+          "line": 4
+        },
+        "detail": "In running text `_` starts a subscript, which only works in math mode, so TeX inserted a `$` and typeset the rest as a formula.",
+        "fix": "Write `build\\_dir/main.log`, or for file names and identifiers use `\\path{build_dir/main.log}` (url package) or `\\texttt{build\\_dir/main.log}`.",
+        "data": {
+          "text": "build_dir/main.log",
+          "char": "_",
+          "replacement": "build\\_dir/main.log",
+          "tex": "Missing $ inserted."
+        },
+        "related": 1,
+        "evidence": "! Missing $ inserted.\n<inserted text> \n                $\nl.4 We read the log from build_\n                               dir/main.log after each run.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n\n! Missing $ inserted.\n<inserted text> \n                $\nl.8 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n"
+      }
+    ],
+    "summary": "2 errors (main.pdf, 4 pages)",
+    "stats": {
+      "errors": 2,
+      "texErrors": 3,
+      "warnings": 4,
+      "pages": 4
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.7 ...on \\ref{chap:methods} describes \\citeauthor",
+          "                                                  {lamport1994} style checks."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\nl.7 ...on \\ref{chap:methods} describes \\citeauthor\n                                                  {lamport1994} style checks.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 129,
+        "source": {
+          "before": "...on \\ref{chap:methods} describes \\citeauthor",
+          "after": "{lamport1994} style checks."
+        },
+        "line": 7,
+        "file": "chapters/introduction.tex"
+      },
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.4 We read the log from build_",
+          "                               dir/main.log after each run."
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.4 We read the log from build_\n                               dir/main.log after each run.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 148,
+        "source": {
+          "before": "We read the log from build_",
+          "after": "dir/main.log after each run."
+        },
+        "line": 4,
+        "file": "chapters/methods.tex"
+      },
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.8 \\end{document}",
+          "                  "
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.8 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 157,
+        "source": {
+          "before": "\\end{document}",
+          "after": ""
+        },
+        "line": 8,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "no-file",
+        "message": "No file main.toc.",
+        "source": "TeX",
+        "data": {
+          "file": "main.toc"
+        },
+        "raw": "No file main.toc.",
+        "logLine": 117,
+        "file": "main.tex"
+      },
+      {
+        "kind": "undefined-reference",
+        "message": "Reference `chap:methods' on page 2 undefined on input line 7.",
+        "source": "LaTeX",
+        "data": {
+          "label": "chap:methods"
+        },
+        "raw": "LaTeX Warning: Reference `chap:methods' on page 2 undefined on input line 7.",
+        "logLine": 127,
+        "file": "chapters/introduction.tex",
+        "line": 7,
+        "page": 2
+      },
+      {
+        "kind": "undefined-references-summary",
+        "message": "There were undefined references.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: There were undefined references.",
+        "logLine": 174,
+        "file": "main.tex"
+      },
+      {
+        "kind": "labels-changed",
+        "message": "Label(s) may have changed. Rerun to get cross-references right.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.",
+        "logLine": 177,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": true,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "report.cls",
+      "size10.clo",
+      "amsmath.sty",
+      "amstext.sty",
+      "amsgen.sty",
+      "amsbsy.sty",
+      "amsopn.sty",
+      "l3backend-pdftex.def",
+      "main.aux",
+      "chapters/introduction.tex",
+      "chapters/part-one-foundations/background-and-related-work-on-preflight-checks.tex",
+      "chapters/methods.tex"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 4,
+      "bytes": 61094
+    }
+  }
+}

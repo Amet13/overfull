@@ -1,0 +1,103 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "runaway-argument",
+        "check": "build",
+        "severity": "error",
+        "message": "The argument of `\\textbf` is never closed: `\\textbf{statistically significant at the 5\\% level.`",
+        "location": {
+          "file": "main.tex"
+        },
+        "detail": "TeX read to the end of the file looking for the `}` that closes `\\textbf`.",
+        "fix": "Add the missing `}`; search for `\\textbf{statistically significant at ` in the source.",
+        "data": {
+          "command": "\\textbf",
+          "argument": "{statistically significant at the 5\\% level.",
+          "tex": "File ended while scanning use of \\textbf ."
+        },
+        "related": 2,
+        "evidence": "! File ended while scanning use of \\textbf .\n<inserted text> \n                \\par \n<*> main.tex\n            \nI suspect you have forgotten a `}', causing me\nto read past where you wanted me to stop.\nI'll try to recover; but if the error is serious,\nyou'd better type `E' or `X' now and fix your file.\n\n! Emergency stop.\n<*> main.tex\n            \n*** (job aborted, no legal \\end found)\n\n!  ==> Fatal error occurred, no output PDF file produced!"
+      }
+    ],
+    "summary": "1 error (no PDF produced)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 3,
+      "warnings": 0
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "File ended while scanning use of \\textbf .",
+        "context": [
+          "<inserted text> ",
+          "                \\par ",
+          "<*> main.tex",
+          "            "
+        ],
+        "help": [
+          "I suspect you have forgotten a `}', causing me",
+          "to read past where you wanted me to stop.",
+          "I'll try to recover; but if the error is serious,",
+          "you'd better type `E' or `X' now and fix your file."
+        ],
+        "raw": "! File ended while scanning use of \\textbf .\n<inserted text> \n                \\par \n<*> main.tex\n            \nI suspect you have forgotten a `}', causing me\nto read past where you wanted me to stop.\nI'll try to recover; but if the error is serious,\nyou'd better type `E' or `X' now and fix your file.\n",
+        "logLine": 50,
+        "runaway": "{statistically significant at the 5\\% level. \\par The next paragraph \\ETC.",
+        "file": "main.tex"
+      },
+      {
+        "message": "Emergency stop.",
+        "context": [
+          "<*> main.tex",
+          "            "
+        ],
+        "help": [
+          "*** (job aborted, no legal \\end found)"
+        ],
+        "raw": "! Emergency stop.\n<*> main.tex\n            \n*** (job aborted, no legal \\end found)\n",
+        "logLine": 60,
+        "file": "main.tex"
+      },
+      {
+        "message": "==> Fatal error occurred, no output PDF file produced!",
+        "context": [],
+        "help": [],
+        "raw": "!  ==> Fatal error occurred, no output PDF file produced!",
+        "logLine": 74,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": true,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex"
+  }
+}

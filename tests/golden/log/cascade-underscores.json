@@ -1,0 +1,133 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-dollar",
+        "check": "build",
+        "severity": "error",
+        "message": "The underscore `_` in `--input_dir=data/raw_files` needs escaping",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "In running text `_` starts a subscript, which only works in math mode, so TeX inserted a `$` and typeset the rest as a formula.",
+        "fix": "Write `--input\\_dir=data/raw\\_files`, or for file names and identifiers use `\\path{--input_dir=data/raw_files}` (url package) or `\\texttt{--input\\_dir=data/raw\\_files}`.",
+        "data": {
+          "text": "--input_dir=data/raw_files",
+          "char": "_",
+          "replacement": "--input\\_dir=data/raw\\_files",
+          "tex": "Missing $ inserted."
+        },
+        "related": 1,
+        "evidence": "! Missing $ inserted.\n<inserted text> \n                $\nl.3 Run the script with --input_\n                                dir=data/raw_files and\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n\n! Missing $ inserted.\n<inserted text> \n                $\nl.6 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.3 Run the script with --input_",
+          "                                dir=data/raw_files and"
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.3 Run the script with --input_\n                                dir=data/raw_files and\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 48,
+        "source": {
+          "before": "Run the script with --input_",
+          "after": "dir=data/raw_files and"
+        },
+        "line": 3,
+        "file": "main.tex"
+      },
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.6 \\end{document}",
+          "                  "
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.6 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 60,
+        "source": {
+          "before": "\\end{document}",
+          "after": ""
+        },
+        "line": 6,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "overfull",
+        "message": "Overfull \\hbox (187.17287pt too wide) in paragraph at lines 3--6",
+        "source": "TeX",
+        "data": {
+          "box": "hbox",
+          "where": "in paragraph at lines 3--6",
+          "amountPt": 187.17287,
+          "lines": [
+            3,
+            6
+          ]
+        },
+        "raw": "Overfull \\hbox (187.17287pt too wide) in paragraph at lines 3--6\n[]\\OT1/cmr/m/n/10 Run the script with --input$[]\\OML/cmm/m/it/10 ir \\OT1/cmr/m/\nn/10 = \\OML/cmm/m/it/10 data=raw[]ilesand \\OMS/cmsy/m/n/10 ^^@ ^^@\\OML/cmm/m/it\n/10 output[]ir \\OT1/cmr/m/n/10 = \\OML/cmm/m/it/10 results=final[]untoreproducee\nvery[]ableinthispaper:$ \n []",
+        "logLine": 69,
+        "file": "main.tex",
+        "line": 3,
+        "page": 1
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 42798
+    }
+  }
+}

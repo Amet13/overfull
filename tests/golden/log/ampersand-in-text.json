@@ -1,0 +1,91 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "misplaced-alignment-tab",
+        "check": "build",
+        "severity": "error",
+        "message": "Unescaped `&` in `Research & Development`",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "`&` separates table columns and cannot appear in running text.",
+        "fix": "Write `Research \\& Development`.",
+        "data": {
+          "text": "Research & Development",
+          "tex": "Misplaced alignment tab character &."
+        },
+        "evidence": "! Misplaced alignment tab character &.\nl.3 This work was funded by the Research &\n                                           Development office.\nI can't figure out why you would want to use a tab mark\nhere. If you just want an ampersand, the remedy is\nsimple: Just type `I\\&' now. But if some right brace\nup above has ended a previous alignment prematurely,\nyou're probably due for more error messages, and you\nmight try typing `S' now just to see what is salvageable.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Misplaced alignment tab character &.",
+        "context": [
+          "l.3 This work was funded by the Research &",
+          "                                           Development office."
+        ],
+        "help": [
+          "I can't figure out why you would want to use a tab mark",
+          "here. If you just want an ampersand, the remedy is",
+          "simple: Just type `I\\&' now. But if some right brace",
+          "up above has ended a previous alignment prematurely,",
+          "you're probably due for more error messages, and you",
+          "might try typing `S' now just to see what is salvageable."
+        ],
+        "raw": "! Misplaced alignment tab character &.\nl.3 This work was funded by the Research &\n                                           Development office.\nI can't figure out why you would want to use a tab mark\nhere. If you just want an ampersand, the remedy is\nsimple: Just type `I\\&' now. But if some right brace\nup above has ended a previous alignment prematurely,\nyou're probably due for more error messages, and you\nmight try typing `S' now just to see what is salvageable.\n",
+        "logLine": 48,
+        "source": {
+          "before": "This work was funded by the Research &",
+          "after": " Development office."
+        },
+        "line": 3,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 16833
+    }
+  }
+}

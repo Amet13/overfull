@@ -1,0 +1,103 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-file",
+        "check": "build",
+        "severity": "error",
+        "message": "File `chapters/discusion.tex` not found",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "TeX could not open `chapters/discusion.tex`, so the build stopped there.",
+        "fix": "Check the path and spelling in `\\input`/`\\include`. Paths are relative to the main .tex file, and case matters on Linux.",
+        "data": {
+          "file": "chapters/discusion.tex",
+          "tex": "LaTeX Error: File `chapters/discusion.tex' not found."
+        },
+        "related": 2,
+        "evidence": "! LaTeX Error: File `chapters/discusion.tex' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: tex)\n\n! Emergency stop.\n<read *> \n         \nl.4 \\input{chapters/discusion}\n                              \n*** (cannot \\read from terminal in nonstop modes)\n\n!  ==> Fatal error occurred, no output PDF file produced!"
+      }
+    ],
+    "summary": "1 error (no PDF produced)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 3,
+      "warnings": 0
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: File `chapters/discusion.tex' not found.",
+        "context": [],
+        "help": [
+          "Type X to quit or <RETURN> to proceed,",
+          "or enter new name. (Default extension: tex)"
+        ],
+        "raw": "! LaTeX Error: File `chapters/discusion.tex' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: tex)\n",
+        "logLine": 86,
+        "file": "main.tex"
+      },
+      {
+        "message": "Emergency stop.",
+        "context": [
+          "<read *> ",
+          "         ",
+          "l.4 \\input{chapters/discusion}",
+          "                              "
+        ],
+        "help": [
+          "*** (cannot \\read from terminal in nonstop modes)"
+        ],
+        "raw": "! Emergency stop.\n<read *> \n         \nl.4 \\input{chapters/discusion}\n                              \n*** (cannot \\read from terminal in nonstop modes)\n",
+        "logLine": 92,
+        "source": {
+          "before": "\\input{chapters/discusion}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "==> Fatal error occurred, no output PDF file produced!",
+        "context": [],
+        "help": [],
+        "raw": "!  ==> Fatal error occurred, no output PDF file produced!",
+        "logLine": 110,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": true,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-luatex.def",
+      "main.aux",
+      "chapters/introduction.tex"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 2,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "warn",
+    "problems": [
+      {
+        "rule": "duplicate-label",
+        "check": "output",
+        "severity": "warning",
+        "message": "Label `sec:method` is defined more than once",
+        "detail": "References to `sec:method` point to whichever definition LaTeX saw last, which may be the wrong one.",
+        "fix": "Search for `\\label{sec:method}` and give each one a unique name.",
+        "evidence": "LaTeX Warning: Label `sec:method' multiply defined.",
+        "data": {
+          "label": "sec:method"
+        }
+      }
+    ],
+    "summary": "1 × duplicate-label",
+    "stats": {
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "duplicate-label",
+        "message": "Label `sec:method' multiply defined.",
+        "source": "LaTeX",
+        "data": {
+          "label": "sec:method"
+        },
+        "raw": "LaTeX Warning: Label `sec:method' multiply defined.",
+        "logLine": 32,
+        "file": "main.aux"
+      },
+      {
+        "kind": "other",
+        "message": "There were multiply-defined labels.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: There were multiply-defined labels.",
+        "logLine": 61,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 23643
+    }
+  }
+}

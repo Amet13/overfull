@@ -1,0 +1,88 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "extra-brace",
+        "check": "build",
+        "severity": "error",
+        "message": "A `}` has no matching `{` near `The \\emph{baseline}}`",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "There are more closing braces than opening ones, so TeX ignored the extra `}`.",
+        "fix": "Delete the extra `}` or add the missing `{`; check that each formula opens and closes with `$`.",
+        "data": {
+          "tex": "Too many }'s."
+        },
+        "evidence": "! Too many }'s.\n<recently read> }\n                 \nl.3 The \\emph{baseline}}\n                         model is described in the appendix.\nYou've closed more groups than you opened.\nSuch booboos are generally harmless, so keep going.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Too many }'s.",
+        "context": [
+          "<recently read> }",
+          "                 ",
+          "l.3 The \\emph{baseline}}",
+          "                         model is described in the appendix."
+        ],
+        "help": [
+          "You've closed more groups than you opened.",
+          "Such booboos are generally harmless, so keep going."
+        ],
+        "raw": "! Too many }'s.\n<recently read> }\n                 \nl.3 The \\emph{baseline}}\n                         model is described in the appendix.\nYou've closed more groups than you opened.\nSuch booboos are generally harmless, so keep going.\n",
+        "logLine": 85,
+        "source": {
+          "before": "The \\emph{baseline}}",
+          "after": " model is described in the appendix."
+        },
+        "line": 3,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-luatex.def",
+      "main.aux"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 6591
+    }
+  }
+}

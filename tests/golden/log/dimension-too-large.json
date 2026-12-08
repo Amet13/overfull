@@ -1,0 +1,88 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "dimension-too-large",
+        "check": "build",
+        "severity": "error",
+        "message": "A length is larger than TeX allows (about 5.75 m / 16383pt)",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "Common causes: a typo in a length (`20000pt`), a pgfplots axis with huge coordinates, or scaling by a very large factor.",
+        "fix": "Check the length on this line; for plots, rescale the data or set `restrict y to domain`/`scaled ticks`.",
+        "data": {
+          "tex": "Dimension too large."
+        },
+        "evidence": "! Dimension too large.\n<to be read again> \n                   \\relax \nl.4 \\setlength{\\posterwidth}{20000pt}\n                                     \nI can't work with sizes bigger than about 19 feet.\nContinue and I'll use the largest value I can.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Dimension too large.",
+        "context": [
+          "<to be read again> ",
+          "                   \\relax ",
+          "l.4 \\setlength{\\posterwidth}{20000pt}",
+          "                                     "
+        ],
+        "help": [
+          "I can't work with sizes bigger than about 19 feet.",
+          "Continue and I'll use the largest value I can."
+        ],
+        "raw": "! Dimension too large.\n<to be read again> \n                   \\relax \nl.4 \\setlength{\\posterwidth}{20000pt}\n                                     \nI can't work with sizes bigger than about 19 feet.\nContinue and I'll use the largest value I can.\n",
+        "logLine": 50,
+        "source": {
+          "before": "\\setlength{\\posterwidth}{20000pt}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 11928
+    }
+  }
+}

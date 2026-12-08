@@ -1,0 +1,100 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-package",
+        "check": "build",
+        "severity": "error",
+        "message": "The package `fancyplots` is not installed",
+        "location": {
+          "file": "main.tex"
+        },
+        "detail": "TeX could not find `fancyplots.sty`. Either the name is misspelled or the package is not part of this TeX installation.",
+        "fix": "Check the spelling of `fancyplots`. If it is correct, install it with `tlmgr install fancyplots` (TeX Live) or the MiKTeX console, or build with the Overfull Docker image, which has the full TeX Live. A custom package must sit next to the main .tex file.",
+        "data": {
+          "file": "fancyplots.sty",
+          "package": "fancyplots",
+          "tex": "LaTeX Error: File `fancyplots.sty' not found."
+        },
+        "related": 2,
+        "evidence": "! LaTeX Error: File `fancyplots.sty' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n\n! Emergency stop.\n<read *> \n         \nl.3 \\begin\n          {document}\n*** (cannot \\read from terminal in nonstop modes)\n\n!  ==> Fatal error occurred, no output PDF file produced!"
+      }
+    ],
+    "summary": "1 error (no PDF produced)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 3,
+      "warnings": 0
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: File `fancyplots.sty' not found.",
+        "context": [],
+        "help": [
+          "Type X to quit or <RETURN> to proceed,",
+          "or enter new name. (Default extension: sty)"
+        ],
+        "raw": "! LaTeX Error: File `fancyplots.sty' not found.\n\nType X to quit or <RETURN> to proceed,\nor enter new name. (Default extension: sty)\n",
+        "logLine": 62,
+        "file": "main.tex"
+      },
+      {
+        "message": "Emergency stop.",
+        "context": [
+          "<read *> ",
+          "         ",
+          "l.3 \\begin",
+          "          {document}"
+        ],
+        "help": [
+          "*** (cannot \\read from terminal in nonstop modes)"
+        ],
+        "raw": "! Emergency stop.\n<read *> \n         \nl.3 \\begin\n          {document}\n*** (cannot \\read from terminal in nonstop modes)\n",
+        "logLine": 68,
+        "source": {
+          "before": "\\begin",
+          "after": "{document}"
+        },
+        "line": 3,
+        "file": "main.tex"
+      },
+      {
+        "message": "==> Fatal error occurred, no output PDF file produced!",
+        "context": [],
+        "help": [],
+        "raw": "!  ==> Fatal error occurred, no output PDF file produced!",
+        "logLine": 86,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": true,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "unicode-character",
+        "check": "build",
+        "severity": "error",
+        "message": "pdfLaTeX cannot typeset the character `≥` (U+2265)",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "pdfLaTeX only knows the Unicode characters its font encodings define. LuaLaTeX and XeLaTeX handle any character the font has.",
+        "fix": "Write `$\\geq$` instead, or compile with LuaLaTeX (`latexmk -lualatex`).",
+        "data": {
+          "char": "≥",
+          "code": "U+2265",
+          "replacement": "$\\geq$",
+          "tex": "LaTeX Error: Unicode character ≥ (U+2265) not set up for use with LaTeX."
+        },
+        "evidence": "! LaTeX Error: Unicode character ≥ (U+2265)\n               not set up for use with LaTeX.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.3 Accuracy improved for all runs with n ≥\n                                              100 samples.\nYou may provide a definition with\n\\DeclareUnicodeCharacter \n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Unicode character ≥ (U+2265) not set up for use with LaTeX.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.3 Accuracy improved for all runs with n ≥",
+          "                                              100 samples."
+        ],
+        "help": [
+          "You may provide a definition with",
+          "\\DeclareUnicodeCharacter "
+        ],
+        "raw": "! LaTeX Error: Unicode character ≥ (U+2265)\n               not set up for use with LaTeX.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.3 Accuracy improved for all runs with n ≥\n                                              100 samples.\nYou may provide a definition with\n\\DeclareUnicodeCharacter \n",
+        "logLine": 49,
+        "source": {
+          "before": "Accuracy improved for all runs with n ≥",
+          "after": "   100 samples."
+        },
+        "line": 3,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 15656
+    }
+  }
+}

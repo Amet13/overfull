@@ -1,0 +1,104 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-begin-document",
+        "check": "build",
+        "severity": "error",
+        "message": "Text in the preamble before `\\begin{document}`: `This draft was last edited on Monday.`",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "Only definitions and package settings may appear in the preamble. Typeset text (or a stray character, often from a broken package or a byte-order mark) starts the document too early.",
+        "fix": "Move the text after `\\begin{document}` or comment it out with `%`.",
+        "data": {
+          "text": "This draft was last edited on Monday.",
+          "tex": "LaTeX Error: Missing \\begin{document}."
+        },
+        "evidence": "! LaTeX Error: Missing \\begin{document}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 T\n     his draft was last edited on Monday.\nYou're in trouble here.  Try typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 2 pages)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 1,
+      "pages": 2
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Missing \\begin{document}.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 T",
+          "     his draft was last edited on Monday."
+        ],
+        "help": [
+          "You're in trouble here.  Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! LaTeX Error: Missing \\begin{document}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 T\n     his draft was last edited on Monday.\nYou're in trouble here.  Try typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 95,
+        "source": {
+          "before": "T",
+          "after": "his draft was last edited on Monday."
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "other",
+        "message": "No \\author given.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: No \\author given.",
+        "logLine": 131,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "amsmath.sty",
+      "amstext.sty",
+      "amsgen.sty",
+      "amsbsy.sty",
+      "amsopn.sty",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 2,
+      "bytes": 35737
+    }
+  }
+}

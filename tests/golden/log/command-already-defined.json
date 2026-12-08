@@ -1,0 +1,102 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "command-already-defined",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\vec` is already defined",
+        "location": {
+          "file": "main.tex",
+          "line": 2
+        },
+        "detail": "`\\newcommand` refuses to overwrite an existing command; `\\vec` is already defined by LaTeX, a package, or earlier in your preamble.",
+        "fix": "Pick a different name, or use `\\renewcommand{\\vec}` if you really mean to replace it. If two packages clash over `\\vec`, load only one of them.",
+        "data": {
+          "command": "\\vec",
+          "tex": "LaTeX Error: Command \\vec already defined. Or name \\end... illegal, see p.192 of the manual."
+        },
+        "evidence": "! LaTeX Error: Command \\vec already defined.\n               Or name \\end... illegal, see p.192 of the manual.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.2 \\newcommand{\\vec}\n                     [1]{\\mathbf{#1}}\nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Command \\vec already defined. Or name \\end... illegal, see p.192 of the manual.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.2 \\newcommand{\\vec}",
+          "                     [1]{\\mathbf{#1}}"
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "! LaTeX Error: Command \\vec already defined.\n               Or name \\end... illegal, see p.192 of the manual.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.2 \\newcommand{\\vec}\n                     [1]{\\mathbf{#1}}\nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 30,
+        "source": {
+          "before": "\\newcommand{\\vec}",
+          "after": "[1]{\\mathbf{#1}}"
+        },
+        "line": 2,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "no-file",
+        "message": "No file main.aux.",
+        "source": "TeX",
+        "data": {
+          "file": "main.aux"
+        },
+        "raw": "No file main.aux.",
+        "logLine": 44,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 21944
+    }
+  }
+}

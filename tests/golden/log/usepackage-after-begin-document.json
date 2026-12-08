@@ -1,0 +1,137 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "preamble-only",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\usepackage{booktabs}` must come before `\\begin{document}`",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "Commands such as `\\usepackage` and `\\documentclass` options only work in the preamble.",
+        "fix": "Move `\\usepackage{booktabs}` above `\\begin{document}`.",
+        "data": {
+          "command": "\\usepackage{booktabs}",
+          "tex": "LaTeX Error: Can be used only in preamble."
+        },
+        "related": 2,
+        "evidence": "! LaTeX Error: Can be used only in preamble.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.3 \\usepackage\n               {booktabs}\nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n\n! Undefined control sequence.\nl.4 \\begin{tabular}{ll}\\toprule\n                               \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n! Undefined control sequence.\n<recently read> \\bottomrule \n                            \nl.5   A & B \\\\ \\bottomrule\n                          \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 3,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Can be used only in preamble.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.3 \\usepackage",
+          "               {booktabs}"
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "! LaTeX Error: Can be used only in preamble.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.3 \\usepackage\n               {booktabs}\nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 49,
+        "source": {
+          "before": "\\usepackage",
+          "after": "{booktabs}"
+        },
+        "line": 3,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.4 \\begin{tabular}{ll}\\toprule",
+          "                               "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\nl.4 \\begin{tabular}{ll}\\toprule\n                               \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 65,
+        "source": {
+          "before": "\\begin{tabular}{ll}\\toprule",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<recently read> \\bottomrule ",
+          "                            ",
+          "l.5   A & B \\\\ \\bottomrule",
+          "                          "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<recently read> \\bottomrule \n                            \nl.5   A & B \\\\ \\bottomrule\n                          \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 74,
+        "source": {
+          "before": "  A & B \\\\ \\bottomrule",
+          "after": ""
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 12575
+    }
+  }
+}

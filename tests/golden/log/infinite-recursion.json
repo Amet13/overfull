@@ -1,0 +1,93 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "tex-capacity-exceeded",
+        "check": "build",
+        "severity": "error",
+        "message": "TeX ran out of grouping levels: probably a command that calls itself (`\\model`)",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "This almost always means infinite recursion: a macro whose definition uses itself, such as `\\newcommand{\\model}{…\\model…}`, or a redefinition of a command in terms of itself.",
+        "fix": "Check the definition of `\\model`; to extend an existing command, save it first with `\\let\\oldcmd\\cmd` or use `\\NewCommandCopy`.",
+        "data": {
+          "capacity": "grouping levels=255",
+          "command": "\\model",
+          "tex": "TeX capacity exceeded, sorry [grouping levels=255]."
+        },
+        "related": 1,
+        "evidence": "! TeX capacity exceeded, sorry [grouping levels=255].\n\\maybe@load@fontshape ->\\begingroup \n                                    \\let \\typeout \\@font@info \\try@load@font...\nl.4 We call our approach \\model\n                               .\nIf you really absolutely need more capacity,\nyou can ask a wizard to enlarge me.\n\n!  ==> Fatal error occurred, no output PDF file produced!"
+      }
+    ],
+    "summary": "1 error (no PDF produced)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "TeX capacity exceeded, sorry [grouping levels=255].",
+        "context": [
+          "\\maybe@load@fontshape ->\\begingroup ",
+          "                                    \\let \\typeout \\@font@info \\try@load@font...",
+          "l.4 We call our approach \\model",
+          "                               ."
+        ],
+        "help": [
+          "If you really absolutely need more capacity,",
+          "you can ask a wizard to enlarge me."
+        ],
+        "raw": "! TeX capacity exceeded, sorry [grouping levels=255].\n\\maybe@load@fontshape ->\\begingroup \n                                    \\let \\typeout \\@font@info \\try@load@font...\nl.4 We call our approach \\model\n                               .\nIf you really absolutely need more capacity,\nyou can ask a wizard to enlarge me.\n",
+        "logLine": 48,
+        "source": {
+          "before": "We call our approach \\model",
+          "after": "."
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "==> Fatal error occurred, no output PDF file produced!",
+        "context": [],
+        "help": [],
+        "raw": "!  ==> Fatal error occurred, no output PDF file produced!",
+        "logLine": 65,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": true,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex"
+  }
+}

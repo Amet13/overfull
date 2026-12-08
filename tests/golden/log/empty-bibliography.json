@@ -1,0 +1,100 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "warn",
+    "problems": [
+      {
+        "rule": "empty-bibliography",
+        "check": "output",
+        "severity": "warning",
+        "message": "The bibliography is empty",
+        "location": {
+          "file": "main.tex",
+          "line": 6
+        },
+        "detail": "`\\printbibliography` printed nothing: there are no citations, or no cited key was found in the .bib files.",
+        "fix": "Cite sources with `\\cite{…}`, check `\\addbibresource{…}` points at the right .bib file, or use `\\nocite{*}` to list everything.",
+        "evidence": "LaTeX Warning: Empty bibliography on input line 6."
+      }
+    ],
+    "summary": "1 × empty-bibliography",
+    "stats": {
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "empty-bibliography",
+        "message": "Empty bibliography on input line 6.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: Empty bibliography on input line 6.",
+        "logLine": 386,
+        "file": "main.tex",
+        "line": 6
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "biblatex.sty",
+      "pdftexcmds.sty",
+      "infwarerr.sty",
+      "iftex.sty",
+      "ltxcmds.sty",
+      "etoolbox.sty",
+      "keyval.sty",
+      "kvoptions.sty",
+      "kvsetkeys.sty",
+      "logreq.sty",
+      "logreq.def",
+      "ifthen.sty",
+      "url.sty",
+      "blx-dm.def",
+      "blx-unicode.def",
+      "blx-compat.def",
+      "biblatex.def",
+      "numeric.bbx",
+      "standard.bbx",
+      "numeric.cbx",
+      "biblatex.cfg",
+      "expl3.sty",
+      "l3backend-luatex.def",
+      "blx-case-expl3.sty",
+      "xparse.sty",
+      "main.aux",
+      "english.lbx",
+      "main.bbl"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 4249
+    }
+  }
+}

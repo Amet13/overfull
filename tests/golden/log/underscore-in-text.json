@@ -1,0 +1,113 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-dollar",
+        "check": "build",
+        "severity": "error",
+        "message": "The underscore `_` in `output_file.csv` needs escaping",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "In running text `_` starts a subscript, which only works in math mode, so TeX inserted a `$` and typeset the rest as a formula.",
+        "fix": "Write `output\\_file.csv`, or for file names and identifiers use `\\path{output_file.csv}` (url package) or `\\texttt{output\\_file.csv}`.",
+        "data": {
+          "text": "output_file.csv",
+          "char": "_",
+          "replacement": "output\\_file.csv",
+          "tex": "Missing $ inserted."
+        },
+        "related": 1,
+        "evidence": "! Missing $ inserted.\n<inserted text> \n                $\nl.4 The measurements are stored in output_\n                                          file.csv next to the scripts.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n\n! Missing $ inserted.\n<inserted text> \n                $\nl.5 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.4 The measurements are stored in output_",
+          "                                          file.csv next to the scripts."
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.4 The measurements are stored in output_\n                                          file.csv next to the scripts.\nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 48,
+        "source": {
+          "before": "The measurements are stored in output_",
+          "after": "file.csv next to the scripts."
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Missing $ inserted.",
+        "context": [
+          "<inserted text> ",
+          "                $",
+          "l.5 \\end{document}",
+          "                  "
+        ],
+        "help": [
+          "I've inserted a begin-math/end-math symbol since I think",
+          "you left one out. Proceed, with fingers crossed."
+        ],
+        "raw": "! Missing $ inserted.\n<inserted text> \n                $\nl.5 \\end{document}\n                  \nI've inserted a begin-math/end-math symbol since I think\nyou left one out. Proceed, with fingers crossed.\n",
+        "logLine": 60,
+        "source": {
+          "before": "\\end{document}",
+          "after": ""
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 41149
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "no-line-to-end",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\\\` is used where there is no line to end",
+        "location": {
+          "file": "main.tex",
+          "line": 5
+        },
+        "detail": "`\\\\` ends a line inside a paragraph; after a blank line, at the start of a paragraph or after a list there is no line yet.",
+        "fix": "Remove the `\\\\`. Use a blank line for a new paragraph and `\\vspace{…}` for vertical space.",
+        "data": {
+          "tex": "LaTeX Error: There's no line here to end."
+        },
+        "evidence": "! LaTeX Error: There's no line here to end.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5 \\\\\n      \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: There's no line here to end.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.5 \\\\",
+          "      "
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "! LaTeX Error: There's no line here to end.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5 \\\\\n      \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 48,
+        "source": {
+          "before": "\\\\",
+          "after": ""
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "no-file",
+        "message": "No file main.aux.",
+        "source": "TeX",
+        "data": {
+          "file": "main.aux"
+        },
+        "raw": "No file main.aux.",
+        "logLine": 30,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 17630
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-control-sequence",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\SIrange` comes from the siunitx package, which is not loaded",
+        "location": {
+          "file": "chapters/results.tex",
+          "line": 4
+        },
+        "detail": "`\\SIrange` is the siunitx version 2 name; siunitx version 3 calls it `\\qtyrange`.",
+        "fix": "Add `\\usepackage{siunitx}` to the preamble and prefer the current name `\\qtyrange`.",
+        "data": {
+          "command": "\\SIrange",
+          "package": "siunitx",
+          "replacement": "\\qtyrange",
+          "tex": "Undefined control sequence."
+        },
+        "related": 1,
+        "evidence": "./chapters/results.tex:4: Undefined control sequence.\nl.4 The improvement is \\SIrange\n                               {3}{5}{\\percent}.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n./chapters/results.tex:4: Undefined control sequence.\nl.4 The improvement is \\SIrange{3}{5}{\\percent\n                                              }.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n"
+      },
+      {
+        "rule": "environment-undefined",
+        "check": "build",
+        "severity": "error",
+        "message": "The `algorithm` environment needs the algorithm (or algorithm2e) package",
+        "location": {
+          "file": "chapters/results.tex",
+          "line": 6
+        },
+        "detail": "`algorithm` is defined by algorithm (or algorithm2e), which this document does not load.",
+        "fix": "Add `\\usepackage{algorithm}` (or algorithm2e) to the preamble.",
+        "data": {
+          "environment": "algorithm",
+          "package": "algorithm (or algorithm2e)",
+          "tex": "LaTeX Error: Environment algorithm undefined."
+        },
+        "related": 1,
+        "evidence": "./chapters/results.tex:6: LaTeX Error: Environment algorithm undefined.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 \\begin{algorithm}\n                     \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n\n./chapters/results.tex:8: LaTeX Error: \\begin{document} ended by \\end{algorithm}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.8 \\end{algorithm}\n                   \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n"
+      }
+    ],
+    "summary": "2 errors (main.pdf, 1 page)",
+    "stats": {
+      "errors": 2,
+      "texErrors": 4,
+      "warnings": 2,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-reference",
+        "check": "output",
+        "severity": "error",
+        "message": "Reference to `tab:main` is undefined",
+        "location": {
+          "file": "chapters/results.tex",
+          "line": 3,
+          "page": 1
+        },
+        "detail": "There is no `\\label{tab:main}`, so the PDF shows ?? where it is referenced.",
+        "fix": "Add `\\label{tab:main}` after the caption or heading it should point to, or fix the spelling in `\\ref{tab:main}`.",
+        "evidence": "LaTeX Warning: Reference `tab:main' on page 1 undefined on input line 3.",
+        "data": {
+          "label": "tab:main",
+          "count": 1,
+          "occurrences": [
+            {
+              "file": "chapters/results.tex",
+              "line": 3,
+              "page": 1
+            }
+          ]
+        }
+      }
+    ],
+    "summary": "1 × undefined-reference",
+    "stats": {
+      "errors": 1,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.4 The improvement is \\SIrange",
+          "                               {3}{5}{\\percent}."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "./chapters/results.tex:4: Undefined control sequence.\nl.4 The improvement is \\SIrange\n                               {3}{5}{\\percent}.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 89,
+        "source": {
+          "before": "The improvement is \\SIrange",
+          "after": "{3}{5}{\\percent}."
+        },
+        "line": 4,
+        "file": "chapters/results.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.4 The improvement is \\SIrange{3}{5}{\\percent",
+          "                                              }."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "./chapters/results.tex:4: Undefined control sequence.\nl.4 The improvement is \\SIrange{3}{5}{\\percent\n                                              }.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 98,
+        "source": {
+          "before": "The improvement is \\SIrange{3}{5}{\\percent",
+          "after": "}."
+        },
+        "line": 4,
+        "file": "chapters/results.tex"
+      },
+      {
+        "message": "LaTeX Error: Environment algorithm undefined.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.6 \\begin{algorithm}",
+          "                     "
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "./chapters/results.tex:6: LaTeX Error: Environment algorithm undefined.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 \\begin{algorithm}\n                     \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 108,
+        "source": {
+          "before": "\\begin{algorithm}",
+          "after": ""
+        },
+        "line": 6,
+        "file": "chapters/results.tex"
+      },
+      {
+        "message": "LaTeX Error: \\begin{document} ended by \\end{algorithm}.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.8 \\end{algorithm}",
+          "                   "
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "./chapters/results.tex:8: LaTeX Error: \\begin{document} ended by \\end{algorithm}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.8 \\end{algorithm}\n                   \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 121,
+        "source": {
+          "before": "\\end{algorithm}",
+          "after": ""
+        },
+        "line": 8,
+        "file": "chapters/results.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "undefined-reference",
+        "message": "Reference `tab:main' on page 1 undefined on input line 3.",
+        "source": "LaTeX",
+        "data": {
+          "label": "tab:main"
+        },
+        "raw": "LaTeX Warning: Reference `tab:main' on page 1 undefined on input line 3.",
+        "logLine": 87,
+        "file": "chapters/results.tex",
+        "line": 3,
+        "page": 1
+      },
+      {
+        "kind": "undefined-references-summary",
+        "message": "There were undefined references.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: There were undefined references.",
+        "logLine": 144,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-luatex.def",
+      "main.aux",
+      "chapters/results.tex"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 8466
+    }
+  }
+}

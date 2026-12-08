@@ -1,0 +1,86 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "double-script",
+        "check": "build",
+        "severity": "error",
+        "message": "`w_i_j` has two subscripts",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "TeX allows one subscript per symbol; `_a_b` is ambiguous.",
+        "fix": "Group them: `w_{ij}` or `w_{i,j}`.",
+        "data": {
+          "text": "w_i_j",
+          "tex": "Double subscript."
+        },
+        "evidence": "! Double subscript.\nl.3 The weight $w_i_\n                    j$ connects neuron $i$ to neuron $j$.\nI treat `x_1_2' essentially like `x_1{}_2'.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Double subscript.",
+        "context": [
+          "l.3 The weight $w_i_",
+          "                    j$ connects neuron $i$ to neuron $j$."
+        ],
+        "help": [
+          "I treat `x_1_2' essentially like `x_1{}_2'."
+        ],
+        "raw": "! Double subscript.\nl.3 The weight $w_i_\n                    j$ connects neuron $i$ to neuron $j$.\nI treat `x_1_2' essentially like `x_1{}_2'.\n",
+        "logLine": 52,
+        "source": {
+          "before": "The weight $w_i_",
+          "after": "j$ connects neuron $i$ to neuron $j$."
+        },
+        "line": 3,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 30835
+    }
+  }
+}
