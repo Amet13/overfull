@@ -128,6 +128,13 @@ are not covered by the goldens.
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
 
+Status of phase 2: the crate `overfull-bib` ports the BibTeX and biblatex parser, name
+splitting, TeX-to-text, cited keys from `.aux` and `.bcf` files and entry formatting. It
+reproduces `tests/golden/bib/` (all 30 `.bib` files of the repository, as JSON) in `cargo test
+-p overfull-bib`, and `scripts/bib-fuzz.mjs` compares it with the TypeScript on mutated copies
+(1,500 cases agree). Left: the report formats (`overfull-report`) and the bibliography
+attribution of build-log problems (`bibliography.ts`), which can now use this crate.
+
 ## Speed
 
 Targets, measured and published in `bench/speed/` (`hyperfine` on a Linux

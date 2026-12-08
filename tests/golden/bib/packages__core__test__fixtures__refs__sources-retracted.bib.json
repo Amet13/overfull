@@ -1,0 +1,210 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{retracted2019linc,\n  author  = {Wang, Lin-Lin and Zhang, Lei and Cui, Xiao-Feng},\n  title   = {Downregulation of long noncoding RNA LINC01419 inhibits cell migration, invasion, and tumor growth and promotes autophagy via inactivation of the PI3K/Akt1/mTOR pathway in gastric cancer},\n  journal = {Therapeutic Advances in Medical Oncology},\n  year    = {2019},\n  doi     = {10.1177/1758835919874651},\n}\n",
+  "@inproceedings{masud2018labyrinth,\n  author    = {Masud, Jehanzeb and Yar, Asfand and Sohail, Zulekha and Anwar, Hamza},\n  title     = {Performance Analysis of Labyrinth Seals Using Analytical Methods and Numerical Techniques},\n  booktitle = {2018 AIAA Aerospace Sciences Meeting},\n  year      = {2018},\n  doi       = {10.2514/6.2018-2123},\n}\n",
+  "@article{njei2011adefovir,\n  author  = {Njei, Basile and Kumar, Sushil and Kongnyuy, Eugene J},\n  title   = {Adefovir dipivoxil versus other antiviral drugs for chronic hepatitis B},\n  journal = {Cochrane Database of Systematic Reviews},\n  year    = {2011},\n  doi     = {10.1002/14651858.cd009522},\n}\n",
+  "@article{lamport1978time,\n  author  = {Lamport, Leslie},\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM},\n  year    = {1978},\n  doi     = {10.1145/359545.359563},\n}\n",
+  "@article{watson1953molecular,\n  author  = {Watson, J. D. and Crick, F. H. C.},\n  title   = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},\n  journal = {Nature},\n  year    = {1953},\n  doi     = {10.1038/171737a0},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Wang",
+     "given": "Lin-Lin"
+    },
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Lei"
+    },
+    {
+     "corporate": false,
+     "family": "Cui",
+     "given": "Xiao-Feng"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Masud",
+     "given": "Jehanzeb"
+    },
+    {
+     "corporate": false,
+     "family": "Yar",
+     "given": "Asfand"
+    },
+    {
+     "corporate": false,
+     "family": "Sohail",
+     "given": "Zulekha"
+    },
+    {
+     "corporate": false,
+     "family": "Anwar",
+     "given": "Hamza"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Njei",
+     "given": "Basile"
+    },
+    {
+     "corporate": false,
+     "family": "Kumar",
+     "given": "Sushil"
+    },
+    {
+     "corporate": false,
+     "family": "Kongnyuy",
+     "given": "Eugene J"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Watson",
+     "given": "J. D."
+    },
+    {
+     "corporate": false,
+     "family": "Crick",
+     "given": "F. H. C."
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Wang, Lin-Lin and Zhang, Lei and Cui, Xiao-Feng",
+     "doi": "10.1177/1758835919874651",
+     "journal": "Therapeutic Advances in Medical Oncology",
+     "title": "Downregulation of long noncoding RNA LINC01419 inhibits cell migration, invasion, and tumor growth and promotes autophagy via inactivation of the PI3K/Akt1/mTOR pathway in gastric cancer",
+     "year": "2019"
+    },
+    "key": "retracted2019linc",
+    "line": 3,
+    "raw": "@article{retracted2019linc,\n  author = {Wang, Lin-Lin and Zhang, Lei and Cui, Xiao-Feng},\n  title = {Downregulation of long noncoding RNA LINC01419 inhibits cell migration, invasion, and tumor growth and promotes autophagy via inactivation of the PI3K/Akt1/mTOR pathway in gastric cancer},\n  journal = {Therapeutic Advances in Medical Oncology}, year = {2019}, doi = {10.1177/1758835919874651}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Masud, Jehanzeb and Yar, Asfand and Sohail, Zulekha and Anwar, Hamza",
+     "booktitle": "2018 AIAA Aerospace Sciences Meeting",
+     "doi": "10.2514/6.2018-2123",
+     "title": "Performance Analysis of Labyrinth Seals Using Analytical Methods and Numerical Techniques",
+     "year": "2018"
+    },
+    "key": "masud2018labyrinth",
+    "line": 8,
+    "raw": "@inproceedings{masud2018labyrinth,\n  author = {Masud, Jehanzeb and Yar, Asfand and Sohail, Zulekha and Anwar, Hamza},\n  title = {Performance Analysis of Labyrinth Seals Using Analytical Methods and Numerical Techniques},\n  booktitle = {2018 AIAA Aerospace Sciences Meeting}, year = {2018}, doi = {10.2514/6.2018-2123}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Njei, Basile and Kumar, Sushil and Kongnyuy, Eugene J",
+     "doi": "10.1002/14651858.cd009522",
+     "journal": "Cochrane Database of Systematic Reviews",
+     "title": "Adefovir dipivoxil versus other antiviral drugs for chronic hepatitis B",
+     "year": "2011"
+    },
+    "key": "njei2011adefovir",
+    "line": 13,
+    "raw": "@article{njei2011adefovir,\n  author = {Njei, Basile and Kumar, Sushil and Kongnyuy, Eugene J},\n  title = {Adefovir dipivoxil versus other antiviral drugs for chronic hepatitis B},\n  journal = {Cochrane Database of Systematic Reviews}, year = {2011}, doi = {10.1002/14651858.cd009522}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lamport, Leslie",
+     "doi": "10.1145/359545.359563",
+     "journal": "Communications of the ACM",
+     "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+     "year": "1978"
+    },
+    "key": "lamport1978time",
+    "line": 18,
+    "raw": "@article{lamport1978time,\n  author = {Lamport, Leslie},\n  title = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM}, year = {1978}, doi = {10.1145/359545.359563}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Watson, J. D. and Crick, F. H. C.",
+     "doi": "10.1038/171737a0",
+     "journal": "Nature",
+     "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+     "year": "1953"
+    },
+    "key": "watson1953molecular",
+    "line": 23,
+    "raw": "@article{watson1953molecular,\n  author = {Watson, J. D. and Crick, F. H. C.},\n  title = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},\n  journal = {Nature}, year = {1953}, doi = {10.1038/171737a0}}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Wang, Lin-Lin and Zhang, Lei and Cui, Xiao-Feng",
+   "doi": "10.1177/1758835919874651",
+   "journal": "Therapeutic Advances in Medical Oncology",
+   "title": "Downregulation of long noncoding RNA LINC01419 inhibits cell migration, invasion, and tumor growth and promotes autophagy via inactivation of the PI3K/Akt1/mTOR pathway in gastric cancer",
+   "year": "2019"
+  },
+  {
+   "author": "Masud, Jehanzeb and Yar, Asfand and Sohail, Zulekha and Anwar, Hamza",
+   "booktitle": "2018 AIAA Aerospace Sciences Meeting",
+   "doi": "10.2514/6.2018-2123",
+   "title": "Performance Analysis of Labyrinth Seals Using Analytical Methods and Numerical Techniques",
+   "year": "2018"
+  },
+  {
+   "author": "Njei, Basile and Kumar, Sushil and Kongnyuy, Eugene J",
+   "doi": "10.1002/14651858.cd009522",
+   "journal": "Cochrane Database of Systematic Reviews",
+   "title": "Adefovir dipivoxil versus other antiviral drugs for chronic hepatitis B",
+   "year": "2011"
+  },
+  {
+   "author": "Lamport, Leslie",
+   "doi": "10.1145/359545.359563",
+   "journal": "Communications of the ACM",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "year": "1978"
+  },
+  {
+   "author": "Watson, J. D. and Crick, F. H. C.",
+   "doi": "10.1038/171737a0",
+   "journal": "Nature",
+   "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+   "year": "1953"
+  }
+ ]
+}

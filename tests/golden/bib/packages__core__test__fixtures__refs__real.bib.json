@@ -1,0 +1,2109 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{lamport1978time,\n  author  = {Lamport, Leslie},\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM},\n  year    = {1978},\n  volume  = {21},\n  number  = {7},\n  pages   = {558--565},\n  doi     = {10.1145/359545.359563},\n}\n",
+  "@article{lamport2001paxos,\n  author  = {Lamport, Leslie},\n  title   = {Paxos Made Simple},\n  journal = {ACM SIGACT News},\n  year    = {2001},\n  volume  = {32},\n  number  = {4},\n  pages   = {51--58},\n}\n",
+  "@inproceedings{ongaro2014search,\n  author    = {Ongaro, Diego and Ousterhout, John},\n  title     = {In Search of an Understandable Consensus Algorithm},\n  booktitle = {2014 USENIX Annual Technical Conference (USENIX ATC 14)},\n  year      = {2014},\n  pages     = {305--319},\n  publisher = {USENIX Association},\n}\n",
+  "@inproceedings{vaswani2017attention,\n  author        = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\\L}ukasz and Polosukhin, Illia},\n  title         = {Attention Is All You Need},\n  booktitle     = {Advances in Neural Information Processing Systems},\n  year          = {2017},\n  volume        = {30},\n  eprint        = {1706.03762},\n  archiveprefix = {arXiv},\n}\n",
+  "@inproceedings{vaswani2017attentionnoid,\n  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others},\n  title     = {Attention is all you need},\n  booktitle = {NIPS},\n  year      = {2017},\n}\n",
+  "@article{shannon1948mathematical,\n  author  = {Shannon, Claude E.},\n  title   = {A Mathematical Theory of Communication},\n  journal = {Bell System Technical Journal},\n  year    = {1948},\n  volume  = {27},\n  number  = {3},\n  pages   = {379--423},\n  doi     = {10.1002/j.1538-7305.1948.tb01338.x},\n}\n",
+  "@article{watson1953molecular,\n  author  = {Watson, J. D. and Crick, F. H. C.},\n  title   = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},\n  journal = {Nature},\n  year    = {1953},\n  volume  = {171},\n  number  = {4356},\n  pages   = {737--738},\n  doi     = {10.1038/171737a0},\n}\n",
+  "@article{jumper2021highly,\n  author  = {Jumper, John and Evans, Richard and Pritzel, Alexander and others},\n  title   = {Highly accurate protein structure prediction with {AlphaFold}},\n  journal = {Nature},\n  year    = {2021},\n  volume  = {596},\n  pages   = {583--589},\n  doi     = {10.1038/s41586-021-03819-2},\n}\n",
+  "@book{knuth1997art,\n  author    = {Knuth, Donald E.},\n  title     = {The Art of Computer Programming, Volume 1: Fundamental Algorithms},\n  year      = {1997},\n  publisher = {Addison-Wesley},\n  edition   = {3},\n  isbn      = {0-201-89683-4},\n}\n",
+  "@inproceedings{devlin2019bert,\n  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},\n  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},\n  booktitle = {Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics},\n  year      = {2019},\n  pages     = {4171--4186},\n  doi       = {10.18653/v1/N19-1423},\n}\n",
+  "@inproceedings{he2016deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2016},\n  pages     = {770--778},\n  doi       = {10.1109/CVPR.2016.90},\n}\n",
+  "@inproceedings{brown2020language,\n  author    = {Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and others},\n  title     = {Language Models are Few-Shot Learners},\n  booktitle = {Advances in Neural Information Processing Systems},\n  year      = {2020},\n  volume    = {33},\n  pages     = {1877--1901},\n}\n",
+  "@phdthesis{ongaro2014consensus,\n  author = {Ongaro, Diego},\n  title  = {Consensus: Bridging Theory and Practice},\n  year   = {2014},\n  school = {Stanford University},\n}\n",
+  "@techreport{rfc9110,\n  author      = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},\n  title       = {{HTTP} Semantics},\n  year        = {2022},\n  number      = {9110},\n  doi         = {10.17487/RFC9110},\n  institution = {Internet Engineering Task Force},\n  type        = {Request for Comments},\n}\n",
+  "@misc{rfc9110nodoi,\n  author       = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},\n  title        = {{HTTP} Semantics},\n  year         = {2022},\n  url          = {https://www.rfc-editor.org/rfc/rfc9110},\n  howpublished = {RFC 9110},\n}\n",
+  "@software{numpy,\n  author = {{NumPy Developers}},\n  title  = {{NumPy}},\n  year   = {2024},\n  url    = {https://numpy.org},\n}\n",
+  "@online{ctan,\n  title   = {The Comprehensive {TeX} Archive Network},\n  url     = {https://ctan.org},\n  urldate = {2026-11-01},\n}\n",
+  "@article{harris2020array,\n  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\\'e}fan J. and others},\n  title   = {Array programming with {NumPy}},\n  journal = {Nature},\n  year    = {2020},\n  volume  = {585},\n  pages   = {357--362},\n  doi     = {10.1038/s41586-020-2649-2},\n}\n",
+  "@article{erdos1947remarks,\n  author  = {Erd{\\H{o}}s, Paul},\n  title   = {Some remarks on the theory of graphs},\n  journal = {Bulletin of the American Mathematical Society},\n  year    = {1947},\n  volume  = {53},\n  number  = {4},\n  pages   = {292--294},\n  doi     = {10.1090/S0002-9904-1947-08785-1},\n}\n",
+  "@article{erdos1947remarksnodoi,\n  author  = {Erd\\H{o}s, P.},\n  title   = {Some Remarks on the Theory of Graphs},\n  journal = {Bull. Amer. Math. Soc.},\n  year    = {1947},\n  volume  = {53},\n}\n",
+  "@article{godel1931formal,\n  author  = {G{\\\"o}del, Kurt},\n  title   = {{\\\"U}ber formal unentscheidbare S{\\\"a}tze der {Principia Mathematica} und verwandter {Systeme I}},\n  journal = {Monatshefte f{\\\"u}r Mathematik und Physik},\n  year    = {1931},\n  volume  = {38},\n  pages   = {173--198},\n}\n",
+  "@article{turing1936computable,\n  author  = {Turing, A. M.},\n  title   = {On Computable Numbers, with an Application to the {Entscheidungsproblem}},\n  journal = {Proceedings of the London Mathematical Society},\n  year    = {1936},\n  volume  = {s2-42},\n  number  = {1},\n  pages   = {230--265},\n  doi     = {10.1112/plms/s2-42.1.230},\n}\n",
+  "@article{einstein1905elektrodynamik,\n  author  = {Einstein, Albert},\n  title   = {Zur Elektrodynamik bewegter K{\\\"o}rper},\n  journal = {Annalen der Physik},\n  year    = {1905},\n  volume  = {322},\n  number  = {10},\n  pages   = {891--921},\n  doi     = {10.1002/andp.19053221004},\n}\n",
+  "@article{higgs1964broken,\n  author  = {Higgs, Peter W.},\n  title   = {Broken Symmetries and the Masses of Gauge Bosons},\n  journal = {Physical Review Letters},\n  year    = {1964},\n  volume  = {13},\n  number  = {16},\n  pages   = {508--509},\n  doi     = {10.1103/PhysRevLett.13.508},\n}\n",
+  "@article{atlas2012observation,\n  author  = {{ATLAS Collaboration}},\n  title   = {Observation of a new particle in the search for the {Standard Model Higgs} boson with the {ATLAS} detector at the {LHC}},\n  journal = {Physics Letters B},\n  year    = {2012},\n  volume  = {716},\n  number  = {1},\n  pages   = {1--29},\n  doi     = {10.1016/j.physletb.2012.08.020},\n}\n",
+  "@article{abbott2016observation,\n  author  = {Abbott, B. P. and others},\n  title   = {Observation of Gravitational Waves from a Binary Black Hole Merger},\n  journal = {Physical Review Letters},\n  year    = {2016},\n  volume  = {116},\n  pages   = {061102},\n  doi     = {10.1103/PhysRevLett.116.061102},\n}\n",
+  "@article{laemmli1970cleavage,\n  author  = {Laemmli, U. K.},\n  title   = {Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage {T4}},\n  journal = {Nature},\n  year    = {1970},\n  volume  = {227},\n  pages   = {680--685},\n  doi     = {10.1038/227680a0},\n}\n",
+  "@article{jinek2012programmable,\n  author  = {Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle},\n  title   = {A Programmable Dual-{RNA}--Guided {DNA} Endonuclease in Adaptive Bacterial Immunity},\n  journal = {Science},\n  year    = {2012},\n  volume  = {337},\n  number  = {6096},\n  pages   = {816--821},\n  doi     = {10.1126/science.1225829},\n}\n",
+  "@article{altschul1990basic,\n  author  = {Altschul, Stephen F. and Gish, Warren and Miller, Webb and Myers, Eugene W. and Lipman, David J.},\n  title   = {Basic local alignment search tool},\n  journal = {Journal of Molecular Biology},\n  year    = {1990},\n  volume  = {215},\n  number  = {3},\n  pages   = {403--410},\n}\n",
+  "@article{wiles1995modular,\n  author  = {Wiles, Andrew},\n  title   = {Modular Elliptic Curves and {Fermat's} Last Theorem},\n  journal = {Annals of Mathematics},\n  year    = {1995},\n  volume  = {141},\n  number  = {3},\n  pages   = {443--551},\n}\n",
+  "@misc{perelman2002entropy,\n  author        = {Perelman, Grisha},\n  title         = {The entropy formula for the {Ricci} flow and its geometric applications},\n  year          = {2002},\n  eprint        = {math/0211159},\n  archiveprefix = {arXiv},\n}\n",
+  "@article{cooley1965algorithm,\n  author  = {Cooley, James W. and Tukey, John W.},\n  title   = {an algorithm for the machine calculation of complex fourier series},\n  journal = {Mathematics of Computation},\n  year    = {1965},\n  volume  = {19},\n  number  = {90},\n  pages   = {297--301},\n  doi     = {10.1090/S0025-5718-1965-0178586-1},\n}\n",
+  "@article{dijkstra1959note,\n  author  = {Dijkstra, E. W.},\n  title   = {A note on two problems in connexion with graphs},\n  journal = {Numerische Mathematik},\n  year    = {1959},\n  volume  = {1},\n  pages   = {269--271},\n}\n",
+  "@inproceedings{kingma2015adam,\n  author    = {Kingma, Diederik P. and Ba, Jimmy},\n  title     = {Adam: A Method for Stochastic Optimization},\n  booktitle = {3rd International Conference on Learning Representations, {ICLR}},\n  year      = {2015},\n}\n",
+  "@article{mikolov2013efficient,\n  author  = {Mikolov, Tomas and Chen, Kai and Corrado, Greg and Dean, Jeffrey},\n  title   = {Efficient Estimation of Word Representations in Vector Space},\n  journal = {arXiv preprint arXiv:1301.3781},\n  year    = {2013},\n}\n",
+  "@article{hochreiter1997long,\n  author  = {Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen},\n  title   = {Long Short-Term Memory},\n  journal = {Neural Computation},\n  year    = {1997},\n  volume  = {9},\n  number  = {8},\n  pages   = {1735--1780},\n  doi     = {10.1162/neco.1997.9.8.1735},\n}\n",
+  "@article{lecun1998gradient,\n  author  = {LeCun, Yann and Bottou, L{\\'e}on and Bengio, Yoshua and Haffner, Patrick},\n  title   = {gradient-based learning applied to document recognition},\n  journal = {Proceedings of the IEEE},\n  year    = {1998},\n  volume  = {86},\n  number  = {11},\n  pages   = {2278--2324},\n}\n",
+  "@article{dean2008mapreduce,\n  author  = {Dean, Jeffrey and Ghemawat, Sanjay},\n  title   = {{MapReduce}: Simplified Data Processing on Large Clusters},\n  journal = {Communications of the ACM},\n  year    = {2008},\n  volume  = {51},\n  number  = {1},\n  pages   = {107--113},\n  doi     = {10.1145/1327452.1327492},\n}\n",
+  "@article{brin1998anatomy,\n  author  = {Brin, Sergey and Page, Lawrence},\n  title   = {The Anatomy of a Large-Scale Hypertextual Web Search Engine},\n  journal = {Computer Networks and ISDN Systems},\n  year    = {1998},\n  volume  = {30},\n  number  = {1--7},\n  pages   = {107--117},\n  doi     = {10.1016/S0169-7552(98)00110-X},\n}\n",
+  "@article{diffie1976new,\n  author  = {Diffie, W. and Hellman, M.},\n  title   = {New directions in cryptography},\n  journal = {IEEE Transactions on Information Theory},\n  year    = {1976},\n  volume  = {22},\n  number  = {6},\n  pages   = {644--654},\n  doi     = {10.1109/TIT.1976.1055638},\n}\n",
+  "@article{rivest1978method,\n  author  = {Rivest, R. L. and Shamir, A. and Adleman, L.},\n  title   = {A Method for Obtaining Digital Signatures and Public-Key Cryptosystems},\n  journal = {Communications of the ACM},\n  year    = {1978},\n  volume  = {21},\n  number  = {2},\n  pages   = {120--126},\n}\n",
+  "@article{kohn1965self,\n  author  = {Kohn, W. and Sham, L. J.},\n  title   = {Self-Consistent Equations Including Exchange and Correlation Effects},\n  journal = {Physical Review},\n  year    = {1965},\n  volume  = {140},\n  number  = {4A},\n  pages   = {A1133--A1138},\n  doi     = {10.1103/PhysRev.140.A1133},\n}\n",
+  "@article{hodgkin1952quantitative,\n  author  = {Hodgkin, A. L. and Huxley, A. F.},\n  title   = {A quantitative description of membrane current and its application to conduction and excitation in nerve},\n  journal = {The Journal of Physiology},\n  year    = {1952},\n  volume  = {117},\n  number  = {4},\n  pages   = {500--544},\n  doi     = {10.1113/jphysiol.1952.sp004764},\n}\n",
+  "@article{sanger1977dna,\n  author  = {Sanger, F. and Nicklen, S. and Coulson, A. R.},\n  title   = {{DNA} sequencing with chain-terminating inhibitors},\n  journal = {Proceedings of the National Academy of Sciences},\n  year    = {1977},\n  volume  = {74},\n  number  = {12},\n  pages   = {5463--5467},\n  doi     = {10.1073/pnas.74.12.5463},\n}\n",
+  "@article{kahneman1979prospect,\n  author  = {Kahneman, Daniel and Tversky, Amos},\n  title   = {Prospect Theory},\n  journal = {Econometrica},\n  year    = {1979},\n  volume  = {47},\n  number  = {2},\n  pages   = {263--291},\n}\n",
+  "@article{silver2016mastering,\n  author  = {Silver, David and Huang, Aja and Maddison, Chris J. and others},\n  title   = {Mastering the game of {Go} with deep neural networks and tree search},\n  journal = {Nature},\n  year    = {2016},\n  volume  = {529},\n  pages   = {484--489},\n  doi     = {10.1038/nature16961},\n}\n",
+  "@misc{touvron2023llama,\n  author        = {Touvron, Hugo and Lavril, Thibaut and Izacard, Gautier and others},\n  title         = {{LLaMA}: Open and Efficient Foundation Language Models},\n  year          = {2023},\n  eprint        = {2302.13971},\n  archiveprefix = {arXiv},\n  primaryclass  = {cs.CL},\n}\n",
+  "@inproceedings{rombach2022high,\n  author    = {Rombach, Robin and Blattmann, Andreas and Lorenz, Dominik and Esser, Patrick and Ommer, Bj{\\\"o}rn},\n  title     = {High-Resolution Image Synthesis with Latent Diffusion Models},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2022},\n  pages     = {10684--10695},\n}\n",
+  "@inproceedings{krizhevsky2012imagenet,\n  author    = {Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey E.},\n  title     = {{ImageNet} Classification with Deep Convolutional Neural Networks},\n  booktitle = {Advances in Neural Information Processing Systems 25},\n  year      = {2012},\n  pages     = {1097--1105},\n}\n",
+  "@inproceedings{goodfellow2014generative,\n  author    = {Goodfellow, Ian and Pouget-Abadie, Jean and Mirza, Mehdi and Xu, Bing and Warde-Farley, David and Ozair, Sherjil and Courville, Aaron and Bengio, Yoshua},\n  title     = {Generative Adversarial Nets},\n  booktitle = {Advances in Neural Information Processing Systems 27},\n  year      = {2014},\n  pages     = {2672--2680},\n}\n",
+  "@misc{nakamoto2008bitcoin,\n  author       = {Nakamoto, Satoshi},\n  title        = {Bitcoin: A Peer-to-Peer Electronic Cash System},\n  year         = {2008},\n  howpublished = {\\url{https://bitcoin.org/bitcoin.pdf}},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ongaro",
+     "given": "Diego"
+    },
+    {
+     "corporate": false,
+     "family": "Ousterhout",
+     "given": "John"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Vaswani",
+     "given": "Ashish"
+    },
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    },
+    {
+     "corporate": false,
+     "family": "Parmar",
+     "given": "Niki"
+    },
+    {
+     "corporate": false,
+     "family": "Uszkoreit",
+     "given": "Jakob"
+    },
+    {
+     "corporate": false,
+     "family": "Jones",
+     "given": "Llion"
+    },
+    {
+     "corporate": false,
+     "family": "Gomez",
+     "given": "Aidan N."
+    },
+    {
+     "corporate": false,
+     "family": "Kaiser",
+     "given": "Łukasz"
+    },
+    {
+     "corporate": false,
+     "family": "Polosukhin",
+     "given": "Illia"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Vaswani",
+     "given": "Ashish"
+    },
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    },
+    {
+     "corporate": false,
+     "family": "Parmar",
+     "given": "Niki"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Shannon",
+     "given": "Claude E."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Watson",
+     "given": "J. D."
+    },
+    {
+     "corporate": false,
+     "family": "Crick",
+     "given": "F. H. C."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jumper",
+     "given": "John"
+    },
+    {
+     "corporate": false,
+     "family": "Evans",
+     "given": "Richard"
+    },
+    {
+     "corporate": false,
+     "family": "Pritzel",
+     "given": "Alexander"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Knuth",
+     "given": "Donald E."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Devlin",
+     "given": "Jacob"
+    },
+    {
+     "corporate": false,
+     "family": "Chang",
+     "given": "Ming-Wei"
+    },
+    {
+     "corporate": false,
+     "family": "Lee",
+     "given": "Kenton"
+    },
+    {
+     "corporate": false,
+     "family": "Toutanova",
+     "given": "Kristina"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "He",
+     "given": "Kaiming"
+    },
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Xiangyu"
+    },
+    {
+     "corporate": false,
+     "family": "Ren",
+     "given": "Shaoqing"
+    },
+    {
+     "corporate": false,
+     "family": "Sun",
+     "given": "Jian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Brown",
+     "given": "Tom"
+    },
+    {
+     "corporate": false,
+     "family": "Mann",
+     "given": "Benjamin"
+    },
+    {
+     "corporate": false,
+     "family": "Ryder",
+     "given": "Nick"
+    },
+    {
+     "corporate": false,
+     "family": "Subbiah",
+     "given": "Melanie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ongaro",
+     "given": "Diego"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Fielding",
+     "given": "Roy T."
+    },
+    {
+     "corporate": false,
+     "family": "Nottingham",
+     "given": "Mark"
+    },
+    {
+     "corporate": false,
+     "family": "Reschke",
+     "given": "Julian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Fielding",
+     "given": "Roy T."
+    },
+    {
+     "corporate": false,
+     "family": "Nottingham",
+     "given": "Mark"
+    },
+    {
+     "corporate": false,
+     "family": "Reschke",
+     "given": "Julian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "NumPy Developers",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Harris",
+     "given": "Charles R."
+    },
+    {
+     "corporate": false,
+     "family": "Millman",
+     "given": "K. Jarrod"
+    },
+    {
+     "corporate": false,
+     "family": "van der Walt",
+     "given": "Stéfan J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Erdős",
+     "given": "Paul"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Erdős",
+     "given": "P."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Gödel",
+     "given": "Kurt"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Turing",
+     "given": "A. M."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Einstein",
+     "given": "Albert"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Higgs",
+     "given": "Peter W."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "ATLAS Collaboration",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Abbott",
+     "given": "B. P."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Laemmli",
+     "given": "U. K."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jinek",
+     "given": "Martin"
+    },
+    {
+     "corporate": false,
+     "family": "Chylinski",
+     "given": "Krzysztof"
+    },
+    {
+     "corporate": false,
+     "family": "Fonfara",
+     "given": "Ines"
+    },
+    {
+     "corporate": false,
+     "family": "Hauer",
+     "given": "Michael"
+    },
+    {
+     "corporate": false,
+     "family": "Doudna",
+     "given": "Jennifer A."
+    },
+    {
+     "corporate": false,
+     "family": "Charpentier",
+     "given": "Emmanuelle"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Altschul",
+     "given": "Stephen F."
+    },
+    {
+     "corporate": false,
+     "family": "Gish",
+     "given": "Warren"
+    },
+    {
+     "corporate": false,
+     "family": "Miller",
+     "given": "Webb"
+    },
+    {
+     "corporate": false,
+     "family": "Myers",
+     "given": "Eugene W."
+    },
+    {
+     "corporate": false,
+     "family": "Lipman",
+     "given": "David J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Wiles",
+     "given": "Andrew"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Perelman",
+     "given": "Grisha"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Cooley",
+     "given": "James W."
+    },
+    {
+     "corporate": false,
+     "family": "Tukey",
+     "given": "John W."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Dijkstra",
+     "given": "E. W."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kingma",
+     "given": "Diederik P."
+    },
+    {
+     "corporate": false,
+     "family": "Ba",
+     "given": "Jimmy"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Mikolov",
+     "given": "Tomas"
+    },
+    {
+     "corporate": false,
+     "family": "Chen",
+     "given": "Kai"
+    },
+    {
+     "corporate": false,
+     "family": "Corrado",
+     "given": "Greg"
+    },
+    {
+     "corporate": false,
+     "family": "Dean",
+     "given": "Jeffrey"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hochreiter",
+     "given": "Sepp"
+    },
+    {
+     "corporate": false,
+     "family": "Schmidhuber",
+     "given": "Jürgen"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "LeCun",
+     "given": "Yann"
+    },
+    {
+     "corporate": false,
+     "family": "Bottou",
+     "given": "Léon"
+    },
+    {
+     "corporate": false,
+     "family": "Bengio",
+     "given": "Yoshua"
+    },
+    {
+     "corporate": false,
+     "family": "Haffner",
+     "given": "Patrick"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Dean",
+     "given": "Jeffrey"
+    },
+    {
+     "corporate": false,
+     "family": "Ghemawat",
+     "given": "Sanjay"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Brin",
+     "given": "Sergey"
+    },
+    {
+     "corporate": false,
+     "family": "Page",
+     "given": "Lawrence"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Diffie",
+     "given": "W."
+    },
+    {
+     "corporate": false,
+     "family": "Hellman",
+     "given": "M."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Rivest",
+     "given": "R. L."
+    },
+    {
+     "corporate": false,
+     "family": "Shamir",
+     "given": "A."
+    },
+    {
+     "corporate": false,
+     "family": "Adleman",
+     "given": "L."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kohn",
+     "given": "W."
+    },
+    {
+     "corporate": false,
+     "family": "Sham",
+     "given": "L. J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hodgkin",
+     "given": "A. L."
+    },
+    {
+     "corporate": false,
+     "family": "Huxley",
+     "given": "A. F."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Sanger",
+     "given": "F."
+    },
+    {
+     "corporate": false,
+     "family": "Nicklen",
+     "given": "S."
+    },
+    {
+     "corporate": false,
+     "family": "Coulson",
+     "given": "A. R."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kahneman",
+     "given": "Daniel"
+    },
+    {
+     "corporate": false,
+     "family": "Tversky",
+     "given": "Amos"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Silver",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Huang",
+     "given": "Aja"
+    },
+    {
+     "corporate": false,
+     "family": "Maddison",
+     "given": "Chris J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Touvron",
+     "given": "Hugo"
+    },
+    {
+     "corporate": false,
+     "family": "Lavril",
+     "given": "Thibaut"
+    },
+    {
+     "corporate": false,
+     "family": "Izacard",
+     "given": "Gautier"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Rombach",
+     "given": "Robin"
+    },
+    {
+     "corporate": false,
+     "family": "Blattmann",
+     "given": "Andreas"
+    },
+    {
+     "corporate": false,
+     "family": "Lorenz",
+     "given": "Dominik"
+    },
+    {
+     "corporate": false,
+     "family": "Esser",
+     "given": "Patrick"
+    },
+    {
+     "corporate": false,
+     "family": "Ommer",
+     "given": "Björn"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Krizhevsky",
+     "given": "Alex"
+    },
+    {
+     "corporate": false,
+     "family": "Sutskever",
+     "given": "Ilya"
+    },
+    {
+     "corporate": false,
+     "family": "Hinton",
+     "given": "Geoffrey E."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Goodfellow",
+     "given": "Ian"
+    },
+    {
+     "corporate": false,
+     "family": "Pouget-Abadie",
+     "given": "Jean"
+    },
+    {
+     "corporate": false,
+     "family": "Mirza",
+     "given": "Mehdi"
+    },
+    {
+     "corporate": false,
+     "family": "Xu",
+     "given": "Bing"
+    },
+    {
+     "corporate": false,
+     "family": "Warde-Farley",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Ozair",
+     "given": "Sherjil"
+    },
+    {
+     "corporate": false,
+     "family": "Courville",
+     "given": "Aaron"
+    },
+    {
+     "corporate": false,
+     "family": "Bengio",
+     "given": "Yoshua"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Nakamoto",
+     "given": "Satoshi"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Lamport, Leslie",
+     "doi": "10.1145/359545.359563",
+     "journal": "Communications of the ACM",
+     "number": "7",
+     "pages": "558--565",
+     "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+     "volume": "21",
+     "year": "1978"
+    },
+    "key": "lamport1978time",
+    "line": 5,
+    "raw": "@article{lamport1978time,\n  author  = {Lamport, Leslie},\n  title   = {Time, Clocks, and the Ordering of Events in a Distributed System},\n  journal = {Communications of the ACM},\n  year    = {1978},\n  volume  = {21},\n  number  = {7},\n  pages   = {558--565},\n  doi     = {10.1145/359545.359563}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lamport, Leslie",
+     "journal": "ACM SIGACT News",
+     "number": "4",
+     "pages": "51--58",
+     "title": "Paxos Made Simple",
+     "volume": "32",
+     "year": "2001"
+    },
+    "key": "lamport2001paxos",
+    "line": 16,
+    "raw": "@article{lamport2001paxos,\n  author  = {Lamport, Leslie},\n  title   = {Paxos Made Simple},\n  journal = {ACM SIGACT News},\n  year    = {2001},\n  volume  = {32},\n  number  = {4},\n  pages   = {51--58}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Ongaro, Diego and Ousterhout, John",
+     "booktitle": "2014 USENIX Annual Technical Conference (USENIX ATC 14)",
+     "pages": "305--319",
+     "publisher": "USENIX Association",
+     "title": "In Search of an Understandable Consensus Algorithm",
+     "year": "2014"
+    },
+    "key": "ongaro2014search",
+    "line": 26,
+    "raw": "@inproceedings{ongaro2014search,\n  author    = {Ongaro, Diego and Ousterhout, John},\n  title     = {In Search of an Understandable Consensus Algorithm},\n  booktitle = {2014 USENIX Annual Technical Conference (USENIX ATC 14)},\n  year      = {2014},\n  pages     = {305--319},\n  publisher = {USENIX Association}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\\L}ukasz and Polosukhin, Illia",
+     "booktitle": "Advances in Neural Information Processing Systems",
+     "eprint": "1706.03762",
+     "title": "Attention Is All You Need",
+     "volume": "30",
+     "year": "2017"
+    },
+    "key": "vaswani2017attention",
+    "line": 35,
+    "raw": "@inproceedings{vaswani2017attention,\n  author        = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\\L}ukasz and Polosukhin, Illia},\n  title         = {Attention Is All You Need},\n  booktitle     = {Advances in Neural Information Processing Systems},\n  volume        = {30},\n  year          = {2017},\n  eprint        = {1706.03762},\n  archiveprefix = {arXiv}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others",
+     "booktitle": "NIPS",
+     "title": "Attention is all you need",
+     "year": "2017"
+    },
+    "key": "vaswani2017attentionnoid",
+    "line": 45,
+    "raw": "@inproceedings{vaswani2017attentionnoid,\n  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others},\n  title     = {Attention is all you need},\n  booktitle = {NIPS},\n  year      = {2017}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Shannon, Claude E.",
+     "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+     "journal": "Bell System Technical Journal",
+     "number": "3",
+     "pages": "379--423",
+     "title": "A Mathematical Theory of Communication",
+     "volume": "27",
+     "year": "1948"
+    },
+    "key": "shannon1948mathematical",
+    "line": 52,
+    "raw": "@article{shannon1948mathematical,\n  author  = {Shannon, Claude E.},\n  title   = {A Mathematical Theory of Communication},\n  journal = {Bell System Technical Journal},\n  year    = {1948},\n  volume  = {27},\n  number  = {3},\n  pages   = {379--423},\n  doi     = {10.1002/j.1538-7305.1948.tb01338.x}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Watson, J. D. and Crick, F. H. C.",
+     "doi": "10.1038/171737a0",
+     "journal": "Nature",
+     "number": "4356",
+     "pages": "737--738",
+     "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+     "volume": "171",
+     "year": "1953"
+    },
+    "key": "watson1953molecular",
+    "line": 63,
+    "raw": "@article{watson1953molecular,\n  author  = {Watson, J. D. and Crick, F. H. C.},\n  title   = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},\n  journal = {Nature},\n  year    = {1953},\n  volume  = {171},\n  number  = {4356},\n  pages   = {737--738},\n  doi     = {10.1038/171737a0}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Jumper, John and Evans, Richard and Pritzel, Alexander and others",
+     "doi": "10.1038/s41586-021-03819-2",
+     "journal": "Nature",
+     "pages": "583--589",
+     "title": "Highly accurate protein structure prediction with {AlphaFold}",
+     "volume": "596",
+     "year": "2021"
+    },
+    "key": "jumper2021highly",
+    "line": 74,
+    "raw": "@article{jumper2021highly,\n  author  = {Jumper, John and Evans, Richard and Pritzel, Alexander and others},\n  title   = {Highly accurate protein structure prediction with {AlphaFold}},\n  journal = {Nature},\n  year    = {2021},\n  volume  = {596},\n  pages   = {583--589},\n  doi     = {10.1038/s41586-021-03819-2}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Knuth, Donald E.",
+     "edition": "3",
+     "isbn": "0-201-89683-4",
+     "publisher": "Addison-Wesley",
+     "title": "The Art of Computer Programming, Volume 1: Fundamental Algorithms",
+     "year": "1997"
+    },
+    "key": "knuth1997art",
+    "line": 84,
+    "raw": "@book{knuth1997art,\n  author    = {Knuth, Donald E.},\n  title     = {The Art of Computer Programming, Volume 1: Fundamental Algorithms},\n  edition   = {3},\n  publisher = {Addison-Wesley},\n  year      = {1997},\n  isbn      = {0-201-89683-4}\n}",
+    "type": "book"
+   },
+   {
+    "fields": {
+     "author": "Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina",
+     "booktitle": "Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics",
+     "doi": "10.18653/v1/N19-1423",
+     "pages": "4171--4186",
+     "title": "{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+     "year": "2019"
+    },
+    "key": "devlin2019bert",
+    "line": 93,
+    "raw": "@inproceedings{devlin2019bert,\n  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},\n  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},\n  booktitle = {Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics},\n  year      = {2019},\n  pages     = {4171--4186},\n  doi       = {10.18653/v1/N19-1423}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+     "booktitle": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+     "doi": "10.1109/CVPR.2016.90",
+     "pages": "770--778",
+     "title": "Deep Residual Learning for Image Recognition",
+     "year": "2016"
+    },
+    "key": "he2016deep",
+    "line": 102,
+    "raw": "@inproceedings{he2016deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2016},\n  pages     = {770--778},\n  doi       = {10.1109/CVPR.2016.90}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and others",
+     "booktitle": "Advances in Neural Information Processing Systems",
+     "pages": "1877--1901",
+     "title": "Language Models are Few-Shot Learners",
+     "volume": "33",
+     "year": "2020"
+    },
+    "key": "brown2020language",
+    "line": 111,
+    "raw": "@inproceedings{brown2020language,\n  author    = {Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and others},\n  title     = {Language Models are Few-Shot Learners},\n  booktitle = {Advances in Neural Information Processing Systems},\n  volume    = {33},\n  pages     = {1877--1901},\n  year      = {2020}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Ongaro, Diego",
+     "school": "Stanford University",
+     "title": "Consensus: Bridging Theory and Practice",
+     "year": "2014"
+    },
+    "key": "ongaro2014consensus",
+    "line": 120,
+    "raw": "@phdthesis{ongaro2014consensus,\n  author = {Ongaro, Diego},\n  title  = {Consensus: Bridging Theory and Practice},\n  school = {Stanford University},\n  year   = {2014}\n}",
+    "type": "phdthesis"
+   },
+   {
+    "fields": {
+     "author": "Fielding, Roy T. and Nottingham, Mark and Reschke, Julian",
+     "doi": "10.17487/RFC9110",
+     "institution": "Internet Engineering Task Force",
+     "number": "9110",
+     "title": "{HTTP} Semantics",
+     "type": "Request for Comments",
+     "year": "2022"
+    },
+    "key": "rfc9110",
+    "line": 127,
+    "raw": "@techreport{rfc9110,\n  author      = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},\n  title       = {{HTTP} Semantics},\n  institution = {Internet Engineering Task Force},\n  type        = {Request for Comments},\n  number      = {9110},\n  year        = {2022},\n  doi         = {10.17487/RFC9110}\n}",
+    "type": "techreport"
+   },
+   {
+    "fields": {
+     "author": "Fielding, Roy T. and Nottingham, Mark and Reschke, Julian",
+     "howpublished": "RFC 9110",
+     "title": "{HTTP} Semantics",
+     "url": "https://www.rfc-editor.org/rfc/rfc9110",
+     "year": "2022"
+    },
+    "key": "rfc9110nodoi",
+    "line": 137,
+    "raw": "@misc{rfc9110nodoi,\n  author       = {Fielding, Roy T. and Nottingham, Mark and Reschke, Julian},\n  title        = {{HTTP} Semantics},\n  howpublished = {RFC 9110},\n  year         = {2022},\n  url          = {https://www.rfc-editor.org/rfc/rfc9110}\n}",
+    "type": "misc"
+   },
+   {
+    "fields": {
+     "author": "{NumPy Developers}",
+     "title": "{NumPy}",
+     "url": "https://numpy.org",
+     "year": "2024"
+    },
+    "key": "numpy",
+    "line": 145,
+    "raw": "@software{numpy,\n  author = {{NumPy Developers}},\n  title  = {{NumPy}},\n  url    = {https://numpy.org},\n  year   = {2024}\n}",
+    "type": "software"
+   },
+   {
+    "fields": {
+     "title": "The Comprehensive {TeX} Archive Network",
+     "url": "https://ctan.org",
+     "urldate": "2026-11-01"
+    },
+    "key": "ctan",
+    "line": 152,
+    "raw": "@online{ctan,\n  title   = {The Comprehensive {TeX} Archive Network},\n  url     = {https://ctan.org},\n  urldate = {2026-11-01}\n}",
+    "type": "online"
+   },
+   {
+    "fields": {
+     "author": "Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\\'e}fan J. and others",
+     "doi": "10.1038/s41586-020-2649-2",
+     "journal": "Nature",
+     "pages": "357--362",
+     "title": "Array programming with {NumPy}",
+     "volume": "585",
+     "year": "2020"
+    },
+    "key": "harris2020array",
+    "line": 158,
+    "raw": "@article{harris2020array,\n  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\\'e}fan J. and others},\n  title   = {Array programming with {NumPy}},\n  journal = {Nature},\n  year    = {2020},\n  volume  = {585},\n  pages   = {357--362},\n  doi     = {10.1038/s41586-020-2649-2}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Erd{\\H{o}}s, Paul",
+     "doi": "10.1090/S0002-9904-1947-08785-1",
+     "journal": "Bulletin of the American Mathematical Society",
+     "number": "4",
+     "pages": "292--294",
+     "title": "Some remarks on the theory of graphs",
+     "volume": "53",
+     "year": "1947"
+    },
+    "key": "erdos1947remarks",
+    "line": 168,
+    "raw": "@article{erdos1947remarks,\n  author  = {Erd{\\H{o}}s, Paul},\n  title   = {Some remarks on the theory of graphs},\n  journal = {Bulletin of the American Mathematical Society},\n  year    = {1947},\n  volume  = {53},\n  number  = {4},\n  pages   = {292--294},\n  doi     = {10.1090/S0002-9904-1947-08785-1}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Erd\\H{o}s, P.",
+     "journal": "Bull. Amer. Math. Soc.",
+     "title": "Some Remarks on the Theory of Graphs",
+     "volume": "53",
+     "year": "1947"
+    },
+    "key": "erdos1947remarksnodoi",
+    "line": 179,
+    "raw": "@article{erdos1947remarksnodoi,\n  author  = {Erd\\H{o}s, P.},\n  title   = {Some Remarks on the Theory of Graphs},\n  journal = {Bull. Amer. Math. Soc.},\n  year    = {1947},\n  volume  = {53}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "G{\\\"o}del, Kurt",
+     "journal": "Monatshefte f{\\\"u}r Mathematik und Physik",
+     "pages": "173--198",
+     "title": "{\\\"U}ber formal unentscheidbare S{\\\"a}tze der {Principia Mathematica} und verwandter {Systeme I}",
+     "volume": "38",
+     "year": "1931"
+    },
+    "key": "godel1931formal",
+    "line": 187,
+    "raw": "@article{godel1931formal,\n  author  = {G{\\\"o}del, Kurt},\n  title   = {{\\\"U}ber formal unentscheidbare S{\\\"a}tze der {Principia Mathematica} und verwandter {Systeme I}},\n  journal = {Monatshefte f{\\\"u}r Mathematik und Physik},\n  year    = {1931},\n  volume  = {38},\n  pages   = {173--198}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Turing, A. M.",
+     "doi": "10.1112/plms/s2-42.1.230",
+     "journal": "Proceedings of the London Mathematical Society",
+     "number": "1",
+     "pages": "230--265",
+     "title": "On Computable Numbers, with an Application to the {Entscheidungsproblem}",
+     "volume": "s2-42",
+     "year": "1936"
+    },
+    "key": "turing1936computable",
+    "line": 196,
+    "raw": "@article{turing1936computable,\n  author  = {Turing, A. M.},\n  title   = {On Computable Numbers, with an Application to the {Entscheidungsproblem}},\n  journal = {Proceedings of the London Mathematical Society},\n  year    = {1936},\n  volume  = {s2-42},\n  number  = {1},\n  pages   = {230--265},\n  doi     = {10.1112/plms/s2-42.1.230}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Einstein, Albert",
+     "doi": "10.1002/andp.19053221004",
+     "journal": "Annalen der Physik",
+     "number": "10",
+     "pages": "891--921",
+     "title": "Zur Elektrodynamik bewegter K{\\\"o}rper",
+     "volume": "322",
+     "year": "1905"
+    },
+    "key": "einstein1905elektrodynamik",
+    "line": 207,
+    "raw": "@article{einstein1905elektrodynamik,\n  author  = {Einstein, Albert},\n  title   = {Zur Elektrodynamik bewegter K{\\\"o}rper},\n  journal = {Annalen der Physik},\n  year    = {1905},\n  volume  = {322},\n  number  = {10},\n  pages   = {891--921},\n  doi     = {10.1002/andp.19053221004}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Higgs, Peter W.",
+     "doi": "10.1103/PhysRevLett.13.508",
+     "journal": "Physical Review Letters",
+     "number": "16",
+     "pages": "508--509",
+     "title": "Broken Symmetries and the Masses of Gauge Bosons",
+     "volume": "13",
+     "year": "1964"
+    },
+    "key": "higgs1964broken",
+    "line": 218,
+    "raw": "@article{higgs1964broken,\n  author  = {Higgs, Peter W.},\n  title   = {Broken Symmetries and the Masses of Gauge Bosons},\n  journal = {Physical Review Letters},\n  year    = {1964},\n  volume  = {13},\n  number  = {16},\n  pages   = {508--509},\n  doi     = {10.1103/PhysRevLett.13.508}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "{ATLAS Collaboration}",
+     "doi": "10.1016/j.physletb.2012.08.020",
+     "journal": "Physics Letters B",
+     "number": "1",
+     "pages": "1--29",
+     "title": "Observation of a new particle in the search for the {Standard Model Higgs} boson with the {ATLAS} detector at the {LHC}",
+     "volume": "716",
+     "year": "2012"
+    },
+    "key": "atlas2012observation",
+    "line": 229,
+    "raw": "@article{atlas2012observation,\n  author  = {{ATLAS Collaboration}},\n  title   = {Observation of a new particle in the search for the {Standard Model Higgs} boson with the {ATLAS} detector at the {LHC}},\n  journal = {Physics Letters B},\n  year    = {2012},\n  volume  = {716},\n  number  = {1},\n  pages   = {1--29},\n  doi     = {10.1016/j.physletb.2012.08.020}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Abbott, B. P. and others",
+     "doi": "10.1103/PhysRevLett.116.061102",
+     "journal": "Physical Review Letters",
+     "pages": "061102",
+     "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+     "volume": "116",
+     "year": "2016"
+    },
+    "key": "abbott2016observation",
+    "line": 240,
+    "raw": "@article{abbott2016observation,\n  author  = {Abbott, B. P. and others},\n  title   = {Observation of Gravitational Waves from a Binary Black Hole Merger},\n  journal = {Physical Review Letters},\n  year    = {2016},\n  volume  = {116},\n  pages   = {061102},\n  doi     = {10.1103/PhysRevLett.116.061102}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Laemmli, U. K.",
+     "doi": "10.1038/227680a0",
+     "journal": "Nature",
+     "pages": "680--685",
+     "title": "Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage {T4}",
+     "volume": "227",
+     "year": "1970"
+    },
+    "key": "laemmli1970cleavage",
+    "line": 250,
+    "raw": "@article{laemmli1970cleavage,\n  author  = {Laemmli, U. K.},\n  title   = {Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage {T4}},\n  journal = {Nature},\n  year    = {1970},\n  volume  = {227},\n  pages   = {680--685},\n  doi     = {10.1038/227680a0}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle",
+     "doi": "10.1126/science.1225829",
+     "journal": "Science",
+     "number": "6096",
+     "pages": "816--821",
+     "title": "A Programmable Dual-{RNA}--Guided {DNA} Endonuclease in Adaptive Bacterial Immunity",
+     "volume": "337",
+     "year": "2012"
+    },
+    "key": "jinek2012programmable",
+    "line": 260,
+    "raw": "@article{jinek2012programmable,\n  author  = {Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle},\n  title   = {A Programmable Dual-{RNA}--Guided {DNA} Endonuclease in Adaptive Bacterial Immunity},\n  journal = {Science},\n  year    = {2012},\n  volume  = {337},\n  number  = {6096},\n  pages   = {816--821},\n  doi     = {10.1126/science.1225829}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Altschul, Stephen F. and Gish, Warren and Miller, Webb and Myers, Eugene W. and Lipman, David J.",
+     "journal": "Journal of Molecular Biology",
+     "number": "3",
+     "pages": "403--410",
+     "title": "Basic local alignment search tool",
+     "volume": "215",
+     "year": "1990"
+    },
+    "key": "altschul1990basic",
+    "line": 271,
+    "raw": "@article{altschul1990basic,\n  author  = {Altschul, Stephen F. and Gish, Warren and Miller, Webb and Myers, Eugene W. and Lipman, David J.},\n  title   = {Basic local alignment search tool},\n  journal = {Journal of Molecular Biology},\n  year    = {1990},\n  volume  = {215},\n  number  = {3},\n  pages   = {403--410}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Wiles, Andrew",
+     "journal": "Annals of Mathematics",
+     "number": "3",
+     "pages": "443--551",
+     "title": "Modular Elliptic Curves and {Fermat's} Last Theorem",
+     "volume": "141",
+     "year": "1995"
+    },
+    "key": "wiles1995modular",
+    "line": 281,
+    "raw": "@article{wiles1995modular,\n  author  = {Wiles, Andrew},\n  title   = {Modular Elliptic Curves and {Fermat's} Last Theorem},\n  journal = {Annals of Mathematics},\n  year    = {1995},\n  volume  = {141},\n  number  = {3},\n  pages   = {443--551}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "Perelman, Grisha",
+     "eprint": "math/0211159",
+     "title": "The entropy formula for the {Ricci} flow and its geometric applications",
+     "year": "2002"
+    },
+    "key": "perelman2002entropy",
+    "line": 291,
+    "raw": "@misc{perelman2002entropy,\n  author        = {Perelman, Grisha},\n  title         = {The entropy formula for the {Ricci} flow and its geometric applications},\n  year          = {2002},\n  eprint        = {math/0211159},\n  archiveprefix = {arXiv}\n}",
+    "type": "misc"
+   },
+   {
+    "fields": {
+     "author": "Cooley, James W. and Tukey, John W.",
+     "doi": "10.1090/S0025-5718-1965-0178586-1",
+     "journal": "Mathematics of Computation",
+     "number": "90",
+     "pages": "297--301",
+     "title": "an algorithm for the machine calculation of complex fourier series",
+     "volume": "19",
+     "year": "1965"
+    },
+    "key": "cooley1965algorithm",
+    "line": 299,
+    "raw": "@article{cooley1965algorithm,\n  author  = {Cooley, James W. and Tukey, John W.},\n  title   = {an algorithm for the machine calculation of complex fourier series},\n  journal = {Mathematics of Computation},\n  year    = {1965},\n  volume  = {19},\n  number  = {90},\n  pages   = {297--301},\n  doi     = {10.1090/S0025-5718-1965-0178586-1}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Dijkstra, E. W.",
+     "journal": "Numerische Mathematik",
+     "pages": "269--271",
+     "title": "A note on two problems in connexion with graphs",
+     "volume": "1",
+     "year": "1959"
+    },
+    "key": "dijkstra1959note",
+    "line": 310,
+    "raw": "@article{dijkstra1959note,\n  author  = {Dijkstra, E. W.},\n  title   = {A note on two problems in connexion with graphs},\n  journal = {Numerische Mathematik},\n  year    = {1959},\n  volume  = {1},\n  pages   = {269--271}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Kingma, Diederik P. and Ba, Jimmy",
+     "booktitle": "3rd International Conference on Learning Representations, {ICLR}",
+     "title": "Adam: A Method for Stochastic Optimization",
+     "year": "2015"
+    },
+    "key": "kingma2015adam",
+    "line": 319,
+    "raw": "@inproceedings{kingma2015adam,\n  author    = {Kingma, Diederik P. and Ba, Jimmy},\n  title     = {Adam: A Method for Stochastic Optimization},\n  booktitle = {3rd International Conference on Learning Representations, {ICLR}},\n  year      = {2015}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Mikolov, Tomas and Chen, Kai and Corrado, Greg and Dean, Jeffrey",
+     "journal": "arXiv preprint arXiv:1301.3781",
+     "title": "Efficient Estimation of Word Representations in Vector Space",
+     "year": "2013"
+    },
+    "key": "mikolov2013efficient",
+    "line": 326,
+    "raw": "@article{mikolov2013efficient,\n  author  = {Mikolov, Tomas and Chen, Kai and Corrado, Greg and Dean, Jeffrey},\n  title   = {Efficient Estimation of Word Representations in Vector Space},\n  journal = {arXiv preprint arXiv:1301.3781},\n  year    = {2013}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen",
+     "doi": "10.1162/neco.1997.9.8.1735",
+     "journal": "Neural Computation",
+     "number": "8",
+     "pages": "1735--1780",
+     "title": "Long Short-Term Memory",
+     "volume": "9",
+     "year": "1997"
+    },
+    "key": "hochreiter1997long",
+    "line": 333,
+    "raw": "@article{hochreiter1997long,\n  author  = {Hochreiter, Sepp and Schmidhuber, J{\\\"u}rgen},\n  title   = {Long Short-Term Memory},\n  journal = {Neural Computation},\n  year    = {1997},\n  volume  = {9},\n  number  = {8},\n  pages   = {1735--1780},\n  doi     = {10.1162/neco.1997.9.8.1735}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "LeCun, Yann and Bottou, L{\\'e}on and Bengio, Yoshua and Haffner, Patrick",
+     "journal": "Proceedings of the IEEE",
+     "number": "11",
+     "pages": "2278--2324",
+     "title": "gradient-based learning applied to document recognition",
+     "volume": "86",
+     "year": "1998"
+    },
+    "key": "lecun1998gradient",
+    "line": 344,
+    "raw": "@article{lecun1998gradient,\n  author  = {LeCun, Yann and Bottou, L{\\'e}on and Bengio, Yoshua and Haffner, Patrick},\n  title   = {gradient-based learning applied to document recognition},\n  journal = {Proceedings of the IEEE},\n  year    = {1998},\n  volume  = {86},\n  number  = {11},\n  pages   = {2278--2324}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Dean, Jeffrey and Ghemawat, Sanjay",
+     "doi": "10.1145/1327452.1327492",
+     "journal": "Communications of the ACM",
+     "number": "1",
+     "pages": "107--113",
+     "title": "{MapReduce}: Simplified Data Processing on Large Clusters",
+     "volume": "51",
+     "year": "2008"
+    },
+    "key": "dean2008mapreduce",
+    "line": 354,
+    "raw": "@article{dean2008mapreduce,\n  author  = {Dean, Jeffrey and Ghemawat, Sanjay},\n  title   = {{MapReduce}: Simplified Data Processing on Large Clusters},\n  journal = {Communications of the ACM},\n  year    = {2008},\n  volume  = {51},\n  number  = {1},\n  pages   = {107--113},\n  doi     = {10.1145/1327452.1327492}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Brin, Sergey and Page, Lawrence",
+     "doi": "10.1016/S0169-7552(98)00110-X",
+     "journal": "Computer Networks and ISDN Systems",
+     "number": "1--7",
+     "pages": "107--117",
+     "title": "The Anatomy of a Large-Scale Hypertextual Web Search Engine",
+     "volume": "30",
+     "year": "1998"
+    },
+    "key": "brin1998anatomy",
+    "line": 365,
+    "raw": "@article{brin1998anatomy,\n  author  = {Brin, Sergey and Page, Lawrence},\n  title   = {The Anatomy of a Large-Scale Hypertextual Web Search Engine},\n  journal = {Computer Networks and ISDN Systems},\n  year    = {1998},\n  volume  = {30},\n  number  = {1--7},\n  pages   = {107--117},\n  doi     = {10.1016/S0169-7552(98)00110-X}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Diffie, W. and Hellman, M.",
+     "doi": "10.1109/TIT.1976.1055638",
+     "journal": "IEEE Transactions on Information Theory",
+     "number": "6",
+     "pages": "644--654",
+     "title": "New directions in cryptography",
+     "volume": "22",
+     "year": "1976"
+    },
+    "key": "diffie1976new",
+    "line": 376,
+    "raw": "@article{diffie1976new,\n  author  = {Diffie, W. and Hellman, M.},\n  title   = {New directions in cryptography},\n  journal = {IEEE Transactions on Information Theory},\n  year    = {1976},\n  volume  = {22},\n  number  = {6},\n  pages   = {644--654},\n  doi     = {10.1109/TIT.1976.1055638}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Rivest, R. L. and Shamir, A. and Adleman, L.",
+     "journal": "Communications of the ACM",
+     "number": "2",
+     "pages": "120--126",
+     "title": "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems",
+     "volume": "21",
+     "year": "1978"
+    },
+    "key": "rivest1978method",
+    "line": 387,
+    "raw": "@article{rivest1978method,\n  author  = {Rivest, R. L. and Shamir, A. and Adleman, L.},\n  title   = {A Method for Obtaining Digital Signatures and Public-Key Cryptosystems},\n  journal = {Communications of the ACM},\n  year    = {1978},\n  volume  = {21},\n  number  = {2},\n  pages   = {120--126}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Kohn, W. and Sham, L. J.",
+     "doi": "10.1103/PhysRev.140.A1133",
+     "journal": "Physical Review",
+     "number": "4A",
+     "pages": "A1133--A1138",
+     "title": "Self-Consistent Equations Including Exchange and Correlation Effects",
+     "volume": "140",
+     "year": "1965"
+    },
+    "key": "kohn1965self",
+    "line": 397,
+    "raw": "@article{kohn1965self,\n  author  = {Kohn, W. and Sham, L. J.},\n  title   = {Self-Consistent Equations Including Exchange and Correlation Effects},\n  journal = {Physical Review},\n  year    = {1965},\n  volume  = {140},\n  number  = {4A},\n  pages   = {A1133--A1138},\n  doi     = {10.1103/PhysRev.140.A1133}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Hodgkin, A. L. and Huxley, A. F.",
+     "doi": "10.1113/jphysiol.1952.sp004764",
+     "journal": "The Journal of Physiology",
+     "number": "4",
+     "pages": "500--544",
+     "title": "A quantitative description of membrane current and its application to conduction and excitation in nerve",
+     "volume": "117",
+     "year": "1952"
+    },
+    "key": "hodgkin1952quantitative",
+    "line": 408,
+    "raw": "@article{hodgkin1952quantitative,\n  author  = {Hodgkin, A. L. and Huxley, A. F.},\n  title   = {A quantitative description of membrane current and its application to conduction and excitation in nerve},\n  journal = {The Journal of Physiology},\n  year    = {1952},\n  volume  = {117},\n  number  = {4},\n  pages   = {500--544},\n  doi     = {10.1113/jphysiol.1952.sp004764}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
+     "doi": "10.1073/pnas.74.12.5463",
+     "journal": "Proceedings of the National Academy of Sciences",
+     "number": "12",
+     "pages": "5463--5467",
+     "title": "{DNA} sequencing with chain-terminating inhibitors",
+     "volume": "74",
+     "year": "1977"
+    },
+    "key": "sanger1977dna",
+    "line": 419,
+    "raw": "@article{sanger1977dna,\n  author  = {Sanger, F. and Nicklen, S. and Coulson, A. R.},\n  title   = {{DNA} sequencing with chain-terminating inhibitors},\n  journal = {Proceedings of the National Academy of Sciences},\n  year    = {1977},\n  volume  = {74},\n  number  = {12},\n  pages   = {5463--5467},\n  doi     = {10.1073/pnas.74.12.5463}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Kahneman, Daniel and Tversky, Amos",
+     "journal": "Econometrica",
+     "number": "2",
+     "pages": "263--291",
+     "title": "Prospect Theory",
+     "volume": "47",
+     "year": "1979"
+    },
+    "key": "kahneman1979prospect",
+    "line": 430,
+    "raw": "@article{kahneman1979prospect,\n  author  = {Kahneman, Daniel and Tversky, Amos},\n  title   = {Prospect Theory},\n  journal = {Econometrica},\n  year    = {1979},\n  volume  = {47},\n  number  = {2},\n  pages   = {263--291}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Silver, David and Huang, Aja and Maddison, Chris J. and others",
+     "doi": "10.1038/nature16961",
+     "journal": "Nature",
+     "pages": "484--489",
+     "title": "Mastering the game of {Go} with deep neural networks and tree search",
+     "volume": "529",
+     "year": "2016"
+    },
+    "key": "silver2016mastering",
+    "line": 440,
+    "raw": "@article{silver2016mastering,\n  author  = {Silver, David and Huang, Aja and Maddison, Chris J. and others},\n  title   = {Mastering the game of {Go} with deep neural networks and tree search},\n  journal = {Nature},\n  year    = {2016},\n  volume  = {529},\n  pages   = {484--489},\n  doi     = {10.1038/nature16961}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "Touvron, Hugo and Lavril, Thibaut and Izacard, Gautier and others",
+     "eprint": "2302.13971",
+     "primaryclass": "cs.CL",
+     "title": "{LLaMA}: Open and Efficient Foundation Language Models",
+     "year": "2023"
+    },
+    "key": "touvron2023llama",
+    "line": 450,
+    "raw": "@misc{touvron2023llama,\n  author        = {Touvron, Hugo and Lavril, Thibaut and Izacard, Gautier and others},\n  title         = {{LLaMA}: Open and Efficient Foundation Language Models},\n  year          = {2023},\n  eprint        = {2302.13971},\n  archiveprefix = {arXiv},\n  primaryclass  = {cs.CL}\n}",
+    "type": "misc"
+   },
+   {
+    "fields": {
+     "author": "Rombach, Robin and Blattmann, Andreas and Lorenz, Dominik and Esser, Patrick and Ommer, Bj{\\\"o}rn",
+     "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+     "pages": "10684--10695",
+     "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+     "year": "2022"
+    },
+    "key": "rombach2022high",
+    "line": 459,
+    "raw": "@inproceedings{rombach2022high,\n  author    = {Rombach, Robin and Blattmann, Andreas and Lorenz, Dominik and Esser, Patrick and Ommer, Bj{\\\"o}rn},\n  title     = {High-Resolution Image Synthesis with Latent Diffusion Models},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2022},\n  pages     = {10684--10695}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey E.",
+     "booktitle": "Advances in Neural Information Processing Systems 25",
+     "pages": "1097--1105",
+     "title": "{ImageNet} Classification with Deep Convolutional Neural Networks",
+     "year": "2012"
+    },
+    "key": "krizhevsky2012imagenet",
+    "line": 467,
+    "raw": "@inproceedings{krizhevsky2012imagenet,\n  author    = {Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey E.},\n  title     = {{ImageNet} Classification with Deep Convolutional Neural Networks},\n  booktitle = {Advances in Neural Information Processing Systems 25},\n  year      = {2012},\n  pages     = {1097--1105}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Goodfellow, Ian and Pouget-Abadie, Jean and Mirza, Mehdi and Xu, Bing and Warde-Farley, David and Ozair, Sherjil and Courville, Aaron and Bengio, Yoshua",
+     "booktitle": "Advances in Neural Information Processing Systems 27",
+     "pages": "2672--2680",
+     "title": "Generative Adversarial Nets",
+     "year": "2014"
+    },
+    "key": "goodfellow2014generative",
+    "line": 475,
+    "raw": "@inproceedings{goodfellow2014generative,\n  author    = {Goodfellow, Ian and Pouget-Abadie, Jean and Mirza, Mehdi and Xu, Bing and Warde-Farley, David and Ozair, Sherjil and Courville, Aaron and Bengio, Yoshua},\n  title     = {Generative Adversarial Nets},\n  booktitle = {Advances in Neural Information Processing Systems 27},\n  year      = {2014},\n  pages     = {2672--2680}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Nakamoto, Satoshi",
+     "howpublished": "\\url{https://bitcoin.org/bitcoin.pdf}",
+     "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+     "year": "2008"
+    },
+    "key": "nakamoto2008bitcoin",
+    "line": 483,
+    "raw": "@misc{nakamoto2008bitcoin,\n  author       = {Nakamoto, Satoshi},\n  title        = {Bitcoin: A Peer-to-Peer Electronic Cash System},\n  year         = {2008},\n  howpublished = {\\url{https://bitcoin.org/bitcoin.pdf}}\n}",
+    "type": "misc"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Lamport, Leslie",
+   "doi": "10.1145/359545.359563",
+   "journal": "Communications of the ACM",
+   "number": "7",
+   "pages": "558–565",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "volume": "21",
+   "year": "1978"
+  },
+  {
+   "author": "Lamport, Leslie",
+   "journal": "ACM SIGACT News",
+   "number": "4",
+   "pages": "51–58",
+   "title": "Paxos Made Simple",
+   "volume": "32",
+   "year": "2001"
+  },
+  {
+   "author": "Ongaro, Diego and Ousterhout, John",
+   "booktitle": "2014 USENIX Annual Technical Conference (USENIX ATC 14)",
+   "pages": "305–319",
+   "publisher": "USENIX Association",
+   "title": "In Search of an Understandable Consensus Algorithm",
+   "year": "2014"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Łukasz and Polosukhin, Illia",
+   "booktitle": "Advances in Neural Information Processing Systems",
+   "eprint": "1706.03762",
+   "title": "Attention Is All You Need",
+   "volume": "30",
+   "year": "2017"
+  },
+  {
+   "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and others",
+   "booktitle": "NIPS",
+   "title": "Attention is all you need",
+   "year": "2017"
+  },
+  {
+   "author": "Shannon, Claude E.",
+   "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+   "journal": "Bell System Technical Journal",
+   "number": "3",
+   "pages": "379–423",
+   "title": "A Mathematical Theory of Communication",
+   "volume": "27",
+   "year": "1948"
+  },
+  {
+   "author": "Watson, J. D. and Crick, F. H. C.",
+   "doi": "10.1038/171737a0",
+   "journal": "Nature",
+   "number": "4356",
+   "pages": "737–738",
+   "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+   "volume": "171",
+   "year": "1953"
+  },
+  {
+   "author": "Jumper, John and Evans, Richard and Pritzel, Alexander and others",
+   "doi": "10.1038/s41586-021-03819-2",
+   "journal": "Nature",
+   "pages": "583–589",
+   "title": "Highly accurate protein structure prediction with AlphaFold",
+   "volume": "596",
+   "year": "2021"
+  },
+  {
+   "author": "Knuth, Donald E.",
+   "edition": "3",
+   "isbn": "0-201-89683-4",
+   "publisher": "Addison-Wesley",
+   "title": "The Art of Computer Programming, Volume 1: Fundamental Algorithms",
+   "year": "1997"
+  },
+  {
+   "author": "Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina",
+   "booktitle": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics",
+   "doi": "10.18653/v1/N19-1423",
+   "pages": "4171–4186",
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "year": "2019"
+  },
+  {
+   "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+   "booktitle": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+   "doi": "10.1109/CVPR.2016.90",
+   "pages": "770–778",
+   "title": "Deep Residual Learning for Image Recognition",
+   "year": "2016"
+  },
+  {
+   "author": "Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie and others",
+   "booktitle": "Advances in Neural Information Processing Systems",
+   "pages": "1877–1901",
+   "title": "Language Models are Few-Shot Learners",
+   "volume": "33",
+   "year": "2020"
+  },
+  {
+   "author": "Ongaro, Diego",
+   "school": "Stanford University",
+   "title": "Consensus: Bridging Theory and Practice",
+   "year": "2014"
+  },
+  {
+   "author": "Fielding, Roy T. and Nottingham, Mark and Reschke, Julian",
+   "doi": "10.17487/RFC9110",
+   "institution": "Internet Engineering Task Force",
+   "number": "9110",
+   "title": "HTTP Semantics",
+   "type": "Request for Comments",
+   "year": "2022"
+  },
+  {
+   "author": "Fielding, Roy T. and Nottingham, Mark and Reschke, Julian",
+   "howpublished": "RFC 9110",
+   "title": "HTTP Semantics",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110",
+   "year": "2022"
+  },
+  {
+   "author": "NumPy Developers",
+   "title": "NumPy",
+   "url": "https://numpy.org",
+   "year": "2024"
+  },
+  {
+   "title": "The Comprehensive TeX Archive Network",
+   "url": "https://ctan.org",
+   "urldate": "2026-11-01"
+  },
+  {
+   "author": "Harris, Charles R. and Millman, K. Jarrod and van der Walt, Stéfan J. and others",
+   "doi": "10.1038/s41586-020-2649-2",
+   "journal": "Nature",
+   "pages": "357–362",
+   "title": "Array programming with NumPy",
+   "volume": "585",
+   "year": "2020"
+  },
+  {
+   "author": "Erdős, Paul",
+   "doi": "10.1090/S0002-9904-1947-08785-1",
+   "journal": "Bulletin of the American Mathematical Society",
+   "number": "4",
+   "pages": "292–294",
+   "title": "Some remarks on the theory of graphs",
+   "volume": "53",
+   "year": "1947"
+  },
+  {
+   "author": "Erdős, P.",
+   "journal": "Bull. Amer. Math. Soc.",
+   "title": "Some Remarks on the Theory of Graphs",
+   "volume": "53",
+   "year": "1947"
+  },
+  {
+   "author": "Gödel, Kurt",
+   "journal": "Monatshefte für Mathematik und Physik",
+   "pages": "173–198",
+   "title": "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I",
+   "volume": "38",
+   "year": "1931"
+  },
+  {
+   "author": "Turing, A. M.",
+   "doi": "10.1112/plms/s2-42.1.230",
+   "journal": "Proceedings of the London Mathematical Society",
+   "number": "1",
+   "pages": "230–265",
+   "title": "On Computable Numbers, with an Application to the Entscheidungsproblem",
+   "volume": "s2-42",
+   "year": "1936"
+  },
+  {
+   "author": "Einstein, Albert",
+   "doi": "10.1002/andp.19053221004",
+   "journal": "Annalen der Physik",
+   "number": "10",
+   "pages": "891–921",
+   "title": "Zur Elektrodynamik bewegter Körper",
+   "volume": "322",
+   "year": "1905"
+  },
+  {
+   "author": "Higgs, Peter W.",
+   "doi": "10.1103/PhysRevLett.13.508",
+   "journal": "Physical Review Letters",
+   "number": "16",
+   "pages": "508–509",
+   "title": "Broken Symmetries and the Masses of Gauge Bosons",
+   "volume": "13",
+   "year": "1964"
+  },
+  {
+   "author": "ATLAS Collaboration",
+   "doi": "10.1016/j.physletb.2012.08.020",
+   "journal": "Physics Letters B",
+   "number": "1",
+   "pages": "1–29",
+   "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC",
+   "volume": "716",
+   "year": "2012"
+  },
+  {
+   "author": "Abbott, B. P. and others",
+   "doi": "10.1103/PhysRevLett.116.061102",
+   "journal": "Physical Review Letters",
+   "pages": "061102",
+   "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+   "volume": "116",
+   "year": "2016"
+  },
+  {
+   "author": "Laemmli, U. K.",
+   "doi": "10.1038/227680a0",
+   "journal": "Nature",
+   "pages": "680–685",
+   "title": "Cleavage of Structural Proteins during the Assembly of the Head of Bacteriophage T4",
+   "volume": "227",
+   "year": "1970"
+  },
+  {
+   "author": "Jinek, Martin and Chylinski, Krzysztof and Fonfara, Ines and Hauer, Michael and Doudna, Jennifer A. and Charpentier, Emmanuelle",
+   "doi": "10.1126/science.1225829",
+   "journal": "Science",
+   "number": "6096",
+   "pages": "816–821",
+   "title": "A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+   "volume": "337",
+   "year": "2012"
+  },
+  {
+   "author": "Altschul, Stephen F. and Gish, Warren and Miller, Webb and Myers, Eugene W. and Lipman, David J.",
+   "journal": "Journal of Molecular Biology",
+   "number": "3",
+   "pages": "403–410",
+   "title": "Basic local alignment search tool",
+   "volume": "215",
+   "year": "1990"
+  },
+  {
+   "author": "Wiles, Andrew",
+   "journal": "Annals of Mathematics",
+   "number": "3",
+   "pages": "443–551",
+   "title": "Modular Elliptic Curves and Fermat's Last Theorem",
+   "volume": "141",
+   "year": "1995"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "Perelman, Grisha",
+   "eprint": "math/0211159",
+   "title": "The entropy formula for the Ricci flow and its geometric applications",
+   "year": "2002"
+  },
+  {
+   "author": "Cooley, James W. and Tukey, John W.",
+   "doi": "10.1090/S0025-5718-1965-0178586-1",
+   "journal": "Mathematics of Computation",
+   "number": "90",
+   "pages": "297–301",
+   "title": "an algorithm for the machine calculation of complex fourier series",
+   "volume": "19",
+   "year": "1965"
+  },
+  {
+   "author": "Dijkstra, E. W.",
+   "journal": "Numerische Mathematik",
+   "pages": "269–271",
+   "title": "A note on two problems in connexion with graphs",
+   "volume": "1",
+   "year": "1959"
+  },
+  {
+   "author": "Kingma, Diederik P. and Ba, Jimmy",
+   "booktitle": "3rd International Conference on Learning Representations, ICLR",
+   "title": "Adam: A Method for Stochastic Optimization",
+   "year": "2015"
+  },
+  {
+   "author": "Mikolov, Tomas and Chen, Kai and Corrado, Greg and Dean, Jeffrey",
+   "journal": "arXiv preprint arXiv:1301.3781",
+   "title": "Efficient Estimation of Word Representations in Vector Space",
+   "year": "2013"
+  },
+  {
+   "author": "Hochreiter, Sepp and Schmidhuber, Jürgen",
+   "doi": "10.1162/neco.1997.9.8.1735",
+   "journal": "Neural Computation",
+   "number": "8",
+   "pages": "1735–1780",
+   "title": "Long Short-Term Memory",
+   "volume": "9",
+   "year": "1997"
+  },
+  {
+   "author": "LeCun, Yann and Bottou, Léon and Bengio, Yoshua and Haffner, Patrick",
+   "journal": "Proceedings of the IEEE",
+   "number": "11",
+   "pages": "2278–2324",
+   "title": "gradient-based learning applied to document recognition",
+   "volume": "86",
+   "year": "1998"
+  },
+  {
+   "author": "Dean, Jeffrey and Ghemawat, Sanjay",
+   "doi": "10.1145/1327452.1327492",
+   "journal": "Communications of the ACM",
+   "number": "1",
+   "pages": "107–113",
+   "title": "MapReduce: Simplified Data Processing on Large Clusters",
+   "volume": "51",
+   "year": "2008"
+  },
+  {
+   "author": "Brin, Sergey and Page, Lawrence",
+   "doi": "10.1016/S0169-7552(98)00110-X",
+   "journal": "Computer Networks and ISDN Systems",
+   "number": "1–7",
+   "pages": "107–117",
+   "title": "The Anatomy of a Large-Scale Hypertextual Web Search Engine",
+   "volume": "30",
+   "year": "1998"
+  },
+  {
+   "author": "Diffie, W. and Hellman, M.",
+   "doi": "10.1109/TIT.1976.1055638",
+   "journal": "IEEE Transactions on Information Theory",
+   "number": "6",
+   "pages": "644–654",
+   "title": "New directions in cryptography",
+   "volume": "22",
+   "year": "1976"
+  },
+  {
+   "author": "Rivest, R. L. and Shamir, A. and Adleman, L.",
+   "journal": "Communications of the ACM",
+   "number": "2",
+   "pages": "120–126",
+   "title": "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems",
+   "volume": "21",
+   "year": "1978"
+  },
+  {
+   "author": "Kohn, W. and Sham, L. J.",
+   "doi": "10.1103/PhysRev.140.A1133",
+   "journal": "Physical Review",
+   "number": "4A",
+   "pages": "A1133–A1138",
+   "title": "Self-Consistent Equations Including Exchange and Correlation Effects",
+   "volume": "140",
+   "year": "1965"
+  },
+  {
+   "author": "Hodgkin, A. L. and Huxley, A. F.",
+   "doi": "10.1113/jphysiol.1952.sp004764",
+   "journal": "The Journal of Physiology",
+   "number": "4",
+   "pages": "500–544",
+   "title": "A quantitative description of membrane current and its application to conduction and excitation in nerve",
+   "volume": "117",
+   "year": "1952"
+  },
+  {
+   "author": "Sanger, F. and Nicklen, S. and Coulson, A. R.",
+   "doi": "10.1073/pnas.74.12.5463",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "number": "12",
+   "pages": "5463–5467",
+   "title": "DNA sequencing with chain-terminating inhibitors",
+   "volume": "74",
+   "year": "1977"
+  },
+  {
+   "author": "Kahneman, Daniel and Tversky, Amos",
+   "journal": "Econometrica",
+   "number": "2",
+   "pages": "263–291",
+   "title": "Prospect Theory",
+   "volume": "47",
+   "year": "1979"
+  },
+  {
+   "author": "Silver, David and Huang, Aja and Maddison, Chris J. and others",
+   "doi": "10.1038/nature16961",
+   "journal": "Nature",
+   "pages": "484–489",
+   "title": "Mastering the game of Go with deep neural networks and tree search",
+   "volume": "529",
+   "year": "2016"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "Touvron, Hugo and Lavril, Thibaut and Izacard, Gautier and others",
+   "eprint": "2302.13971",
+   "primaryclass": "cs.CL",
+   "title": "LLaMA: Open and Efficient Foundation Language Models",
+   "year": "2023"
+  },
+  {
+   "author": "Rombach, Robin and Blattmann, Andreas and Lorenz, Dominik and Esser, Patrick and Ommer, Björn",
+   "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+   "pages": "10684–10695",
+   "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+   "year": "2022"
+  },
+  {
+   "author": "Krizhevsky, Alex and Sutskever, Ilya and Hinton, Geoffrey E.",
+   "booktitle": "Advances in Neural Information Processing Systems 25",
+   "pages": "1097–1105",
+   "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+   "year": "2012"
+  },
+  {
+   "author": "Goodfellow, Ian and Pouget-Abadie, Jean and Mirza, Mehdi and Xu, Bing and Warde-Farley, David and Ozair, Sherjil and Courville, Aaron and Bengio, Yoshua",
+   "booktitle": "Advances in Neural Information Processing Systems 27",
+   "pages": "2672–2680",
+   "title": "Generative Adversarial Nets",
+   "year": "2014"
+  },
+  {
+   "author": "Nakamoto, Satoshi",
+   "howpublished": "https://bitcoin.org/bitcoin.pdf",
+   "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+   "year": "2008"
+  }
+ ]
+}

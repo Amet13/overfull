@@ -1,0 +1,75 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  year      = {1984},\n  publisher = {Addison-Wesley},\n}\n",
+  "@book{lamport1994,\n  author    = {Lamport, Leslie},\n  title     = {{\\LaTeX}: A Document Preparation System},\n  year      = {1994},\n  publisher = {Addison-Wesley},\n  edition   = {2},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Knuth",
+     "given": "Donald E."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Knuth, Donald E.",
+     "publisher": "Addison-Wesley",
+     "title": "The {\\TeX}book",
+     "year": "1984"
+    },
+    "key": "knuth1984",
+    "line": 1,
+    "raw": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}",
+    "type": "book"
+   },
+   {
+    "fields": {
+     "author": "Lamport, Leslie",
+     "edition": "2",
+     "publisher": "Addison-Wesley",
+     "title": "{\\LaTeX}: A Document Preparation System",
+     "year": "1994"
+    },
+    "key": "lamport1994",
+    "line": 8,
+    "raw": "@book{lamport1994,\n  author    = {Lamport, Leslie},\n  title     = {{\\LaTeX}: A Document Preparation System},\n  publisher = {Addison-Wesley},\n  edition   = {2},\n  year      = {1994}\n}",
+    "type": "book"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Knuth, Donald E.",
+   "publisher": "Addison-Wesley",
+   "title": "The TeXbook",
+   "year": "1984"
+  },
+  {
+   "author": "Lamport, Leslie",
+   "edition": "2",
+   "publisher": "Addison-Wesley",
+   "title": "LaTeX: A Document Preparation System",
+   "year": "1994"
+  }
+ ]
+}

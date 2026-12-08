@@ -1,0 +1,44 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@book{delta2019,\n  author    = {Delta, Dan},\n  title     = {A Synthetic Book},\n  year      = {2019},\n  publisher = {Example Press},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Delta",
+     "given": "Dan"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Delta, Dan",
+     "publisher": "Example Press",
+     "title": "A Synthetic Book",
+     "year": "2019"
+    },
+    "key": "delta2019",
+    "line": 1,
+    "raw": "@book{delta2019,\n  author    = {Delta, Dan},\n  title     = {A Synthetic Book},\n  publisher = {Example Press},\n  year      = {2019},\n}",
+    "type": "book"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Delta, Dan",
+   "publisher": "Example Press",
+   "title": "A Synthetic Book",
+   "year": "2019"
+  }
+ ]
+}

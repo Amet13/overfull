@@ -1,0 +1,725 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{chen2024scalable,\n  author    = {Chen, Wei and Ousterhout, John},\n  title     = {Scalable Consensus via Adaptive Quorum Reconfiguration},\n  booktitle = {18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 24)},\n  year      = {2024},\n  pages     = {211--226},\n  doi       = {10.5555/3691938.3691951},\n}\n",
+  "@article{zhang2023neural,\n  author  = {Zhang, Li and Kumar, Rajesh and M{\\\"u}ller, Thomas},\n  title   = {Neural Certificates for Byzantine Fault-Tolerant Replication},\n  journal = {ACM Transactions on Computer Systems},\n  year    = {2023},\n  volume  = {41},\n  number  = {2},\n  pages   = {1--34},\n  doi     = {10.1145/3587712.3587799},\n}\n",
+  "@article{patel2022quantum,\n  author  = {Patel, Anjali and Nguyen, Minh and Okafor, Chidi},\n  title   = {Quantum Error Mitigation with Learned Noise Surrogates on Superconducting Processors},\n  journal = {Physical Review Letters},\n  year    = {2022},\n  volume  = {129},\n  pages   = {150503},\n  doi     = {10.1103/PhysRevLett.129.159901},\n}\n",
+  "@article{garcia2021crispr,\n  author  = {Garc{\\'\\i}a, Elena and Thompson, Sarah K. and Lindqvist, Erik},\n  title   = {{CRISPR}-Guided Epigenetic Rewriting Restores Mitochondrial Function in Aged Murine Neurons},\n  journal = {Nature},\n  year    = {2021},\n  volume  = {598},\n  pages   = {412--419},\n  doi     = {10.1038/s41586-021-09123-x},\n}\n",
+  "@inproceedings{liu2023sparse,\n  author    = {Liu, Yang and Ramanathan, Priya and Kim, Daniel},\n  title     = {Sparse Mixture-of-Retrievers for Long-Context Question Answering},\n  booktitle = {Advances in Neural Information Processing Systems},\n  year      = {2023},\n  volume    = {36},\n  pages     = {18234--18248},\n}\n",
+  "@article{schmidt2020topological,\n  author  = {Schmidt, Hannah and Rossi, Marco},\n  title   = {Topological Invariants of Random Simplicial Complexes in High Dimensions},\n  journal = {Annals of Mathematics},\n  year    = {2020},\n  volume  = {192},\n  number  = {3},\n  pages   = {841--902},\n  doi     = {10.4007/annals.2020.192.3.9},\n}\n",
+  "@article{wang2024graph,\n  author  = {Wang, Jun and Fischer, Anna and Ortiz, Carlos},\n  title   = {Graph Transformers Are Provably Robust to Adversarial Edge Perturbations},\n  journal = {Journal of Machine Learning Research},\n  year    = {2024},\n  volume  = {25},\n  number  = {118},\n  pages   = {1--41},\n}\n",
+  "@article{okonkwo2019microbiome,\n  author  = {Okonkwo, Adaeze and Bergstr{\\\"o}m, Lars and Tanaka, Hiroshi},\n  title   = {Gut Microbiome Signatures Predict Response to Checkpoint Inhibitors in Pancreatic Cancer},\n  journal = {Cell},\n  year    = {2019},\n  volume  = {178},\n  number  = {4},\n  pages   = {1123--1137},\n  doi     = {10.1016/j.cell.2019.07.099},\n}\n",
+  "@inproceedings{nakamura2022federated,\n  author    = {Nakamura, Kenji and Hoffmann, Lena},\n  title     = {Federated Differential Privacy with Adaptive Clipping for Cross-Silo Medical Imaging},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2022},\n  pages     = {10234--10243},\n  doi       = {10.1109/CVPR52688.2022.99999},\n}\n",
+  "@article{lamport2003byzantine,\n  author  = {Lamport, Leslie and Malkhi, Dahlia},\n  title   = {Byzantine Paxos with Bounded Message Complexity},\n  journal = {Distributed Computing},\n  year    = {2003},\n  volume  = {16},\n  pages   = {101--118},\n  doi     = {10.1145/359545.359563},\n}\n",
+  "@article{ivanova2021dark,\n  author  = {Ivanova, Maria and Becker, Jonas},\n  title   = {Constraints on Self-Interacting Dark Matter from Ultra-Faint Dwarf Galaxy Kinematics},\n  journal = {The Astrophysical Journal},\n  year    = {2021},\n  volume  = {915},\n  pages   = {87},\n  doi     = {10.3847/1538-4357/ac0000},\n}\n",
+  "@inproceedings{rossi2023verified,\n  author    = {Rossi, Giulia and Andersen, Mads},\n  title     = {Verified Compilation of Smart Contracts to {WebAssembly} with Gas Guarantees},\n  booktitle = {Proceedings of the 44th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)},\n  year      = {2023},\n  pages     = {1502--1517},\n  doi       = {10.1145/3591227.3591300},\n}\n",
+  "@article{mendes2020protein,\n  author  = {Mendes, Rafael and Kowalski, Piotr},\n  title   = {Deep Generative Models of Protein Backbone Dynamics from Cryo-{EM} Ensembles},\n  journal = {Science},\n  year    = {2020},\n  volume  = {370},\n  number  = {6521},\n  pages   = {1210--1215},\n  doi     = {10.1126/science.1225829},\n}\n",
+  "@article{hughes2018lattice,\n  author  = {Hughes, Daniel and Yamamoto, Rie},\n  title   = {Lattice-Based Signatures with Tight Security in the Quantum Random Oracle Model},\n  journal = {Journal of Cryptology},\n  year    = {2018},\n  volume  = {31},\n  pages   = {742--776},\n}\n",
+  "@inproceedings{brown2021scaling,\n  author    = {Brown, Tom and Kaplan, Jared and Amodei, Dario},\n  title     = {Scaling Laws for Instruction Following in Sparse Language Models},\n  booktitle = {International Conference on Machine Learning (ICML)},\n  year      = {2021},\n  pages     = {1120--1131},\n}\n",
+  "@article{olsen2022climate,\n  author  = {Olsen, Ingrid and Mbeki, Thabo and Fernandes, Lucia},\n  title   = {Attribution of Compound Heatwave-Drought Events to Anthropogenic Aerosol Decline},\n  journal = {Nature Climate Change},\n  year    = {2022},\n  volume  = {12},\n  pages   = {455--462},\n  doi     = {10.1038/s41558-022-01999-z},\n}\n",
+  "@misc{kumar2024arxiv,\n  author        = {Kumar, Arjun and Lee, Grace},\n  title         = {Self-Correcting Chain-of-Thought via Latent Verifier Distillation},\n  year          = {2024},\n  eprint        = {2403.99871},\n  archiveprefix = {arXiv},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Chen",
+     "given": "Wei"
+    },
+    {
+     "corporate": false,
+     "family": "Ousterhout",
+     "given": "John"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Li"
+    },
+    {
+     "corporate": false,
+     "family": "Kumar",
+     "given": "Rajesh"
+    },
+    {
+     "corporate": false,
+     "family": "Müller",
+     "given": "Thomas"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Patel",
+     "given": "Anjali"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Minh"
+    },
+    {
+     "corporate": false,
+     "family": "Okafor",
+     "given": "Chidi"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "García",
+     "given": "Elena"
+    },
+    {
+     "corporate": false,
+     "family": "Thompson",
+     "given": "Sarah K."
+    },
+    {
+     "corporate": false,
+     "family": "Lindqvist",
+     "given": "Erik"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Liu",
+     "given": "Yang"
+    },
+    {
+     "corporate": false,
+     "family": "Ramanathan",
+     "given": "Priya"
+    },
+    {
+     "corporate": false,
+     "family": "Kim",
+     "given": "Daniel"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Schmidt",
+     "given": "Hannah"
+    },
+    {
+     "corporate": false,
+     "family": "Rossi",
+     "given": "Marco"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Wang",
+     "given": "Jun"
+    },
+    {
+     "corporate": false,
+     "family": "Fischer",
+     "given": "Anna"
+    },
+    {
+     "corporate": false,
+     "family": "Ortiz",
+     "given": "Carlos"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Okonkwo",
+     "given": "Adaeze"
+    },
+    {
+     "corporate": false,
+     "family": "Bergström",
+     "given": "Lars"
+    },
+    {
+     "corporate": false,
+     "family": "Tanaka",
+     "given": "Hiroshi"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Nakamura",
+     "given": "Kenji"
+    },
+    {
+     "corporate": false,
+     "family": "Hoffmann",
+     "given": "Lena"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lamport",
+     "given": "Leslie"
+    },
+    {
+     "corporate": false,
+     "family": "Malkhi",
+     "given": "Dahlia"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ivanova",
+     "given": "Maria"
+    },
+    {
+     "corporate": false,
+     "family": "Becker",
+     "given": "Jonas"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Rossi",
+     "given": "Giulia"
+    },
+    {
+     "corporate": false,
+     "family": "Andersen",
+     "given": "Mads"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Mendes",
+     "given": "Rafael"
+    },
+    {
+     "corporate": false,
+     "family": "Kowalski",
+     "given": "Piotr"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hughes",
+     "given": "Daniel"
+    },
+    {
+     "corporate": false,
+     "family": "Yamamoto",
+     "given": "Rie"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Brown",
+     "given": "Tom"
+    },
+    {
+     "corporate": false,
+     "family": "Kaplan",
+     "given": "Jared"
+    },
+    {
+     "corporate": false,
+     "family": "Amodei",
+     "given": "Dario"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Olsen",
+     "given": "Ingrid"
+    },
+    {
+     "corporate": false,
+     "family": "Mbeki",
+     "given": "Thabo"
+    },
+    {
+     "corporate": false,
+     "family": "Fernandes",
+     "given": "Lucia"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kumar",
+     "given": "Arjun"
+    },
+    {
+     "corporate": false,
+     "family": "Lee",
+     "given": "Grace"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Chen, Wei and Ousterhout, John",
+     "booktitle": "18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 24)",
+     "doi": "10.5555/3691938.3691951",
+     "pages": "211--226",
+     "title": "Scalable Consensus via Adaptive Quorum Reconfiguration",
+     "year": "2024"
+    },
+    "key": "chen2024scalable",
+    "line": 6,
+    "raw": "@inproceedings{chen2024scalable,\n  author    = {Chen, Wei and Ousterhout, John},\n  title     = {Scalable Consensus via Adaptive Quorum Reconfiguration},\n  booktitle = {18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 24)},\n  year      = {2024},\n  pages     = {211--226},\n  doi       = {10.5555/3691938.3691951}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Zhang, Li and Kumar, Rajesh and M{\\\"u}ller, Thomas",
+     "doi": "10.1145/3587712.3587799",
+     "journal": "ACM Transactions on Computer Systems",
+     "number": "2",
+     "pages": "1--34",
+     "title": "Neural Certificates for Byzantine Fault-Tolerant Replication",
+     "volume": "41",
+     "year": "2023"
+    },
+    "key": "zhang2023neural",
+    "line": 15,
+    "raw": "@article{zhang2023neural,\n  author  = {Zhang, Li and Kumar, Rajesh and M{\\\"u}ller, Thomas},\n  title   = {Neural Certificates for Byzantine Fault-Tolerant Replication},\n  journal = {ACM Transactions on Computer Systems},\n  year    = {2023},\n  volume  = {41},\n  number  = {2},\n  pages   = {1--34},\n  doi     = {10.1145/3587712.3587799}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Patel, Anjali and Nguyen, Minh and Okafor, Chidi",
+     "doi": "10.1103/PhysRevLett.129.159901",
+     "journal": "Physical Review Letters",
+     "pages": "150503",
+     "title": "Quantum Error Mitigation with Learned Noise Surrogates on Superconducting Processors",
+     "volume": "129",
+     "year": "2022"
+    },
+    "key": "patel2022quantum",
+    "line": 26,
+    "raw": "@article{patel2022quantum,\n  author  = {Patel, Anjali and Nguyen, Minh and Okafor, Chidi},\n  title   = {Quantum Error Mitigation with Learned Noise Surrogates on Superconducting Processors},\n  journal = {Physical Review Letters},\n  year    = {2022},\n  volume  = {129},\n  pages   = {150503},\n  doi     = {10.1103/PhysRevLett.129.159901}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Garc{\\'\\i}a, Elena and Thompson, Sarah K. and Lindqvist, Erik",
+     "doi": "10.1038/s41586-021-09123-x",
+     "journal": "Nature",
+     "pages": "412--419",
+     "title": "{CRISPR}-Guided Epigenetic Rewriting Restores Mitochondrial Function in Aged Murine Neurons",
+     "volume": "598",
+     "year": "2021"
+    },
+    "key": "garcia2021crispr",
+    "line": 36,
+    "raw": "@article{garcia2021crispr,\n  author  = {Garc{\\'\\i}a, Elena and Thompson, Sarah K. and Lindqvist, Erik},\n  title   = {{CRISPR}-Guided Epigenetic Rewriting Restores Mitochondrial Function in Aged Murine Neurons},\n  journal = {Nature},\n  year    = {2021},\n  volume  = {598},\n  pages   = {412--419},\n  doi     = {10.1038/s41586-021-09123-x}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Liu, Yang and Ramanathan, Priya and Kim, Daniel",
+     "booktitle": "Advances in Neural Information Processing Systems",
+     "pages": "18234--18248",
+     "title": "Sparse Mixture-of-Retrievers for Long-Context Question Answering",
+     "volume": "36",
+     "year": "2023"
+    },
+    "key": "liu2023sparse",
+    "line": 46,
+    "raw": "@inproceedings{liu2023sparse,\n  author    = {Liu, Yang and Ramanathan, Priya and Kim, Daniel},\n  title     = {Sparse Mixture-of-Retrievers for Long-Context Question Answering},\n  booktitle = {Advances in Neural Information Processing Systems},\n  volume    = {36},\n  year      = {2023},\n  pages     = {18234--18248}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Schmidt, Hannah and Rossi, Marco",
+     "doi": "10.4007/annals.2020.192.3.9",
+     "journal": "Annals of Mathematics",
+     "number": "3",
+     "pages": "841--902",
+     "title": "Topological Invariants of Random Simplicial Complexes in High Dimensions",
+     "volume": "192",
+     "year": "2020"
+    },
+    "key": "schmidt2020topological",
+    "line": 55,
+    "raw": "@article{schmidt2020topological,\n  author  = {Schmidt, Hannah and Rossi, Marco},\n  title   = {Topological Invariants of Random Simplicial Complexes in High Dimensions},\n  journal = {Annals of Mathematics},\n  year    = {2020},\n  volume  = {192},\n  number  = {3},\n  pages   = {841--902},\n  doi     = {10.4007/annals.2020.192.3.9}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Wang, Jun and Fischer, Anna and Ortiz, Carlos",
+     "journal": "Journal of Machine Learning Research",
+     "number": "118",
+     "pages": "1--41",
+     "title": "Graph Transformers Are Provably Robust to Adversarial Edge Perturbations",
+     "volume": "25",
+     "year": "2024"
+    },
+    "key": "wang2024graph",
+    "line": 66,
+    "raw": "@article{wang2024graph,\n  author  = {Wang, Jun and Fischer, Anna and Ortiz, Carlos},\n  title   = {Graph Transformers Are Provably Robust to Adversarial Edge Perturbations},\n  journal = {Journal of Machine Learning Research},\n  year    = {2024},\n  volume  = {25},\n  number  = {118},\n  pages   = {1--41}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Okonkwo, Adaeze and Bergstr{\\\"o}m, Lars and Tanaka, Hiroshi",
+     "doi": "10.1016/j.cell.2019.07.099",
+     "journal": "Cell",
+     "number": "4",
+     "pages": "1123--1137",
+     "title": "Gut Microbiome Signatures Predict Response to Checkpoint Inhibitors in Pancreatic Cancer",
+     "volume": "178",
+     "year": "2019"
+    },
+    "key": "okonkwo2019microbiome",
+    "line": 76,
+    "raw": "@article{okonkwo2019microbiome,\n  author  = {Okonkwo, Adaeze and Bergstr{\\\"o}m, Lars and Tanaka, Hiroshi},\n  title   = {Gut Microbiome Signatures Predict Response to Checkpoint Inhibitors in Pancreatic Cancer},\n  journal = {Cell},\n  year    = {2019},\n  volume  = {178},\n  number  = {4},\n  pages   = {1123--1137},\n  doi     = {10.1016/j.cell.2019.07.099}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Nakamura, Kenji and Hoffmann, Lena",
+     "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+     "doi": "10.1109/CVPR52688.2022.99999",
+     "pages": "10234--10243",
+     "title": "Federated Differential Privacy with Adaptive Clipping for Cross-Silo Medical Imaging",
+     "year": "2022"
+    },
+    "key": "nakamura2022federated",
+    "line": 87,
+    "raw": "@inproceedings{nakamura2022federated,\n  author    = {Nakamura, Kenji and Hoffmann, Lena},\n  title     = {Federated Differential Privacy with Adaptive Clipping for Cross-Silo Medical Imaging},\n  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2022},\n  pages     = {10234--10243},\n  doi       = {10.1109/CVPR52688.2022.99999}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Lamport, Leslie and Malkhi, Dahlia",
+     "doi": "10.1145/359545.359563",
+     "journal": "Distributed Computing",
+     "pages": "101--118",
+     "title": "Byzantine Paxos with Bounded Message Complexity",
+     "volume": "16",
+     "year": "2003"
+    },
+    "key": "lamport2003byzantine",
+    "line": 96,
+    "raw": "@article{lamport2003byzantine,\n  author  = {Lamport, Leslie and Malkhi, Dahlia},\n  title   = {Byzantine Paxos with Bounded Message Complexity},\n  journal = {Distributed Computing},\n  year    = {2003},\n  volume  = {16},\n  pages   = {101--118},\n  doi     = {10.1145/359545.359563}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Ivanova, Maria and Becker, Jonas",
+     "doi": "10.3847/1538-4357/ac0000",
+     "journal": "The Astrophysical Journal",
+     "pages": "87",
+     "title": "Constraints on Self-Interacting Dark Matter from Ultra-Faint Dwarf Galaxy Kinematics",
+     "volume": "915",
+     "year": "2021"
+    },
+    "key": "ivanova2021dark",
+    "line": 106,
+    "raw": "@article{ivanova2021dark,\n  author  = {Ivanova, Maria and Becker, Jonas},\n  title   = {Constraints on Self-Interacting Dark Matter from Ultra-Faint Dwarf Galaxy Kinematics},\n  journal = {The Astrophysical Journal},\n  year    = {2021},\n  volume  = {915},\n  pages   = {87},\n  doi     = {10.3847/1538-4357/ac0000}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Rossi, Giulia and Andersen, Mads",
+     "booktitle": "Proceedings of the 44th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)",
+     "doi": "10.1145/3591227.3591300",
+     "pages": "1502--1517",
+     "title": "Verified Compilation of Smart Contracts to {WebAssembly} with Gas Guarantees",
+     "year": "2023"
+    },
+    "key": "rossi2023verified",
+    "line": 116,
+    "raw": "@inproceedings{rossi2023verified,\n  author    = {Rossi, Giulia and Andersen, Mads},\n  title     = {Verified Compilation of Smart Contracts to {WebAssembly} with Gas Guarantees},\n  booktitle = {Proceedings of the 44th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)},\n  year      = {2023},\n  pages     = {1502--1517},\n  doi       = {10.1145/3591227.3591300}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Mendes, Rafael and Kowalski, Piotr",
+     "doi": "10.1126/science.1225829",
+     "journal": "Science",
+     "number": "6521",
+     "pages": "1210--1215",
+     "title": "Deep Generative Models of Protein Backbone Dynamics from Cryo-{EM} Ensembles",
+     "volume": "370",
+     "year": "2020"
+    },
+    "key": "mendes2020protein",
+    "line": 125,
+    "raw": "@article{mendes2020protein,\n  author  = {Mendes, Rafael and Kowalski, Piotr},\n  title   = {Deep Generative Models of Protein Backbone Dynamics from Cryo-{EM} Ensembles},\n  journal = {Science},\n  year    = {2020},\n  volume  = {370},\n  number  = {6521},\n  pages   = {1210--1215},\n  doi     = {10.1126/science.1225829}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Hughes, Daniel and Yamamoto, Rie",
+     "journal": "Journal of Cryptology",
+     "pages": "742--776",
+     "title": "Lattice-Based Signatures with Tight Security in the Quantum Random Oracle Model",
+     "volume": "31",
+     "year": "2018"
+    },
+    "key": "hughes2018lattice",
+    "line": 136,
+    "raw": "@article{hughes2018lattice,\n  author  = {Hughes, Daniel and Yamamoto, Rie},\n  title   = {Lattice-Based Signatures with Tight Security in the Quantum Random Oracle Model},\n  journal = {Journal of Cryptology},\n  year    = {2018},\n  volume  = {31},\n  pages   = {742--776}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Brown, Tom and Kaplan, Jared and Amodei, Dario",
+     "booktitle": "International Conference on Machine Learning (ICML)",
+     "pages": "1120--1131",
+     "title": "Scaling Laws for Instruction Following in Sparse Language Models",
+     "year": "2021"
+    },
+    "key": "brown2021scaling",
+    "line": 145,
+    "raw": "@inproceedings{brown2021scaling,\n  author    = {Brown, Tom and Kaplan, Jared and Amodei, Dario},\n  title     = {Scaling Laws for Instruction Following in Sparse Language Models},\n  booktitle = {International Conference on Machine Learning (ICML)},\n  year      = {2021},\n  pages     = {1120--1131}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Olsen, Ingrid and Mbeki, Thabo and Fernandes, Lucia",
+     "doi": "10.1038/s41558-022-01999-z",
+     "journal": "Nature Climate Change",
+     "pages": "455--462",
+     "title": "Attribution of Compound Heatwave-Drought Events to Anthropogenic Aerosol Decline",
+     "volume": "12",
+     "year": "2022"
+    },
+    "key": "olsen2022climate",
+    "line": 153,
+    "raw": "@article{olsen2022climate,\n  author  = {Olsen, Ingrid and Mbeki, Thabo and Fernandes, Lucia},\n  title   = {Attribution of Compound Heatwave-Drought Events to Anthropogenic Aerosol Decline},\n  journal = {Nature Climate Change},\n  year    = {2022},\n  volume  = {12},\n  pages   = {455--462},\n  doi     = {10.1038/s41558-022-01999-z}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "Kumar, Arjun and Lee, Grace",
+     "eprint": "2403.99871",
+     "title": "Self-Correcting Chain-of-Thought via Latent Verifier Distillation",
+     "year": "2024"
+    },
+    "key": "kumar2024arxiv",
+    "line": 163,
+    "raw": "@misc{kumar2024arxiv,\n  author        = {Kumar, Arjun and Lee, Grace},\n  title         = {Self-Correcting Chain-of-Thought via Latent Verifier Distillation},\n  year          = {2024},\n  eprint        = {2403.99871},\n  archiveprefix = {arXiv}\n}",
+    "type": "misc"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Chen, Wei and Ousterhout, John",
+   "booktitle": "18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 24)",
+   "doi": "10.5555/3691938.3691951",
+   "pages": "211–226",
+   "title": "Scalable Consensus via Adaptive Quorum Reconfiguration",
+   "year": "2024"
+  },
+  {
+   "author": "Zhang, Li and Kumar, Rajesh and Müller, Thomas",
+   "doi": "10.1145/3587712.3587799",
+   "journal": "ACM Transactions on Computer Systems",
+   "number": "2",
+   "pages": "1–34",
+   "title": "Neural Certificates for Byzantine Fault-Tolerant Replication",
+   "volume": "41",
+   "year": "2023"
+  },
+  {
+   "author": "Patel, Anjali and Nguyen, Minh and Okafor, Chidi",
+   "doi": "10.1103/PhysRevLett.129.159901",
+   "journal": "Physical Review Letters",
+   "pages": "150503",
+   "title": "Quantum Error Mitigation with Learned Noise Surrogates on Superconducting Processors",
+   "volume": "129",
+   "year": "2022"
+  },
+  {
+   "author": "García, Elena and Thompson, Sarah K. and Lindqvist, Erik",
+   "doi": "10.1038/s41586-021-09123-x",
+   "journal": "Nature",
+   "pages": "412–419",
+   "title": "CRISPR-Guided Epigenetic Rewriting Restores Mitochondrial Function in Aged Murine Neurons",
+   "volume": "598",
+   "year": "2021"
+  },
+  {
+   "author": "Liu, Yang and Ramanathan, Priya and Kim, Daniel",
+   "booktitle": "Advances in Neural Information Processing Systems",
+   "pages": "18234–18248",
+   "title": "Sparse Mixture-of-Retrievers for Long-Context Question Answering",
+   "volume": "36",
+   "year": "2023"
+  },
+  {
+   "author": "Schmidt, Hannah and Rossi, Marco",
+   "doi": "10.4007/annals.2020.192.3.9",
+   "journal": "Annals of Mathematics",
+   "number": "3",
+   "pages": "841–902",
+   "title": "Topological Invariants of Random Simplicial Complexes in High Dimensions",
+   "volume": "192",
+   "year": "2020"
+  },
+  {
+   "author": "Wang, Jun and Fischer, Anna and Ortiz, Carlos",
+   "journal": "Journal of Machine Learning Research",
+   "number": "118",
+   "pages": "1–41",
+   "title": "Graph Transformers Are Provably Robust to Adversarial Edge Perturbations",
+   "volume": "25",
+   "year": "2024"
+  },
+  {
+   "author": "Okonkwo, Adaeze and Bergström, Lars and Tanaka, Hiroshi",
+   "doi": "10.1016/j.cell.2019.07.099",
+   "journal": "Cell",
+   "number": "4",
+   "pages": "1123–1137",
+   "title": "Gut Microbiome Signatures Predict Response to Checkpoint Inhibitors in Pancreatic Cancer",
+   "volume": "178",
+   "year": "2019"
+  },
+  {
+   "author": "Nakamura, Kenji and Hoffmann, Lena",
+   "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+   "doi": "10.1109/CVPR52688.2022.99999",
+   "pages": "10234–10243",
+   "title": "Federated Differential Privacy with Adaptive Clipping for Cross-Silo Medical Imaging",
+   "year": "2022"
+  },
+  {
+   "author": "Lamport, Leslie and Malkhi, Dahlia",
+   "doi": "10.1145/359545.359563",
+   "journal": "Distributed Computing",
+   "pages": "101–118",
+   "title": "Byzantine Paxos with Bounded Message Complexity",
+   "volume": "16",
+   "year": "2003"
+  },
+  {
+   "author": "Ivanova, Maria and Becker, Jonas",
+   "doi": "10.3847/1538-4357/ac0000",
+   "journal": "The Astrophysical Journal",
+   "pages": "87",
+   "title": "Constraints on Self-Interacting Dark Matter from Ultra-Faint Dwarf Galaxy Kinematics",
+   "volume": "915",
+   "year": "2021"
+  },
+  {
+   "author": "Rossi, Giulia and Andersen, Mads",
+   "booktitle": "Proceedings of the 44th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)",
+   "doi": "10.1145/3591227.3591300",
+   "pages": "1502–1517",
+   "title": "Verified Compilation of Smart Contracts to WebAssembly with Gas Guarantees",
+   "year": "2023"
+  },
+  {
+   "author": "Mendes, Rafael and Kowalski, Piotr",
+   "doi": "10.1126/science.1225829",
+   "journal": "Science",
+   "number": "6521",
+   "pages": "1210–1215",
+   "title": "Deep Generative Models of Protein Backbone Dynamics from Cryo-EM Ensembles",
+   "volume": "370",
+   "year": "2020"
+  },
+  {
+   "author": "Hughes, Daniel and Yamamoto, Rie",
+   "journal": "Journal of Cryptology",
+   "pages": "742–776",
+   "title": "Lattice-Based Signatures with Tight Security in the Quantum Random Oracle Model",
+   "volume": "31",
+   "year": "2018"
+  },
+  {
+   "author": "Brown, Tom and Kaplan, Jared and Amodei, Dario",
+   "booktitle": "International Conference on Machine Learning (ICML)",
+   "pages": "1120–1131",
+   "title": "Scaling Laws for Instruction Following in Sparse Language Models",
+   "year": "2021"
+  },
+  {
+   "author": "Olsen, Ingrid and Mbeki, Thabo and Fernandes, Lucia",
+   "doi": "10.1038/s41558-022-01999-z",
+   "journal": "Nature Climate Change",
+   "pages": "455–462",
+   "title": "Attribution of Compound Heatwave-Drought Events to Anthropogenic Aerosol Decline",
+   "volume": "12",
+   "year": "2022"
+  },
+  {
+   "archiveprefix": "arXiv",
+   "author": "Kumar, Arjun and Lee, Grace",
+   "eprint": "2403.99871",
+   "title": "Self-Correcting Chain-of-Thought via Latent Verifier Distillation",
+   "year": "2024"
+  }
+ ]
+}

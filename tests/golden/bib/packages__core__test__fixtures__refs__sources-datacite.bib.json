@@ -1,0 +1,195 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@software{brett2019nibabel,\n  author = {Brett, Matthew and Markiewicz, Christopher J. and Hanke, Michael},\n  title  = {nipy/nibabel: 2.4.1},\n  year   = {2019},\n  doi    = {10.5281/zenodo.3233118},\n}\n",
+  "@software{caswell2020matplotlib,\n  author = {Caswell, Thomas A. and Droettboom, Michael and Lee, Antony},\n  title  = {matplotlib/matplotlib: REL: v3.3.0},\n  year   = {2020},\n  doi    = {10.5281/zenodo.3948793},\n}\n",
+  "@dataset{duputie2010manihot,\n  author = {Duputié, Anne and Delêtre, Marc and de Granville, Jean-Jacques and McKey, Doyle},\n  title  = {Data from: Population genetics of Manihot esculenta ssp. flabellifolia gives insight into past distribution of xeric vegetation in a postulated forest refugium area in northern Amazonia},\n  year   = {2010},\n  doi    = {10.5061/dryad.1234},\n}\n",
+  "@dataset{kermany2018oct,\n  author = {Kermany, Daniel},\n  title  = {Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images},\n  year   = {2018},\n  doi    = {10.17632/rscbjbr9sj.3},\n}\n",
+  "@dataset{vandongen2012bpi,\n  author = {van Dongen, Boudewijn},\n  title  = {BPI Challenge 2012},\n  year   = {2012},\n  doi    = {10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Brett",
+     "given": "Matthew"
+    },
+    {
+     "corporate": false,
+     "family": "Markiewicz",
+     "given": "Christopher J."
+    },
+    {
+     "corporate": false,
+     "family": "Hanke",
+     "given": "Michael"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Caswell",
+     "given": "Thomas A."
+    },
+    {
+     "corporate": false,
+     "family": "Droettboom",
+     "given": "Michael"
+    },
+    {
+     "corporate": false,
+     "family": "Lee",
+     "given": "Antony"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Duputié",
+     "given": "Anne"
+    },
+    {
+     "corporate": false,
+     "family": "Delêtre",
+     "given": "Marc"
+    },
+    {
+     "corporate": false,
+     "family": "de Granville",
+     "given": "Jean-Jacques"
+    },
+    {
+     "corporate": false,
+     "family": "McKey",
+     "given": "Doyle"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kermany",
+     "given": "Daniel"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "van Dongen",
+     "given": "Boudewijn"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Brett, Matthew and Markiewicz, Christopher J. and Hanke, Michael",
+     "doi": "10.5281/zenodo.3233118",
+     "title": "nipy/nibabel: 2.4.1",
+     "year": "2019"
+    },
+    "key": "brett2019nibabel",
+    "line": 3,
+    "raw": "@software{brett2019nibabel,\n  author = {Brett, Matthew and Markiewicz, Christopher J. and Hanke, Michael},\n  title = {nipy/nibabel: 2.4.1}, year = {2019}, doi = {10.5281/zenodo.3233118}}",
+    "type": "software"
+   },
+   {
+    "fields": {
+     "author": "Caswell, Thomas A. and Droettboom, Michael and Lee, Antony",
+     "doi": "10.5281/zenodo.3948793",
+     "title": "matplotlib/matplotlib: REL: v3.3.0",
+     "year": "2020"
+    },
+    "key": "caswell2020matplotlib",
+    "line": 7,
+    "raw": "@software{caswell2020matplotlib,\n  author = {Caswell, Thomas A. and Droettboom, Michael and Lee, Antony},\n  title = {matplotlib/matplotlib: REL: v3.3.0}, year = {2020}, doi = {10.5281/zenodo.3948793}}",
+    "type": "software"
+   },
+   {
+    "fields": {
+     "author": "Duputié, Anne and Delêtre, Marc and de Granville, Jean-Jacques and McKey, Doyle",
+     "doi": "10.5061/dryad.1234",
+     "title": "Data from: Population genetics of Manihot esculenta ssp. flabellifolia gives insight into past distribution of xeric vegetation in a postulated forest refugium area in northern Amazonia",
+     "year": "2010"
+    },
+    "key": "duputie2010manihot",
+    "line": 11,
+    "raw": "@dataset{duputie2010manihot,\n  author = {Duputié, Anne and Delêtre, Marc and de Granville, Jean-Jacques and McKey, Doyle},\n  title = {Data from: Population genetics of Manihot esculenta ssp. flabellifolia gives insight into past distribution of xeric vegetation in a postulated forest refugium area in northern Amazonia}, year = {2010}, doi = {10.5061/dryad.1234}}",
+    "type": "dataset"
+   },
+   {
+    "fields": {
+     "author": "Kermany, Daniel",
+     "doi": "10.17632/rscbjbr9sj.3",
+     "title": "Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images",
+     "year": "2018"
+    },
+    "key": "kermany2018oct",
+    "line": 15,
+    "raw": "@dataset{kermany2018oct,\n  author = {Kermany, Daniel},\n  title = {Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images}, year = {2018}, doi = {10.17632/rscbjbr9sj.3}}",
+    "type": "dataset"
+   },
+   {
+    "fields": {
+     "author": "van Dongen, Boudewijn",
+     "doi": "10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f",
+     "title": "BPI Challenge 2012",
+     "year": "2012"
+    },
+    "key": "vandongen2012bpi",
+    "line": 19,
+    "raw": "@dataset{vandongen2012bpi,\n  author = {van Dongen, Boudewijn},\n  title = {BPI Challenge 2012}, year = {2012}, doi = {10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f}}",
+    "type": "dataset"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Brett, Matthew and Markiewicz, Christopher J. and Hanke, Michael",
+   "doi": "10.5281/zenodo.3233118",
+   "title": "nipy/nibabel: 2.4.1",
+   "year": "2019"
+  },
+  {
+   "author": "Caswell, Thomas A. and Droettboom, Michael and Lee, Antony",
+   "doi": "10.5281/zenodo.3948793",
+   "title": "matplotlib/matplotlib: REL: v3.3.0",
+   "year": "2020"
+  },
+  {
+   "author": "Duputié, Anne and Delêtre, Marc and de Granville, Jean-Jacques and McKey, Doyle",
+   "doi": "10.5061/dryad.1234",
+   "title": "Data from: Population genetics of Manihot esculenta ssp. flabellifolia gives insight into past distribution of xeric vegetation in a postulated forest refugium area in northern Amazonia",
+   "year": "2010"
+  },
+  {
+   "author": "Kermany, Daniel",
+   "doi": "10.17632/rscbjbr9sj.3",
+   "title": "Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images",
+   "year": "2018"
+  },
+  {
+   "author": "van Dongen, Boudewijn",
+   "doi": "10.4121/uuid:3926db30-f712-4394-aebc-75976070e91f",
+   "title": "BPI Challenge 2012",
+   "year": "2012"
+  }
+ ]
+}

@@ -1,0 +1,463 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{lecun2015deep,\n  author     = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},\n  title      = {Deep Learning},\n  journal    = {Nature},\n  year       = {2015},\n  volume     = {521},\n  number     = {7553},\n  pages      = {436--444},\n  doi        = {10.1038/nature14539},\n  x-overfull = {cite doi.org 2026-11-09 514dc6c201be},\n}\n",
+  "@inproceedings{he2016deep,\n  author     = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title      = {Deep Residual Learning for Image Recognition},\n  booktitle  = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year       = {2016},\n  pages      = {770--778},\n  doi        = {10.1109/CVPR.2016.90},\n  x-overfull = {cite doi.org 2026-11-09 05309829c8fc},\n}\n",
+  "@inproceedings{vaswani2017attention,\n  author      = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},\n  title       = {Attention Is All You Need},\n  booktitle   = {Advances in Neural Information Processing Systems 30 (NIPS 2017)},\n  year        = {2017},\n  eprint      = {1706.03762},\n  eprintclass = {cs.CL},\n  eprinttype  = {arxiv},\n  x-overfull  = {cite arxiv 2026-11-09 4b8d767c475b},\n}\n",
+  "@inproceedings{kingma2014adam,\n  author      = {Kingma, Diederik P. and Ba, Jimmy},\n  title       = {Adam: A Method for Stochastic Optimization},\n  booktitle   = {3rd International Conference on Learning Representations (ICLR 2015)},\n  year        = {2015},\n  eprint      = {1412.6980},\n  eprintclass = {cs.LG},\n  eprinttype  = {arxiv},\n  x-overfull  = {cite arxiv 2026-11-09 580c666ce0ea},\n}\n",
+  "@article{gebru2021datasheets,\n  author     = {Gebru, Timnit and Morgenstern, Jamie and Vecchione, Briana and Vaughan, Jennifer Wortman and Wallach, Hanna and {Daum{\\'e} III}, Hal and Crawford, Kate},\n  title      = {Datasheets for Datasets},\n  journal    = {Communications of the ACM},\n  year       = {2021},\n  volume     = {64},\n  number     = {12},\n  pages      = {86--92},\n  doi        = {10.1145/3458723},\n  x-overfull = {cite doi.org 2026-11-09 4171ed4cb5bb},\n}\n",
+  "@inproceedings{mitchell2019model,\n  author     = {Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and Barnes, Parker and Vasserman, Lucy and Hutchinson, Ben and Spitzer, Elena and Raji, Inioluwa Deborah and Gebru, Timnit},\n  title      = {Model Cards for Model Reporting},\n  booktitle  = {Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19)},\n  year       = {2019},\n  pages      = {220--229},\n  publisher  = {ACM},\n  doi        = {10.1145/3287560.3287596},\n  x-overfull = {cite doi.org 2026-11-09 34fa61bde7f9},\n}\n",
+  "@article{wilkinson2016fair,\n  author     = {Wilkinson, Mark D. and Dumontier, Michel and Aalbersberg, IJsbrand Jan and others},\n  title      = {The {FAIR} Guiding Principles for Scientific Data Management and Stewardship},\n  journal    = {Scientific Data},\n  year       = {2016},\n  volume     = {3},\n  pages      = {160018},\n  doi        = {10.1038/sdata.2016.18},\n  x-overfull = {cite doi.org 2026-11-09 e262f37913f2},\n}\n",
+  "@inproceedings{hoefler2015scientific,\n  author     = {Hoefler, Torsten and Belli, Roberto},\n  title      = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results},\n  booktitle  = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)},\n  year       = {2015},\n  pages      = {1--12},\n  publisher  = {ACM},\n  doi        = {10.1145/2807591.2807644},\n  x-overfull = {cite doi.org 2026-11-09 310020224521},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "LeCun",
+     "given": "Yann"
+    },
+    {
+     "corporate": false,
+     "family": "Bengio",
+     "given": "Yoshua"
+    },
+    {
+     "corporate": false,
+     "family": "Hinton",
+     "given": "Geoffrey"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "He",
+     "given": "Kaiming"
+    },
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Xiangyu"
+    },
+    {
+     "corporate": false,
+     "family": "Ren",
+     "given": "Shaoqing"
+    },
+    {
+     "corporate": false,
+     "family": "Sun",
+     "given": "Jian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Vaswani",
+     "given": "Ashish"
+    },
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    },
+    {
+     "corporate": false,
+     "family": "Parmar",
+     "given": "Niki"
+    },
+    {
+     "corporate": false,
+     "family": "Uszkoreit",
+     "given": "Jakob"
+    },
+    {
+     "corporate": false,
+     "family": "Jones",
+     "given": "Llion"
+    },
+    {
+     "corporate": false,
+     "family": "Gomez",
+     "given": "Aidan N."
+    },
+    {
+     "corporate": false,
+     "family": "Kaiser",
+     "given": "Lukasz"
+    },
+    {
+     "corporate": false,
+     "family": "Polosukhin",
+     "given": "Illia"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kingma",
+     "given": "Diederik P."
+    },
+    {
+     "corporate": false,
+     "family": "Ba",
+     "given": "Jimmy"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Gebru",
+     "given": "Timnit"
+    },
+    {
+     "corporate": false,
+     "family": "Morgenstern",
+     "given": "Jamie"
+    },
+    {
+     "corporate": false,
+     "family": "Vecchione",
+     "given": "Briana"
+    },
+    {
+     "corporate": false,
+     "family": "Vaughan",
+     "given": "Jennifer Wortman"
+    },
+    {
+     "corporate": false,
+     "family": "Wallach",
+     "given": "Hanna"
+    },
+    {
+     "corporate": false,
+     "family": "Daumé III",
+     "given": "Hal"
+    },
+    {
+     "corporate": false,
+     "family": "Crawford",
+     "given": "Kate"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Mitchell",
+     "given": "Margaret"
+    },
+    {
+     "corporate": false,
+     "family": "Wu",
+     "given": "Simone"
+    },
+    {
+     "corporate": false,
+     "family": "Zaldivar",
+     "given": "Andrew"
+    },
+    {
+     "corporate": false,
+     "family": "Barnes",
+     "given": "Parker"
+    },
+    {
+     "corporate": false,
+     "family": "Vasserman",
+     "given": "Lucy"
+    },
+    {
+     "corporate": false,
+     "family": "Hutchinson",
+     "given": "Ben"
+    },
+    {
+     "corporate": false,
+     "family": "Spitzer",
+     "given": "Elena"
+    },
+    {
+     "corporate": false,
+     "family": "Raji",
+     "given": "Inioluwa Deborah"
+    },
+    {
+     "corporate": false,
+     "family": "Gebru",
+     "given": "Timnit"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Wilkinson",
+     "given": "Mark D."
+    },
+    {
+     "corporate": false,
+     "family": "Dumontier",
+     "given": "Michel"
+    },
+    {
+     "corporate": false,
+     "family": "Aalbersberg",
+     "given": "IJsbrand Jan"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hoefler",
+     "given": "Torsten"
+    },
+    {
+     "corporate": false,
+     "family": "Belli",
+     "given": "Roberto"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey",
+     "doi": "10.1038/nature14539",
+     "journal": "Nature",
+     "number": "7553",
+     "pages": "436--444",
+     "title": "Deep Learning",
+     "volume": "521",
+     "x-overfull": "cite doi.org 2026-11-09 514dc6c201be",
+     "year": "2015"
+    },
+    "key": "lecun2015deep",
+    "line": 5,
+    "raw": "@article{lecun2015deep,\n  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},\n  title   = {Deep Learning},\n  journal = {Nature},\n  year    = {2015},\n  volume  = {521},\n  number  = {7553},\n  pages   = {436--444},\n  doi     = {10.1038/nature14539},\n  x-overfull = {cite doi.org 2026-11-09 514dc6c201be}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+     "booktitle": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+     "doi": "10.1109/CVPR.2016.90",
+     "pages": "770--778",
+     "title": "Deep Residual Learning for Image Recognition",
+     "x-overfull": "cite doi.org 2026-11-09 05309829c8fc",
+     "year": "2016"
+    },
+    "key": "he2016deep",
+    "line": 17,
+    "raw": "@inproceedings{he2016deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},\n  year      = {2016},\n  pages     = {770--778},\n  doi       = {10.1109/CVPR.2016.90},\n  x-overfull = {cite doi.org 2026-11-09 05309829c8fc}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia",
+     "booktitle": "Advances in Neural Information Processing Systems 30 (NIPS 2017)",
+     "eprint": "1706.03762",
+     "eprintclass": "cs.CL",
+     "eprinttype": "arxiv",
+     "title": "Attention Is All You Need",
+     "x-overfull": "cite arxiv 2026-11-09 4b8d767c475b",
+     "year": "2017"
+    },
+    "key": "vaswani2017attention",
+    "line": 27,
+    "raw": "@inproceedings{vaswani2017attention,\n  author      = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},\n  title       = {Attention Is All You Need},\n  booktitle   = {Advances in Neural Information Processing Systems 30 (NIPS 2017)},\n  year        = {2017},\n  eprint      = {1706.03762},\n  eprinttype  = {arxiv},\n  eprintclass = {cs.CL},\n  x-overfull  = {cite arxiv 2026-11-09 4b8d767c475b}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Kingma, Diederik P. and Ba, Jimmy",
+     "booktitle": "3rd International Conference on Learning Representations (ICLR 2015)",
+     "eprint": "1412.6980",
+     "eprintclass": "cs.LG",
+     "eprinttype": "arxiv",
+     "title": "Adam: A Method for Stochastic Optimization",
+     "x-overfull": "cite arxiv 2026-11-09 580c666ce0ea",
+     "year": "2015"
+    },
+    "key": "kingma2014adam",
+    "line": 38,
+    "raw": "@inproceedings{kingma2014adam,\n  author      = {Kingma, Diederik P. and Ba, Jimmy},\n  title       = {Adam: A Method for Stochastic Optimization},\n  booktitle   = {3rd International Conference on Learning Representations (ICLR 2015)},\n  year        = {2015},\n  eprint      = {1412.6980},\n  eprinttype  = {arxiv},\n  eprintclass = {cs.LG},\n  x-overfull  = {cite arxiv 2026-11-09 580c666ce0ea}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Gebru, Timnit and Morgenstern, Jamie and Vecchione, Briana and Vaughan, Jennifer Wortman and Wallach, Hanna and {Daum{\\'e} III}, Hal and Crawford, Kate",
+     "doi": "10.1145/3458723",
+     "journal": "Communications of the ACM",
+     "number": "12",
+     "pages": "86--92",
+     "title": "Datasheets for Datasets",
+     "volume": "64",
+     "x-overfull": "cite doi.org 2026-11-09 4171ed4cb5bb",
+     "year": "2021"
+    },
+    "key": "gebru2021datasheets",
+    "line": 49,
+    "raw": "@article{gebru2021datasheets,\n  author  = {Gebru, Timnit and Morgenstern, Jamie and Vecchione, Briana and Vaughan, Jennifer Wortman and Wallach, Hanna and {Daum{\\'e} III}, Hal and Crawford, Kate},\n  title   = {Datasheets for Datasets},\n  journal = {Communications of the ACM},\n  year    = {2021},\n  volume  = {64},\n  number  = {12},\n  pages   = {86--92},\n  doi     = {10.1145/3458723},\n  x-overfull = {cite doi.org 2026-11-09 4171ed4cb5bb}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and Barnes, Parker and Vasserman, Lucy and Hutchinson, Ben and Spitzer, Elena and Raji, Inioluwa Deborah and Gebru, Timnit",
+     "booktitle": "Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19)",
+     "doi": "10.1145/3287560.3287596",
+     "pages": "220--229",
+     "publisher": "ACM",
+     "title": "Model Cards for Model Reporting",
+     "x-overfull": "cite doi.org 2026-11-09 34fa61bde7f9",
+     "year": "2019"
+    },
+    "key": "mitchell2019model",
+    "line": 61,
+    "raw": "@inproceedings{mitchell2019model,\n  author    = {Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and Barnes, Parker and Vasserman, Lucy and Hutchinson, Ben and Spitzer, Elena and Raji, Inioluwa Deborah and Gebru, Timnit},\n  title     = {Model Cards for Model Reporting},\n  booktitle = {Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19)},\n  publisher = {ACM},\n  year      = {2019},\n  pages     = {220--229},\n  doi       = {10.1145/3287560.3287596},\n  x-overfull = {cite doi.org 2026-11-09 34fa61bde7f9}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Wilkinson, Mark D. and Dumontier, Michel and Aalbersberg, IJsbrand Jan and others",
+     "doi": "10.1038/sdata.2016.18",
+     "journal": "Scientific Data",
+     "pages": "160018",
+     "title": "The {FAIR} Guiding Principles for Scientific Data Management and Stewardship",
+     "volume": "3",
+     "x-overfull": "cite doi.org 2026-11-09 e262f37913f2",
+     "year": "2016"
+    },
+    "key": "wilkinson2016fair",
+    "line": 72,
+    "raw": "@article{wilkinson2016fair,\n  author  = {Wilkinson, Mark D. and Dumontier, Michel and Aalbersberg, IJsbrand Jan and others},\n  title   = {The {FAIR} Guiding Principles for Scientific Data Management and Stewardship},\n  journal = {Scientific Data},\n  year    = {2016},\n  volume  = {3},\n  pages   = {160018},\n  doi     = {10.1038/sdata.2016.18},\n  x-overfull = {cite doi.org 2026-11-09 e262f37913f2}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Hoefler, Torsten and Belli, Roberto",
+     "booktitle": "Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)",
+     "doi": "10.1145/2807591.2807644",
+     "pages": "1--12",
+     "publisher": "ACM",
+     "title": "Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results",
+     "x-overfull": "cite doi.org 2026-11-09 310020224521",
+     "year": "2015"
+    },
+    "key": "hoefler2015scientific",
+    "line": 83,
+    "raw": "@inproceedings{hoefler2015scientific,\n  author    = {Hoefler, Torsten and Belli, Roberto},\n  title     = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results},\n  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)},\n  publisher = {ACM},\n  year      = {2015},\n  pages     = {1--12},\n  doi       = {10.1145/2807591.2807644},\n  x-overfull = {cite doi.org 2026-11-09 310020224521}\n}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey",
+   "doi": "10.1038/nature14539",
+   "journal": "Nature",
+   "number": "7553",
+   "pages": "436–444",
+   "title": "Deep Learning",
+   "volume": "521",
+   "x-overfull": "cite doi.org 2026-11-09 514dc6c201be",
+   "year": "2015"
+  },
+  {
+   "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+   "booktitle": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+   "doi": "10.1109/CVPR.2016.90",
+   "pages": "770–778",
+   "title": "Deep Residual Learning for Image Recognition",
+   "x-overfull": "cite doi.org 2026-11-09 05309829c8fc",
+   "year": "2016"
+  },
+  {
+   "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia",
+   "booktitle": "Advances in Neural Information Processing Systems 30 (NIPS 2017)",
+   "eprint": "1706.03762",
+   "eprintclass": "cs.CL",
+   "eprinttype": "arxiv",
+   "title": "Attention Is All You Need",
+   "x-overfull": "cite arxiv 2026-11-09 4b8d767c475b",
+   "year": "2017"
+  },
+  {
+   "author": "Kingma, Diederik P. and Ba, Jimmy",
+   "booktitle": "3rd International Conference on Learning Representations (ICLR 2015)",
+   "eprint": "1412.6980",
+   "eprintclass": "cs.LG",
+   "eprinttype": "arxiv",
+   "title": "Adam: A Method for Stochastic Optimization",
+   "x-overfull": "cite arxiv 2026-11-09 580c666ce0ea",
+   "year": "2015"
+  },
+  {
+   "author": "Gebru, Timnit and Morgenstern, Jamie and Vecchione, Briana and Vaughan, Jennifer Wortman and Wallach, Hanna and Daumé III, Hal and Crawford, Kate",
+   "doi": "10.1145/3458723",
+   "journal": "Communications of the ACM",
+   "number": "12",
+   "pages": "86–92",
+   "title": "Datasheets for Datasets",
+   "volume": "64",
+   "x-overfull": "cite doi.org 2026-11-09 4171ed4cb5bb",
+   "year": "2021"
+  },
+  {
+   "author": "Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and Barnes, Parker and Vasserman, Lucy and Hutchinson, Ben and Spitzer, Elena and Raji, Inioluwa Deborah and Gebru, Timnit",
+   "booktitle": "Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19)",
+   "doi": "10.1145/3287560.3287596",
+   "pages": "220–229",
+   "publisher": "ACM",
+   "title": "Model Cards for Model Reporting",
+   "x-overfull": "cite doi.org 2026-11-09 34fa61bde7f9",
+   "year": "2019"
+  },
+  {
+   "author": "Wilkinson, Mark D. and Dumontier, Michel and Aalbersberg, IJsbrand Jan and others",
+   "doi": "10.1038/sdata.2016.18",
+   "journal": "Scientific Data",
+   "pages": "160018",
+   "title": "The FAIR Guiding Principles for Scientific Data Management and Stewardship",
+   "volume": "3",
+   "x-overfull": "cite doi.org 2026-11-09 e262f37913f2",
+   "year": "2016"
+  },
+  {
+   "author": "Hoefler, Torsten and Belli, Roberto",
+   "booktitle": "Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)",
+   "doi": "10.1145/2807591.2807644",
+   "pages": "1–12",
+   "publisher": "ACM",
+   "title": "Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results",
+   "x-overfull": "cite doi.org 2026-11-09 310020224521",
+   "year": "2015"
+  }
+ ]
+}

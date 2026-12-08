@@ -1,0 +1,173 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@misc{preprint,\n  author        = {Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu},\n  title         = {Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy},\n  year          = {2026},\n  doi           = {10.21437/interspeech.2026-1060},\n  url           = {https://arxiv.org/abs/2610.19492},\n  eprint        = {2610.19492},\n  archiveprefix = {arXiv},\n  x-fixture     = {arXiv lookup 2026-11-10},\n}\n",
+  "@inproceedings{published,\n  author     = {Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu},\n  title      = {Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy},\n  booktitle  = {Interspeech 2026},\n  year       = {2026},\n  pages      = {660--668},\n  publisher  = {ISCA},\n  doi        = {10.21437/interspeech.2026-1060},\n  collection = {interspeech\\_2026},\n  series     = {interspeech\\_2026},\n  x-fixture  = {doi.org lookup 2026-11-10},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hoang",
+     "given": "Kiet Anh"
+    },
+    {
+     "corporate": false,
+     "family": "Le",
+     "given": "Khanh"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Bao"
+    },
+    {
+     "corporate": false,
+     "family": "Pham",
+     "given": "Linh"
+    },
+    {
+     "corporate": false,
+     "family": "Vo",
+     "given": "Dung"
+    },
+    {
+     "corporate": false,
+     "family": "Tran",
+     "given": "Thai"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Mai"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Tri"
+    },
+    {
+     "corporate": false,
+     "family": "Le",
+     "given": "Vu"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hoang",
+     "given": "Kiet Anh"
+    },
+    {
+     "corporate": false,
+     "family": "Le",
+     "given": "Khanh"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Bao"
+    },
+    {
+     "corporate": false,
+     "family": "Pham",
+     "given": "Linh"
+    },
+    {
+     "corporate": false,
+     "family": "Vo",
+     "given": "Dung"
+    },
+    {
+     "corporate": false,
+     "family": "Tran",
+     "given": "Thai"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Mai"
+    },
+    {
+     "corporate": false,
+     "family": "Nguyen",
+     "given": "Tri"
+    },
+    {
+     "corporate": false,
+     "family": "Le",
+     "given": "Vu"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "archiveprefix": "arXiv",
+     "author": "Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu",
+     "doi": "10.21437/interspeech.2026-1060",
+     "eprint": "2610.19492",
+     "title": "Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy",
+     "url": "https://arxiv.org/abs/2610.19492",
+     "x-fixture": "arXiv lookup 2026-11-10",
+     "year": "2026"
+    },
+    "key": "preprint",
+    "line": 5,
+    "raw": "@misc{preprint,\n  author        = {Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu},\n  title         = {Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy},\n  year          = {2026},\n  doi           = {10.21437/interspeech.2026-1060},\n  url           = {https://arxiv.org/abs/2610.19492},\n  eprint        = {2610.19492},\n  archiveprefix = {arXiv},\n  x-fixture     = {arXiv lookup 2026-11-10},\n}",
+    "type": "misc"
+   },
+   {
+    "fields": {
+     "author": "Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu",
+     "booktitle": "Interspeech 2026",
+     "collection": "interspeech\\_2026",
+     "doi": "10.21437/interspeech.2026-1060",
+     "pages": "660--668",
+     "publisher": "ISCA",
+     "series": "interspeech\\_2026",
+     "title": "Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy",
+     "x-fixture": "doi.org lookup 2026-11-10",
+     "year": "2026"
+    },
+    "key": "published",
+    "line": 16,
+    "raw": "@inproceedings{published,\n  author     = {Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu},\n  title      = {Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy},\n  booktitle  = {Interspeech 2026},\n  year       = {2026},\n  pages      = {660--668},\n  publisher  = {ISCA},\n  doi        = {10.21437/interspeech.2026-1060},\n  collection = {interspeech\\_2026},\n  series     = {interspeech\\_2026},\n  x-fixture  = {doi.org lookup 2026-11-10},\n}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "archiveprefix": "arXiv",
+   "author": "Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu",
+   "doi": "10.21437/interspeech.2026-1060",
+   "eprint": "2610.19492",
+   "title": "Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy",
+   "url": "https://arxiv.org/abs/2610.19492",
+   "x-fixture": "arXiv lookup 2026-11-10",
+   "year": "2026"
+  },
+  {
+   "author": "Hoang, Kiet Anh and Le, Khanh and Nguyen, Bao and Pham, Linh and Vo, Dung and Tran, Thai and Nguyen, Mai and Nguyen, Tri and Le, Vu",
+   "booktitle": "Interspeech 2026",
+   "collection": "interspeech_2026",
+   "doi": "10.21437/interspeech.2026-1060",
+   "pages": "660–668",
+   "publisher": "ISCA",
+   "series": "interspeech_2026",
+   "title": "Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy",
+   "x-fixture": "doi.org lookup 2026-11-10",
+   "year": "2026"
+  }
+ ]
+}

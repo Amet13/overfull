@@ -1,0 +1,361 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{ongaro2014search,\n  author    = {Ongaro, Diego and Ousterhout, John},\n  title     = {In Search of an Understandable Consensus Algorithm},\n  booktitle = {USENIX ATC},\n  year      = {2014},\n}\n",
+  "@inproceedings{vaswani2017attention,\n  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki},\n  title     = {Attention Is All You Need},\n  booktitle = {NeurIPS},\n  year      = {2017},\n}\n",
+  "@inproceedings{he2016deep,\n  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title     = {Deep Residual Learning for Image Recognition},\n  booktitle = {CVPR},\n  year      = {2016},\n}\n",
+  "@inproceedings{devlin2019bert,\n  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},\n  title     = {BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding},\n  booktitle = {NAACL},\n  year      = {2019},\n}\n",
+  "@inproceedings{kingma2015adam,\n  author    = {Kingma, Diederik P. and Ba, Jimmy},\n  title     = {Adam: A Method for Stochastic Optimization},\n  booktitle = {ICLR},\n  year      = {2015},\n}\n",
+  "@article{jumper2021highly,\n  author  = {Jumper, John and Evans, Richard and Pritzel, Alexander},\n  title   = {Highly accurate protein structure prediction with AlphaFold},\n  journal = {Nature},\n  year    = {2021},\n}\n",
+  "@article{silver2016mastering,\n  author  = {Silver, David and Huang, Aja and Maddison, Chris J.},\n  title   = {Mastering the game of Go with deep neural networks and tree search},\n  journal = {Nature},\n  year    = {2016},\n}\n",
+  "@article{lander2001initial,\n  author  = {Lander, Eric S. and Linton, Lauren M. and Birren, Bruce},\n  title   = {Initial sequencing and analysis of the human genome},\n  journal = {Nature},\n  year    = {2001},\n}\n",
+  "@article{zhang2023certificates,\n  author  = {Zhang, Li and Okafor, Chidi},\n  title   = {Neural Certificates for Byzantine Fault-Tolerant Replication},\n  journal = {ACM Transactions on Computer Systems},\n  year    = {2023},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ongaro",
+     "given": "Diego"
+    },
+    {
+     "corporate": false,
+     "family": "Ousterhout",
+     "given": "John"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Vaswani",
+     "given": "Ashish"
+    },
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    },
+    {
+     "corporate": false,
+     "family": "Parmar",
+     "given": "Niki"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "He",
+     "given": "Kaiming"
+    },
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Xiangyu"
+    },
+    {
+     "corporate": false,
+     "family": "Ren",
+     "given": "Shaoqing"
+    },
+    {
+     "corporate": false,
+     "family": "Sun",
+     "given": "Jian"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Devlin",
+     "given": "Jacob"
+    },
+    {
+     "corporate": false,
+     "family": "Chang",
+     "given": "Ming-Wei"
+    },
+    {
+     "corporate": false,
+     "family": "Lee",
+     "given": "Kenton"
+    },
+    {
+     "corporate": false,
+     "family": "Toutanova",
+     "given": "Kristina"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kingma",
+     "given": "Diederik P."
+    },
+    {
+     "corporate": false,
+     "family": "Ba",
+     "given": "Jimmy"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jumper",
+     "given": "John"
+    },
+    {
+     "corporate": false,
+     "family": "Evans",
+     "given": "Richard"
+    },
+    {
+     "corporate": false,
+     "family": "Pritzel",
+     "given": "Alexander"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Silver",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Huang",
+     "given": "Aja"
+    },
+    {
+     "corporate": false,
+     "family": "Maddison",
+     "given": "Chris J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lander",
+     "given": "Eric S."
+    },
+    {
+     "corporate": false,
+     "family": "Linton",
+     "given": "Lauren M."
+    },
+    {
+     "corporate": false,
+     "family": "Birren",
+     "given": "Bruce"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Zhang",
+     "given": "Li"
+    },
+    {
+     "corporate": false,
+     "family": "Okafor",
+     "given": "Chidi"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Ongaro, Diego and Ousterhout, John",
+     "booktitle": "USENIX ATC",
+     "title": "In Search of an Understandable Consensus Algorithm",
+     "year": "2014"
+    },
+    "key": "ongaro2014search",
+    "line": 2,
+    "raw": "@inproceedings{ongaro2014search,\n  author = {Ongaro, Diego and Ousterhout, John},\n  title = {In Search of an Understandable Consensus Algorithm},\n  booktitle = {USENIX ATC}, year = {2014}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki",
+     "booktitle": "NeurIPS",
+     "title": "Attention Is All You Need",
+     "year": "2017"
+    },
+    "key": "vaswani2017attention",
+    "line": 7,
+    "raw": "@inproceedings{vaswani2017attention,\n  author = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki},\n  title = {Attention Is All You Need},\n  booktitle = {NeurIPS}, year = {2017}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+     "booktitle": "CVPR",
+     "title": "Deep Residual Learning for Image Recognition",
+     "year": "2016"
+    },
+    "key": "he2016deep",
+    "line": 12,
+    "raw": "@inproceedings{he2016deep,\n  author = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},\n  title = {Deep Residual Learning for Image Recognition},\n  booktitle = {CVPR}, year = {2016}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina",
+     "booktitle": "NAACL",
+     "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+     "year": "2019"
+    },
+    "key": "devlin2019bert",
+    "line": 17,
+    "raw": "@inproceedings{devlin2019bert,\n  author = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},\n  title = {BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding},\n  booktitle = {NAACL}, year = {2019}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Kingma, Diederik P. and Ba, Jimmy",
+     "booktitle": "ICLR",
+     "title": "Adam: A Method for Stochastic Optimization",
+     "year": "2015"
+    },
+    "key": "kingma2015adam",
+    "line": 22,
+    "raw": "@inproceedings{kingma2015adam,\n  author = {Kingma, Diederik P. and Ba, Jimmy},\n  title = {Adam: A Method for Stochastic Optimization},\n  booktitle = {ICLR}, year = {2015}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Jumper, John and Evans, Richard and Pritzel, Alexander",
+     "journal": "Nature",
+     "title": "Highly accurate protein structure prediction with AlphaFold",
+     "year": "2021"
+    },
+    "key": "jumper2021highly",
+    "line": 27,
+    "raw": "@article{jumper2021highly,\n  author = {Jumper, John and Evans, Richard and Pritzel, Alexander},\n  title = {Highly accurate protein structure prediction with AlphaFold},\n  journal = {Nature}, year = {2021}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Silver, David and Huang, Aja and Maddison, Chris J.",
+     "journal": "Nature",
+     "title": "Mastering the game of Go with deep neural networks and tree search",
+     "year": "2016"
+    },
+    "key": "silver2016mastering",
+    "line": 32,
+    "raw": "@article{silver2016mastering,\n  author = {Silver, David and Huang, Aja and Maddison, Chris J.},\n  title = {Mastering the game of Go with deep neural networks and tree search},\n  journal = {Nature}, year = {2016}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lander, Eric S. and Linton, Lauren M. and Birren, Bruce",
+     "journal": "Nature",
+     "title": "Initial sequencing and analysis of the human genome",
+     "year": "2001"
+    },
+    "key": "lander2001initial",
+    "line": 37,
+    "raw": "@article{lander2001initial,\n  author = {Lander, Eric S. and Linton, Lauren M. and Birren, Bruce},\n  title = {Initial sequencing and analysis of the human genome},\n  journal = {Nature}, year = {2001}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Zhang, Li and Okafor, Chidi",
+     "journal": "ACM Transactions on Computer Systems",
+     "title": "Neural Certificates for Byzantine Fault-Tolerant Replication",
+     "year": "2023"
+    },
+    "key": "zhang2023certificates",
+    "line": 43,
+    "raw": "@article{zhang2023certificates,\n  author = {Zhang, Li and Okafor, Chidi},\n  title = {Neural Certificates for Byzantine Fault-Tolerant Replication},\n  journal = {ACM Transactions on Computer Systems}, year = {2023}}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Ongaro, Diego and Ousterhout, John",
+   "booktitle": "USENIX ATC",
+   "title": "In Search of an Understandable Consensus Algorithm",
+   "year": "2014"
+  },
+  {
+   "author": "Vaswani, Ashish and Shazeer, Noam and Parmar, Niki",
+   "booktitle": "NeurIPS",
+   "title": "Attention Is All You Need",
+   "year": "2017"
+  },
+  {
+   "author": "He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian",
+   "booktitle": "CVPR",
+   "title": "Deep Residual Learning for Image Recognition",
+   "year": "2016"
+  },
+  {
+   "author": "Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina",
+   "booktitle": "NAACL",
+   "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+   "year": "2019"
+  },
+  {
+   "author": "Kingma, Diederik P. and Ba, Jimmy",
+   "booktitle": "ICLR",
+   "title": "Adam: A Method for Stochastic Optimization",
+   "year": "2015"
+  },
+  {
+   "author": "Jumper, John and Evans, Richard and Pritzel, Alexander",
+   "journal": "Nature",
+   "title": "Highly accurate protein structure prediction with AlphaFold",
+   "year": "2021"
+  },
+  {
+   "author": "Silver, David and Huang, Aja and Maddison, Chris J.",
+   "journal": "Nature",
+   "title": "Mastering the game of Go with deep neural networks and tree search",
+   "year": "2016"
+  },
+  {
+   "author": "Lander, Eric S. and Linton, Lauren M. and Birren, Bruce",
+   "journal": "Nature",
+   "title": "Initial sequencing and analysis of the human genome",
+   "year": "2001"
+  },
+  {
+   "author": "Zhang, Li and Okafor, Chidi",
+   "journal": "ACM Transactions on Computer Systems",
+   "title": "Neural Certificates for Byzantine Fault-Tolerant Replication",
+   "year": "2023"
+  }
+ ]
+}

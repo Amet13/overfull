@@ -1,0 +1,714 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{wilson2014best,\n  author     = {Wilson, Greg and Aruliah, D. A. and Brown, C. Titus and Chue Hong, Neil P. and Davis, Matt and Guy, Richard T. and Haddock, Steven H. D. and Huff, Kathryn D. and Mitchell, Ian M. and Plumbley, Mark D. and Waugh, Ben and White, Ethan P. and Wilson, Paul},\n  title      = {Best Practices for Scientific Computing},\n  journal    = {PLoS Biology},\n  year       = {2014},\n  volume     = {12},\n  number     = {1},\n  pages      = {e1001745},\n  doi        = {10.1371/journal.pbio.1001745},\n  x-overfull = {cite doi.org 2026-11-09 1c9a944256c0},\n}\n",
+  "@incollection{dragoni2017microservices,\n  author     = {Dragoni, Nicola and Giallorenzo, Saverio and Lafuente, Alberto Lluch and Mazzara, Manuel and Montesi, Fabrizio and Mustafin, Ruslan and Safina, Larisa},\n  editor     = {Mazzara, Manuel and Meyer, Bertrand},\n  title      = {Microservices: Yesterday, Today, and Tomorrow},\n  booktitle  = {Present and Ulterior Software Engineering},\n  year       = {2017},\n  pages      = {195--216},\n  publisher  = {Springer International Publishing},\n  doi        = {10.1007/978-3-319-67425-4_12},\n  x-overfull = {cite doi.org 2026-11-09 32ea4c39fe5c},\n}\n",
+  "@article{dean2008mapreduce,\n  author     = {Dean, Jeffrey and Ghemawat, Sanjay},\n  title      = {{MapReduce}: Simplified Data Processing on Large Clusters},\n  journal    = {Communications of the ACM},\n  year       = {2008},\n  volume     = {51},\n  number     = {1},\n  pages      = {107--113},\n  doi        = {10.1145/1327452.1327492},\n  x-overfull = {cite doi.org 2026-11-09 7d5f515e84a0},\n}\n",
+  "@article{burns2016borg,\n  author     = {Burns, Brendan and Grant, Brian and Oppenheimer, David and Brewer, Eric and Wilkes, John},\n  title      = {Borg, Omega, and {Kubernetes}},\n  journal    = {Communications of the ACM},\n  year       = {2016},\n  volume     = {59},\n  number     = {5},\n  pages      = {50--57},\n  doi        = {10.1145/2890784},\n  x-overfull = {cite doi.org 2026-11-09 53c988267b6c},\n}\n",
+  "@article{shahin2017continuous,\n  author     = {Shahin, Mojtaba and Ali Babar, Muhammad and Zhu, Liming},\n  title      = {Continuous Integration, Delivery and Deployment: A Systematic Review on Approaches, Tools, Challenges and Practices},\n  journal    = {IEEE Access},\n  year       = {2017},\n  volume     = {5},\n  pages      = {3909--3943},\n  doi        = {10.1109/ACCESS.2017.2685629},\n  x-overfull = {cite doi.org 2026-11-09 62173a7c8d55},\n}\n",
+  "@inproceedings{hoefler2015scientific,\n  author     = {Hoefler, Torsten and Belli, Roberto},\n  title      = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results},\n  booktitle  = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)},\n  year       = {2015},\n  pages      = {1--12},\n  publisher  = {ACM},\n  doi        = {10.1145/2807591.2807644},\n  x-overfull = {cite doi.org 2026-11-09 310020224521},\n}\n",
+  "@techreport{nist2020sp80053,\n  author      = {{Joint Task Force}},\n  title       = {Security and Privacy Controls for Information Systems and Organizations},\n  year        = {2020},\n  number      = {800-53 Rev. 5},\n  doi         = {10.6028/NIST.SP.800-53r5},\n  institution = {National Institute of Standards and Technology},\n  type        = {NIST Special Publication},\n  x-overfull  = {cite doi.org 2026-11-09 fcb6f97ad51a},\n}\n",
+  "@article{fielding2002principled,\n  author     = {Fielding, Roy T. and Taylor, Richard N.},\n  title      = {Principled Design of the Modern Web Architecture},\n  journal    = {ACM Transactions on Internet Technology},\n  year       = {2002},\n  volume     = {2},\n  number     = {2},\n  pages      = {115--150},\n  doi        = {10.1145/514183.514185},\n  x-overfull = {cite doi.org 2026-11-09 137ef1a6550b},\n}\n",
+  "@article{saaty2008decision,\n  author     = {Saaty, Thomas L.},\n  title      = {Decision Making with the Analytic Hierarchy Process},\n  journal    = {International Journal of Services Sciences},\n  year       = {2008},\n  volume     = {1},\n  number     = {1},\n  pages      = {83--98},\n  doi        = {10.1504/IJSSCI.2008.017590},\n  x-overfull = {cite doi.org 2026-11-09 4b0c3fe6bc8d},\n}\n",
+  "@article{harris2020array,\n  author     = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\\'e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and del R{\\'i}o, Jaime Fern{\\'a}ndez and Wiebe, Mark and Peterson, Pearu and G{\\'e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},\n  title      = {Array Programming with {NumPy}},\n  journal    = {Nature},\n  year       = {2020},\n  volume     = {585},\n  number     = {7825},\n  pages      = {357--362},\n  doi        = {10.1038/s41586-020-2649-2},\n  x-overfull = {cite doi.org 2026-11-09 9e679acc6403},\n}\n",
+  "@article{sokolova2009systematic,\n  author     = {Sokolova, Marina and Lapalme, Guy},\n  title      = {A Systematic Analysis of Performance Measures for Classification Tasks},\n  journal    = {Information Processing \\& Management},\n  year       = {2009},\n  volume     = {45},\n  number     = {4},\n  pages      = {427--437},\n  doi        = {10.1016/j.ipm.2009.03.002},\n  x-overfull = {cite doi.org 2026-11-09 7708af6f2dc0},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Wilson",
+     "given": "Greg"
+    },
+    {
+     "corporate": false,
+     "family": "Aruliah",
+     "given": "D. A."
+    },
+    {
+     "corporate": false,
+     "family": "Brown",
+     "given": "C. Titus"
+    },
+    {
+     "corporate": false,
+     "family": "Chue Hong",
+     "given": "Neil P."
+    },
+    {
+     "corporate": false,
+     "family": "Davis",
+     "given": "Matt"
+    },
+    {
+     "corporate": false,
+     "family": "Guy",
+     "given": "Richard T."
+    },
+    {
+     "corporate": false,
+     "family": "Haddock",
+     "given": "Steven H. D."
+    },
+    {
+     "corporate": false,
+     "family": "Huff",
+     "given": "Kathryn D."
+    },
+    {
+     "corporate": false,
+     "family": "Mitchell",
+     "given": "Ian M."
+    },
+    {
+     "corporate": false,
+     "family": "Plumbley",
+     "given": "Mark D."
+    },
+    {
+     "corporate": false,
+     "family": "Waugh",
+     "given": "Ben"
+    },
+    {
+     "corporate": false,
+     "family": "White",
+     "given": "Ethan P."
+    },
+    {
+     "corporate": false,
+     "family": "Wilson",
+     "given": "Paul"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Dragoni",
+     "given": "Nicola"
+    },
+    {
+     "corporate": false,
+     "family": "Giallorenzo",
+     "given": "Saverio"
+    },
+    {
+     "corporate": false,
+     "family": "Lafuente",
+     "given": "Alberto Lluch"
+    },
+    {
+     "corporate": false,
+     "family": "Mazzara",
+     "given": "Manuel"
+    },
+    {
+     "corporate": false,
+     "family": "Montesi",
+     "given": "Fabrizio"
+    },
+    {
+     "corporate": false,
+     "family": "Mustafin",
+     "given": "Ruslan"
+    },
+    {
+     "corporate": false,
+     "family": "Safina",
+     "given": "Larisa"
+    }
+   ],
+   "editor": [
+    {
+     "corporate": false,
+     "family": "Mazzara",
+     "given": "Manuel"
+    },
+    {
+     "corporate": false,
+     "family": "Meyer",
+     "given": "Bertrand"
+    }
+   ]
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Dean",
+     "given": "Jeffrey"
+    },
+    {
+     "corporate": false,
+     "family": "Ghemawat",
+     "given": "Sanjay"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Burns",
+     "given": "Brendan"
+    },
+    {
+     "corporate": false,
+     "family": "Grant",
+     "given": "Brian"
+    },
+    {
+     "corporate": false,
+     "family": "Oppenheimer",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Brewer",
+     "given": "Eric"
+    },
+    {
+     "corporate": false,
+     "family": "Wilkes",
+     "given": "John"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Shahin",
+     "given": "Mojtaba"
+    },
+    {
+     "corporate": false,
+     "family": "Ali Babar",
+     "given": "Muhammad"
+    },
+    {
+     "corporate": false,
+     "family": "Zhu",
+     "given": "Liming"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Hoefler",
+     "given": "Torsten"
+    },
+    {
+     "corporate": false,
+     "family": "Belli",
+     "given": "Roberto"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": true,
+     "family": "Joint Task Force",
+     "given": ""
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Fielding",
+     "given": "Roy T."
+    },
+    {
+     "corporate": false,
+     "family": "Taylor",
+     "given": "Richard N."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Saaty",
+     "given": "Thomas L."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Harris",
+     "given": "Charles R."
+    },
+    {
+     "corporate": false,
+     "family": "Millman",
+     "given": "K. Jarrod"
+    },
+    {
+     "corporate": false,
+     "family": "van der Walt",
+     "given": "Stéfan J."
+    },
+    {
+     "corporate": false,
+     "family": "Gommers",
+     "given": "Ralf"
+    },
+    {
+     "corporate": false,
+     "family": "Virtanen",
+     "given": "Pauli"
+    },
+    {
+     "corporate": false,
+     "family": "Cournapeau",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Wieser",
+     "given": "Eric"
+    },
+    {
+     "corporate": false,
+     "family": "Taylor",
+     "given": "Julian"
+    },
+    {
+     "corporate": false,
+     "family": "Berg",
+     "given": "Sebastian"
+    },
+    {
+     "corporate": false,
+     "family": "Smith",
+     "given": "Nathaniel J."
+    },
+    {
+     "corporate": false,
+     "family": "Kern",
+     "given": "Robert"
+    },
+    {
+     "corporate": false,
+     "family": "Picus",
+     "given": "Matti"
+    },
+    {
+     "corporate": false,
+     "family": "Hoyer",
+     "given": "Stephan"
+    },
+    {
+     "corporate": false,
+     "family": "van Kerkwijk",
+     "given": "Marten H."
+    },
+    {
+     "corporate": false,
+     "family": "Brett",
+     "given": "Matthew"
+    },
+    {
+     "corporate": false,
+     "family": "Haldane",
+     "given": "Allan"
+    },
+    {
+     "corporate": false,
+     "family": "del Río",
+     "given": "Jaime Fernández"
+    },
+    {
+     "corporate": false,
+     "family": "Wiebe",
+     "given": "Mark"
+    },
+    {
+     "corporate": false,
+     "family": "Peterson",
+     "given": "Pearu"
+    },
+    {
+     "corporate": false,
+     "family": "Gérard-Marchant",
+     "given": "Pierre"
+    },
+    {
+     "corporate": false,
+     "family": "Sheppard",
+     "given": "Kevin"
+    },
+    {
+     "corporate": false,
+     "family": "Reddy",
+     "given": "Tyler"
+    },
+    {
+     "corporate": false,
+     "family": "Weckesser",
+     "given": "Warren"
+    },
+    {
+     "corporate": false,
+     "family": "Abbasi",
+     "given": "Hameer"
+    },
+    {
+     "corporate": false,
+     "family": "Gohlke",
+     "given": "Christoph"
+    },
+    {
+     "corporate": false,
+     "family": "Oliphant",
+     "given": "Travis E."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Sokolova",
+     "given": "Marina"
+    },
+    {
+     "corporate": false,
+     "family": "Lapalme",
+     "given": "Guy"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Wilson, Greg and Aruliah, D. A. and Brown, C. Titus and Chue Hong, Neil P. and Davis, Matt and Guy, Richard T. and Haddock, Steven H. D. and Huff, Kathryn D. and Mitchell, Ian M. and Plumbley, Mark D. and Waugh, Ben and White, Ethan P. and Wilson, Paul",
+     "doi": "10.1371/journal.pbio.1001745",
+     "journal": "PLoS Biology",
+     "number": "1",
+     "pages": "e1001745",
+     "title": "Best Practices for Scientific Computing",
+     "volume": "12",
+     "x-overfull": "cite doi.org 2026-11-09 1c9a944256c0",
+     "year": "2014"
+    },
+    "key": "wilson2014best",
+    "line": 5,
+    "raw": "@article{wilson2014best,\n  author  = {Wilson, Greg and Aruliah, D. A. and Brown, C. Titus and Chue Hong, Neil P. and Davis, Matt and Guy, Richard T. and Haddock, Steven H. D. and Huff, Kathryn D. and Mitchell, Ian M. and Plumbley, Mark D. and Waugh, Ben and White, Ethan P. and Wilson, Paul},\n  title   = {Best Practices for Scientific Computing},\n  journal = {PLoS Biology},\n  year    = {2014},\n  volume  = {12},\n  number  = {1},\n  pages   = {e1001745},\n  doi     = {10.1371/journal.pbio.1001745},\n  x-overfull = {cite doi.org 2026-11-09 1c9a944256c0}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Dragoni, Nicola and Giallorenzo, Saverio and Lafuente, Alberto Lluch and Mazzara, Manuel and Montesi, Fabrizio and Mustafin, Ruslan and Safina, Larisa",
+     "booktitle": "Present and Ulterior Software Engineering",
+     "doi": "10.1007/978-3-319-67425-4_12",
+     "editor": "Mazzara, Manuel and Meyer, Bertrand",
+     "pages": "195--216",
+     "publisher": "Springer International Publishing",
+     "title": "Microservices: Yesterday, Today, and Tomorrow",
+     "x-overfull": "cite doi.org 2026-11-09 32ea4c39fe5c",
+     "year": "2017"
+    },
+    "key": "dragoni2017microservices",
+    "line": 17,
+    "raw": "@incollection{dragoni2017microservices,\n  author    = {Dragoni, Nicola and Giallorenzo, Saverio and Lafuente, Alberto Lluch and Mazzara, Manuel and Montesi, Fabrizio and Mustafin, Ruslan and Safina, Larisa},\n  title     = {Microservices: Yesterday, Today, and Tomorrow},\n  booktitle = {Present and Ulterior Software Engineering},\n  editor    = {Mazzara, Manuel and Meyer, Bertrand},\n  publisher = {Springer International Publishing},\n  year      = {2017},\n  pages     = {195--216},\n  doi       = {10.1007/978-3-319-67425-4_12},\n  x-overfull = {cite doi.org 2026-11-09 32ea4c39fe5c}\n}",
+    "type": "incollection"
+   },
+   {
+    "fields": {
+     "author": "Dean, Jeffrey and Ghemawat, Sanjay",
+     "doi": "10.1145/1327452.1327492",
+     "journal": "Communications of the ACM",
+     "number": "1",
+     "pages": "107--113",
+     "title": "{MapReduce}: Simplified Data Processing on Large Clusters",
+     "volume": "51",
+     "x-overfull": "cite doi.org 2026-11-09 7d5f515e84a0",
+     "year": "2008"
+    },
+    "key": "dean2008mapreduce",
+    "line": 29,
+    "raw": "@article{dean2008mapreduce,\n  author  = {Dean, Jeffrey and Ghemawat, Sanjay},\n  title   = {{MapReduce}: Simplified Data Processing on Large Clusters},\n  journal = {Communications of the ACM},\n  year    = {2008},\n  volume  = {51},\n  number  = {1},\n  pages   = {107--113},\n  doi     = {10.1145/1327452.1327492},\n  x-overfull = {cite doi.org 2026-11-09 7d5f515e84a0}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Burns, Brendan and Grant, Brian and Oppenheimer, David and Brewer, Eric and Wilkes, John",
+     "doi": "10.1145/2890784",
+     "journal": "Communications of the ACM",
+     "number": "5",
+     "pages": "50--57",
+     "title": "Borg, Omega, and {Kubernetes}",
+     "volume": "59",
+     "x-overfull": "cite doi.org 2026-11-09 53c988267b6c",
+     "year": "2016"
+    },
+    "key": "burns2016borg",
+    "line": 41,
+    "raw": "@article{burns2016borg,\n  author  = {Burns, Brendan and Grant, Brian and Oppenheimer, David and Brewer, Eric and Wilkes, John},\n  title   = {Borg, Omega, and {Kubernetes}},\n  journal = {Communications of the ACM},\n  year    = {2016},\n  volume  = {59},\n  number  = {5},\n  pages   = {50--57},\n  doi     = {10.1145/2890784},\n  x-overfull = {cite doi.org 2026-11-09 53c988267b6c}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Shahin, Mojtaba and Ali Babar, Muhammad and Zhu, Liming",
+     "doi": "10.1109/ACCESS.2017.2685629",
+     "journal": "IEEE Access",
+     "pages": "3909--3943",
+     "title": "Continuous Integration, Delivery and Deployment: A Systematic Review on Approaches, Tools, Challenges and Practices",
+     "volume": "5",
+     "x-overfull": "cite doi.org 2026-11-09 62173a7c8d55",
+     "year": "2017"
+    },
+    "key": "shahin2017continuous",
+    "line": 53,
+    "raw": "@article{shahin2017continuous,\n  author  = {Shahin, Mojtaba and Ali Babar, Muhammad and Zhu, Liming},\n  title   = {Continuous Integration, Delivery and Deployment: A Systematic Review on Approaches, Tools, Challenges and Practices},\n  journal = {IEEE Access},\n  year    = {2017},\n  volume  = {5},\n  pages   = {3909--3943},\n  doi     = {10.1109/ACCESS.2017.2685629},\n  x-overfull = {cite doi.org 2026-11-09 62173a7c8d55}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Hoefler, Torsten and Belli, Roberto",
+     "booktitle": "Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)",
+     "doi": "10.1145/2807591.2807644",
+     "pages": "1--12",
+     "publisher": "ACM",
+     "title": "Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results",
+     "x-overfull": "cite doi.org 2026-11-09 310020224521",
+     "year": "2015"
+    },
+    "key": "hoefler2015scientific",
+    "line": 64,
+    "raw": "@inproceedings{hoefler2015scientific,\n  author    = {Hoefler, Torsten and Belli, Roberto},\n  title     = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results},\n  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)},\n  publisher = {ACM},\n  year      = {2015},\n  pages     = {1--12},\n  doi       = {10.1145/2807591.2807644},\n  x-overfull = {cite doi.org 2026-11-09 310020224521}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "{Joint Task Force}",
+     "doi": "10.6028/NIST.SP.800-53r5",
+     "institution": "National Institute of Standards and Technology",
+     "number": "800-53 Rev. 5",
+     "title": "Security and Privacy Controls for Information Systems and Organizations",
+     "type": "NIST Special Publication",
+     "x-overfull": "cite doi.org 2026-11-09 fcb6f97ad51a",
+     "year": "2020"
+    },
+    "key": "nist2020sp80053",
+    "line": 75,
+    "raw": "@techreport{nist2020sp80053,\n  author      = {{Joint Task Force}},\n  title       = {Security and Privacy Controls for Information Systems and Organizations},\n  institution = {National Institute of Standards and Technology},\n  type        = {NIST Special Publication},\n  number      = {800-53 Rev. 5},\n  year        = {2020},\n  doi         = {10.6028/NIST.SP.800-53r5},\n  x-overfull  = {cite doi.org 2026-11-09 fcb6f97ad51a}\n}",
+    "type": "techreport"
+   },
+   {
+    "fields": {
+     "author": "Fielding, Roy T. and Taylor, Richard N.",
+     "doi": "10.1145/514183.514185",
+     "journal": "ACM Transactions on Internet Technology",
+     "number": "2",
+     "pages": "115--150",
+     "title": "Principled Design of the Modern Web Architecture",
+     "volume": "2",
+     "x-overfull": "cite doi.org 2026-11-09 137ef1a6550b",
+     "year": "2002"
+    },
+    "key": "fielding2002principled",
+    "line": 86,
+    "raw": "@article{fielding2002principled,\n  author  = {Fielding, Roy T. and Taylor, Richard N.},\n  title   = {Principled Design of the Modern Web Architecture},\n  journal = {ACM Transactions on Internet Technology},\n  year    = {2002},\n  volume  = {2},\n  number  = {2},\n  pages   = {115--150},\n  doi     = {10.1145/514183.514185},\n  x-overfull = {cite doi.org 2026-11-09 137ef1a6550b}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Saaty, Thomas L.",
+     "doi": "10.1504/IJSSCI.2008.017590",
+     "journal": "International Journal of Services Sciences",
+     "number": "1",
+     "pages": "83--98",
+     "title": "Decision Making with the Analytic Hierarchy Process",
+     "volume": "1",
+     "x-overfull": "cite doi.org 2026-11-09 4b0c3fe6bc8d",
+     "year": "2008"
+    },
+    "key": "saaty2008decision",
+    "line": 98,
+    "raw": "@article{saaty2008decision,\n  author  = {Saaty, Thomas L.},\n  title   = {Decision Making with the Analytic Hierarchy Process},\n  journal = {International Journal of Services Sciences},\n  year    = {2008},\n  volume  = {1},\n  number  = {1},\n  pages   = {83--98},\n  doi     = {10.1504/IJSSCI.2008.017590},\n  x-overfull = {cite doi.org 2026-11-09 4b0c3fe6bc8d}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\\'e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and del R{\\'i}o, Jaime Fern{\\'a}ndez and Wiebe, Mark and Peterson, Pearu and G{\\'e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.",
+     "doi": "10.1038/s41586-020-2649-2",
+     "journal": "Nature",
+     "number": "7825",
+     "pages": "357--362",
+     "title": "Array Programming with {NumPy}",
+     "volume": "585",
+     "x-overfull": "cite doi.org 2026-11-09 9e679acc6403",
+     "year": "2020"
+    },
+    "key": "harris2020array",
+    "line": 110,
+    "raw": "@article{harris2020array,\n  author  = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\\'e}fan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and del R{\\'i}o, Jaime Fern{\\'a}ndez and Wiebe, Mark and Peterson, Pearu and G{\\'e}rard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.},\n  title   = {Array Programming with {NumPy}},\n  journal = {Nature},\n  year    = {2020},\n  volume  = {585},\n  number  = {7825},\n  pages   = {357--362},\n  doi     = {10.1038/s41586-020-2649-2},\n  x-overfull = {cite doi.org 2026-11-09 9e679acc6403}\n}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Sokolova, Marina and Lapalme, Guy",
+     "doi": "10.1016/j.ipm.2009.03.002",
+     "journal": "Information Processing \\& Management",
+     "number": "4",
+     "pages": "427--437",
+     "title": "A Systematic Analysis of Performance Measures for Classification Tasks",
+     "volume": "45",
+     "x-overfull": "cite doi.org 2026-11-09 7708af6f2dc0",
+     "year": "2009"
+    },
+    "key": "sokolova2009systematic",
+    "line": 122,
+    "raw": "@article{sokolova2009systematic,\n  author  = {Sokolova, Marina and Lapalme, Guy},\n  title   = {A Systematic Analysis of Performance Measures for Classification Tasks},\n  journal = {Information Processing \\& Management},\n  year    = {2009},\n  volume  = {45},\n  number  = {4},\n  pages   = {427--437},\n  doi     = {10.1016/j.ipm.2009.03.002},\n  x-overfull = {cite doi.org 2026-11-09 7708af6f2dc0}\n}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Wilson, Greg and Aruliah, D. A. and Brown, C. Titus and Chue Hong, Neil P. and Davis, Matt and Guy, Richard T. and Haddock, Steven H. D. and Huff, Kathryn D. and Mitchell, Ian M. and Plumbley, Mark D. and Waugh, Ben and White, Ethan P. and Wilson, Paul",
+   "doi": "10.1371/journal.pbio.1001745",
+   "journal": "PLoS Biology",
+   "number": "1",
+   "pages": "e1001745",
+   "title": "Best Practices for Scientific Computing",
+   "volume": "12",
+   "x-overfull": "cite doi.org 2026-11-09 1c9a944256c0",
+   "year": "2014"
+  },
+  {
+   "author": "Dragoni, Nicola and Giallorenzo, Saverio and Lafuente, Alberto Lluch and Mazzara, Manuel and Montesi, Fabrizio and Mustafin, Ruslan and Safina, Larisa",
+   "booktitle": "Present and Ulterior Software Engineering",
+   "doi": "10.1007/978-3-319-67425-4_12",
+   "editor": "Mazzara, Manuel and Meyer, Bertrand",
+   "pages": "195–216",
+   "publisher": "Springer International Publishing",
+   "title": "Microservices: Yesterday, Today, and Tomorrow",
+   "x-overfull": "cite doi.org 2026-11-09 32ea4c39fe5c",
+   "year": "2017"
+  },
+  {
+   "author": "Dean, Jeffrey and Ghemawat, Sanjay",
+   "doi": "10.1145/1327452.1327492",
+   "journal": "Communications of the ACM",
+   "number": "1",
+   "pages": "107–113",
+   "title": "MapReduce: Simplified Data Processing on Large Clusters",
+   "volume": "51",
+   "x-overfull": "cite doi.org 2026-11-09 7d5f515e84a0",
+   "year": "2008"
+  },
+  {
+   "author": "Burns, Brendan and Grant, Brian and Oppenheimer, David and Brewer, Eric and Wilkes, John",
+   "doi": "10.1145/2890784",
+   "journal": "Communications of the ACM",
+   "number": "5",
+   "pages": "50–57",
+   "title": "Borg, Omega, and Kubernetes",
+   "volume": "59",
+   "x-overfull": "cite doi.org 2026-11-09 53c988267b6c",
+   "year": "2016"
+  },
+  {
+   "author": "Shahin, Mojtaba and Ali Babar, Muhammad and Zhu, Liming",
+   "doi": "10.1109/ACCESS.2017.2685629",
+   "journal": "IEEE Access",
+   "pages": "3909–3943",
+   "title": "Continuous Integration, Delivery and Deployment: A Systematic Review on Approaches, Tools, Challenges and Practices",
+   "volume": "5",
+   "x-overfull": "cite doi.org 2026-11-09 62173a7c8d55",
+   "year": "2017"
+  },
+  {
+   "author": "Hoefler, Torsten and Belli, Roberto",
+   "booktitle": "Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '15)",
+   "doi": "10.1145/2807591.2807644",
+   "pages": "1–12",
+   "publisher": "ACM",
+   "title": "Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results",
+   "x-overfull": "cite doi.org 2026-11-09 310020224521",
+   "year": "2015"
+  },
+  {
+   "author": "Joint Task Force",
+   "doi": "10.6028/NIST.SP.800-53r5",
+   "institution": "National Institute of Standards and Technology",
+   "number": "800-53 Rev. 5",
+   "title": "Security and Privacy Controls for Information Systems and Organizations",
+   "type": "NIST Special Publication",
+   "x-overfull": "cite doi.org 2026-11-09 fcb6f97ad51a",
+   "year": "2020"
+  },
+  {
+   "author": "Fielding, Roy T. and Taylor, Richard N.",
+   "doi": "10.1145/514183.514185",
+   "journal": "ACM Transactions on Internet Technology",
+   "number": "2",
+   "pages": "115–150",
+   "title": "Principled Design of the Modern Web Architecture",
+   "volume": "2",
+   "x-overfull": "cite doi.org 2026-11-09 137ef1a6550b",
+   "year": "2002"
+  },
+  {
+   "author": "Saaty, Thomas L.",
+   "doi": "10.1504/IJSSCI.2008.017590",
+   "journal": "International Journal of Services Sciences",
+   "number": "1",
+   "pages": "83–98",
+   "title": "Decision Making with the Analytic Hierarchy Process",
+   "volume": "1",
+   "x-overfull": "cite doi.org 2026-11-09 4b0c3fe6bc8d",
+   "year": "2008"
+  },
+  {
+   "author": "Harris, Charles R. and Millman, K. Jarrod and van der Walt, Stéfan J. and Gommers, Ralf and Virtanen, Pauli and Cournapeau, David and Wieser, Eric and Taylor, Julian and Berg, Sebastian and Smith, Nathaniel J. and Kern, Robert and Picus, Matti and Hoyer, Stephan and van Kerkwijk, Marten H. and Brett, Matthew and Haldane, Allan and del Río, Jaime Fernández and Wiebe, Mark and Peterson, Pearu and Gérard-Marchant, Pierre and Sheppard, Kevin and Reddy, Tyler and Weckesser, Warren and Abbasi, Hameer and Gohlke, Christoph and Oliphant, Travis E.",
+   "doi": "10.1038/s41586-020-2649-2",
+   "journal": "Nature",
+   "number": "7825",
+   "pages": "357–362",
+   "title": "Array Programming with NumPy",
+   "volume": "585",
+   "x-overfull": "cite doi.org 2026-11-09 9e679acc6403",
+   "year": "2020"
+  },
+  {
+   "author": "Sokolova, Marina and Lapalme, Guy",
+   "doi": "10.1016/j.ipm.2009.03.002",
+   "journal": "Information Processing & Management",
+   "number": "4",
+   "pages": "427–437",
+   "title": "A Systematic Analysis of Performance Measures for Classification Tasks",
+   "volume": "45",
+   "x-overfull": "cite doi.org 2026-11-09 7708af6f2dc0",
+   "year": "2009"
+  }
+ ]
+}

@@ -1,0 +1,476 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{gelderloos-etal-2020-learning,\n  author = {Gelderloos, Lieke and Chrupa{\\l}a, Grzegorz and Alishahi, Afra},\n  title  = {Learning to Understand Child-directed and Adult-directed Speech},\n  year   = {2020},\n  url    = {https://aclanthology.org/2020.acl-main.1/},\n}\n",
+  "@inproceedings{lawrence-etal-2019-attending,\n  author = {Lawrence, Carolin and Kotnis, Bhushan and Niepert, Mathias},\n  title  = {Attending to Future Tokens for Bidirectional Sequence Generation},\n  year   = {2019},\n  url    = {https://aclanthology.org/D19-1001/},\n}\n",
+  "@inproceedings{song-etal-2021-alignart,\n  author = {Song, Jongyoon and Kim, Sungwon and Yoon, Sungroh},\n  title  = {{A}lig{NART}: Non-autoregressive Neural Machine Translation by Jointly Learning to Estimate Alignment and Translate},\n  year   = {2021},\n  url    = {https://aclanthology.org/2021.emnlp-main.1/},\n}\n",
+  "@inproceedings{abrams-scheutz-2022-social,\n  author = {Abrams, Mitchell and Scheutz, Matthias},\n  title  = {Social Norms Guide Reference Resolution},\n  year   = {2022},\n  url    = {https://aclanthology.org/2022.naacl-main.1/},\n}\n",
+  "@inproceedings{ammar-etal-2018-construction,\n  author = {Ammar, Waleed and Groeneveld, Dirk and Bhagavatula, Chandra and Beltagy, Iz and Crawford, Miles and Downey, Doug and Dunkelberger, Jason and Elgohary, Ahmed and Feldman, Sergey and Ha, Vu and Kinney, Rodney and Kohlmeier, Sebastian and Lo, Kyle and Murray, Tyler and Ooi, Hsu-Han and Peters, Matthew and Power, Joanna and Skjonsberg, Sam and Wang, Lucy Lu and Wilhelm, Chris and Yuan, Zheng and van Zuylen, Madeleine and Etzioni, Oren},\n  title  = {Construction of the Literature Graph in Semantic Scholar},\n  year   = {2018},\n  url    = {https://aclanthology.org/N18-3011/},\n}\n",
+  "@inproceedings{ramasamy-etal-2012-study,\n  author = {Ramasamy, Loganathan and {\\v{Z}}abokrtsk{\\'y}, Zden{\\v{e}}k and Vajjala, Sowmya},\n  title  = {The Study of Effect of Length in Morphological Segmentation of Agglutinative Languages},\n  year   = {2012},\n  url    = {https://aclanthology.org/W12-3903/},\n}\n",
+  "@inproceedings{liu-etal-2023-one,\n  author = {Liu, Yajiao and Jiang, Xin and Yin, Yichun and Wang, Yasheng and Mi, Fei and Liu, Qun and Wan, Xiang and Wang, Benyou},\n  title  = {One Cannot Stand for Everyone! Leveraging Multiple User Simulators to train Task-oriented Dialogue Systems},\n  year   = {2023},\n  url    = {https://aclanthology.org/2023.acl-long.1/},\n}\n",
+  "@inproceedings{alnajjar-etal-2020-editing,\n  author = {Alnajjar, Khalid and H{\\\"a}m{\\\"a}l{\\\"a}inen, Mika and Rueter, Jack},\n  title  = {On Editing Dictionaries for {U}ralic Languages in an Online Environment},\n  year   = {2020},\n  url    = {https://aclanthology.org/2020.iwclul-1.4/},\n}\n",
+  "@inproceedings{missingid2020,\n  author = {Gelderloos, Lieke},\n  title  = {Learning to Understand Child-directed and Adult-directed Speech},\n  year   = {2020},\n  url    = {https://aclanthology.org/2020.acl-main.99999/},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Gelderloos",
+     "given": "Lieke"
+    },
+    {
+     "corporate": false,
+     "family": "Chrupała",
+     "given": "Grzegorz"
+    },
+    {
+     "corporate": false,
+     "family": "Alishahi",
+     "given": "Afra"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lawrence",
+     "given": "Carolin"
+    },
+    {
+     "corporate": false,
+     "family": "Kotnis",
+     "given": "Bhushan"
+    },
+    {
+     "corporate": false,
+     "family": "Niepert",
+     "given": "Mathias"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Song",
+     "given": "Jongyoon"
+    },
+    {
+     "corporate": false,
+     "family": "Kim",
+     "given": "Sungwon"
+    },
+    {
+     "corporate": false,
+     "family": "Yoon",
+     "given": "Sungroh"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Abrams",
+     "given": "Mitchell"
+    },
+    {
+     "corporate": false,
+     "family": "Scheutz",
+     "given": "Matthias"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ammar",
+     "given": "Waleed"
+    },
+    {
+     "corporate": false,
+     "family": "Groeneveld",
+     "given": "Dirk"
+    },
+    {
+     "corporate": false,
+     "family": "Bhagavatula",
+     "given": "Chandra"
+    },
+    {
+     "corporate": false,
+     "family": "Beltagy",
+     "given": "Iz"
+    },
+    {
+     "corporate": false,
+     "family": "Crawford",
+     "given": "Miles"
+    },
+    {
+     "corporate": false,
+     "family": "Downey",
+     "given": "Doug"
+    },
+    {
+     "corporate": false,
+     "family": "Dunkelberger",
+     "given": "Jason"
+    },
+    {
+     "corporate": false,
+     "family": "Elgohary",
+     "given": "Ahmed"
+    },
+    {
+     "corporate": false,
+     "family": "Feldman",
+     "given": "Sergey"
+    },
+    {
+     "corporate": false,
+     "family": "Ha",
+     "given": "Vu"
+    },
+    {
+     "corporate": false,
+     "family": "Kinney",
+     "given": "Rodney"
+    },
+    {
+     "corporate": false,
+     "family": "Kohlmeier",
+     "given": "Sebastian"
+    },
+    {
+     "corporate": false,
+     "family": "Lo",
+     "given": "Kyle"
+    },
+    {
+     "corporate": false,
+     "family": "Murray",
+     "given": "Tyler"
+    },
+    {
+     "corporate": false,
+     "family": "Ooi",
+     "given": "Hsu-Han"
+    },
+    {
+     "corporate": false,
+     "family": "Peters",
+     "given": "Matthew"
+    },
+    {
+     "corporate": false,
+     "family": "Power",
+     "given": "Joanna"
+    },
+    {
+     "corporate": false,
+     "family": "Skjonsberg",
+     "given": "Sam"
+    },
+    {
+     "corporate": false,
+     "family": "Wang",
+     "given": "Lucy Lu"
+    },
+    {
+     "corporate": false,
+     "family": "Wilhelm",
+     "given": "Chris"
+    },
+    {
+     "corporate": false,
+     "family": "Yuan",
+     "given": "Zheng"
+    },
+    {
+     "corporate": false,
+     "family": "van Zuylen",
+     "given": "Madeleine"
+    },
+    {
+     "corporate": false,
+     "family": "Etzioni",
+     "given": "Oren"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ramasamy",
+     "given": "Loganathan"
+    },
+    {
+     "corporate": false,
+     "family": "Žabokrtský",
+     "given": "Zdeněk"
+    },
+    {
+     "corporate": false,
+     "family": "Vajjala",
+     "given": "Sowmya"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Liu",
+     "given": "Yajiao"
+    },
+    {
+     "corporate": false,
+     "family": "Jiang",
+     "given": "Xin"
+    },
+    {
+     "corporate": false,
+     "family": "Yin",
+     "given": "Yichun"
+    },
+    {
+     "corporate": false,
+     "family": "Wang",
+     "given": "Yasheng"
+    },
+    {
+     "corporate": false,
+     "family": "Mi",
+     "given": "Fei"
+    },
+    {
+     "corporate": false,
+     "family": "Liu",
+     "given": "Qun"
+    },
+    {
+     "corporate": false,
+     "family": "Wan",
+     "given": "Xiang"
+    },
+    {
+     "corporate": false,
+     "family": "Wang",
+     "given": "Benyou"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Alnajjar",
+     "given": "Khalid"
+    },
+    {
+     "corporate": false,
+     "family": "Hämäläinen",
+     "given": "Mika"
+    },
+    {
+     "corporate": false,
+     "family": "Rueter",
+     "given": "Jack"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Gelderloos",
+     "given": "Lieke"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Gelderloos, Lieke and Chrupa{\\l}a, Grzegorz and Alishahi, Afra",
+     "title": "Learning to Understand Child-directed and Adult-directed Speech",
+     "url": "https://aclanthology.org/2020.acl-main.1/",
+     "year": "2020"
+    },
+    "key": "gelderloos-etal-2020-learning",
+    "line": 4,
+    "raw": "@inproceedings{gelderloos-etal-2020-learning,\n  author = {Gelderloos, Lieke and Chrupa{\\l}a, Grzegorz and Alishahi, Afra},\n  title = {Learning to Understand Child-directed and Adult-directed Speech},\n  year = {2020},\n  url = {https://aclanthology.org/2020.acl-main.1/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Lawrence, Carolin and Kotnis, Bhushan and Niepert, Mathias",
+     "title": "Attending to Future Tokens for Bidirectional Sequence Generation",
+     "url": "https://aclanthology.org/D19-1001/",
+     "year": "2019"
+    },
+    "key": "lawrence-etal-2019-attending",
+    "line": 11,
+    "raw": "@inproceedings{lawrence-etal-2019-attending,\n  author = {Lawrence, Carolin and Kotnis, Bhushan and Niepert, Mathias},\n  title = {Attending to Future Tokens for Bidirectional Sequence Generation},\n  year = {2019},\n  url = {https://aclanthology.org/D19-1001/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Song, Jongyoon and Kim, Sungwon and Yoon, Sungroh",
+     "title": "{A}lig{NART}: Non-autoregressive Neural Machine Translation by Jointly Learning to Estimate Alignment and Translate",
+     "url": "https://aclanthology.org/2021.emnlp-main.1/",
+     "year": "2021"
+    },
+    "key": "song-etal-2021-alignart",
+    "line": 18,
+    "raw": "@inproceedings{song-etal-2021-alignart,\n  author = {Song, Jongyoon and Kim, Sungwon and Yoon, Sungroh},\n  title = {{A}lig{NART}: Non-autoregressive Neural Machine Translation by Jointly Learning to Estimate Alignment and Translate},\n  year = {2021},\n  url = {https://aclanthology.org/2021.emnlp-main.1/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Abrams, Mitchell and Scheutz, Matthias",
+     "title": "Social Norms Guide Reference Resolution",
+     "url": "https://aclanthology.org/2022.naacl-main.1/",
+     "year": "2022"
+    },
+    "key": "abrams-scheutz-2022-social",
+    "line": 25,
+    "raw": "@inproceedings{abrams-scheutz-2022-social,\n  author = {Abrams, Mitchell and Scheutz, Matthias},\n  title = {Social Norms Guide Reference Resolution},\n  year = {2022},\n  url = {https://aclanthology.org/2022.naacl-main.1/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Ammar, Waleed and Groeneveld, Dirk and Bhagavatula, Chandra and Beltagy, Iz and Crawford, Miles and Downey, Doug and Dunkelberger, Jason and Elgohary, Ahmed and Feldman, Sergey and Ha, Vu and Kinney, Rodney and Kohlmeier, Sebastian and Lo, Kyle and Murray, Tyler and Ooi, Hsu-Han and Peters, Matthew and Power, Joanna and Skjonsberg, Sam and Wang, Lucy Lu and Wilhelm, Chris and Yuan, Zheng and van Zuylen, Madeleine and Etzioni, Oren",
+     "title": "Construction of the Literature Graph in Semantic Scholar",
+     "url": "https://aclanthology.org/N18-3011/",
+     "year": "2018"
+    },
+    "key": "ammar-etal-2018-construction",
+    "line": 32,
+    "raw": "@inproceedings{ammar-etal-2018-construction,\n  author = {Ammar, Waleed and Groeneveld, Dirk and Bhagavatula, Chandra and Beltagy, Iz and Crawford, Miles and Downey, Doug and Dunkelberger, Jason and Elgohary, Ahmed and Feldman, Sergey and Ha, Vu and Kinney, Rodney and Kohlmeier, Sebastian and Lo, Kyle and Murray, Tyler and Ooi, Hsu-Han and Peters, Matthew and Power, Joanna and Skjonsberg, Sam and Wang, Lucy Lu and Wilhelm, Chris and Yuan, Zheng and van Zuylen, Madeleine and Etzioni, Oren},\n  title = {Construction of the Literature Graph in Semantic Scholar},\n  year = {2018},\n  url = {https://aclanthology.org/N18-3011/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Ramasamy, Loganathan and {\\v{Z}}abokrtsk{\\'y}, Zden{\\v{e}}k and Vajjala, Sowmya",
+     "title": "The Study of Effect of Length in Morphological Segmentation of Agglutinative Languages",
+     "url": "https://aclanthology.org/W12-3903/",
+     "year": "2012"
+    },
+    "key": "ramasamy-etal-2012-study",
+    "line": 39,
+    "raw": "@inproceedings{ramasamy-etal-2012-study,\n  author = {Ramasamy, Loganathan and {\\v{Z}}abokrtsk{\\'y}, Zden{\\v{e}}k and Vajjala, Sowmya},\n  title = {The Study of Effect of Length in Morphological Segmentation of Agglutinative Languages},\n  year = {2012},\n  url = {https://aclanthology.org/W12-3903/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Liu, Yajiao and Jiang, Xin and Yin, Yichun and Wang, Yasheng and Mi, Fei and Liu, Qun and Wan, Xiang and Wang, Benyou",
+     "title": "One Cannot Stand for Everyone! Leveraging Multiple User Simulators to train Task-oriented Dialogue Systems",
+     "url": "https://aclanthology.org/2023.acl-long.1/",
+     "year": "2023"
+    },
+    "key": "liu-etal-2023-one",
+    "line": 46,
+    "raw": "@inproceedings{liu-etal-2023-one,\n  author = {Liu, Yajiao and Jiang, Xin and Yin, Yichun and Wang, Yasheng and Mi, Fei and Liu, Qun and Wan, Xiang and Wang, Benyou},\n  title = {One Cannot Stand for Everyone! Leveraging Multiple User Simulators to train Task-oriented Dialogue Systems},\n  year = {2023},\n  url = {https://aclanthology.org/2023.acl-long.1/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Alnajjar, Khalid and H{\\\"a}m{\\\"a}l{\\\"a}inen, Mika and Rueter, Jack",
+     "title": "On Editing Dictionaries for {U}ralic Languages in an Online Environment",
+     "url": "https://aclanthology.org/2020.iwclul-1.4/",
+     "year": "2020"
+    },
+    "key": "alnajjar-etal-2020-editing",
+    "line": 53,
+    "raw": "@inproceedings{alnajjar-etal-2020-editing,\n  author = {Alnajjar, Khalid and H{\\\"a}m{\\\"a}l{\\\"a}inen, Mika and Rueter, Jack},\n  title = {On Editing Dictionaries for {U}ralic Languages in an Online Environment},\n  year = {2020},\n  url = {https://aclanthology.org/2020.iwclul-1.4/}\n}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Gelderloos, Lieke",
+     "title": "Learning to Understand Child-directed and Adult-directed Speech",
+     "url": "https://aclanthology.org/2020.acl-main.99999/",
+     "year": "2020"
+    },
+    "key": "missingid2020",
+    "line": 60,
+    "raw": "@inproceedings{missingid2020,\n  author = {Gelderloos, Lieke},\n  title = {Learning to Understand Child-directed and Adult-directed Speech},\n  year = {2020},\n  url = {https://aclanthology.org/2020.acl-main.99999/}\n}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Gelderloos, Lieke and Chrupała, Grzegorz and Alishahi, Afra",
+   "title": "Learning to Understand Child-directed and Adult-directed Speech",
+   "url": "https://aclanthology.org/2020.acl-main.1/",
+   "year": "2020"
+  },
+  {
+   "author": "Lawrence, Carolin and Kotnis, Bhushan and Niepert, Mathias",
+   "title": "Attending to Future Tokens for Bidirectional Sequence Generation",
+   "url": "https://aclanthology.org/D19-1001/",
+   "year": "2019"
+  },
+  {
+   "author": "Song, Jongyoon and Kim, Sungwon and Yoon, Sungroh",
+   "title": "AligNART: Non-autoregressive Neural Machine Translation by Jointly Learning to Estimate Alignment and Translate",
+   "url": "https://aclanthology.org/2021.emnlp-main.1/",
+   "year": "2021"
+  },
+  {
+   "author": "Abrams, Mitchell and Scheutz, Matthias",
+   "title": "Social Norms Guide Reference Resolution",
+   "url": "https://aclanthology.org/2022.naacl-main.1/",
+   "year": "2022"
+  },
+  {
+   "author": "Ammar, Waleed and Groeneveld, Dirk and Bhagavatula, Chandra and Beltagy, Iz and Crawford, Miles and Downey, Doug and Dunkelberger, Jason and Elgohary, Ahmed and Feldman, Sergey and Ha, Vu and Kinney, Rodney and Kohlmeier, Sebastian and Lo, Kyle and Murray, Tyler and Ooi, Hsu-Han and Peters, Matthew and Power, Joanna and Skjonsberg, Sam and Wang, Lucy Lu and Wilhelm, Chris and Yuan, Zheng and van Zuylen, Madeleine and Etzioni, Oren",
+   "title": "Construction of the Literature Graph in Semantic Scholar",
+   "url": "https://aclanthology.org/N18-3011/",
+   "year": "2018"
+  },
+  {
+   "author": "Ramasamy, Loganathan and Žabokrtský, Zdeněk and Vajjala, Sowmya",
+   "title": "The Study of Effect of Length in Morphological Segmentation of Agglutinative Languages",
+   "url": "https://aclanthology.org/W12-3903/",
+   "year": "2012"
+  },
+  {
+   "author": "Liu, Yajiao and Jiang, Xin and Yin, Yichun and Wang, Yasheng and Mi, Fei and Liu, Qun and Wan, Xiang and Wang, Benyou",
+   "title": "One Cannot Stand for Everyone! Leveraging Multiple User Simulators to train Task-oriented Dialogue Systems",
+   "url": "https://aclanthology.org/2023.acl-long.1/",
+   "year": "2023"
+  },
+  {
+   "author": "Alnajjar, Khalid and Hämäläinen, Mika and Rueter, Jack",
+   "title": "On Editing Dictionaries for Uralic Languages in an Online Environment",
+   "url": "https://aclanthology.org/2020.iwclul-1.4/",
+   "year": "2020"
+  },
+  {
+   "author": "Gelderloos, Lieke",
+   "title": "Learning to Understand Child-directed and Adult-directed Speech",
+   "url": "https://aclanthology.org/2020.acl-main.99999/",
+   "year": "2020"
+  }
+ ]
+}
