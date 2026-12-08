@@ -179,3 +179,5 @@ ported mechanically with their tests. Rules to port after the venue crate exists
 - `placeholder-text` (`packages/core/src/venue/placeholder-text.ts`, test
   `packages/core/test/placeholder-text.test.ts`): Lorem ipsum, `\lipsum`, `todonotes`
   and `TODO`/`FIXME`/`XXX` markers.
+- `leftover-color` (`packages/core/src/venue/leftover-color.ts`, test
+  `packages/core/test/leftover-color.test.ts`): primary-color text, `soul` and `changes` markup.

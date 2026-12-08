@@ -9799,6 +9799,55 @@ var init_layout = __esm({
   }
 });
 
+// ../packages/core/src/venue/leftover-color.ts
+function leftoverColorProblems(ctx) {
+  const files = ctx.texFiles ?? [];
+  const out = [];
+  for (const { re, what, fix } of KINDS) {
+    for (const hit of grepTex(files, re)) {
+      out.push({
+        rule: "leftover-color",
+        check: "venue",
+        severity: "warning",
+        message: `${what} left in the sources`,
+        location: { file: hit.file, line: hit.line },
+        fix
+      });
+    }
+  }
+  return out;
+}
+var COLORS, COLOR_TEXT, SOUL, CHANGES, KINDS;
+var init_leftover_color = __esm({
+  "../packages/core/src/venue/leftover-color.ts"() {
+    "use strict";
+    init_tex2();
+    COLORS = "red|blue|green|cyan|magenta|orange|purple|violet|brown|pink|yellow";
+    COLOR_TEXT = new RegExp(
+      `\\\\(?:textcolor|color)\\s*(?:\\[[^\\]]*\\])?\\s*\\{(?:${COLORS})\\}`
+    );
+    SOUL = /\\(?:hl|st|sout)(?![A-Za-z@])/;
+    CHANGES = /\\(?:added|deleted|replaced|highlight|comment)(?![A-Za-z@])\s*(?:\[[^\]]*\])?\s*\{/;
+    KINDS = [
+      {
+        re: COLOR_TEXT,
+        what: "text in a plain primary color (`\\textcolor`/`\\color`)",
+        fix: "Remove the color markup, or define a named color if the color is meant to stay"
+      },
+      {
+        re: SOUL,
+        what: "highlighted or struck-through text (`soul`)",
+        fix: "Accept the edit and remove the `\\hl`/`\\st` markup"
+      },
+      {
+        re: CHANGES,
+        what: "tracked-change markup (`changes`)",
+        fix: "Accept or reject the change and remove the markup, or load `changes` with the `final` option"
+      }
+    ];
+  }
+});
+
 // ../packages/core/src/venue/links.ts
 function target(url) {
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
@@ -10240,7 +10289,7 @@ var init_pages = __esm({
 function placeholderTextProblems(ctx) {
   const files = ctx.texFiles ?? [];
   const out = [];
-  for (const { re, what, fix } of KINDS) {
+  for (const { re, what, fix } of KINDS2) {
     for (const hit of grepTex(files, re)) {
       out.push({
         rule: "placeholder-text",
@@ -10254,7 +10303,7 @@ function placeholderTextProblems(ctx) {
   }
   return out;
 }
-var LOREM, LIPSUM, TODO_NOTE, TODO_WORD, KINDS;
+var LOREM, LIPSUM, TODO_NOTE, TODO_WORD, KINDS2;
 var init_placeholder_text = __esm({
   "../packages/core/src/venue/placeholder-text.ts"() {
     "use strict";
@@ -10263,7 +10312,7 @@ var init_placeholder_text = __esm({
     LIPSUM = /\\lipsum(?![A-Za-z@])/;
     TODO_NOTE = /\\(?:todo|missingfigure)(?![A-Za-z@])/;
     TODO_WORD = /(?<![A-Za-z\\@])(?:TODO|FIXME|XXX)(?![A-Za-z@])|\\(?:TODO|FIXME|XXX)(?![A-Za-z@])/;
-    KINDS = [
+    KINDS2 = [
       {
         re: LOREM,
         what: '"Lorem ipsum" filler text',
@@ -10467,6 +10516,7 @@ function venueCheck(profile, ctx) {
     ...profile.arxiv ? arxivProblems(ctx) : [],
     ...reviewRecordProblems(profile, ctx),
     ...placeholderTextProblems(ctx),
+    ...leftoverColorProblems(ctx),
     ...staleProfileProblems(profile, now)
   ];
   const stats = {};
@@ -10499,6 +10549,7 @@ var init_check2 = __esm({
     init_arxiv2();
     init_disclosure();
     init_layout();
+    init_leftover_color();
     init_links();
     init_margins();
     init_pages();
@@ -11327,6 +11378,14 @@ var init_rules3 = __esm({
         title: "Placeholder text left in the sources",
         summary: 'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
         fix: "Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option."
+      },
+      {
+        id: "leftover-color",
+        check: "venue",
+        severity: "warning",
+        title: "Colored or highlighted change text left in the sources",
+        summary: "The .tex sources hold `\\textcolor`/`\\color` text in a plain primary color (red, blue, green and similar), `soul` markup (`\\hl`, `\\st`) or `changes` markup (`\\added`, `\\deleted`, `\\replaced`, `\\highlight`, `\\comment`) outside comments. These are usually co-author edits that were meant to be removed. Runs under every profile. Only the file and line are reported, and nothing is rewritten.",
+        fix: "Accept the edit and remove the markup, or load `changes` with the `final` option."
       }
     ];
   }
