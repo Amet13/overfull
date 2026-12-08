@@ -170,3 +170,12 @@ The Rust CI is built to be fast on the free tier:
 
 Everything before that is done under the standing rule of auto-merge on green
 checks.
+
+## Rules added while the port is under way
+
+New rules land in TypeScript first, with a Vitest file that is the oracle, and are
+ported mechanically with their tests. Rules to port after the venue crate exists:
+
+- `placeholder-text` (`packages/core/src/venue/placeholder-text.ts`, test
+  `packages/core/test/placeholder-text.test.ts`): Lorem ipsum, `\lipsum`, `todonotes`
+  and `TODO`/`FIXME`/`XXX` markers.

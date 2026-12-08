@@ -10254,7 +10254,7 @@ function placeholderTextProblems(ctx) {
   }
   return out;
 }
-var LOREM, LIPSUM, TODO_NOTE, KINDS;
+var LOREM, LIPSUM, TODO_NOTE, TODO_WORD, KINDS;
 var init_placeholder_text = __esm({
   "../packages/core/src/venue/placeholder-text.ts"() {
     "use strict";
@@ -10262,6 +10262,7 @@ var init_placeholder_text = __esm({
     LOREM = /\blorem\s+ipsum\b/i;
     LIPSUM = /\\lipsum(?![A-Za-z@])/;
     TODO_NOTE = /\\(?:todo|missingfigure)(?![A-Za-z@])/;
+    TODO_WORD = /(?<![A-Za-z\\@])(?:TODO|FIXME|XXX)(?![A-Za-z@])|\\(?:TODO|FIXME|XXX)(?![A-Za-z@])/;
     KINDS = [
       {
         re: LOREM,
@@ -10277,6 +10278,11 @@ var init_placeholder_text = __esm({
         re: TODO_NOTE,
         what: "a `todonotes` note",
         fix: "Resolve the note and delete it, or load `todonotes` with the `disable` option"
+      },
+      {
+        re: TODO_WORD,
+        what: "a TODO/FIXME/XXX marker",
+        fix: "Do what the marker says and delete it"
       }
     ];
   }
@@ -11276,7 +11282,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "warning",
         title: "Placeholder text left in the sources",
-        summary: 'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, or a `todonotes` note (`\\todo`, `\\missingfigure`) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
+        summary: 'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
         fix: "Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option."
       }
     ];
