@@ -210,3 +210,5 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   and `TODO`/`FIXME`/`XXX` markers.
 - `leftover-color` (`packages/core/src/venue/leftover-color.ts`, test
   `packages/core/test/leftover-color.test.ts`): primary-color text, `soul` and `changes` markup.
+- `draft-leftovers` (`packages/core/src/venue/draft-leftovers.ts`, test
+  `packages/core/test/draft-leftovers.test.ts`): draft watermarks, and `lineno` for arXiv.

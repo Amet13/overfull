@@ -9617,6 +9617,54 @@ var init_disclosure = __esm({
   }
 });
 
+// ../packages/core/src/venue/draft-leftovers.ts
+function usesPackage(ctx, names) {
+  const files = ctx.texFiles ?? [];
+  return findCommands(files, ["usepackage", "RequirePackage"]).filter(
+    (u) => u.arg.split(",").map((n) => n.trim()).some((n) => names.includes(n))
+  ).map((u) => ({ file: u.file, line: u.line }));
+}
+function draftLeftoverProblems(profile, ctx) {
+  const files = ctx.texFiles ?? [];
+  const out = [];
+  const add = (hit, message, fix) => out.push({
+    rule: "draft-leftovers",
+    check: "venue",
+    severity: "warning",
+    message,
+    location: { file: hit.file, line: hit.line },
+    fix
+  });
+  const markWatermark = (hit) => add(
+    hit,
+    "a draft watermark is set up in the sources",
+    "Remove the watermark package and its `\\SetWatermark\u2026` settings before submitting"
+  );
+  for (const hit of usesPackage(ctx, WATERMARK_PACKAGES)) markWatermark(hit);
+  for (const hit of grepTex(files, WATERMARK_COMMANDS)) markWatermark(hit);
+  if (profile.arxiv) {
+    const lineno = [...usesPackage(ctx, ["lineno"]), ...grepTex(files, LINENO)];
+    for (const hit of lineno) {
+      add(
+        hit,
+        "line numbers (`lineno`) are switched on in a version for arXiv",
+        "Remove `\\usepackage{lineno}` and `\\linenumbers`, or load `lineno` only in review builds"
+      );
+    }
+  }
+  return out;
+}
+var WATERMARK_PACKAGES, WATERMARK_COMMANDS, LINENO;
+var init_draft_leftovers = __esm({
+  "../packages/core/src/venue/draft-leftovers.ts"() {
+    "use strict";
+    init_tex2();
+    WATERMARK_PACKAGES = ["draftwatermark", "watermark", "wallpaper"];
+    WATERMARK_COMMANDS = /\\(?:SetWatermark(?:Text|Scale|Color|AngleOffset)|DraftwatermarkText)(?![A-Za-z@])/;
+    LINENO = /\\(?:linenumbers|modulolinenumbers|pagewiselinenumbers)(?![A-Za-z@])/;
+  }
+});
+
 // ../packages/core/src/venue/layout.ts
 function layoutCheckApplies(profile) {
   if (profile.id === "generic" || profile.id === "thesis") return false;
@@ -10517,6 +10565,7 @@ function venueCheck(profile, ctx) {
     ...reviewRecordProblems(profile, ctx),
     ...placeholderTextProblems(ctx),
     ...leftoverColorProblems(ctx),
+    ...draftLeftoverProblems(profile, ctx),
     ...staleProfileProblems(profile, now)
   ];
   const stats = {};
@@ -10548,6 +10597,7 @@ var init_check2 = __esm({
     init_anonymity();
     init_arxiv2();
     init_disclosure();
+    init_draft_leftovers();
     init_layout();
     init_leftover_color();
     init_links();
@@ -11386,6 +11436,14 @@ var init_rules3 = __esm({
         title: "Colored or highlighted change text left in the sources",
         summary: "The .tex sources hold `\\textcolor`/`\\color` text in a plain primary color (red, blue, green and similar), `soul` markup (`\\hl`, `\\st`) or `changes` markup (`\\added`, `\\deleted`, `\\replaced`, `\\highlight`, `\\comment`) outside comments. These are usually co-author edits that were meant to be removed. Runs under every profile. Only the file and line are reported, and nothing is rewritten.",
         fix: "Accept the edit and remove the markup, or load `changes` with the `final` option."
+      },
+      {
+        id: "draft-leftovers",
+        check: "venue",
+        severity: "warning",
+        title: "Draft watermark or line numbers left in the sources",
+        summary: "The .tex sources load a draft watermark (`draftwatermark`, `watermark`, `\\SetWatermarkText`) outside comments. Under a profile for arXiv they also report `lineno` line numbers (`\\usepackage{lineno}`, `\\linenumbers`), which some venues require in review but nobody wants in a public version. Only the file and line are reported, and nothing is rewritten.",
+        fix: "Remove the watermark package and its settings, and the `lineno` package for arXiv."
       }
     ];
   }

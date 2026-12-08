@@ -2,6 +2,7 @@ import { type CheckResult, statusOf } from '../types.js';
 import { anonymityProblems } from './anonymity.js';
 import { arxivProblems } from './arxiv.js';
 import { disclosureProblems } from './disclosure.js';
+import { draftLeftoverProblems } from './draft-leftovers.js';
 import { layoutProblems } from './layout.js';
 import { leftoverColorProblems } from './leftover-color.js';
 import { anonymityLinkProblems } from './links.js';
@@ -17,7 +18,7 @@ import type { VenueContext, VenueProfile } from './types.js';
  * True when the profile sets something a venue rule checks: a page limit, a paper size,
  * anonymity, a disclosure, arXiv rules, style files or a text block. Generic and Thesis set
  * none, so their venue check has nothing to pass: it is reported as not checked unless
- * a rule every profile runs (`review-records-in-source`, `placeholder-text`, `leftover-color`) found something.
+ * a rule every profile runs (`review-records-in-source`, `placeholder-text`, `leftover-color`, `draft-leftovers`) found something.
  */
 export function hasVenueRules(profile: VenueProfile): boolean {
   return Boolean(
@@ -56,6 +57,7 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
     ...reviewRecordProblems(profile, ctx),
     ...placeholderTextProblems(ctx),
     ...leftoverColorProblems(ctx),
+    ...draftLeftoverProblems(profile, ctx),
     ...staleProfileProblems(profile, now),
   ];
   const stats: Record<string, number> = {};
