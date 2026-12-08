@@ -122,8 +122,10 @@ are in. Left: CLI-level golden reports and the `hyperfine` script in `bench/spee
 
 Status of phase 1: the crate `overfull-log` parses and analyses build logs and reproduces
 the `build`, `output` and `parsed` sections of all 55 golden log files (`cargo test -p
-overfull-log`). Left: the rule registry (`logRules`, for `explain`) and the Vitest cases that
-are not covered by the goldens.
+overfull-log`). The rule registry (`log_rules`) equals `tests/golden/rules/log.json`, and
+`scripts/log-fuzz.mjs` compares the TypeScript and Rust analysis on mutated corpus logs
+(truncation, wrapping, non-ASCII, CRLF; 2,700 cases agree). Left: the bibliography
+attribution (it needs the bib parser, phase 2) and a CI job for the fuzz script.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
