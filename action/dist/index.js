@@ -10864,6 +10864,49 @@ var init_venues_generated = __esm({
         },
         notes: 'Final versions of accepted papers get one extra page for the main paper. The call allows generative AI tools and encourages authors to explain notable uses in their methodology; LLMs cannot be authors. The hash is of icml2026.sty (v2.0, 2025/10/29) from icml2026.zip downloaded on 2026-11-10. The ICML 2027 call page exists but has no content yet. Text block: 6.75 in wide, 0.77 in from the left edge (icml2026.sty). icml2026.sty prints "Anonymous Authors" unless the accepted or preprint option is given.'
       },
+      "icml-2027": {
+        id: "icml-2027",
+        name: "ICML 2027",
+        extends: "double-blind",
+        year: 2027,
+        source: [
+          "https://icml.cc/Conferences/2027/CallForPapers",
+          "https://icml.cc/Conferences/2027/AuthorInstructions"
+        ],
+        checkedOn: "2026-12-08",
+        deadline: "2027-01-22",
+        paper: "letter",
+        pageLimit: {
+          max: 8,
+          endLabel: "overfull:main-end",
+          counts: "Main paper",
+          excludes: [
+            "References",
+            "Impact statement",
+            "Appendices"
+          ]
+        },
+        anonymous: true,
+        disclosure: "required",
+        styleFiles: [
+          {
+            name: "icml2027.sty",
+            sha256: "3a61b88dc041e0f1db75cd8ff0a8e5396979cfb88cbde684333eb1a0ae585e30"
+          }
+        ],
+        textBlock: {
+          widthMm: 171.5,
+          leftMm: 19.6
+        },
+        anonymizedByClass: {
+          package: "icml2027",
+          unlessOptions: [
+            "accepted",
+            "preprint"
+          ]
+        },
+        notes: 'Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints "Anonymous Authors" unless the accepted or preprint option is given.'
+      },
       "ieee-conference": {
         id: "ieee-conference",
         name: "IEEE conference proceedings (IEEEtran, conference mode)",
