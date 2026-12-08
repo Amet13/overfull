@@ -128,7 +128,7 @@ overfull-log`). The rule registry (`log_rules`) equals `tests/golden/rules/log.j
 (truncation, wrapping, non-ASCII, CRLF; 2,700 cases agree). The bibliography attribution
 (`attribute_bibliography`, using `overfull-bib`) is ported with its unit tests, and
 `scripts/bibliography-fuzz.mjs` compares it with the TypeScript on generated `.bbl`, `.bib` and
-`.tex` sources (4,000 cases agree). Phase 1 is complete. Left: a CI job for the fuzz scripts.
+`.tex` sources (4,000 cases agree). Phase 1 is complete. The `rust-fuzz` job in `ci.yml` runs all four fuzz scripts (and `bib-fuzz --verify`) with fixed seeds on every pull request.
 
 Status of the report half of phase 2: the crate `overfull-report` ports the human, JSON,
 Markdown, SARIF and HTML formats, the GitHub annotations, and the sort, limit and dedupe
