@@ -143,6 +143,22 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
     </ol>
     <p><a class="caret-link" href={url('rules/')}>All rules</a> · Source and issues on <a href={REPO_URL}>GitHub</a></p>
   </section>
+  <section class="block route" aria-labelledby="route-title">
+    <div class="galley">
+      <div class="marginal"><p>Two free, open-source tools, one for each end of the journey. Both run in your browser.</p></div>
+      <h2 id="route-title"><span class="secno">4</span>From draft to camera-ready</h2>
+      <p>A paper is checked twice: before you submit, and again when the reviews come back. Overfull covers the first, <a href="https://amet13.github.io/proofback/">proofback</a> the second.</p>
+    </div>
+    <ol class="route-list">
+      <li><b>Write</b><span>In Overleaf or locally.</span></li>
+      <li class="here"><b>Check</b><span>References, build, accessibility, venue rules. <em>You are here.</em></span></li>
+      <li><b>Submit</b><span>With no invented citation to explain.</span></li>
+      <li><b>Reviews</b><span>Marked-up PDFs, emails, comments.</span></li>
+      <li class="next"><b>Answer</b><span><a href="https://amet13.github.io/proofback/app/">proofback</a> maps every mark to its line in your source.</span></li>
+      <li><b>Camera-ready</b><span>Final check, then upload.</span></li>
+    </ol>
+    <p><a class="caret-link" href={url('docs/paper-workflow/')}>The full guide for Overleaf users</a></p>
+  </section>
 </Base>
 
 <style>
@@ -575,5 +591,45 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
   }
   .cmd .ln {
     display: block;
+  }
+
+  /* ----- Route: the paper's journey, one ruled line with a stop for each step ----- */
+  .route-list {
+    list-style: none;
+    margin: 2rem 0 1.5rem;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    counter-reset: stop;
+    border-top: 2px solid var(--ink);
+  }
+  .route-list li {
+    counter-increment: stop;
+    display: grid;
+    grid-template-columns: 2.5rem 7.5rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .route-list li::before {
+    content: counter(stop);
+    font-family: var(--mono);
+    font-size: var(--s-2);
+    color: var(--ink-3);
+  }
+  .route-list b { font-weight: 700; }
+  .route-list span { color: var(--ink-2); }
+  .route-list .here { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--code-error); padding-left: 0.5rem; }
+  .route-list .here em { color: var(--code-error); font-style: italic; }
+  @media (min-width: 900px) {
+    .route-list { grid-template-columns: repeat(6, 1fr); border-top: 0; margin-top: 2.5rem; position: relative; }
+    .route-list::before { content: ""; position: absolute; left: 0; right: 0; top: 0.35rem; border-top: 2px solid var(--ink); }
+    .route-list li { display: block; border: 0; padding: 1.4rem 0.8rem 0 0; position: relative; }
+    .route-list li::before { content: ""; position: absolute; top: 0; left: 0; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+    .route-list .here { background: none; box-shadow: none; padding-left: 0; }
+    .route-list .here::before { background: var(--code-error); border-color: var(--code-error); }
+    .route-list b, .route-list span { display: block; }
+    .route-list span { font-size: var(--s-1); margin-top: 0.2rem; }
   }
 </style>
