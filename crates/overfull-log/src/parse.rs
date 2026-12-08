@@ -12,7 +12,7 @@ use crate::paths::{
     spaced_path_length,
 };
 use crate::text::{
-    WS, is_js_space, js_number, js_u32, skip_units, trim, truncate_units, utf16_len,
+    is_js_space, js_number, js_u32, re, skip_units, trim, truncate_units, utf16_len,
 };
 use crate::types::{
     ErrorSource, LogError, LogOutputFile, LogWarning, LogWarningKind, ParsedLog, RerunNeeded,
@@ -24,10 +24,6 @@ use std::sync::LazyLock;
 const MAX_ERROR_LINES: usize = 60;
 /// Longest warning/error message text kept from continuation lines.
 const MAX_MESSAGE_LENGTH: usize = 4096;
-
-fn re(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).unwrap()
-}
 
 static ERROR_START: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)^! (.*)$"));
 static FILE_LINE_ERROR_PLAIN: LazyLock<Regex> =

@@ -121,6 +121,13 @@ formats for every corpus case), the differential script (`scripts/differential.m
 neutral contract test (`scripts/contract.mjs`; `OVERFULL_BIN=… node scripts/…` for the last
 three) and the speed baseline with its `hyperfine` script (`bench/speed/run.sh`) are in.
 
+Status of phase 1: the crate `overfull-log` parses and analyses build logs and reproduces
+the `build`, `output` and `parsed` sections of all 55 golden log files (`cargo test -p
+overfull-log`). The rule registry (`log_rules`) equals `tests/golden/rules/log.json`, and
+`scripts/log-fuzz.mjs` compares the TypeScript and Rust analysis on mutated corpus logs
+(truncation, wrapping, non-ASCII, CRLF; 2,700 cases agree). Left: the bibliography
+attribution (it needs the bib parser, phase 2) and a CI job for the fuzz script.
+
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
 
