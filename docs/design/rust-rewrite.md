@@ -1,0 +1,172 @@
+# Design: rewrite Overfull in Rust
+
+Status: proposed. Phase 0 changes no shipped code. Phase 8 (the switch of the
+shipped binary and the release pipeline) needs Amet's approval before it starts.
+
+## Why
+
+- One language with proofback, which is already Rust, so the two tools can share
+  code instead of talking over a JSON boundary.
+- One static binary: no Node, no `pnpm`, no `pdf.js`. Start-up goes from
+  hundreds of milliseconds to a few.
+- Faster checks on big projects, and a faster CI for this repository.
+- The same core runs in the browser through WebAssembly, so the site's browser
+  check and the CLI can never disagree.
+
+## What does not change
+
+The v4 interface is a promise, and the rewrite keeps it byte for byte:
+
+- Commands, flags, exit codes (0, 1, 2, 70), config keys, `overfull.yml`.
+- The JSON report (`schema_version`), SARIF, Markdown and annotation output.
+- Rule ids and their `explain` text.
+- The MCP tool names and their JSON.
+- Interop v1 with proofback.
+
+`packages/cli/test/contract-v4.test.ts` and the corpus are the contract. The
+rewrite is not done in any phase until they pass against the Rust binary.
+
+## Size of the job
+
+| Part | TypeScript lines | Becomes |
+| --- | --- | --- |
+| `core/log` (build-log parser, rules) | 3,500 | crate `overfull-log` |
+| `core/bib` | 800 | crate `overfull-bib` |
+| `core/refs` (indexes, verdicts) | 6,300 | crate `overfull-refs` |
+| `core/pdf` (facts, accessibility) | 1,400 | crate `overfull-pdf` |
+| `core/venue` + `venues/*.yml` | 2,900 | crate `overfull-venue` |
+| `core/report`, `core/fix` | 1,500 | crate `overfull-report` |
+| `cli` (commands, guard, MCP) | 9,500 | crate `overfull-cli` |
+| `action/` | small | a composite action that runs the binary |
+| `site` browser check | Astro | the same page, loading the WASM build |
+
+About 26,000 lines of source and 18,000 lines of tests. The tests are the
+oracle, not throwaway work: each Vitest file becomes a Rust test or a shared
+golden file.
+
+## Crate layout
+
+A Cargo workspace next to `packages/` (the TypeScript stays until the switch):
+
+```text
+crates/
+  overfull-model     Problem, CheckResult, Report, RuleInfo; serde, no I/O
+  overfull-log       log parser, build and output checks
+  overfull-bib       BibTeX and biblatex parser and writer
+  overfull-pdf       PDF facts and checks
+  overfull-venue     venue profiles (built from venues/*.yml by build.rs)
+  overfull-refs      reference verification (the only crate with a network)
+  overfull-report    human, JSON, Markdown, SARIF, HTML, annotations; fixes
+  overfull-wasm      wasm-bindgen entry for the browser (no network crate)
+  overfull-cli       the `overfull` binary, guard, `mcp`
+```
+
+The `no I/O below the CLI` rule of `@overfull/core` stays: only `overfull-cli`
+reads files, runs processes or opens sockets, and `overfull-refs` takes an
+HTTP client as a trait, so WASM can pass the browser's `fetch`.
+
+### Sharing code with proofback
+
+- `proofback-synctex` replaces the `Locator` call that today goes through the
+  optional `proofback` npm package. The CLI links it in; no subprocess.
+- `proofback-pdf` and `proofback-tex` are the first candidates for the PDF
+  facts and the LaTeX scanning. Phase 3 decides, after a spike, whether
+  `overfull-pdf` is a thin layer on `proofback-pdf` or its own code.
+- Shared pieces move to a small `latex-kit` workspace only if three crates need
+  them. Until then Overfull depends on proofback's crates by git tag, so
+  nothing is published before it has to be.
+- The Interop v1 location type is defined once and used by both.
+
+## The oracle
+
+Nothing is rewritten by reading the old code and hoping. Each phase is checked
+against the TypeScript build, which stays the reference until the switch.
+
+1. **Golden reports.** Phase 0 runs the current `overfull check --json` on every
+   `corpus/*` case, every template and every venue fixture, and commits the
+   output under `tests/golden/`. A Rust phase passes when it reproduces them
+   exactly (`insta` for the diffs).
+2. **Differential run.** A script runs both binaries on the same input and
+   compares JSON, SARIF, exit code and stderr. CI runs it on the corpus on
+   every PR that touches `crates/`.
+3. **Ported unit tests.** Each Vitest file is ported with its cases, so a Rust
+   test names the same behaviour as the TypeScript one. Property tests move
+   from `fast-check` to `proptest`.
+4. **Contract test.** `contract-v4.test.ts` is turned into a language-neutral
+   script that runs against whichever binary `OVERFULL_BIN` names.
+5. **Fuzzing.** The log, bib and PDF parsers get `cargo fuzz` targets, as in
+   proofback, because they read untrusted files.
+
+## Phases
+
+Each phase is its own PR or small series, merged on green checks. The
+TypeScript build keeps shipping until phase 8.
+
+| # | Phase | Done when |
+| --- | --- | --- |
+| 0 | Oracle and baseline | Golden reports, the differential script, the neutral contract test and a speed baseline are committed. No Rust yet. |
+| 1 | Model, rules, log | `overfull-model`, the rule registry (`explain`) and `overfull-log` reproduce every build and output golden. |
+| 2 | Bib and report | `overfull-bib` and every output format match, including HTML and `fix` preview. |
+| 3 | PDF and venue | Facts and accessibility checks match on the corpus PDFs. Venue profiles generated from the YAML. |
+| 4 | References | Verdicts match the recorded index answers in `bench/refs`, offline. Live indexes are checked in the monthly run only. |
+| 5 | CLI | Every command, `guard` and `mcp` pass the neutral contract test. The Rust binary can run beside the Node one (`OVERFULL_ENGINE=rust` in the npm wrapper). |
+| 6 | WASM and site | The browser check loads `overfull-wasm`; Playwright tests on the site pass. |
+| 7 | Action | The Action downloads and checksums the binary and runs it; no bundled Node code. |
+| 8 | Switch and release | **Needs Amet's approval.** The release pipeline builds the Rust binaries, the npm package becomes a thin wrapper like proofback's, Homebrew, Scoop, Docker and `install.sh` take the new binary. Ships as 4.x with an unchanged contract, or 5.0 if Amet prefers. |
+| 9 | Removal | The TypeScript packages, Node tooling and `pdf.js` are deleted once the new release has run a month without a contract bug. |
+
+Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
+in the CLI.
+
+## Speed
+
+Targets, measured and published in `bench/speed/` (`hyperfine` on a Linux
+runner, the machine named in the file, median of 20 runs):
+
+| Measure | Today (to be recorded in phase 0) | Target |
+| --- | --- | --- |
+| `overfull --version` | Node start-up | under 10 ms |
+| `check` on a clean one-page paper | | under 50 ms |
+| `check` on a 200-page thesis with 500 references, cache warm | | under 300 ms |
+| Binary size, stripped | Node plus `node_modules` | under 15 MB |
+
+The Rust CI is built to be fast on the free tier:
+
+- Linux jobs only for tests, lint and the differential run. No new macOS or
+  Windows jobs on pull requests; those targets are built on release only, and
+  cross-checked with `cargo check --target` from Linux.
+- `Swatinem/rust-cache`, `cargo nextest`, `mold` as the linker, `sccache` for
+  the WASM build, `RUSTFLAGS` the same everywhere so caches hit.
+- `cargo fmt`, `clippy` and `cargo deny` run in parallel with tests, not before.
+- A `changes` job (it exists today) skips the Rust or the Node jobs when only
+  the other side changed. Today a green run takes about 4 to 5 minutes; the
+  goal for a Rust-only change is under 3 minutes.
+- After phase 9 the Node jobs, `pnpm install` and the 18,000 test lines of
+  Vitest are gone.
+
+## Risks and how they are handled
+
+- **PDF parsing.** `pdf.js` is mature and `lopdf` is not. Phase 3 begins with a
+  spike that runs both on the corpus PDFs and the templates. If a gap is large,
+  the fallback is `pdfium` natively and the pure-Rust path in WASM, as proofback
+  already does.
+- **Reference checks are network code.** Verdict logic is pure and tested
+  against recorded answers; only the HTTP client differs between the CLI
+  (`ureq` with rustls) and the browser (`fetch`).
+- **Drift.** While two implementations exist, a new rule or fix is added to
+  both, or it waits. The differential run in CI fails when they disagree.
+  This is the main reason to keep the rewrite quick once phase 1 starts.
+- **Regex dialects.** The TypeScript uses JavaScript regular expressions. Rust's
+  `regex` has no look-around; the few patterns that need it are rewritten by
+  hand and covered by the goldens, with `fancy-regex` as a last resort.
+- **Months of churn.** Each phase is shippable on its own and the old tool keeps
+  working, so stopping after any phase loses nothing.
+
+## What Amet decides
+
+1. Phase 8: whether the switch ships as 4.x or 5.0. The recommendation is 4.x,
+   because the contract is unchanged and users should not need to act.
+2. Phase 8: the release pipeline change, when its PR is ready.
+
+Everything before that is done under the standing rule of auto-merge on green
+checks.
