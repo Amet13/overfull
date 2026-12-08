@@ -37,7 +37,7 @@ function decodeXml(s: string): string {
 
 function attrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {};
-  const re = /([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+  const re = /([\w:-]{1,64})\s{0,8}=\s{0,8}("([^"]*)"|'([^']*)')/g;
   for (let m = re.exec(tag); m; m = re.exec(tag)) {
     out[m[1] as string] = decodeXml(m[3] ?? m[4] ?? '');
   }
@@ -103,9 +103,12 @@ function parseXml(xml: string): VeraPdfResult {
     if (a.status && a.status !== 'failed') continue;
     const inner = m[2] ?? '';
     const all: string[] = [];
-    const checkRe = /<check\b[^>]*status="failed"[^>]*>([\s\S]*?)<\/check>/g;
-    for (let c = checkRe.exec(inner); c; c = checkRe.exec(inner)) {
-      const ctx = childText(c[1] ?? '', 'context');
+    for (const chunk of inner.split(/<check\b/).slice(1)) {
+      const close = chunk.indexOf('</check>');
+      const gt = chunk.indexOf('>');
+      if (close < 0 || gt < 0 || gt > close) continue;
+      if (!chunk.slice(0, gt).includes('status="failed"')) continue;
+      const ctx = childText(chunk.slice(gt + 1, close), 'context');
       if (ctx) all.push(ctx);
     }
     const contexts = all.slice(0, MAX_CONTEXTS);

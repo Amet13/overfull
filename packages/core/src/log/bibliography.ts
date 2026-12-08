@@ -69,10 +69,17 @@ function lastAtOrBefore(
 const PRINTED =
   /\\(?:printbibliography|bibliography\s*\{|begin\s*\{thebibliography\}|printbibheading)(?![A-Za-z@])/;
 
+/** Drops trailing TeX special characters and blanks, in linear time (a regex here backtracks on long runs). */
+function stripTrailingSpecials(s: string): string {
+  let end = s.length;
+  while (end > 0 && /[\s&_^#$%\\]/.test(s.charAt(end - 1))) end--;
+  return s.slice(0, end).trim();
+}
+
 /** The text TeX showed as the offending argument (`<argument> Speedups in R&`). */
 function argumentSnippet(evidence: string | undefined): string | undefined {
   const m = /^<argument> (.+)$/m.exec(evidence ?? '');
-  const text = m?.[1]?.replace(/[&_^#$%\\]+\s*$/, '').trim();
+  const text = m?.[1] ? stripTrailingSpecials(m[1]) : undefined;
   return text && text.length >= 8 ? text : undefined;
 }
 
