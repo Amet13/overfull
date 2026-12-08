@@ -12,11 +12,19 @@
 //
 // For each text it compares the parse result with its issues, the names of every entry, the
 // plain text of every field, the formatted entry, and the cited keys (read as an .aux file).
-// Exits 1 on the first divergence and writes the case to /tmp/bib-fuzz-case.txt.
+// Exits 1 on the first divergence and writes the case to a new temporary directory.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { registerHooks } from 'node:module';
+import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -150,6 +158,12 @@ if (process.argv.includes('--capture') || process.argv.includes('--verify')) {
   process.exit(0);
 }
 
+function saveCase(text) {
+  const file = join(mkdtempSync(join(tmpdir(), 'bib-fuzz-')), 'case.txt');
+  writeFileSync(file, text);
+  console.error(`  case written to ${file}`);
+}
+
 let bad = 0;
 for (let round = 0; round < rounds && bad === 0; round++) {
   let text = pick(samples);
@@ -165,7 +179,7 @@ for (let round = 0; round < rounds && bad === 0; round++) {
   const run = spawnSync(bin, [], { input: text, maxBuffer: 1 << 28 });
   if (run.status !== 0) {
     console.error(`rust failed (mutations ${applied}): ${run.stderr}`);
-    writeFileSync('/tmp/bib-fuzz-case.txt', text);
+    saveCase(text);
     bad++;
     break;
   }
@@ -185,7 +199,7 @@ for (let round = 0; round < rounds && bad === 0; round++) {
         }
       }
     }
-    writeFileSync('/tmp/bib-fuzz-case.txt', text);
+    saveCase(text);
     bad++;
   }
 }
