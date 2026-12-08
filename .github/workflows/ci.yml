@@ -148,6 +148,33 @@ jobs:
         shell: pwsh
         run: ./scripts/test-install.ps1
 
+  # The Rust rewrite (docs/design/rust-rewrite.md): Linux only, cached, and in parallel with
+  # the Node jobs. Other operating systems are built on release only.
+  rust:
+    name: Rust
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-${{ runner.os }}-
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
   changes:
     name: What changed
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
@@ -394,7 +421,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [node, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
+    needs: [node, rust, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
