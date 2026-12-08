@@ -47,3 +47,4 @@ coverage/
 dist-standalone/
 /out/
 /assets/
+target/
