@@ -35,7 +35,7 @@ No profile sets a page limit, and all of them accept any paper size. Set
 `generic` and `thesis` set no venue rule: no page limit, paper size, anonymity,
 disclosure or style file. Under them the venue check reports *not checked* (choose a
 venue profile), not a pass, unless a rule every profile runs, such as
-`review-records-in-source` or `placeholder-text`, finds something.
+`review-records-in-source`, `placeholder-text` or `leftover-color`, finds something.
 
 Without `overfull.yml`, `overfull check` uses the profile `init --here` would write:
 the venue whose style or class file the project has or loads (`\usepackage{iclr2027_conference}`

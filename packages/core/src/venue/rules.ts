@@ -236,4 +236,13 @@ export const venueRules: RuleInfo[] = [
       'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
     fix: 'Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option.',
   },
+  {
+    id: 'leftover-color',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Colored or highlighted change text left in the sources',
+    summary:
+      'The .tex sources hold `\\textcolor`/`\\color` text in a plain primary color (red, blue, green and similar), `soul` markup (`\\hl`, `\\st`) or `changes` markup (`\\added`, `\\deleted`, `\\replaced`, `\\highlight`, `\\comment`) outside comments. These are usually co-author edits that were meant to be removed. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
+    fix: 'Accept the edit and remove the markup, or load `changes` with the `final` option.',
+  },
 ];
