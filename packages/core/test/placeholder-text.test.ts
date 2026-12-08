@@ -29,6 +29,12 @@ describe('placeholder-text', () => {
     expect(run('% Lorem ipsum\n% \\todo{x}\n\\todolist \\lipsumfoo')).toEqual([]);
   });
 
+  it('reports TODO, FIXME and XXX markers but not ordinary words', () => {
+    const p = run('Fine.\nTODO: cite this.\nSee FIXME and XXX.\n\\TODO{x}\n');
+    expect(p.map((h) => h.location?.line).sort()).toEqual([2, 3, 3, 4]);
+    expect(run('todo list, Todo, XXXX, MYTODO, \\todolist, % TODO')).toEqual([]);
+  });
+
   it('keeps a generic profile without other rules "not checked" when clean', () => {
     const r = venueCheck(resolveProfile('generic'), {
       texFiles: [{ path: 'main.tex', content: 'Hello' }],

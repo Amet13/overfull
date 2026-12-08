@@ -233,7 +233,7 @@ export const venueRules: RuleInfo[] = [
     severity: 'warning',
     title: 'Placeholder text left in the sources',
     summary:
-      'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, or a `todonotes` note (`\\todo`, `\\missingfigure`) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
+      'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
     fix: 'Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option.',
   },
 ];
