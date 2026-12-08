@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `placeholder-text` (venue, warning, every profile): "Lorem ipsum" filler, `\lipsum`
+  and `todonotes` notes (`\todo`, `\missingfigure`) left in the `.tex` sources outside
+  comments. The first part of the leftover-marks idea in the issue tracker.
+
 ## [v4.2.0] - 2026-12-07
 
 Changes merged since v4.1.0, each after the full test suite and the template
