@@ -10236,6 +10236,52 @@ var init_pages = __esm({
   }
 });
 
+// ../packages/core/src/venue/placeholder-text.ts
+function placeholderTextProblems(ctx) {
+  const files = ctx.texFiles ?? [];
+  const out = [];
+  for (const { re, what, fix } of KINDS) {
+    for (const hit of grepTex(files, re)) {
+      out.push({
+        rule: "placeholder-text",
+        check: "venue",
+        severity: "warning",
+        message: `${what} in the sources`,
+        location: { file: hit.file, line: hit.line },
+        fix
+      });
+    }
+  }
+  return out;
+}
+var LOREM, LIPSUM, TODO_NOTE, KINDS;
+var init_placeholder_text = __esm({
+  "../packages/core/src/venue/placeholder-text.ts"() {
+    "use strict";
+    init_tex2();
+    LOREM = /\blorem\s+ipsum\b/i;
+    LIPSUM = /\\lipsum(?![A-Za-z@])/;
+    TODO_NOTE = /\\(?:todo|missingfigure)(?![A-Za-z@])/;
+    KINDS = [
+      {
+        re: LOREM,
+        what: '"Lorem ipsum" filler text',
+        fix: "Replace the filler with the real text or remove it"
+      },
+      {
+        re: LIPSUM,
+        what: "a `\\lipsum` filler command",
+        fix: "Replace `\\lipsum` with the real text or remove it"
+      },
+      {
+        re: TODO_NOTE,
+        what: "a `todonotes` note",
+        fix: "Resolve the note and delete it, or load `todonotes` with the `disable` option"
+      }
+    ];
+  }
+});
+
 // ../packages/core/src/venue/review-records.ts
 function isReviewRoundFile(path) {
   return /^\.proofback\/rounds\/[^/]+\.json$/.test(path);
@@ -10414,6 +10460,7 @@ function venueCheck(profile, ctx) {
     ...disclosureProblems(profile.disclosure, ctx),
     ...profile.arxiv ? arxivProblems(ctx) : [],
     ...reviewRecordProblems(profile, ctx),
+    ...placeholderTextProblems(ctx),
     ...staleProfileProblems(profile, now)
   ];
   const stats = {};
@@ -10449,6 +10496,7 @@ var init_check2 = __esm({
     init_links();
     init_margins();
     init_pages();
+    init_placeholder_text();
     init_review_records();
     init_stale();
     init_style_file();
@@ -11265,6 +11313,14 @@ var init_rules3 = __esm({
         title: "Review records in the submission source",
         summary: "The project holds review records: proofback's `.proofback/`, `notes/reviews.md`, `notes/response.md` or an answered PDF (`*-answered.pdf`). Uploaded with the source to arXiv or to a venue that takes source files, they publish confidential reviews. Runs under `arxiv` and every anonymous profile; an error under an anonymous profile when a round in `.proofback/` is not anonymized and names a reviewer. Only paths are reported, never reviewer text or names.",
         fix: "Leave the reported paths out of the source you upload (build the archive from a list of files). Set `venue.reviewRecords: ignore` in overfull.yml to turn the rule off."
+      },
+      {
+        id: "placeholder-text",
+        check: "venue",
+        severity: "warning",
+        title: "Placeholder text left in the sources",
+        summary: 'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, or a `todonotes` note (`\\todo`, `\\missingfigure`) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
+        fix: "Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option."
       }
     ];
   }

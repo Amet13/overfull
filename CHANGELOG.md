@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - Venues: an `icml-2027` profile (8 pages, references, impact statement and appendices
   excluded, AI disclosure required, full-paper deadline 2027-01-22), read from the official
   call and `icml2027.sty`.
+- `placeholder-text` (venue, warning, every profile): "Lorem ipsum" filler, `\lipsum`
+  and `todonotes` notes (`\todo`, `\missingfigure`) left in the `.tex` sources outside
+  comments. The first part of the leftover-marks idea in the issue tracker.
 
 ## [v4.2.0] - 2026-12-07
 
