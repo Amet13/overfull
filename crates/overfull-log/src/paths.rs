@@ -131,6 +131,15 @@ pub fn basename(path: &str) -> &str {
     }
 }
 
+/// Lower-case extension without the dot, or empty (`a.TEX` gives `tex`).
+pub fn extension(path: &str) -> String {
+    let name = basename(path);
+    match name.rfind('.') {
+        Some(dot) if dot > 0 => name[dot + 1..].to_lowercase(),
+        _ => String::new(),
+    }
+}
+
 fn clean_root(root: &str) -> String {
     let mut r = root.replace('\\', "/");
     while r.len() > 1 && r.ends_with('/') {
