@@ -245,4 +245,13 @@ export const venueRules: RuleInfo[] = [
       'The .tex sources hold `\\textcolor`/`\\color` text in a plain primary color (red, blue, green and similar), `soul` markup (`\\hl`, `\\st`) or `changes` markup (`\\added`, `\\deleted`, `\\replaced`, `\\highlight`, `\\comment`) outside comments. These are usually co-author edits that were meant to be removed. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
     fix: 'Accept the edit and remove the markup, or load `changes` with the `final` option.',
   },
+  {
+    id: 'draft-leftovers',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Draft watermark or line numbers left in the sources',
+    summary:
+      'The .tex sources load a draft watermark (`draftwatermark`, `watermark`, `\\SetWatermarkText`) outside comments. Under a profile for arXiv they also report `lineno` line numbers (`\\usepackage{lineno}`, `\\linenumbers`), which some venues require in review but nobody wants in a public version. Only the file and line are reported, and nothing is rewritten.',
+    fix: 'Remove the watermark package and its settings, and the `lineno` package for arXiv.',
+  },
 ];

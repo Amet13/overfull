@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - `leftover-color` (venue, warning, every profile): `\textcolor`/`\color` text in a plain primary
   color, `soul` (`\hl`, `\st`) and `changes` (`\added`, `\deleted`, `\replaced`) markup left in
   the sources. Third slice of the leftover-marks idea.
+- `draft-leftovers` (venue, warning): a draft watermark (`draftwatermark`, `\SetWatermarkText`) in
+  the sources under every profile, and `lineno` line numbers under the `arxiv` profile. Fourth
+  slice of the leftover-marks idea.
 
 ## [v4.2.0] - 2026-12-07
 
