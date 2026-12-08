@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v4.2.0] - 2026-12-07
+
+Changes merged since v4.1.0, each after the full test suite and the template
+builds passed. Released automatically by autorelease.yml.
+
 ### Added
 
 - The build-log rules are scored per rule (recall and precision) on the recorded
@@ -167,6 +172,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   summary over 1 MiB, and a thesis draft already gave 630 KB. It says how many items
   it left out and where they all are: the HTML, JSON or SARIF file the same run
   writes, or the Action's JSON report.
+- feat: HTML Proposed fixes section and read-only fix_preview MCP tool
+- fix: read sources through an open handle without following symlinks
+- feat: overfull fix shows, then writes, mechanical fixes for build errors
+- ci: nightly test of the published install script on Linux (#183)
+- Flag references that a reviewer note points at; add shared draft-to-camera-ready guide (#184)
+- docs: design for overfull fix preview and HTML report
+- style: format with biome
+- ci: label Dependabot PRs from automerge.yml, drop the pull_request_target workflow
+- release: build the Intel macOS executable on an Apple Silicon runner
+- Check that docs/interop.md matches proofback's copy
+- Venue watcher: ignore page chrome; accept read venue pages
+- Package manifests for v4.1.0 (#173)
+- Publish the first complete HALLMARK run
+- Drop a condition that is always false in the Markdown size limit
+- MCP check: declare an outputSchema and page through a rule with a cursor
+- Add a threat model page for the agent guard and the reference check
+- Keep the Markdown report under GitHub's 1 MiB job-summary limit
+- Stop a slow arXiv batch from taking arXiv out for the whole check
+- HALLMARK: count the entries an index was skipped for, not just its requests
+- Leave a possibly retitled arXiv paper undecided when arXiv cannot answer
+- HALLMARK: an index refused for at most 1% of entries is not an outage
+- Stop flagging retitled arXiv papers and titles with math as wrong
+- Ask the OS for the Windows install test's server port
+- Keep the HALLMARK split off disk and print predictions from results.json
+- Measure the reference check on HALLMARK, the public benchmark
+- dblp venue names: drop the volume suffix without a backtracking regex
+- Agent kit: shorter AGENTS.md and skill descriptions, same guardrails
+- install.sh: install the 2.6 MB overfull.cjs when Node.js 22+ is on PATH
+- cite: write the published version of an arXiv preprint that names no DOI
+- Release policy, and a test that keeps the v4 contract to additions
+- guard --after: open .bib files without following links; plain names only
+- Lead the home page with references; three paths to start
+- Ask dblp only about entries CrossRef did not find
+- Keep reference lookups between CI runs in the generated workflows
+- Report .bib entries written through the shell (guard --after)
+- References: settle shared titles with one author query; list vouched entries
+- Read \documentclass and \usepackage in linear time
+- Fix the two CodeQL alerts in the link check, rebuild the Action
+- Venue: detect it in the browser, never pass with no venue rules
+- Docs: say what is deterministic and what depends on the indexes
+- CI lookups without a contact e-mail: say so, and pass one in the workflows
+- check --rule; the terminal shows the first 10 of a rule repeated 20+ times
+- check without overfull.yml: assume the venue of the style file
+- Page limit: a past edition's limit is a warning
+- anonymity-link: report the authors' links, not every repository
+- Dependency updates: softprops/action-gh-release, weekly group.
 
 ### Fixed
 
