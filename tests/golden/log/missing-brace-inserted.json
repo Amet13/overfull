@@ -1,0 +1,91 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-brace",
+        "check": "build",
+        "severity": "error",
+        "message": "A `}` is missing near `The variance $\\sigma^{2$`",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "A `{` group opened inside a formula is still open when the formula ends; braces and `$` must nest properly.",
+        "fix": "Close every `{` before the closing `$`, e.g. write `$x^{2}$` instead of `$x^{2$`.",
+        "data": {
+          "tex": "Missing } inserted."
+        },
+        "evidence": "! Missing } inserted.\n<inserted text> \n                }\nl.3 The variance $\\sigma^{2$\n                             is small for every run.\nI've inserted something that you may have forgotten.\n(See the <inserted text> above.)\nWith luck, this will get me unwedged. But if you\nreally didn't forget anything, try typing `2' now; then\nmy insertion and my current dilemma will both disappear.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Missing } inserted.",
+        "context": [
+          "<inserted text> ",
+          "                }",
+          "l.3 The variance $\\sigma^{2$",
+          "                             is small for every run."
+        ],
+        "help": [
+          "I've inserted something that you may have forgotten.",
+          "(See the <inserted text> above.)",
+          "With luck, this will get me unwedged. But if you",
+          "really didn't forget anything, try typing `2' now; then",
+          "my insertion and my current dilemma will both disappear."
+        ],
+        "raw": "! Missing } inserted.\n<inserted text> \n                }\nl.3 The variance $\\sigma^{2$\n                             is small for every run.\nI've inserted something that you may have forgotten.\n(See the <inserted text> above.)\nWith luck, this will get me unwedged. But if you\nreally didn't forget anything, try typing `2' now; then\nmy insertion and my current dilemma will both disappear.\n",
+        "logLine": 52,
+        "source": {
+          "before": "The variance $\\sigma^{2$",
+          "after": " is small for every run."
+        },
+        "line": 3,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 30436
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "lonely-item",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\item` is used outside a list",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "`\\item` only works inside `itemize`, `enumerate` or `description`.",
+        "fix": "Wrap the items in `\\begin{itemize}` … `\\end{itemize}` (or `enumerate`).",
+        "data": {
+          "tex": "LaTeX Error: Lonely \\item--perhaps a missing list environment."
+        },
+        "related": 1,
+        "evidence": "! LaTeX Error: Lonely \\item--perhaps a missing list environment.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\item a\n            new dataset;\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n\n! LaTeX Error: Lonely \\item--perhaps a missing list environment.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5 \\item a\n            faster solver.\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Lonely \\item--perhaps a missing list environment.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 \\item a",
+          "            new dataset;"
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! LaTeX Error: Lonely \\item--perhaps a missing list environment.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\item a\n            new dataset;\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 49,
+        "source": {
+          "before": "\\item a",
+          "after": " new dataset;"
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "LaTeX Error: Lonely \\item--perhaps a missing list environment.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.5 \\item a",
+          "            faster solver."
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! LaTeX Error: Lonely \\item--perhaps a missing list environment.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5 \\item a\n            faster solver.\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 61,
+        "source": {
+          "before": "\\item a",
+          "after": " faster solver."
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 14727
+    }
+  }
+}

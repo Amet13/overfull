@@ -1,0 +1,94 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "warn",
+    "problems": [
+      {
+        "rule": "overfull-box",
+        "check": "output",
+        "severity": "warning",
+        "message": "Text sticks 202.4pt into the margin (lines 3–5)",
+        "location": {
+          "file": "main.tex",
+          "line": 3,
+          "page": 1
+        },
+        "detail": "TeX could not break the line without exceeding the text width: `The configu-ration is read from the environment variable OVERFULL EXPERIMENT CON`. Long URLs, code, file names and unhyphenated words are the usual cause.",
+        "fix": "Rephrase or allow a break: use `\\url{}`/`\\path{}` for URLs and identifiers, `\\-` to suggest hyphenation, or load `microtype` for finer spacing. Wide tables and figures: scale them to `\\linewidth`.",
+        "evidence": "Overfull \\hbox (202.37006pt too wide) in paragraph at lines 3--5\n[]\\OT1/cmr/m/n/10 The con-fig-u-ra-tion is read from the en-vi-ron-ment vari-ab\nle \\OT1/cmtt/m/n/10 OVERFULL[]EXPERIMENT[]CONFIGURATION[]DIRECTORY[]OVERRIDE[]P\nATH\n []",
+        "data": {
+          "amountPt": 202.37006,
+          "box": "hbox",
+          "lines": [
+            3,
+            5
+          ],
+          "others": 0,
+          "thresholdPt": 10
+        }
+      }
+    ],
+    "summary": "1 × overfull-box",
+    "stats": {
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "overfull",
+        "message": "Overfull \\hbox (202.37006pt too wide) in paragraph at lines 3--5",
+        "source": "TeX",
+        "data": {
+          "box": "hbox",
+          "where": "in paragraph at lines 3--5",
+          "amountPt": 202.37006,
+          "lines": [
+            3,
+            5
+          ]
+        },
+        "raw": "Overfull \\hbox (202.37006pt too wide) in paragraph at lines 3--5\n[]\\OT1/cmr/m/n/10 The con-fig-u-ra-tion is read from the en-vi-ron-ment vari-ab\nle \\OT1/cmtt/m/n/10 OVERFULL[]EXPERIMENT[]CONFIGURATION[]DIRECTORY[]OVERRIDE[]P\nATH\n []",
+        "logLine": 48,
+        "file": "main.tex",
+        "line": 3,
+        "page": 1
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 28042
+    }
+  }
+}

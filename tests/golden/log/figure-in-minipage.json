@@ -1,0 +1,135 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "not-in-outer-par-mode",
+        "check": "build",
+        "severity": "error",
+        "message": "A float or margin note is inside a box",
+        "location": {
+          "file": "main.tex",
+          "line": 5
+        },
+        "detail": "`figure`, `table` and `\\marginpar` cannot be placed inside a `minipage`, `\\parbox`, table cell, another float, or similar box.",
+        "fix": "Move the float outside the box. Inside a minipage, drop the `figure` environment and use `\\captionof{figure}{…}` (caption package).",
+        "data": {
+          "tex": "LaTeX Error: Not in outer par mode."
+        },
+        "related": 2,
+        "evidence": "! LaTeX Error: Not in outer par mode.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5     \\centering\n                  \nYou've lost some text.  Try typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n\n! Undefined control sequence.\n\\@xfloat ...@fltovf \\fi \\global \\setbox \\@currbox \n                                                  \\color@vbox \\normalcolor \\...\nl.5     \\centering\n                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n! Missing number, treated as zero.\n<to be read again> \n                   \\vbox \nl.5     \\centering\n                  \nA number should have been here; I inserted `0'.\n(If you can't figure out why I needed to see a number,\nlook up `weird error' in the index to The TeXbook.)\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 3,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Not in outer par mode.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.5     \\centering",
+          "                  "
+        ],
+        "help": [
+          "You've lost some text.  Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! LaTeX Error: Not in outer par mode.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.5     \\centering\n                  \nYou've lost some text.  Try typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 49,
+        "source": {
+          "before": "    \\centering",
+          "after": ""
+        },
+        "line": 5,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "\\@xfloat ...@fltovf \\fi \\global \\setbox \\@currbox ",
+          "                                                  \\color@vbox \\normalcolor \\...",
+          "l.5     \\centering",
+          "                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n\\@xfloat ...@fltovf \\fi \\global \\setbox \\@currbox \n                                                  \\color@vbox \\normalcolor \\...\nl.5     \\centering\n                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 60,
+        "source": {
+          "before": "    \\centering",
+          "after": ""
+        },
+        "line": 5,
+        "file": "main.tex"
+      },
+      {
+        "message": "Missing number, treated as zero.",
+        "context": [
+          "<to be read again> ",
+          "                   \\vbox ",
+          "l.5     \\centering",
+          "                  "
+        ],
+        "help": [
+          "A number should have been here; I inserted `0'.",
+          "(If you can't figure out why I needed to see a number,",
+          "look up `weird error' in the index to The TeXbook.)"
+        ],
+        "raw": "! Missing number, treated as zero.\n<to be read again> \n                   \\vbox \nl.5     \\centering\n                  \nA number should have been here; I inserted `0'.\n(If you can't figure out why I needed to see a number,\nlook up `weird error' in the index to The TeXbook.)\n",
+        "logLine": 71,
+        "source": {
+          "before": "    \\centering",
+          "after": ""
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 8999
+    }
+  }
+}

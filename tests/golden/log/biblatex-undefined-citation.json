@@ -1,0 +1,126 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 2,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-citation",
+        "check": "output",
+        "severity": "error",
+        "message": "Citation `knuth92` is undefined",
+        "location": {
+          "file": "main.tex",
+          "line": 6,
+          "page": 1
+        },
+        "detail": "The key `knuth92` is not in any loaded .bib file, so the PDF shows it in bold or as [?].",
+        "fix": "Check the spelling of `knuth92` against the .bib file, or add the entry (`overfull cite <doi>` can fetch it), then rebuild; or remove the `\\cite` if the source is not known.",
+        "evidence": "LaTeX Warning: Citation 'knuth92' on page 1 undefined on input line 6.",
+        "data": {
+          "key": "knuth92",
+          "count": 1,
+          "occurrences": [
+            {
+              "file": "main.tex",
+              "line": 6,
+              "page": 1
+            }
+          ]
+        }
+      }
+    ],
+    "summary": "1 × undefined-citation",
+    "stats": {
+      "errors": 1,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "bib-entry-not-found",
+        "message": "The following entry could not be found in the database: knuth92 Please verify the spelling and rerun LaTeX afterwards.",
+        "source": "biblatex",
+        "data": {
+          "key": "knuth92"
+        },
+        "raw": "Package biblatex Warning: The following entry could not be found\n(biblatex)                in the database:\n(biblatex)                knuth92\n(biblatex)                Please verify the spelling and rerun\n(biblatex)                LaTeX afterwards.",
+        "logLine": 383,
+        "file": "main.bbl"
+      },
+      {
+        "kind": "undefined-citation",
+        "message": "Citation 'knuth92' on page 1 undefined on input line 6.",
+        "source": "LaTeX",
+        "data": {
+          "key": "knuth92"
+        },
+        "raw": "LaTeX Warning: Citation 'knuth92' on page 1 undefined on input line 6.",
+        "logLine": 394,
+        "file": "main.tex",
+        "line": 6,
+        "page": 1
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "biblatex.sty",
+      "pdftexcmds.sty",
+      "infwarerr.sty",
+      "iftex.sty",
+      "ltxcmds.sty",
+      "etoolbox.sty",
+      "keyval.sty",
+      "kvoptions.sty",
+      "kvsetkeys.sty",
+      "logreq.sty",
+      "logreq.def",
+      "ifthen.sty",
+      "url.sty",
+      "blx-dm.def",
+      "blx-unicode.def",
+      "blx-compat.def",
+      "biblatex.def",
+      "numeric.bbx",
+      "standard.bbx",
+      "numeric.cbx",
+      "biblatex.cfg",
+      "expl3.sty",
+      "l3backend-luatex.def",
+      "blx-case-expl3.sty",
+      "xparse.sty",
+      "main.aux",
+      "english.lbx",
+      "main.bbl"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 12573
+    }
+  }
+}

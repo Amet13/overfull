@@ -1,0 +1,115 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.xdv, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 3,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "missing-glyph",
+        "check": "output",
+        "severity": "error",
+        "message": "3 characters missing from the font `lmroman10-regular`: 数 据 集",
+        "location": {
+          "file": "main.tex"
+        },
+        "detail": "The font has no glyph for these characters, so they are silently left out of the PDF.",
+        "fix": "Switch to a font that covers them (for CJK text: `\\usepackage{xeCJK}` or `luatexja`, or `\\setmainfont{Noto Serif CJK SC}`), or use a fallback font for these characters.",
+        "evidence": "Missing character: There is no 数 (U+6570) in font [lmroman10-regular]:mapping=tex-text;!\nMissing character: There is no 据 (U+636E) in font [lmroman10-regular]:mapping=tex-text;!\nMissing character: There is no 集 (U+96C6) in font [lmroman10-regular]:mapping=tex-text;!",
+        "data": {
+          "font": "[lmroman10-regular]:mapping=tex-text;",
+          "chars": [
+            "数",
+            "据",
+            "集"
+          ],
+          "count": 3
+        }
+      }
+    ],
+    "summary": "1 × missing-glyph",
+    "stats": {
+      "errors": 1,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "missing-glyph",
+        "message": "Missing character: There is no 数 (U+6570) in font [lmroman10-regular]:mapping=tex-text;!",
+        "source": "TeX",
+        "data": {
+          "char": "数",
+          "font": "[lmroman10-regular]:mapping=tex-text;",
+          "code": "U+6570"
+        },
+        "raw": "Missing character: There is no 数 (U+6570) in font [lmroman10-regular]:mapping=tex-text;!",
+        "logLine": 135,
+        "file": "main.tex"
+      },
+      {
+        "kind": "missing-glyph",
+        "message": "Missing character: There is no 据 (U+636E) in font [lmroman10-regular]:mapping=tex-text;!",
+        "source": "TeX",
+        "data": {
+          "char": "据",
+          "font": "[lmroman10-regular]:mapping=tex-text;",
+          "code": "U+636E"
+        },
+        "raw": "Missing character: There is no 据 (U+636E) in font [lmroman10-regular]:mapping=tex-text;!",
+        "logLine": 137,
+        "file": "main.tex"
+      },
+      {
+        "kind": "missing-glyph",
+        "message": "Missing character: There is no 集 (U+96C6) in font [lmroman10-regular]:mapping=tex-text;!",
+        "source": "TeX",
+        "data": {
+          "char": "集",
+          "font": "[lmroman10-regular]:mapping=tex-text;",
+          "code": "U+96C6"
+        },
+        "raw": "Missing character: There is no 集 (U+96C6) in font [lmroman10-regular]:mapping=tex-text;!",
+        "logLine": 139,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "fontspec.sty",
+      "fontspec-xetex.sty",
+      "fontenc.sty",
+      "fontspec.cfg",
+      "l3backend-xetex.def",
+      "main.aux"
+    ],
+    "engine": "XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026)",
+    "format": "xelatex",
+    "outputFile": {
+      "name": "main.xdv",
+      "pages": 1,
+      "bytes": 860
+    }
+  }
+}

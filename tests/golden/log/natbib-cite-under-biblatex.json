@@ -1,0 +1,156 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-control-sequence",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\citep` is a natbib command, but this document uses biblatex",
+        "location": {
+          "file": "main.tex",
+          "line": 5
+        },
+        "detail": "biblatex has its own citation commands and does not define the natbib ones by default.",
+        "fix": "Write `\\parencite{…}` instead, or load biblatex with `\\usepackage[natbib=true]{biblatex}` to keep the natbib names.",
+        "data": {
+          "command": "\\citep",
+          "replacement": "\\parencite",
+          "tex": "Undefined control sequence."
+        },
+        "evidence": "! Undefined control sequence.\nl.5 Typesetting is a solved problem \\citep\n                                          {knuth1984}.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 4,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.5 Typesetting is a solved problem \\citep",
+          "                                          {knuth1984}."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\nl.5 Typesetting is a solved problem \\citep\n                                          {knuth1984}.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 382,
+        "source": {
+          "before": "Typesetting is a solved problem \\citep",
+          "after": "{knuth1984}."
+        },
+        "line": 5,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "no-file",
+        "message": "No file main.bbl.",
+        "source": "TeX",
+        "data": {
+          "file": "main.bbl"
+        },
+        "raw": "No file main.bbl.",
+        "logLine": 379,
+        "file": "main.tex"
+      },
+      {
+        "kind": "empty-bibliography",
+        "message": "Empty bibliography on input line 6.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: Empty bibliography on input line 6.",
+        "logLine": 392,
+        "file": "main.tex",
+        "line": 6
+      },
+      {
+        "kind": "undefined-references-summary",
+        "message": "There were undefined references.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: There were undefined references.",
+        "logLine": 404,
+        "file": "main.tex"
+      },
+      {
+        "kind": "rerun-biber",
+        "message": "Please (re)run Biber on the file: main and rerun LaTeX afterwards.",
+        "source": "biblatex",
+        "data": {},
+        "raw": "Package biblatex Warning: Please (re)run Biber on the file:\n(biblatex)                main\n(biblatex)                and rerun LaTeX afterwards.",
+        "logLine": 407,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": true,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "biblatex.sty",
+      "pdftexcmds.sty",
+      "infwarerr.sty",
+      "iftex.sty",
+      "ltxcmds.sty",
+      "etoolbox.sty",
+      "keyval.sty",
+      "kvoptions.sty",
+      "kvsetkeys.sty",
+      "logreq.sty",
+      "logreq.def",
+      "ifthen.sty",
+      "url.sty",
+      "blx-dm.def",
+      "blx-unicode.def",
+      "blx-compat.def",
+      "biblatex.def",
+      "authoryear.bbx",
+      "standard.bbx",
+      "authoryear.cbx",
+      "biblatex.cfg",
+      "expl3.sty",
+      "l3backend-luatex.def",
+      "blx-case-expl3.sty",
+      "xparse.sty",
+      "main.aux",
+      "english.lbx"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 5170
+    }
+  }
+}

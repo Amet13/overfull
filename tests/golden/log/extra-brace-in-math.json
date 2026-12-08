@@ -1,0 +1,89 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "extra-brace",
+        "check": "build",
+        "severity": "error",
+        "message": "A `}` has no matching `{` near `The loss is $\\mathcal{L} = x^2}`",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "TeX found a `}` that closes nothing, often a typo or a `$` that ends a formula too early.",
+        "fix": "Delete the extra `}` or add the missing `{`; check that each formula opens and closes with `$`.",
+        "data": {
+          "tex": "Extra }, or forgotten $."
+        },
+        "evidence": "! Extra }, or forgotten $.\nl.3 The loss is $\\mathcal{L} = x^2}\n                                   $ for every sample.\nI've deleted a group-closing symbol because it seems to be\nspurious, as in `$x}$'. But perhaps the } is legitimate and\nyou forgot something else, as in `\\hbox{$x}'. In such cases\nthe way to recover is to insert both the forgotten and the\ndeleted material, e.g., by typing `I$}'.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Extra }, or forgotten $.",
+        "context": [
+          "l.3 The loss is $\\mathcal{L} = x^2}",
+          "                                   $ for every sample."
+        ],
+        "help": [
+          "I've deleted a group-closing symbol because it seems to be",
+          "spurious, as in `$x}$'. But perhaps the } is legitimate and",
+          "you forgot something else, as in `\\hbox{$x}'. In such cases",
+          "the way to recover is to insert both the forgotten and the",
+          "deleted material, e.g., by typing `I$}'."
+        ],
+        "raw": "! Extra }, or forgotten $.\nl.3 The loss is $\\mathcal{L} = x^2}\n                                   $ for every sample.\nI've deleted a group-closing symbol because it seems to be\nspurious, as in `$x}$'. But perhaps the } is legitimate and\nyou forgot something else, as in `\\hbox{$x}'. In such cases\nthe way to recover is to insert both the forgotten and the\ndeleted material, e.g., by typing `I$}'.\n",
+        "logLine": 52,
+        "source": {
+          "before": "The loss is $\\mathcal{L} = x^2}",
+          "after": "$ for every sample."
+        },
+        "line": 3,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 38528
+    }
+  }
+}

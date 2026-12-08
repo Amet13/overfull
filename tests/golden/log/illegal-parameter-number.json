@@ -1,0 +1,114 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "illegal-parameter-number",
+        "check": "build",
+        "severity": "error",
+        "message": "The definition of `\\vect` uses a `#` argument it does not have",
+        "location": {
+          "file": "main.tex",
+          "line": 2
+        },
+        "detail": "Inside `\\vect`, a `#n` refers to an argument number larger than the declared number of arguments (or a literal `#` appears in the definition).",
+        "fix": "Declare enough arguments, e.g. `\\newcommand{\\vect}[2]{…#1…#2…}`, or write a literal hash sign as `\\#`.",
+        "data": {
+          "command": "\\vect",
+          "tex": "Illegal parameter number in definition of \\vect."
+        },
+        "related": 1,
+        "evidence": "! Illegal parameter number in definition of \\vect.\n<to be read again> \n                   2\nl.2 \\newcommand{\\vect}[1]{\\mathbf{#1}_{#2}}\n                                           \nYou meant to type ## instead of #, right?\nOr maybe a } was forgotten somewhere earlier, and things\nare all screwed up? I'm going to assume that you meant ##.\n\n! You can't use `macro parameter character #' in math mode.\n\\vect #1->\\mathbf {#1}_{##\n                          2}\nl.4 Let $\\vect{x}\n                 $ be the input.\nSorry, but I'm not programmed to handle this case;\nI'll just pretend that you didn't ask for it.\nIf you're in the wrong mode, you might be able to\nreturn to the right one by typing `I}' or `I$' or `I\\par'.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Illegal parameter number in definition of \\vect.",
+        "context": [
+          "<to be read again> ",
+          "                   2",
+          "l.2 \\newcommand{\\vect}[1]{\\mathbf{#1}_{#2}}",
+          "                                           "
+        ],
+        "help": [
+          "You meant to type ## instead of #, right?",
+          "Or maybe a } was forgotten somewhere earlier, and things",
+          "are all screwed up? I'm going to assume that you meant ##."
+        ],
+        "raw": "! Illegal parameter number in definition of \\vect.\n<to be read again> \n                   2\nl.2 \\newcommand{\\vect}[1]{\\mathbf{#1}_{#2}}\n                                           \nYou meant to type ## instead of #, right?\nOr maybe a } was forgotten somewhere earlier, and things\nare all screwed up? I'm going to assume that you meant ##.\n",
+        "logLine": 26,
+        "source": {
+          "before": "\\newcommand{\\vect}[1]{\\mathbf{#1}_{#2}}",
+          "after": ""
+        },
+        "line": 2,
+        "file": "main.tex"
+      },
+      {
+        "message": "You can't use `macro parameter character #' in math mode.",
+        "context": [
+          "\\vect #1->\\mathbf {#1}_{##",
+          "                          2}",
+          "l.4 Let $\\vect{x}",
+          "                 $ be the input."
+        ],
+        "help": [
+          "Sorry, but I'm not programmed to handle this case;",
+          "I'll just pretend that you didn't ask for it.",
+          "If you're in the wrong mode, you might be able to",
+          "return to the right one by typing `I}' or `I$' or `I\\par'."
+        ],
+        "raw": "! You can't use `macro parameter character #' in math mode.\n\\vect #1->\\mathbf {#1}_{##\n                          2}\nl.4 Let $\\vect{x}\n                 $ be the input.\nSorry, but I'm not programmed to handle this case;\nI'll just pretend that you didn't ask for it.\nIf you're in the wrong mode, you might be able to\nreturn to the right one by typing `I}' or `I$' or `I\\par'.\n",
+        "logLine": 61,
+        "source": {
+          "before": "Let $\\vect{x}",
+          "after": "$ be the input."
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 29020
+    }
+  }
+}

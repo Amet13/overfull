@@ -1,0 +1,133 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 3,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [
+      {
+        "rule": "pdf-string-token",
+        "check": "output",
+        "severity": "info",
+        "message": "Math or commands in a heading were dropped from the PDF bookmarks (`math shift`, `\\alpha`)",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "hyperref turns headings into PDF bookmarks, which are plain text; it removed what it could not convert.",
+        "fix": "Give a plain-text alternative: `\\section{\\texorpdfstring{$\\alpha < 1$}{alpha < 1}}`.",
+        "related": 2,
+        "evidence": "Package hyperref Warning: Token not allowed in a PDF string (Unicode):\n(hyperref)                removing `math shift' on input line 4.\nPackage hyperref Warning: Token not allowed in a PDF string (Unicode):\n(hyperref)                removing `\\alpha' on input line 4.\nPackage hyperref Warning: Token not allowed in a PDF string (Unicode):\n(hyperref)                removing `math shift' on input line 4.",
+        "data": {
+          "tokens": [
+            "math shift",
+            "\\alpha"
+          ]
+        }
+      }
+    ],
+    "summary": "1 × pdf-string-token",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "pdf-string-token",
+        "message": "Token not allowed in a PDF string (Unicode): removing `math shift' on input line 4.",
+        "source": "hyperref",
+        "data": {
+          "token": "math shift"
+        },
+        "raw": "Package hyperref Warning: Token not allowed in a PDF string (Unicode):\n(hyperref)                removing `math shift' on input line 4.",
+        "logLine": 192,
+        "file": "main.tex",
+        "line": 4
+      },
+      {
+        "kind": "pdf-string-token",
+        "message": "Token not allowed in a PDF string (Unicode): removing `\\alpha' on input line 4.",
+        "source": "hyperref",
+        "data": {
+          "token": "\\alpha"
+        },
+        "raw": "Package hyperref Warning: Token not allowed in a PDF string (Unicode):\n(hyperref)                removing `\\alpha' on input line 4.",
+        "logLine": 196,
+        "file": "main.tex",
+        "line": 4
+      },
+      {
+        "kind": "pdf-string-token",
+        "message": "Token not allowed in a PDF string (Unicode): removing `math shift' on input line 4.",
+        "source": "hyperref",
+        "data": {
+          "token": "math shift"
+        },
+        "raw": "Package hyperref Warning: Token not allowed in a PDF string (Unicode):\n(hyperref)                removing `math shift' on input line 4.",
+        "logLine": 200,
+        "file": "main.tex",
+        "line": 4
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "hyperref.sty",
+      "iftex.sty",
+      "keyval.sty",
+      "kvsetkeys.sty",
+      "kvdefinekeys.sty",
+      "pdfescape.sty",
+      "ltxcmds.sty",
+      "pdftexcmds.sty",
+      "infwarerr.sty",
+      "hycolor.sty",
+      "nameref.sty",
+      "refcount.sty",
+      "gettitlestring.sty",
+      "kvoptions.sty",
+      "etoolbox.sty",
+      "stringenc.sty",
+      "pd1enc.def",
+      "intcalc.sty",
+      "puenc.def",
+      "url.sty",
+      "bitset.sty",
+      "bigintcalc.sty",
+      "hpdftex.def",
+      "rerunfilecheck.sty",
+      "uniquecounter.sty",
+      "l3backend-pdftex.def",
+      "main.aux",
+      "main.out"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 38175
+    }
+  }
+}

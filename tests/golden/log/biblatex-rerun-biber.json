@@ -1,0 +1,155 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 6,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "bibliography-missing",
+        "check": "output",
+        "severity": "error",
+        "message": "The bibliography has not been built: Biber was not run (1 citation shows as [?])",
+        "detail": "There is no .bbl file yet, so every citation is undefined and the bibliography is empty. This is expected after a single LaTeX run.",
+        "fix": "Build with `latexmk` (it runs Biber and LaTeX as often as needed), or run `biber main` and then LaTeX twice.",
+        "related": 1,
+        "evidence": "No file main.bbl.\nPackage biblatex Warning: Please (re)run Biber on the file:\n(biblatex)                main\n(biblatex)                and rerun LaTeX afterwards.",
+        "data": {
+          "tool": "Biber",
+          "keys": [
+            "knuth1984"
+          ]
+        }
+      }
+    ],
+    "summary": "1 × bibliography-missing",
+    "stats": {
+      "errors": 1,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "no-file",
+        "message": "No file main.aux.",
+        "source": "TeX",
+        "data": {
+          "file": "main.aux"
+        },
+        "raw": "No file main.aux.",
+        "logLine": 347,
+        "file": "main.tex"
+      },
+      {
+        "kind": "no-file",
+        "message": "No file main.bbl.",
+        "source": "TeX",
+        "data": {
+          "file": "main.bbl"
+        },
+        "raw": "No file main.bbl.",
+        "logLine": 380,
+        "file": "main.tex"
+      },
+      {
+        "kind": "undefined-citation",
+        "message": "Citation 'knuth1984' on page 1 undefined on input line 5.",
+        "source": "LaTeX",
+        "data": {
+          "key": "knuth1984"
+        },
+        "raw": "LaTeX Warning: Citation 'knuth1984' on page 1 undefined on input line 5.",
+        "logLine": 384,
+        "file": "main.tex",
+        "line": 5,
+        "page": 1
+      },
+      {
+        "kind": "empty-bibliography",
+        "message": "Empty bibliography on input line 6.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: Empty bibliography on input line 6.",
+        "logLine": 387,
+        "file": "main.tex",
+        "line": 6
+      },
+      {
+        "kind": "undefined-references-summary",
+        "message": "There were undefined references.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: There were undefined references.",
+        "logLine": 399,
+        "file": "main.tex"
+      },
+      {
+        "kind": "rerun-biber",
+        "message": "Please (re)run Biber on the file: main and rerun LaTeX afterwards.",
+        "source": "biblatex",
+        "data": {},
+        "raw": "Package biblatex Warning: Please (re)run Biber on the file:\n(biblatex)                main\n(biblatex)                and rerun LaTeX afterwards.",
+        "logLine": 402,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": true,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "biblatex.sty",
+      "pdftexcmds.sty",
+      "infwarerr.sty",
+      "iftex.sty",
+      "ltxcmds.sty",
+      "etoolbox.sty",
+      "keyval.sty",
+      "kvoptions.sty",
+      "kvsetkeys.sty",
+      "logreq.sty",
+      "logreq.def",
+      "ifthen.sty",
+      "url.sty",
+      "blx-dm.def",
+      "blx-unicode.def",
+      "blx-compat.def",
+      "biblatex.def",
+      "numeric.bbx",
+      "standard.bbx",
+      "numeric.cbx",
+      "biblatex.cfg",
+      "expl3.sty",
+      "l3backend-luatex.def",
+      "blx-case-expl3.sty",
+      "xparse.sty",
+      "english.lbx",
+      "main.aux"
+    ],
+    "engine": "LuaHBTeX 1.24.0 (TeX Live 2026)",
+    "format": "lualatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 6726
+    }
+  }
+}

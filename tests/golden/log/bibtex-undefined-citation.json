@@ -1,0 +1,100 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 2,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-citation",
+        "check": "output",
+        "severity": "error",
+        "message": "Citation `lamport1994` is undefined",
+        "location": {
+          "file": "main.tex",
+          "line": 4,
+          "page": 1
+        },
+        "detail": "No bibliography entry has the key `lamport1994`, so the PDF shows it in bold or as [?].",
+        "fix": "Check the spelling of `lamport1994` against the .bib file, or add the entry (`overfull cite <doi>` can fetch it), then rebuild; or remove the `\\cite` if the source is not known.",
+        "evidence": "Package natbib Warning: Citation `lamport1994' on page 1 undefined on input line 4.",
+        "data": {
+          "key": "lamport1994",
+          "count": 1,
+          "occurrences": [
+            {
+              "file": "main.tex",
+              "line": 4,
+              "page": 1
+            }
+          ]
+        }
+      }
+    ],
+    "summary": "1 × undefined-citation",
+    "stats": {
+      "errors": 1,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "undefined-citation",
+        "message": "Citation `lamport1994' on page 1 undefined on input line 4.",
+        "source": "natbib",
+        "data": {
+          "key": "lamport1994"
+        },
+        "raw": "Package natbib Warning: Citation `lamport1994' on page 1 undefined on input line 4.",
+        "logLine": 56,
+        "file": "main.tex",
+        "line": 4,
+        "page": 1
+      },
+      {
+        "kind": "undefined-references-summary",
+        "message": "There were undefined citations.",
+        "source": "natbib",
+        "data": {},
+        "raw": "Package natbib Warning: There were undefined citations.",
+        "logLine": 61,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "natbib.sty",
+      "l3backend-pdftex.def",
+      "main.aux",
+      "main.bbl"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 46337
+    }
+  }
+}

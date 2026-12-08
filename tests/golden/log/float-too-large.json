@@ -1,0 +1,76 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 2 pages)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 1,
+      "pages": 2
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "warn",
+    "problems": [
+      {
+        "rule": "float-too-large",
+        "check": "output",
+        "severity": "warning",
+        "message": "A figure or table is 334.4pt taller than the page",
+        "location": {
+          "file": "main.tex",
+          "line": 9
+        },
+        "detail": "The float does not fit on a page, so it runs into the bottom margin.",
+        "fix": "Scale it down (`height=0.8\\textheight`), split a long table (`longtable`), or shrink its font.",
+        "evidence": "LaTeX Warning: Float too large for page by 334.4171pt on input line 9."
+      }
+    ],
+    "summary": "1 × float-too-large",
+    "stats": {
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "float-too-large",
+        "message": "Float too large for page by 334.4171pt on input line 9.",
+        "source": "LaTeX",
+        "data": {
+          "amountPt": 334.4171
+        },
+        "raw": "LaTeX Warning: Float too large for page by 334.4171pt on input line 9.",
+        "logLine": 48,
+        "file": "main.tex",
+        "line": 9
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 2,
+      "bytes": 19870
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-control-sequence",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\mathbb` needs the amssymb package",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "`\\mathbb` (blackboard bold letters such as ℝ) is not part of plain LaTeX math.",
+        "fix": "Add `\\usepackage{amssymb}` to the preamble. With LuaLaTeX or XeLaTeX, `\\usepackage{unicode-math}` also provides it.",
+        "data": {
+          "command": "\\mathbb",
+          "package": "amssymb",
+          "tex": "Undefined control sequence."
+        },
+        "related": 1,
+        "evidence": "! Undefined control sequence.\nl.4 Let $f \\colon \\mathbb\n                         {R}^n \\to \\mathbb{R}$ be a convex function.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n! Undefined control sequence.\nl.4 Let $f \\colon \\mathbb{R}^n \\to \\mathbb\n                                          {R}$ be a convex function.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.4 Let $f \\colon \\mathbb",
+          "                         {R}^n \\to \\mathbb{R}$ be a convex function."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\nl.4 Let $f \\colon \\mathbb\n                         {R}^n \\to \\mathbb{R}$ be a convex function.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 116,
+        "source": {
+          "before": "Let $f \\colon \\mathbb",
+          "after": "{R}^n \\to \\mathbb{R}$ be a convex function."
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "l.4 Let $f \\colon \\mathbb{R}^n \\to \\mathbb",
+          "                                          {R}$ be a convex function."
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\nl.4 Let $f \\colon \\mathbb{R}^n \\to \\mathbb\n                                          {R}$ be a convex function.\nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 125,
+        "source": {
+          "before": "Let $f \\colon \\mathbb{R}^n \\to \\mathbb",
+          "after": "{R}$ be a convex function."
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "amsmath.sty",
+      "amstext.sty",
+      "amsgen.sty",
+      "amsbsy.sty",
+      "amsopn.sty",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 38460
+    }
+  }
+}

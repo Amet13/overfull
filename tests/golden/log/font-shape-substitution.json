@@ -1,0 +1,91 @@
+{
+  "build": {
+    "check": "build",
+    "status": "pass",
+    "problems": [],
+    "summary": "Build succeeded (main.pdf, 1 page)",
+    "stats": {
+      "errors": 0,
+      "texErrors": 0,
+      "warnings": 2,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "warn",
+    "problems": [
+      {
+        "rule": "font-substitution",
+        "check": "output",
+        "severity": "warning",
+        "message": "Font shape `OT1/cmr/bx/sc` is not available; `OT1/cmr/bx/n` was used instead",
+        "location": {
+          "file": "main.tex",
+          "line": 3
+        },
+        "detail": "The font has no `bx/sc` variant (for example bold small caps), so the PDF shows a different style than the source asks for.",
+        "fix": "Use a font family that has this shape (with pdfLaTeX, `\\usepackage[T1]{fontenc}` gives Computer Modern bold small caps), or avoid combining these styles.",
+        "evidence": "LaTeX Font Warning: Font shape `OT1/cmr/bx/sc' undefined\n(Font)              using `OT1/cmr/bx/n' instead on input line 3.",
+        "data": {
+          "from": "OT1/cmr/bx/sc",
+          "to": "OT1/cmr/bx/n",
+          "count": 1
+        }
+      }
+    ],
+    "summary": "1 × font-substitution",
+    "stats": {
+      "errors": 0,
+      "warnings": 1
+    }
+  },
+  "parsed": {
+    "errors": [],
+    "warnings": [
+      {
+        "kind": "font-substitution",
+        "message": "Font shape `OT1/cmr/bx/sc' undefined using `OT1/cmr/bx/n' instead on input line 3.",
+        "source": "Font",
+        "data": {
+          "from": "OT1/cmr/bx/sc",
+          "to": "OT1/cmr/bx/n"
+        },
+        "raw": "LaTeX Font Warning: Font shape `OT1/cmr/bx/sc' undefined\n(Font)              using `OT1/cmr/bx/n' instead on input line 3.",
+        "logLine": 49,
+        "file": "main.tex",
+        "line": 3
+      },
+      {
+        "kind": "other",
+        "message": "Some font shapes were not available, defaults substituted.",
+        "source": "Font",
+        "data": {},
+        "raw": "LaTeX Font Warning: Some font shapes were not available, defaults substituted.",
+        "logLine": 62,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 26022
+    }
+  }
+}

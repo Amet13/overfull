@@ -1,0 +1,118 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "environment-undefined",
+        "check": "build",
+        "severity": "error",
+        "message": "The `theorem` environment is not defined",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "Theorem-like environments do not exist until you declare them.",
+        "fix": "Declare it in the preamble: `\\usepackage{amsthm}` and `\\newtheorem{theorem}{Theorem}`.",
+        "data": {
+          "environment": "theorem",
+          "tex": "LaTeX Error: Environment theorem undefined."
+        },
+        "related": 1,
+        "evidence": "! LaTeX Error: Environment theorem undefined.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\begin{theorem}\n                   \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n\n! LaTeX Error: \\begin{document} ended by \\end{theorem}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 \\end{theorem}\n                 \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 2,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Environment theorem undefined.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 \\begin{theorem}",
+          "                   "
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "! LaTeX Error: Environment theorem undefined.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\begin{theorem}\n                   \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 117,
+        "source": {
+          "before": "\\begin{theorem}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "LaTeX Error: \\begin{document} ended by \\end{theorem}.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.6 \\end{theorem}",
+          "                 "
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "! LaTeX Error: \\begin{document} ended by \\end{theorem}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 \\end{theorem}\n                 \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 130,
+        "source": {
+          "before": "\\end{theorem}",
+          "after": ""
+        },
+        "line": 6,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "amsmath.sty",
+      "amstext.sty",
+      "amsgen.sty",
+      "amsbsy.sty",
+      "amsopn.sty",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 14664
+    }
+  }
+}

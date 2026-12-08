@@ -1,0 +1,123 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "hyperref-error",
+        "check": "build",
+        "severity": "error",
+        "message": "hyperref: Invalid value (yes) for key `ismap'. Permitted values are `true' or `false'. Ignoring `ismap'.",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "hyperref reported an error; links or PDF metadata may be wrong. hyperref should normally be loaded last.",
+        "fix": "Load hyperref after other packages (except cleveref), pass options with `\\hypersetup{…}`, and use `\\texorpdfstring{…}{…}` for math or commands in headings.",
+        "data": {
+          "tex": "Package hyperref Error: Invalid value (yes) for key `ismap'. Permitted values are `true' or `false'. Ignoring `ismap'."
+        },
+        "evidence": "! Package hyperref Error: Invalid value (yes) for key `ismap'.\n(hyperref)                Permitted values are `true' or `false'.\n(hyperref)                Ignoring `ismap'.\n\nSee the hyperref package documentation for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 ...ap=yes]{https://example.org/data}{the project site}\n                                                          .\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Package hyperref Error: Invalid value (yes) for key `ismap'. Permitted values are `true' or `false'. Ignoring `ismap'.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 ...ap=yes]{https://example.org/data}{the project site}",
+          "                                                          ."
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! Package hyperref Error: Invalid value (yes) for key `ismap'.\n(hyperref)                Permitted values are `true' or `false'.\n(hyperref)                Ignoring `ismap'.\n\nSee the hyperref package documentation for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 ...ap=yes]{https://example.org/data}{the project site}\n                                                          .\nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 159,
+        "source": {
+          "before": "...ap=yes]{https://example.org/data}{the project site}",
+          "after": "."
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "no-file",
+        "message": "No file main.aux.",
+        "source": "TeX",
+        "data": {
+          "file": "main.aux"
+        },
+        "raw": "No file main.aux.",
+        "logLine": 138,
+        "file": "main.tex"
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "hyperref.sty",
+      "kvsetkeys.sty",
+      "kvdefinekeys.sty",
+      "pdfescape.sty",
+      "ltxcmds.sty",
+      "pdftexcmds.sty",
+      "infwarerr.sty",
+      "hycolor.sty",
+      "nameref.sty",
+      "refcount.sty",
+      "gettitlestring.sty",
+      "kvoptions.sty",
+      "etoolbox.sty",
+      "stringenc.sty",
+      "pd1enc.def",
+      "intcalc.sty",
+      "puenc.def",
+      "url.sty",
+      "bitset.sty",
+      "bigintcalc.sty",
+      "hpdftex.def",
+      "rerunfilecheck.sty",
+      "uniquecounter.sty",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 22706
+    }
+  }
+}

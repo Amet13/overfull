@@ -1,0 +1,98 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "option-clash",
+        "check": "build",
+        "severity": "error",
+        "message": "`natbib` is loaded twice with different options (`[]` and `[numbers]`)",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "A package can be loaded only once. It was loaded again (by you, the class, or another package) with options it was not first loaded with.",
+        "fix": "Load it once with all options: `\\usepackage[numbers]{natbib}`. If the class or another package loads it first, put `\\PassOptionsToPackage{numbers}{natbib}` before `\\documentclass`.",
+        "data": {
+          "package": "natbib",
+          "firstOptions": "",
+          "secondOptions": "numbers",
+          "tex": "LaTeX Error: Option clash for package natbib."
+        },
+        "evidence": "! LaTeX Error: Option clash for package natbib.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\begin\n          {document}\nThe package natbib has already been loaded with options:\n  []\nThere has now been an attempt to load it with options\n  [numbers]\nAdding the global options:\n  ,numbers\nto your \\documentclass declaration may fix this.\nTry typing  <return>  to proceed.\n"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: Option clash for package natbib.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 \\begin",
+          "          {document}"
+        ],
+        "help": [
+          "The package natbib has already been loaded with options:",
+          "  []",
+          "There has now been an attempt to load it with options",
+          "  [numbers]",
+          "Adding the global options:",
+          "  ,numbers",
+          "to your \\documentclass declaration may fix this.",
+          "Try typing  <return>  to proceed."
+        ],
+        "raw": "! LaTeX Error: Option clash for package natbib.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 \\begin\n          {document}\nThe package natbib has already been loaded with options:\n  []\nThere has now been an attempt to load it with options\n  [numbers]\nAdding the global options:\n  ,numbers\nto your \\documentclass declaration may fix this.\nTry typing  <return>  to proceed.\n",
+        "logLine": 34,
+        "source": {
+          "before": "\\begin",
+          "after": "{document}"
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "natbib.sty",
+      "l3backend-pdftex.def",
+      "main.aux"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 11928
+    }
+  }
+}

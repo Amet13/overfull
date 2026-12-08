@@ -1,0 +1,496 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "undefined-control-sequence",
+        "check": "build",
+        "severity": "error",
+        "message": "Backslashes in the file path `C:\\Users\\ana\\thesis\\plot.png` are read as commands",
+        "location": {
+          "file": "main.tex",
+          "line": 4
+        },
+        "detail": "TeX treats every `\\` as the start of a command, so a Windows-style path breaks into undefined commands. TeX paths always use forward slashes.",
+        "fix": "Use a forward-slash path relative to the main file, e.g. `\\includegraphics{figures/plot.png}`, and copy the file into the project.",
+        "data": {
+          "path": "C:\\Users\\ana\\thesis\\plot.png",
+          "tex": "Undefined control sequence."
+        },
+        "related": 16,
+        "evidence": "! Undefined control sequence.\n<argument> C:Users \n                   ana thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n! Undefined control sequence.\n<argument> C:Users ana \n                       thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n! Undefined control sequence.\n<argument> C:Users ana thesis \n                              plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n! Undefined control sequence.\n<argument> C:Users ana thesis plot \n                                   .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\n… (149 more lines)"
+      }
+    ],
+    "summary": "1 error (main.pdf, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 17,
+      "warnings": 1,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ",
+          "                   ana thesis plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users \n                   ana thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 94,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana ",
+          "                       thesis plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana \n                       thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 105,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana thesis ",
+          "                              plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana thesis \n                              plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 116,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana thesis plot ",
+          "                                   .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana thesis plot \n                                   .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 127,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ",
+          "                   ana thesis plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users \n                   ana thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 138,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana ",
+          "                       thesis plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana \n                       thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 149,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana thesis ",
+          "                              plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana thesis \n                              plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 160,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana thesis plot ",
+          "                                   .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana thesis plot \n                                   .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 171,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ",
+          "                   ana thesis plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users \n                   ana thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 182,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana ",
+          "                       thesis plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana \n                       thesis plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 193,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana thesis ",
+          "                              plot .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana thesis \n                              plot .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 204,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<argument> C:Users ana thesis plot ",
+          "                                   .png",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<argument> C:Users ana thesis plot \n                                   .png\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 215,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<write> ",
+          "LaTeX Warning: File `C:\\Users ",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "                                       \\ana \\thesis \\plot .png' not found\\on...",
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<write> \nLaTeX Warning: File `C:\\Users \n                                       \\ana \\thesis \\plot .png' not found\\on...\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 226,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<write> ",
+          "LaTeX Warning: File `C:\\Users \\ana ",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "                                            \\thesis \\plot .png' not found\\on...",
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<write> \nLaTeX Warning: File `C:\\Users \\ana \n                                            \\thesis \\plot .png' not found\\on...\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 238,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<write> ...X Warning: File `C:\\Users \\ana \\thesis ",
+          "                                                  \\plot .png' not found\\on@l...",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<write> ...X Warning: File `C:\\Users \\ana \\thesis \n                                                  \\plot .png' not found\\on@l...\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 250,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Undefined control sequence.",
+        "context": [
+          "<write> ...ing: File `C:\\Users \\ana \\thesis \\plot ",
+          "                                                  .png' not found\\on@line .",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "The control sequence at the end of the top line",
+          "of your error message was never \\def'ed. If you have",
+          "misspelled it (e.g., `\\hobx'), type `I' and the correct",
+          "spelling (e.g., `I\\hbox'). Otherwise just continue,",
+          "and I'll forget about whatever was undefined."
+        ],
+        "raw": "! Undefined control sequence.\n<write> ...ing: File `C:\\Users \\ana \\thesis \\plot \n                                                  .png' not found\\on@line .\nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n",
+        "logLine": 261,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      },
+      {
+        "message": "Package pdftex.def Error: File `C:.png' not found: using draft setting.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "                                                  "
+        ],
+        "help": [
+          "Try typing  <return>  to proceed.",
+          "If that doesn't work, type  X <return>  to quit."
+        ],
+        "raw": "! Package pdftex.def Error: File `C:.png' not found: using draft setting.\n\nSee the pdftex.def package documentation for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.4 ...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}\n                                                  \nTry typing  <return>  to proceed.\nIf that doesn't work, type  X <return>  to quit.\n",
+        "logLine": 276,
+        "source": {
+          "before": "...cs[width=4cm]{C:\\Users\\ana\\thesis\\plot.png}",
+          "after": ""
+        },
+        "line": 4,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "other",
+        "message": "File `C:.png' not found on input line 4.",
+        "source": "LaTeX",
+        "data": {},
+        "raw": "LaTeX Warning: File `C:.png' not found on input line 4.",
+        "logLine": 273,
+        "file": "main.tex",
+        "line": 4
+      }
+    ],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "graphicx.sty",
+      "keyval.sty",
+      "graphics.sty",
+      "trig.sty",
+      "graphics.cfg",
+      "pdftex.def",
+      "l3backend-pdftex.def",
+      "main.aux",
+      "supp-pdf.mkii",
+      "epstopdf-base.sty",
+      "epstopdf-sys.cfg"
+    ],
+    "engine": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "format": "pdflatex",
+    "outputFile": {
+      "name": "main.pdf",
+      "pages": 1,
+      "bytes": 19296
+    }
+  }
+}

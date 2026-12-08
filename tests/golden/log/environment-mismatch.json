@@ -1,0 +1,92 @@
+{
+  "build": {
+    "check": "build",
+    "status": "fail",
+    "problems": [
+      {
+        "rule": "environment-mismatch",
+        "check": "build",
+        "severity": "error",
+        "message": "`\\begin{itemize}` (line 3) is closed by `\\end{enumerate}`",
+        "location": {
+          "file": "main.tex",
+          "line": 6
+        },
+        "detail": "Environments must be closed in the reverse order they were opened.",
+        "fix": "Change `\\end{enumerate}` to `\\end{itemize}`, or add the missing `\\end{…}` of an inner environment.",
+        "data": {
+          "opened": "itemize",
+          "closed": "enumerate",
+          "openedLine": 3,
+          "tex": "LaTeX Error: \\begin{itemize} on input line 3 ended by \\end{enumerate}."
+        },
+        "evidence": "! LaTeX Error: \\begin{itemize} on input line 3 ended by \\end{enumerate}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 \\end{enumerate}\n                   \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n"
+      }
+    ],
+    "summary": "1 error (main.xdv, 1 page)",
+    "stats": {
+      "errors": 1,
+      "texErrors": 1,
+      "warnings": 0,
+      "pages": 1
+    }
+  },
+  "output": {
+    "check": "output",
+    "status": "pass",
+    "problems": [],
+    "summary": "No problems found in the output",
+    "stats": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "parsed": {
+    "errors": [
+      {
+        "message": "LaTeX Error: \\begin{itemize} on input line 3 ended by \\end{enumerate}.",
+        "context": [
+          " ...                                              ",
+          "                                                  ",
+          "l.6 \\end{enumerate}",
+          "                   "
+        ],
+        "help": [
+          "Your command was ignored.",
+          "Type  I <command> <return>  to replace it with another command,",
+          "or  <return>  to continue without it."
+        ],
+        "raw": "! LaTeX Error: \\begin{itemize} on input line 3 ended by \\end{enumerate}.\n\nSee the LaTeX manual or LaTeX Companion for explanation.\nType  H <return>  for immediate help.\n ...                                              \n                                                  \nl.6 \\end{enumerate}\n                   \nYour command was ignored.\nType  I <command> <return>  to replace it with another command,\nor  <return>  to continue without it.\n",
+        "logLine": 53,
+        "source": {
+          "before": "\\end{enumerate}",
+          "after": ""
+        },
+        "line": 6,
+        "file": "main.tex"
+      }
+    ],
+    "warnings": [],
+    "noPages": false,
+    "fatal": false,
+    "rerunNeeded": {
+      "latex": false,
+      "biber": false,
+      "bibtex": false
+    },
+    "files": [
+      "main.tex",
+      "article.cls",
+      "size10.clo",
+      "l3backend-xetex.def",
+      "main.aux"
+    ],
+    "engine": "XeTeX 3.141592653-2.6-0.999998 (TeX Live 2026)",
+    "format": "xelatex",
+    "outputFile": {
+      "name": "main.xdv",
+      "pages": 1,
+      "bytes": 776
+    }
+  }
+}
