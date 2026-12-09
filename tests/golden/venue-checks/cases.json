@@ -12722,20 +12722,6 @@
     "rule": "layout-tampering",
     "check": "venue",
     "severity": "warning",
-    "message": "The class option 11pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "sec/intro.tex",
-     "line": 3
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
-    }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
     "message": "`\\columnsep` is changed from the venue’s style; check that your venue allows this",
     "location": {
      "file": "a.cls.tex",
@@ -43995,20 +43981,6 @@
     "data": {
      "kind": "geometry"
     }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
-    "message": "The class option 10pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "cls",
-     "line": 4
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
-    }
    }
   ]
  },
@@ -47998,20 +47970,6 @@
     "fix": "Remove it and use the venue’s style file as shipped",
     "data": {
      "kind": "page-length"
-    }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
-    "message": "The class option 11pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "paper/main.tex",
-     "line": 8
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
     }
    },
    {

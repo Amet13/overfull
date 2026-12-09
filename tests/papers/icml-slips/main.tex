@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{icml2026}
+\usepackage{microtype,graphicx,subfigure,booktabs,hyperref,xcolor,soul,todonotes}
+\usepackage{natbib}
+\newcommand{\jd}[1]{\textcolor{red}{[JD: #1]}}
+\icmltitlerunning{Contrastive Pretraining Without Negatives}
+\begin{document}
+\twocolumn[
+\icmltitle{Contrastive Pretraining Without Negatives}
+\begin{icmlauthorlist}
+\icmlauthor{Jane Doe}{mit}
+\icmlauthor{Wei Chen}{mit,goog}
+\end{icmlauthorlist}
+\icmlaffiliation{mit}{Department of EECS, MIT, Cambridge, USA}
+\icmlaffiliation{goog}{Google Research}
+\icmlcorrespondingauthor{Jane Doe}{jdoe@mit.edu}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+We train image encoders without negatives. Code: \url{https://github.com/janedoe/nonneg}.
+\end{abstract}
+\section{Introduction}
+\todo{cite Grill et al.}
+In our previous work \cite{doe2024ours} we showed that stop-gradient suffices.
+As we showed in~\cite{doe2024ours}, collapse is avoided by a predictor. \hl{This needs a number.}
+\jd{Wei, please check the sentence above.}
+Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+\section{Results}
+Table~\ref{tab:r} shows ImageNet top-1. \textcolor{blue}{Updated after rerun.}
+\begin{table}[t]\caption{Top-1.}\label{tab:r}
+\begin{tabular}{lc}\toprule Method & Acc \\ \midrule Ours & 74.1 \\ \bottomrule\end{tabular}
+\end{table}
+\section*{Acknowledgements}
+We thank the MIT SuperCloud team and NSF grant 2031234.
+\bibliographystyle{icml2026}
+\bibliography{refs}
+\end{document}

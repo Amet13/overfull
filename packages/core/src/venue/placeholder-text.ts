@@ -49,7 +49,7 @@ export function placeholderTextProblems(ctx: VenueContext, allow?: readonly stri
   const out: Problem[] = [];
   for (const { re, what, fix } of KINDS) {
     const all = grepTex(files, re);
-    const hits = dropAllowed(all, allow);
+    const hits = dropAllowed(grepTex(files, re, { skipLiteral: true }), allow);
     if (!all.length) out.push(...pdfPageProblems(ctx, re, what, fix, allow));
     for (const hit of hits) {
       out.push({

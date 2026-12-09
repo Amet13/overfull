@@ -1,0 +1,21 @@
+\section{Method}\label{sec:method}
+Let $x\in\mathbb{R}^d$ be a token and $g(x)\in\Delta^{E-1}$ the router distribution
+over $E$ experts. We select the smallest set $S$ whose mass exceeds a learned
+threshold $\tau(x)$.
+
+\begin{algorithm}[t]
+\caption{Budgeted top-$p$ routing}\label{alg:route}
+\KwIn{token $x$, router weights $W$, threshold network $\tau$}
+\KwOut{expert set $S$, gates $g_S$}
+$g \gets \mathrm{softmax}(Wx)$\;
+sort $g$ in decreasing order\;
+$S \gets \emptyset$\;
+\While{$\sum_{i\in S} g_i < \tau(x)$}{
+  add the largest remaining expert to $S$\;
+}
+\Return{$S$, $g_S/\sum_{i\in S} g_i$}\;
+\end{algorithm}
+
+The gradient flows through $\tau$ by a straight-through estimator.
+A reference implementation lives in the supplementary material (file
+\texttt{/home/runner/work/sparsemix/router.py} in our CI image, anonymised).
