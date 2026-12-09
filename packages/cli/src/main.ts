@@ -19,6 +19,7 @@ Commands:
                                      Add a verified BibTeX entry; prints its key
   pages <range>                      Render PDF pages to PNG (e.g. 3, 2-5, 1,4,7)
   diff [--base ref]                  Build a PDF marking changes since a git revision
+  pack [--out file]                  Write the arXiv / camera-ready source archive
   explain <rule>                     What a rule means and how to fix it
   doctor                             Show which tools are available
   guard --staged | --hook            Block hand-written .bib entries (git pre-commit, agent hooks)
@@ -41,6 +42,7 @@ const COMMANDS: Record<string, Command> = {
   cite: async (a, io) => (await import('./commands/cite.js')).citeCommand(a, io),
   pages: async (a, io) => (await import('./commands/pages.js')).pagesCommand(a, io),
   diff: async (a, io) => (await import('./commands/diff.js')).diffCommand(a, io),
+  pack: async (a, io) => (await import('./commands/pack.js')).packCommand(a, io),
   explain: async (a, io) => (await import('./commands/explain.js')).explainCommand(a, io),
   doctor: async (a, io) => (await import('./commands/doctor.js')).doctorCommand(a, io),
   guard: async (a, io) => (await import('./commands/guard.js')).guardCommand(a, io),

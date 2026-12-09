@@ -145,6 +145,7 @@ overfull guard --staged         block hand-written .bib entries (also --hook for
 overfull mcp                    Model Context Protocol server
 overfull pages <range>          render pages to PNG
 overfull diff [--base ref]      PDF with changes highlighted
+overfull pack [--strip-comments]  arXiv / camera-ready source archive
 overfull fix [--apply]          mechanical fixes for build errors, as a diff first
 overfull explain <rule>         what a rule means and how to fix it
 overfull doctor                 check your setup

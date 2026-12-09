@@ -3965,6 +3965,15 @@ var init_log = __esm({
   }
 });
 
+// ../packages/core/src/pack/index.ts
+var DEFAULT_MAX_FILE_BYTES;
+var init_pack = __esm({
+  "../packages/core/src/pack/index.ts"() {
+    "use strict";
+    DEFAULT_MAX_FILE_BYTES = 10 * 1024 * 1024;
+  }
+});
+
 // ../packages/core/src/pdf/rules.ts
 function veraPdfClauseInfo(clause) {
   const c = clause.trim();
@@ -11875,6 +11884,7 @@ var init_src = __esm({
     init_fix();
     init_locate();
     init_log();
+    init_pack();
     init_pdf();
     init_refs();
     init_report();
@@ -122084,6 +122094,7 @@ Commands:
                                      Add a verified BibTeX entry; prints its key
   pages <range>                      Render PDF pages to PNG (e.g. 3, 2-5, 1,4,7)
   diff [--base ref]                  Build a PDF marking changes since a git revision
+  pack [--out file]                  Write the arXiv / camera-ready source archive
   explain <rule>                     What a rule means and how to fix it
   doctor                             Show which tools are available
   guard --staged | --hook            Block hand-written .bib entries (git pre-commit, agent hooks)
