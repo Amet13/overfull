@@ -59,6 +59,15 @@ impl Year {
                 (Some(i), _, _) => i.to_string(),
                 (_, Some(u), _) => u.to_string(),
                 (_, _, Some(f)) if f.fract() == 0.0 && f.abs() < 1e21 => format!("{f:.0}"),
+                (_, _, Some(f)) if f.abs() >= 1e21 || (f != 0.0 && f.abs() < 1e-6) => {
+                    // JavaScript switches to exponent form: 1e+21, 1.5e-7.
+                    let text = format!("{f:e}");
+                    match text.split_once('e') {
+                        Some((m, e)) if e.starts_with('-') => format!("{m}e{e}"),
+                        Some((m, e)) => format!("{m}e+{e}"),
+                        None => text,
+                    }
+                }
                 (_, _, Some(f)) => f.to_string(),
                 _ => n.to_string(),
             },
