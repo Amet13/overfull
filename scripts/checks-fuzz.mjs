@@ -50,6 +50,7 @@ const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewReco
   await import('../packages/core/src/venue/review-records.ts');
 
 const { arxivProblems } = await import('../packages/core/src/venue/arxiv.ts');
+const { layoutProblems } = await import('../packages/core/src/venue/layout.ts');
 const { anonymityProblems } = await import('../packages/core/src/venue/anonymity.ts');
 
 const { staleProfileProblems, pastEditionLimits } = await import(
@@ -983,8 +984,138 @@ const arxCase = () => ({
     : {}),
 });
 
+const LAY_TEX = [
+  '\\vspace{-3pt}\n',
+  '\\vspace*{-1em}\n',
+  '\\vspace{ -2mm }\n',
+  '\\vspace -2mm\n',
+  '\\vskip -1ex\n',
+  '\\vskip{-1ex}\n',
+  '\\vspace{3pt}\n',
+  '\\vspace{-}\n',
+  '\\vspace{\u00a0-3pt}\n',
+  '\\begin{figure}\n',
+  '\\end{figure*}\n',
+  '\\begin{table*}\n',
+  '\\begin{wraptable}\n',
+  '\\caption{x}\n',
+  '\\captionx\n',
+  '\\section{A}\n',
+  '\\subsubsection{A}\n',
+  '\\sections\n',
+  '\\paragraph{p}\n',
+  '\\setlength{\\abovecaptionskip}{-2pt}\n',
+  '\\setlength\\textfloatsep{ -5pt plus 1pt }\n',
+  '\\addtolength{\\belowdisplayskip}{-3pt}\n',
+  '\\setlength{\\intextsep}{2pt}\n',
+  '\\setlength{\\abovedisplayskip}{0pt}\n',
+  '\\renewcommand{\\baselinestretch}{0.95}\n',
+  '\\renewcommand\\baselinestretch{ .9 }\n',
+  '\\renewcommand{\\baselinestretch}{1.0}\n',
+  '\\renewcommand{\\baselinestretch}{1.}\n',
+  '\\renewcommand{\\baselinestretch}{-2}\n',
+  '\\renewcommand{\\baselinestretch}{\\foo}\n',
+  '\\renewcommand{\\baselinestretch}{+.5pt}\n',
+  '\\renewcommand{\\baselinestretch}{1e-1}\n',
+  '\\linespread{0.9}\n',
+  '\\linespread{1.1}\n',
+  '\\setstretch{0.98}\n',
+  '\\setstretch{ 0.98 }\n',
+  '\\setlength{\\textwidth}{6in}\n',
+  '\\addtolength\\topmargin{-1in}\n',
+  '\\textheight=9in\n',
+  '\\columnsep = 5pt\n',
+  '\\linewidth=3in\n',
+  '\\setlength{\\parindent}{0pt}\n',
+  '\\usepackage[margin=1in]{geometry}\n',
+  '\\usepackage[ left = 1in ]{geometry}\n',
+  '\\usepackage{geometry}\n',
+  '\\usepackage[a4paper]{geometry}\n',
+  '\\usepackage[xmargin=1in]{geometry}\n',
+  '\\RequirePackage[top=1in]{geometry}\n',
+  '\\geometry{margin=1in}\n',
+  '\\newgeometry{width=10cm}\n',
+  '\\geometryx{margin=1in}\n',
+  '\\usepackage[savetrees]{savetrees}\n',
+  '\\usepackage{savetrees}\n',
+  '\\usepackage[subtle]{savetrees}\n',
+  '\\usepackage{a, savetrees ,b}\n',
+  '\\usepackage{savetreesx}\n',
+  '\\RequirePackage{savetrees}\n',
+  '\\renewcommand{\\normalsize}{\\fontsize{9}{10}\\selectfont}\n',
+  '\\renewcommand\\@normalsize{\\small}\n',
+  '\\renewcommand{\\normalsizex}{}\n',
+  '\\documentclass[10pt]{article}\n',
+  '\\documentclass[11pt,twocolumn]{article}\n',
+  '\\documentclass[twocolumn, 9.5pt ]{article}\n',
+  '\\documentclass[a4paper]{article}\n',
+  '\\documentclass[]{article}\n',
+  '\\documentclass{article}\n',
+  '\\documentclass[x10pt]{article}\n',
+  '\\fontsize{9}{11}\\selectfont\n',
+  '\\fontsize{9}{11} \\selectfont rest\n',
+  '\\fontsize{9}\n{11}\\selectfont\n',
+  '\\begin{document}\n',
+  '\\end{document}\n',
+  '% \\vspace{-3pt}\n',
+  '% \\usepackage{savetrees}\n',
+  'text \u00e9\ud83d\ude00 text\n',
+  '\r\n',
+  '\n',
+];
+const layTex = () => {
+  let s = '';
+  for (let i = 1 + int(12); i > 0; i--) s += pick(LAY_TEX);
+  return s;
+};
+const LAY_PATHS = [
+  'main.tex',
+  'paper/main.tex',
+  'a.tex',
+  'sec/intro.tex',
+  'sty/venue.sty',
+  'venue.sty',
+  'x/venue.sty',
+  'neurips.cls',
+  'LOCAL.CLS',
+  'my.Cls',
+  'cls',
+  'a.cls.tex',
+];
+const layProfile = () => {
+  const r = int(8);
+  const base = {
+    id: pick(['x', 'neurips', 'generic', 'thesis', 'acm']),
+    name: 'X',
+    description: '',
+  };
+  if (r === 0) return base;
+  if (r === 1) return { ...base, styleFiles: [] };
+  if (r === 2) return { ...base, pageLimit: { max: 9 } };
+  if (r === 3) return { ...base, styleFiles: [{ name: 'venue.sty' }] };
+  if (r === 4) return { ...base, styleFiles: [{ name: 'venue.sty' }, { name: 'neurips.cls' }] };
+  if (r === 5) {
+    return { ...base, pageLimit: { max: 8 }, styleFiles: [{ name: 'main.tex' }] };
+  }
+  return { ...base, pageLimit: { max: 8 }, styleFiles: [{ name: 'venue.sty' }] };
+};
+const layCase = () => ({
+  op: 'layout',
+  profile: layProfile(),
+  ...(chance(0.95)
+    ? {
+        files: Array.from({ length: int(4) }, () => ({
+          path: pick(LAY_PATHS),
+          content: layTex(),
+        })),
+      }
+    : {}),
+  ...(chance(0.8) ? { main: pick(['main.tex', 'paper/main.tex', 'a.tex']) } : {}),
+});
+
 function makeCase() {
   if (chance(0.15)) return arxCase();
+  if (chance(0.12)) return layCase();
   if (chance(0.12)) {
     return { op: 'anonymity', files: anonFiles(), facts: anonFacts(), profile: anonProfile() };
   }
@@ -1094,6 +1225,8 @@ function typescript(c) {
         log: c.log,
         bbl: c.bbl,
       });
+    case 'layout':
+      return layoutProblems(c.profile, { texFiles: c.files, main: c.main });
     case 'anonymity':
       return anonymityProblems({ texFiles: c.files, facts: c.facts }, c.profile);
     case 'disclosure':
