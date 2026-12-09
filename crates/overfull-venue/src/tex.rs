@@ -240,7 +240,7 @@ pub fn grep_tex(files: &[TexFile], re: &Regex) -> Vec<Match> {
 }
 
 /// JavaScript `String.prototype.trim` whitespace (not the same set as Rust's).
-fn is_js_space(c: char) -> bool {
+pub(crate) fn is_js_space(c: char) -> bool {
     matches!(
         c,
         '\t' | '\n'
