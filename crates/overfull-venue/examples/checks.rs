@@ -2,9 +2,10 @@
 //! `scripts/checks-fuzz.mjs`: `{"op":"color","files":[…],"allow":[…]}`,
 //! `{"op":"placeholder","files":[…],"pages":[{"number":1,"text":…}],"allow":[…]}`,
 //! `{"op":"aux","aux":…}` and `{"op":"mainend","pages":[…],"aux":…}`.
-use overfull_pdf::PdfPage;
+use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
-    TexFile, infer_main_text_end, leftover_color_problems, parse_aux_labels,
+    TexFile, VenueContext, VenueProfile, infer_main_text_end, leftover_color_problems,
+    margin_problems, page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
     placeholder_text_problems,
 };
 use serde_json::{Value, json};
@@ -36,6 +37,24 @@ fn pages(case: &Value) -> Vec<PdfPage> {
         .unwrap_or_default()
 }
 
+fn facts(case: &Value) -> Option<PdfFacts> {
+    let f = case.get("facts").filter(|f| !f.is_null())?;
+    Some(PdfFacts {
+        page_count: u32::try_from(f["pageCount"].as_u64().unwrap_or(0)).unwrap_or(0),
+        pages: serde_json::from_value(f["pages"].clone()).unwrap_or_default(),
+        info: PdfInfo::default(),
+        xmp: PdfXmp::default(),
+        language: None,
+        title: None,
+        tagged: false,
+        has_struct_tree: false,
+        display_doc_title: None,
+        figures: Vec::new(),
+        fonts: None,
+        pdfua: None,
+    })
+}
+
 fn run(case: &Value) -> Value {
     match case["op"].as_str() {
         Some("color") => json!(leftover_color_problems(&files(case), &allow(case))),
@@ -54,6 +73,20 @@ fn run(case: &Value) -> Value {
             &pages(case),
             case["aux"].as_str().unwrap_or("")
         )),
+        Some(op @ ("pagelimit" | "pagetext" | "papersize" | "margins")) => {
+            let profile: VenueProfile = serde_json::from_value(case["profile"].clone()).unwrap();
+            let facts = facts(case);
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                aux: case["aux"].as_str(),
+            };
+            match op {
+                "pagelimit" => json!(page_limit_problems(&profile, &ctx)),
+                "pagetext" => json!(page_limit_text(&profile, &ctx)),
+                "papersize" => json!(paper_size_problems(&profile, &ctx)),
+                _ => json!(margin_problems(&profile, &ctx)),
+            }
+        }
         other => panic!("unknown op {other:?}"),
     }
 }
