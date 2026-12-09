@@ -599,3 +599,61 @@ describe('disclosure placeholder', () => {
     expect(r.problems.filter((p) => p.rule.startsWith('disclosure'))).toEqual([]);
   });
 });
+
+describe('required sections and checklist', () => {
+  const sections = resolveProfile({
+    requiredSections: [{ title: 'Limitations', match: '^limitations?$' }],
+  });
+  const checklist = resolveProfile({
+    checklist: { title: 'NeurIPS Paper Checklist', match: 'paper checklist' },
+  });
+
+  it('reports a missing required section', () => {
+    const r = venueCheck(sections, { texFiles: [tex('\\section{Intro}\nText.')] });
+    expect(r.problems[0]).toMatchObject({ rule: 'required-section-missing', severity: 'error' });
+  });
+
+  it('accepts the section under any heading level, starred, with markup', () => {
+    for (const h of ['\\section*{Limitations}', '\\section{\\textbf{Limitation}}'])
+      expect(venueCheck(sections, { texFiles: [tex(h)] }).status).toBe('pass');
+  });
+
+  it('ignores a commented-out heading', () => {
+    const r = venueCheck(sections, { texFiles: [tex('% \\section*{Limitations}')] });
+    expect(rules(r)).toEqual(['required-section-missing']);
+  });
+
+  it('reads the PDF when there are no sources', () => {
+    const f = facts(1);
+    f.pages[0]!.text = 'Intro\nLimitations\nWe ...';
+    expect(venueCheck(sections, { facts: f }).status).toBe('pass');
+  });
+
+  it('reports a missing checklist', () => {
+    const r = venueCheck(checklist, { texFiles: [tex('\\section{Intro}')] });
+    expect(rules(r)).toEqual(['checklist-missing']);
+  });
+
+  it('reports the unanswered template markers', () => {
+    const src =
+      '\\section*{NeurIPS Paper Checklist}\n\\item {\\bf Delete this instruction block, but keep the heading}\n\\answerTODO{TODO}\n\\justificationTODO{TODO}';
+    const r = venueCheck(checklist, { texFiles: [tex(src)] });
+    expect(rules(r).filter((x) => x.startsWith('checklist'))).toEqual([
+      'checklist-unfinished',
+      'checklist-unfinished',
+      'checklist-unfinished',
+    ]);
+  });
+
+  it('passes a finished checklist', () => {
+    const src = '\\section*{NeurIPS Paper Checklist}\n\\answerYes{} \\justification{Section 3.}\n';
+    expect(venueCheck(checklist, { texFiles: [tex(src)] }).status).toBe('pass');
+  });
+
+  it('applies to the shipped profiles', () => {
+    const r = venueCheck(resolveProfile('emnlp-2026'), { texFiles: [tex('\\section{Intro}')] });
+    expect(rules(r)).toContain('required-section-missing');
+    const n = venueCheck(resolveProfile('neurips-2026'), { texFiles: [tex('\\section{Intro}')] });
+    expect(rules(n)).toContain('checklist-missing');
+  });
+});

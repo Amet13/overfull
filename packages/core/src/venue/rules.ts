@@ -96,6 +96,33 @@ export const venueRules: RuleInfo[] = [
     fix: 'The author writes the statement: which AI tools were used and for what, and that the authors checked the output. Only the author can say whether none were used.',
   },
   {
+    id: 'required-section-missing',
+    check: 'venue',
+    severity: 'error',
+    title: 'Required section missing',
+    summary:
+      'The venue profile lists a section the author instructions require (for ACL and EMNLP: Limitations), and no heading in the sources (or short line in the PDF) matches it. Overfull checks that it exists, never what it says.',
+    fix: 'Add the section, usually unnumbered (`\\section*{Limitations}`). The author writes it.',
+  },
+  {
+    id: 'checklist-missing',
+    check: 'venue',
+    severity: 'error',
+    title: 'Paper checklist missing',
+    summary:
+      'The venue requires a paper checklist (NeurIPS Paper Checklist) and neither a heading for it nor its answer macros were found.',
+    fix: "Add the checklist from the venue's official kit and keep its questions unchanged.",
+  },
+  {
+    id: 'checklist-unfinished',
+    check: 'venue',
+    severity: 'error',
+    title: 'Paper checklist not finished',
+    summary:
+      'The checklist still has the template markers: an unanswered `\\answerTODO`, an unfilled `\\justificationTODO`, or the instruction block that must be deleted. Overfull never judges the answers themselves.',
+    fix: 'Answer every item with the provided macros, write the justifications, and delete the instruction block while keeping the section heading.',
+  },
+  {
     id: 'arxiv-absolute-path',
     check: 'venue',
     severity: 'error',

@@ -10,6 +10,11 @@ import { anonymityLinkProblems } from './links.js';
 import { marginProblems } from './margins.js';
 import { pageLimitProblems, pageLimitText, paperSizeProblems } from './pages.js';
 import { placeholderTextProblems } from './placeholder-text.js';
+import {
+  checklistProblems,
+  hasRequiredSections,
+  requiredSectionProblems,
+} from './required-sections.js';
 import { reviewRecordProblems } from './review-records.js';
 import { pastEditionLimits, staleProfileProblems } from './stale.js';
 import { styleFileProblems } from './style-file.js';
@@ -28,6 +33,7 @@ export function hasVenueRules(profile: VenueProfile): boolean {
       profile.anonymous ||
       (profile.disclosure && profile.disclosure !== 'off') ||
       profile.arxiv ||
+      hasRequiredSections(profile) ||
       profile.styleFiles?.length ||
       profile.textBlock,
   );
@@ -62,6 +68,8 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
     ...layoutProblems(profile, ctx),
     ...marginProblems(profile, ctx),
     ...disclosureProblems(profile.disclosure, ctx),
+    ...requiredSectionProblems(profile.requiredSections, ctx),
+    ...checklistProblems(profile.checklist, ctx),
     ...(profile.arxiv ? arxivProblems(ctx) : []),
     ...reviewRecordProblems(profile, ctx),
     ...leftoverSeverity(profile, [

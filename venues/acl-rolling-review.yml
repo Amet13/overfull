@@ -13,6 +13,10 @@ pageLimit:
   counts: Content, including figures and tables
   excludes: [Limitations (required section), Ethical considerations, References]
 anonymous: true
+requiredSections:
+  - title: Limitations
+    match: '^limitations?$'
+    note: A paper without a Limitations section can be desk-rejected (ARR call for papers).
 disclosure: recommended
 anonymizedByClass:
   package: acl

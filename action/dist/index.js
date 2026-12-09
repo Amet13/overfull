@@ -4841,11 +4841,11 @@ function stripMarkup(s) {
   );
   return stripTags(decoded).replace(/\s+/g, " ").trim();
 }
-function foldText(plain2) {
-  return plain2.toLowerCase().normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c);
+function foldText(plain3) {
+  return plain3.toLowerCase().normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c);
 }
-function wordsOf(plain2) {
-  return foldText(plain2).replace(NO_SPACE_SCRIPTS, " $1 ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+function wordsOf(plain3) {
+  return foldText(plain3).replace(NO_SPACE_SCRIPTS, " $1 ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
 }
 function titleWords(title, isTex = true) {
   return wordsOf(isTex ? texToPlain(title) : stripMarkup(title));
@@ -4873,9 +4873,9 @@ function dice(a, b) {
   }
   return 2 * shared / (a.length + b.length);
 }
-function mainTitle(plain2) {
-  const m = /^(.+?)(?:\s*[:?!.]\s+|\s+[-–—]+\s+|\s*—\s*)\S/.exec(plain2);
-  return m ? m[1] : plain2;
+function mainTitle(plain3) {
+  const m = /^(.+?)(?:\s*[:?!.]\s+|\s+[-–—]+\s+|\s*—\s*)\S/.exec(plain3);
+  return m ? m[1] : plain3;
 }
 function titleSimilarity(bibTitle, recordTitle) {
   const bibPlain = texToPlain(bibTitle);
@@ -7143,20 +7143,20 @@ async function europepmcByIdCached(ctx, id) {
   return value.record;
 }
 function titleSources(ctx, q) {
-  const plain2 = q.isTex ? texToPlain(q.title) : q.title;
+  const plain3 = q.isTex ? texToPlain(q.title) : q.title;
   const { client, opts } = ctx;
   const crossrefQuery = {
-    title: plain2,
+    title: plain3,
     ...q.firstAuthor ? { firstAuthor: q.firstAuthor } : {},
     ...q.year ? { year: q.year } : {}
   };
   const list2 = [
     ["crossref", () => crossrefSearch(client, crossrefQuery, opts.mailto)],
-    ["dblp", () => dblpSearch(client, plain2)],
-    ["arxiv", () => arxivSearch(client, plain2)]
+    ["dblp", () => dblpSearch(client, plain3)],
+    ["arxiv", () => arxivSearch(client, plain3)]
   ];
   const key = opts.openalexKey;
-  if (key) list2.push(["openalex", () => openalexSearch(client, plain2, key, opts.mailto)]);
+  if (key) list2.push(["openalex", () => openalexSearch(client, plain3, key, opts.mailto)]);
   return list2.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
 }
 async function searchOne(ctx, cacheKey, source, run3) {
@@ -7190,13 +7190,13 @@ async function searchOne(ctx, cacheKey, source, run3) {
   return records;
 }
 function crossrefAuthorSearch(ctx, title, surnames) {
-  const plain2 = texToPlain(title);
+  const plain3 = texToPlain(title);
   const key = `${titleCacheKey(title, void 0, true)}|authors:${surnames.join(" ")}`;
   return searchOne(
     ctx,
     key,
     "crossref",
-    () => crossrefSearch(ctx.client, { title: plain2, authors: surnames }, ctx.opts.mailto)
+    () => crossrefSearch(ctx.client, { title: plain3, authors: surnames }, ctx.opts.mailto)
   );
 }
 async function titleSearch(ctx, q, visit) {
@@ -7235,13 +7235,13 @@ async function titleSearch(ctx, q, visit) {
     }
   }
   if ((ctx.deadline === void 0 || Date.now() <= ctx.deadline) && !ctx.opts.openalexKey && sourceAllowed(ctx.opts, "openalex") && !outcome.searched.includes("dblp")) {
-    const plain2 = q.isTex ? texToPlain(q.title) : q.title;
+    const plain3 = q.isTex ? texToPlain(q.title) : q.title;
     try {
       const records = await searchOne(
         ctx,
         cacheKey,
         "openalex",
-        () => openalexSearch(ctx.client, plain2, void 0, ctx.opts.mailto)
+        () => openalexSearch(ctx.client, plain3, void 0, ctx.opts.mailto)
       );
       outcome.searched.push("openalex");
       if (visit(records, "openalex")) return outcome;
@@ -10432,6 +10432,104 @@ var init_placeholder_text = __esm({
   }
 });
 
+// ../packages/core/src/venue/required-sections.ts
+function plain2(arg) {
+  return arg.replace(/\\[a-zA-Z@]+\*?/g, " ").replace(/[{}~]/g, " ").replace(/\s+/g, " ").trim();
+}
+function compile(source) {
+  try {
+    return new RegExp(source, "i");
+  } catch {
+    return null;
+  }
+}
+function hasHeading(files, re) {
+  return findCommands(files, HEADINGS2).some((h) => re.test(plain2(h.arg)));
+}
+function pdfHasHeading(ctx, re) {
+  return Boolean(
+    ctx.facts?.pages.some(
+      (p) => p.text.split("\n").some((l) => l.length < 80 && re.test(l.replace(/^[\d.\s]+/, "").trim()))
+    )
+  );
+}
+function requiredSectionProblems(sections, ctx) {
+  if (!sections?.length) return [];
+  const files = ctx.texFiles ?? [];
+  if (!files.length && !ctx.facts) return [];
+  const out = [];
+  for (const s of sections) {
+    const re = compile(s.match);
+    if (!re) continue;
+    const found = files.length ? hasHeading(files, re) : pdfHasHeading(ctx, re);
+    if (found) continue;
+    const recommended = s.level === "recommended";
+    out.push({
+      rule: "required-section-missing",
+      check: "venue",
+      severity: recommended ? "warning" : "error",
+      message: `No "${s.title}" section found${recommended ? "" : " (required by this venue)"}`,
+      ...s.note ? { detail: s.note } : {},
+      fix: `Add an unnumbered section such as \`\\section*{${s.title}}\`. The author writes it; Overfull only checks that it exists.`
+    });
+  }
+  return out;
+}
+function checklistProblems(spec, ctx) {
+  if (!spec) return [];
+  const files = ctx.texFiles ?? [];
+  if (!files.length && !ctx.facts) return [];
+  const re = compile(spec.match) ?? /checklist/i;
+  const present = files.length ? hasHeading(files, re) || grepTex(files, ANSWER_MACROS).length > 0 : pdfHasHeading(ctx, re);
+  if (!present) {
+    return [
+      {
+        rule: "checklist-missing",
+        check: "venue",
+        severity: "error",
+        message: `No "${spec.title}" found (required by this venue)`,
+        ...spec.note ? { detail: spec.note } : {},
+        fix: `Add the venue's checklist from the official kit, under \`\\section*{${spec.title}}\`, after the references or appendix as the instructions say. Do not remove or reword its questions.`
+      }
+    ];
+  }
+  if (!files.length) return [];
+  const out = [];
+  for (const { re: marker, what } of UNFINISHED) {
+    const hit = grepTex(files, marker)[0];
+    if (!hit) continue;
+    out.push({
+      rule: "checklist-unfinished",
+      check: "venue",
+      severity: "error",
+      message: `The ${spec.title} still contains ${what}`,
+      location: { file: hit.file, line: hit.line },
+      fix: "Answer every question with the provided macros and write a justification; delete the template instruction block but keep the section heading. The authors decide the answers."
+    });
+  }
+  return out;
+}
+function hasRequiredSections(profile) {
+  return Boolean(profile.requiredSections?.length || profile.checklist);
+}
+var HEADINGS2, ANSWER_MACROS, UNFINISHED;
+var init_required_sections = __esm({
+  "../packages/core/src/venue/required-sections.ts"() {
+    "use strict";
+    init_tex2();
+    HEADINGS2 = ["section", "subsection", "subsubsection", "paragraph", "chapter", "addsec"];
+    ANSWER_MACROS = /\\answer(?:Yes|No|NA|TODO)\b/;
+    UNFINISHED = [
+      { re: /\\answerTODO\b/, what: "an unanswered item (`\\answerTODO`)" },
+      { re: /\\justificationTODO\b/, what: "an unfilled justification (`\\justificationTODO`)" },
+      {
+        re: /Delete this instruction block/i,
+        what: 'the template instruction block ("Delete this instruction block")'
+      }
+    ];
+  }
+});
+
 // ../packages/core/src/venue/review-records.ts
 function isReviewRoundFile(path) {
   return /^\.proofback\/rounds\/[^/]+\.json$/.test(path);
@@ -10587,7 +10685,7 @@ var init_style_file = __esm({
 // ../packages/core/src/venue/check.ts
 function hasVenueRules(profile) {
   return Boolean(
-    profile.pageLimit || profile.paper && profile.paper !== "any" || profile.anonymous || profile.disclosure && profile.disclosure !== "off" || profile.arxiv || profile.styleFiles?.length || profile.textBlock
+    profile.pageLimit || profile.paper && profile.paper !== "any" || profile.anonymous || profile.disclosure && profile.disclosure !== "off" || profile.arxiv || hasRequiredSections(profile) || profile.styleFiles?.length || profile.textBlock
   );
 }
 function leftoverSeverity(profile, problems) {
@@ -10614,6 +10712,8 @@ function venueCheck(profile, ctx) {
     ...layoutProblems(profile, ctx),
     ...marginProblems(profile, ctx),
     ...disclosureProblems(profile.disclosure, ctx),
+    ...requiredSectionProblems(profile.requiredSections, ctx),
+    ...checklistProblems(profile.checklist, ctx),
     ...profile.arxiv ? arxivProblems(ctx) : [],
     ...reviewRecordProblems(profile, ctx),
     ...leftoverSeverity(profile, [
@@ -10659,6 +10759,7 @@ var init_check2 = __esm({
     init_margins();
     init_pages();
     init_placeholder_text();
+    init_required_sections();
     init_review_records();
     init_stale();
     init_style_file();
@@ -10734,6 +10835,13 @@ var init_venues_generated = __esm({
         },
         anonymous: true,
         disclosure: "recommended",
+        requiredSections: [
+          {
+            title: "Limitations",
+            match: "^limitations?$",
+            note: "A paper without a Limitations section can be desk-rejected (ARR call for papers)."
+          }
+        ],
         anonymizedByClass: {
           package: "acl",
           withOptions: [
@@ -10928,6 +11036,13 @@ var init_venues_generated = __esm({
         },
         anonymous: true,
         disclosure: "recommended",
+        requiredSections: [
+          {
+            title: "Limitations",
+            match: "^limitations?$",
+            note: "A paper without a Limitations section can be desk-rejected (ARR call for papers)."
+          }
+        ],
         anonymizedByClass: {
           package: "acl",
           withOptions: [
@@ -11112,6 +11227,11 @@ var init_venues_generated = __esm({
         },
         anonymous: true,
         disclosure: "recommended",
+        checklist: {
+          title: "NeurIPS Paper Checklist",
+          match: "paper checklist",
+          note: "The checklist is mandatory, must follow the references or appendix, and its questions must not be changed (NeurIPS handbook and kit template)."
+        },
         styleFiles: [
           {
             name: "neurips_2026.sty",
@@ -11355,6 +11475,30 @@ var init_rules3 = __esm({
         title: "AI-use disclosure is a placeholder",
         summary: "The disclosure section exists but still holds placeholder text or almost nothing. Submitting it as is misstates how the paper was written.",
         fix: "The author writes the statement: which AI tools were used and for what, and that the authors checked the output. Only the author can say whether none were used."
+      },
+      {
+        id: "required-section-missing",
+        check: "venue",
+        severity: "error",
+        title: "Required section missing",
+        summary: "The venue profile lists a section the author instructions require (for ACL and EMNLP: Limitations), and no heading in the sources (or short line in the PDF) matches it. Overfull checks that it exists, never what it says.",
+        fix: "Add the section, usually unnumbered (`\\section*{Limitations}`). The author writes it."
+      },
+      {
+        id: "checklist-missing",
+        check: "venue",
+        severity: "error",
+        title: "Paper checklist missing",
+        summary: "The venue requires a paper checklist (NeurIPS Paper Checklist) and neither a heading for it nor its answer macros were found.",
+        fix: "Add the checklist from the venue's official kit and keep its questions unchanged."
+      },
+      {
+        id: "checklist-unfinished",
+        check: "venue",
+        severity: "error",
+        title: "Paper checklist not finished",
+        summary: "The checklist still has the template markers: an unanswered `\\answerTODO`, an unfilled `\\justificationTODO`, or the instruction block that must be deleted. Overfull never judges the answers themselves.",
+        fix: "Answer every item with the provided macros, write the justifications, and delete the instruction block while keeping the section heading."
       },
       {
         id: "arxiv-absolute-path",
@@ -19495,9 +19639,9 @@ function latexmkrcDirs(root) {
     const text2 = readFileSync2(p, "utf8").replace(/(^|[^\\$])#.*$/gm, "$1");
     const o = /\$out_dir\s*=\s*['"]([^'"]+)['"]/.exec(text2);
     const a = /\$aux_dir\s*=\s*['"]([^'"]+)['"]/.exec(text2);
-    const plain2 = (d) => d !== void 0 && /^[A-Za-z0-9._/-]+$/.test(d) && !d.startsWith("/") && !d.startsWith("-") && !d.split("/").includes("..");
-    if (plain2(o?.[1])) out.outDir = o?.[1];
-    if (plain2(a?.[1])) out.auxDir = a?.[1];
+    const plain3 = (d) => d !== void 0 && /^[A-Za-z0-9._/-]+$/.test(d) && !d.startsWith("/") && !d.startsWith("-") && !d.split("/").includes("..");
+    if (plain3(o?.[1])) out.outDir = o?.[1];
+    if (plain3(a?.[1])) out.auxDir = a?.[1];
     const j = /\$jobname\s*=\s*['"]([^'"]+)['"]/.exec(text2);
     if (j?.[1] && /^[A-Za-z0-9._-]+$/.test(j[1]) && !j[1].startsWith("-")) out.jobname = j[1];
     break;
@@ -81402,12 +81546,12 @@ var init_pdf_worker = __esm({
           if (bufferLength < 16) {
             continue;
           }
-          const plain2 = this._decrypt(buffer, this._key);
+          const plain3 = this._decrypt(buffer, this._key);
           for (let j = 0; j < 16; ++j) {
-            plain2[j] ^= iv[j];
+            plain3[j] ^= iv[j];
           }
           iv = buffer;
-          result.push(plain2);
+          result.push(plain3);
           buffer = new Uint8Array(16);
           bufferLength = 0;
         }
@@ -85246,7 +85390,7 @@ var init_pdf_worker = __esm({
         if (!document2) {
           return [];
         }
-        const compile = (list2) => {
+        const compile2 = (list2) => {
           if (!list2?.length) {
             return null;
           }
@@ -85268,8 +85412,8 @@ var init_pdf_worker = __esm({
           indices,
           ranges
         }) => indices.has(index) || ranges.some(([start, end]) => index >= start && index <= end);
-        const inc = compile(includePages);
-        const exc = compile(excludePages);
+        const inc = compile2(includePages);
+        const exc = compile2(excludePages);
         const result = [];
         for (let i = 0, ii = document2.numPages; i < ii; i++) {
           if (exc && matches(i, exc)) {

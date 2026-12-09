@@ -42,6 +42,8 @@ const KEYS = [
   'disclosure',
   'accessibility',
   'arxiv',
+  'requiredSections',
+  'checklist',
   'styleFiles',
   'textBlock',
   'anonymizedByClass',
@@ -150,6 +152,55 @@ export function validateProfile(raw, file) {
     if (raw[k] === undefined) continue;
     if (!LEVELS.includes(raw[k])) err(`"${k}" must be ${LEVELS.join(', ')}`);
     data[k] = raw[k];
+  }
+  const regexOk = (v) => {
+    if (!isStr(v) || v.length > 120) return false;
+    try {
+      new RegExp(v, 'i');
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (raw.requiredSections !== undefined) {
+    if (!Array.isArray(raw.requiredSections) || !raw.requiredSections.length) {
+      err('"requiredSections" must be a non-empty list');
+    } else {
+      data.requiredSections = raw.requiredSections.map((s, i) => {
+        if (!isObj(s) || !isStr(s.title) || !regexOk(s.match)) {
+          err(`requiredSections[${i}] needs a "title" and a "match" regular expression`);
+          return { title: '', match: '' };
+        }
+        for (const k of Object.keys(s))
+          if (!['title', 'match', 'level', 'note'].includes(k))
+            err(`requiredSections[${i}]: unknown field "${k}"`);
+        const o = { title: s.title, match: s.match };
+        if (s.level !== undefined) {
+          if (!['required', 'recommended'].includes(s.level))
+            err(`requiredSections[${i}].level must be required or recommended`);
+          else o.level = s.level;
+        }
+        if (s.note !== undefined) {
+          if (!isStr(s.note)) err(`requiredSections[${i}].note must be text`);
+          else o.note = s.note.trim();
+        }
+        return o;
+      });
+    }
+  }
+  if (raw.checklist !== undefined) {
+    const c = raw.checklist;
+    if (!isObj(c) || !isStr(c.title) || !regexOk(c.match)) {
+      err('"checklist" needs a "title" and a "match" regular expression');
+    } else {
+      for (const k of Object.keys(c))
+        if (!['title', 'match', 'note'].includes(k)) err(`unknown checklist field "${k}"`);
+      data.checklist = { title: c.title, match: c.match };
+      if (c.note !== undefined) {
+        if (!isStr(c.note)) err('"checklist.note" must be text');
+        else data.checklist.note = c.note.trim();
+      }
+    }
   }
   if (raw.styleFiles !== undefined) {
     if (!Array.isArray(raw.styleFiles)) {

@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Required sections and checklists (Refs #194): profile fields `requiredSections` and
+  `checklist`, and rules `required-section-missing`, `checklist-missing` and
+  `checklist-unfinished` (leftover `\answerTODO`, `\justificationTODO` or instruction block).
+  `acl-rolling-review` and `emnlp-2026` require a Limitations section; `neurips-2026`
+  requires the paper checklist.
 - `venue.leftovers: warn | error | off` sets the severity of the leftover rules (`placeholder-text`,
   `leftover-color`, `draft-leftovers`). They are errors under arXiv profiles and warnings
   elsewhere by default (Refs #190).
