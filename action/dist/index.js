@@ -10590,6 +10590,12 @@ function hasVenueRules(profile) {
     profile.pageLimit || profile.paper && profile.paper !== "any" || profile.anonymous || profile.disclosure && profile.disclosure !== "off" || profile.arxiv || profile.styleFiles?.length || profile.textBlock
   );
 }
+function leftoverSeverity(profile, problems) {
+  const mode = profile.leftovers ?? (profile.arxiv ? "error" : "warn");
+  if (mode === "off") return [];
+  const severity = mode === "error" ? "error" : "warning";
+  return problems.map((p) => ({ ...p, severity }));
+}
 function venueCheck(profile, ctx) {
   if (!ctx.facts && !ctx.texFiles?.length && !ctx.aux) {
     return {
@@ -10610,9 +10616,11 @@ function venueCheck(profile, ctx) {
     ...disclosureProblems(profile.disclosure, ctx),
     ...profile.arxiv ? arxivProblems(ctx) : [],
     ...reviewRecordProblems(profile, ctx),
-    ...placeholderTextProblems(ctx, profile.leftoversAllow),
-    ...leftoverColorProblems(ctx, profile.leftoversAllow),
-    ...draftLeftoverProblems(profile, ctx),
+    ...leftoverSeverity(profile, [
+      ...placeholderTextProblems(ctx, profile.leftoversAllow),
+      ...leftoverColorProblems(ctx, profile.leftoversAllow),
+      ...draftLeftoverProblems(profile, ctx)
+    ]),
     ...staleProfileProblems(profile, now)
   ];
   const stats = {};
@@ -19576,6 +19584,11 @@ function validateVenue(v, file) {
       throw new ConfigError(file, "`venue.reviewRecords` must be ignore or check");
     out.reviewRecords = v.reviewRecords;
   }
+  if (v.leftovers !== void 0) {
+    if (!["warn", "error", "off"].includes(String(v.leftovers)))
+      throw new ConfigError(file, "`venue.leftovers` must be warn, error or off");
+    out.leftovers = v.leftovers;
+  }
   if (v.leftoversAllow !== void 0) {
     const a = v.leftoversAllow;
     if (!Array.isArray(a) || a.length > 100 || !a.every((x) => typeof x === "string" && /^\\?[A-Za-z@]{1,60}$/.test(x)))
@@ -19789,6 +19802,7 @@ var init_config = __esm({
       "arxiv",
       "reviewRecords",
       "leftoversAllow",
+      "leftovers",
       "checks",
       "name",
       "description",

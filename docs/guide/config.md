@@ -77,6 +77,7 @@ as a mapping.
 | `arxiv` | boolean | Apply the arXiv packaging rules. |
 | `reviewRecords` | `check` \| `ignore` | `ignore` turns off `review-records-in-source`, which reports review records (`.proofback/`, `notes/reviews.md`, `notes/response.md`, `*-answered.pdf`) under `arxiv` and anonymous profiles. Default `check`. |
 | `leftoversAllow` | list | Macros (`\todo`, `\hl`) and words (`XXX`, `red`) to keep on purpose: `placeholder-text`, `leftover-color` and `draft-leftovers` do not report them. Case-sensitive. Default: none. |
+| `leftovers` | `warn` \| `error` \| `off` | Severity of `placeholder-text`, `leftover-color` and `draft-leftovers`. Default `error` for arXiv profiles, `warn` for the rest. |
 | `checks` | list | Checks to run, as the top-level `checks` (the top-level key wins). |
 | `name`, `description` | string | Label for the profile. |
 | `extends` | string | Built-in profile to start from (default: `profile`, else `generic`). |

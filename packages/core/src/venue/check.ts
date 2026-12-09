@@ -1,3 +1,4 @@
+import type { Problem } from '../types.js';
 import { type CheckResult, statusOf } from '../types.js';
 import { anonymityProblems } from './anonymity.js';
 import { arxivProblems } from './arxiv.js';
@@ -32,6 +33,14 @@ export function hasVenueRules(profile: VenueProfile): boolean {
   );
 }
 
+/** Applies `venue.leftovers` (default: error for arXiv profiles, warning otherwise) to the leftover rules. */
+function leftoverSeverity(profile: VenueProfile, problems: Problem[]): Problem[] {
+  const mode = profile.leftovers ?? (profile.arxiv ? 'error' : 'warn');
+  if (mode === 'off') return [];
+  const severity = mode === 'error' ? 'error' : 'warning';
+  return problems.map((p) => ({ ...p, severity }));
+}
+
 /** Runs the venue rules a profile enables. */
 export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResult {
   if (!ctx.facts && !ctx.texFiles?.length && !ctx.aux) {
@@ -55,9 +64,11 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
     ...disclosureProblems(profile.disclosure, ctx),
     ...(profile.arxiv ? arxivProblems(ctx) : []),
     ...reviewRecordProblems(profile, ctx),
-    ...placeholderTextProblems(ctx, profile.leftoversAllow),
-    ...leftoverColorProblems(ctx, profile.leftoversAllow),
-    ...draftLeftoverProblems(profile, ctx),
+    ...leftoverSeverity(profile, [
+      ...placeholderTextProblems(ctx, profile.leftoversAllow),
+      ...leftoverColorProblems(ctx, profile.leftoversAllow),
+      ...draftLeftoverProblems(profile, ctx),
+    ]),
     ...staleProfileProblems(profile, now),
   ];
   const stats: Record<string, number> = {};
