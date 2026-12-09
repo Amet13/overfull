@@ -53,6 +53,15 @@ export const venueRules: RuleInfo[] = [
     fix: 'Set `\\hypersetup{pdfauthor={Anonymous}}` for the review version.',
   },
   {
+    id: 'anonymity-pdf-path',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Home-directory path in the PDF',
+    summary:
+      'The PDF metadata (title, subject, keywords, creator, producer) or page text contains a path such as `/home/jsmith/`, `/Users/jsmith/` or `C:\\Users\\jsmith\\`. The folder name is usually the author’s user name, so it can identify them in a double-blind submission. System accounts such as `runner`, `root`, `Shared` and `Public` are ignored.',
+    fix: 'Rebuild from a neutral folder and remove the path from the metadata or text.',
+  },
+  {
     id: 'anonymity-author-named',
     check: 'venue',
     severity: 'error',

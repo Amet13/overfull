@@ -10472,6 +10472,39 @@ function authorNames(files) {
   }
   return names;
 }
+function pdfPathProblems(ctx) {
+  const facts = ctx.facts;
+  if (!facts) return [];
+  const fields = [
+    ["Title", facts.info.title],
+    ["Subject", facts.info.subject],
+    ["Keywords", facts.info.keywords],
+    ["Creator", facts.info.creator],
+    ["Producer", facts.info.producer],
+    ...facts.pages.map((p) => [
+      `page ${p.number} text`,
+      p.text,
+      p.number
+    ])
+  ];
+  const problems = [];
+  for (const [field, value, page] of fields) {
+    const m = value ? HOME_PATH.exec(value) : null;
+    if (!m) continue;
+    const user = m[0].split(/[\\/]+/).filter(Boolean).at(-1) ?? "";
+    problems.push({
+      rule: "anonymity-pdf-path",
+      check: "venue",
+      severity: "warning",
+      message: `PDF ${field} contains a home-directory path of "${user}"`,
+      ...page ? { location: { page } } : {},
+      fix: "Rebuild from a neutral folder (e.g. a CI container or `/tmp/paper`), and remove the path from the metadata or text",
+      data: { field, user }
+    });
+    if (problems.length >= 10) break;
+  }
+  return problems;
+}
 function authorFix(profile, cls) {
   const rule = profile?.anonymizedByClass;
   if (rule && cls?.reason) {
@@ -10509,6 +10542,7 @@ function anonymityProblems(ctx, profile) {
       fix: authorFix(profile, cls)
     });
   }
+  problems.push(...pdfPathProblems(ctx));
   problems.push(...acknowledgmentProblems(ctx));
   const self2 = /\b(?:our|my)\s+(?:previous|prior|earlier|own|recent)\s+(?:work|paper|papers|study|studies|publication|results?)\b/gi;
   for (const hit of grepTex(files, self2)) {
@@ -10523,7 +10557,7 @@ function anonymityProblems(ctx, profile) {
   }
   return problems;
 }
-var ANON, MAX_BODY, MAX_ROUNDS, ACK_SOURCE, ACK_HEADING, NOT_A_NAME, AFFILIATION;
+var ANON, MAX_BODY, MAX_ROUNDS, ACK_SOURCE, ACK_HEADING, NOT_A_NAME, AFFILIATION, HOME_PATH;
 var init_anonymity = __esm({
   "../packages/core/src/venue/anonymity.ts"() {
     "use strict";
@@ -10535,6 +10569,7 @@ var init_anonymity = __esm({
     ACK_HEADING = /^\s*(?:(?:\d+(?:\.\d+)*|[A-Z])\.?\s+)?(?:[Aa]cknowledge?ments?|ACKNOWLEDGE?MENTS?)(?:\s*(?:[.:]\s*)?$|\s*[.:]\s+\S)/;
     NOT_A_NAME = /\\(?:thanks|footnote|email|affil|affiliation|inst|orcid|IEEEauthorblockA)\s*(?:\[[^\]]*\])?\s*\{(?:[^{}]|\{[^{}]*\})*\}/g;
     AFFILIATION = /@|\d|\b(?:Univ|University|Universit[äéà]t?|Institute|Institut|College|Department|Dept|School|Laborator(?:y|ies)|Lab|Inc|Corp(?:oration)?|Center|Centre|Research|Academy|Hospital|Google|Microsoft|Meta|DeepMind|OpenAI)\b/i;
+    HOME_PATH = /(?:\/(?:home|Users)\/(?!Shared\b|runner\b|root\b)[A-Za-z0-9._-]{2,}\/|[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b|Default\b)[A-Za-z0-9._ -]{2,}[\\/])/;
   }
 });
 
@@ -12439,6 +12474,14 @@ var init_rules3 = __esm({
         title: "Author name in PDF metadata",
         summary: "The PDF Author field names a person in a double-blind submission.",
         fix: "Set `\\hypersetup{pdfauthor={Anonymous}}` for the review version."
+      },
+      {
+        id: "anonymity-pdf-path",
+        check: "venue",
+        severity: "warning",
+        title: "Home-directory path in the PDF",
+        summary: "The PDF metadata (title, subject, keywords, creator, producer) or page text contains a path such as `/home/jsmith/`, `/Users/jsmith/` or `C:\\Users\\jsmith\\`. The folder name is usually the author\u2019s user name, so it can identify them in a double-blind submission. System accounts such as `runner`, `root`, `Shared` and `Public` are ignored.",
+        fix: "Rebuild from a neutral folder and remove the path from the metadata or text."
       },
       {
         id: "anonymity-author-named",
