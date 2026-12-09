@@ -130,6 +130,7 @@ describe('overfull mcp over stdio', () => {
       'check',
       'cite',
       'fix_preview',
+      'pack',
       'explain',
       'pages',
       'doctor',

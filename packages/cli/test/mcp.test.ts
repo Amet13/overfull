@@ -138,7 +138,7 @@ describe('MCP protocol', () => {
     };
     const list = (await send('tools/list', { _meta: meta })).result as Msg;
     expect(list.resultType).toBe('complete');
-    expect((list.tools as Msg[]).length).toBe(6);
+    expect((list.tools as Msg[]).length).toBe(7);
     expect(list._meta).toMatchObject({
       'io.modelcontextprotocol/serverInfo': { name: 'overfull' },
     });
@@ -160,13 +160,14 @@ describe('MCP protocol', () => {
 });
 
 describe('MCP tools', () => {
-  it('tools/list lists the five tools with schemas and annotations', async () => {
+  it('tools/list lists the tools with schemas and annotations', async () => {
     const { send } = await ready(tempDir());
     const tools = ((await send('tools/list')).result as { tools: Msg[] }).tools;
     expect(tools.map((t) => t.name)).toEqual([
       'check',
       'cite',
       'fix_preview',
+      'pack',
       'explain',
       'pages',
       'doctor',
@@ -279,6 +280,36 @@ describe('MCP tools', () => {
     expect(readFileSync(join(dir, 'main.tex'), 'utf8')).toBe(before);
     expect((await call('fix_preview', { main: '../x.tex' })).isError).toBe(true);
     expect((await call('fix_preview', { apply: true })).isError).toBe(true);
+  });
+
+  it('pack lists or writes the source archive inside the project and takes no path', async () => {
+    const dir = tempDir();
+    writeFileSync(
+      join(dir, 'main.tex'),
+      '\\documentclass{article}\n% note\n\\begin{document}\nHi\n\\end{document}\n',
+    );
+    writeFileSync(join(dir, 'unused.tex'), 'x\n');
+    writeFileSync(join(dir, 'main.fls'), `PWD ${dir}\nINPUT main.tex\nOUTPUT main.pdf\n`);
+    const { call, send } = await ready(dir);
+    const tool = ((await send('tools/list')).result as { tools: Msg[] }).tools.find(
+      (t) => t.name === 'pack',
+    );
+    expect(Object.keys(((tool as Msg).inputSchema as { properties: Msg }).properties)).toEqual([
+      'main',
+      'stripComments',
+      'listOnly',
+    ]);
+    const plan = await call('pack', { listOnly: true });
+    expect(plan.isError).toBeUndefined();
+    const out = plan.structuredContent as { archive: unknown; files: string[] };
+    expect(out.archive).toBeNull();
+    expect(out.files).toEqual(['main.tex']);
+    expect(existsSync(join(dir, 'overfull-pack.tar.gz'))).toBe(false);
+    const written = await call('pack', { stripComments: true });
+    expect((written.structuredContent as { archive: string }).archive).toBe('overfull-pack.tar.gz');
+    expect(existsSync(join(dir, 'overfull-pack.tar.gz'))).toBe(true);
+    expect((await call('pack', { out: '/tmp/x.tar.gz' })).isError).toBe(true);
+    expect((await call('pack', { main: '../x.tex' })).isError).toBe(true);
   });
 
   it('cite with dryRun and a fake fetch finds the work and writes nothing', async () => {

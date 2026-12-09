@@ -33,6 +33,9 @@ export interface ActionInputs {
   summary: boolean;
   /** Where to write the SARIF file (relative to the workspace); undefined = off. */
   sarif: string | undefined;
+  /** Where to write the arXiv source archive (relative to working-directory); undefined = off. */
+  pack: string | undefined;
+  packStripComments: boolean;
   check: CheckOptions;
 }
 
@@ -70,6 +73,8 @@ export function readInputs(
     annotations: boolInput(env, 'annotations', true),
     summary: boolInput(env, 'summary', true),
     sarif: input(env, 'sarif'),
+    pack: input(env, 'pack'),
+    packStripComments: boolInput(env, 'pack-strip-comments', false),
     check,
   };
 }
