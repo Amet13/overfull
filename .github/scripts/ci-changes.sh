@@ -27,9 +27,9 @@ all() {
   exit 0
 }
 
-# A manual run on a branch other than main (the automation starts ci that way) tests what
+# A manual or push run on a branch other than main (the automation starts ci that way) tests what
 # the branch changes against main, not everything: a full run costs ten times as much.
-if [ "$event" = workflow_dispatch ] && [ -n "${REF_NAME:-}" ] && [ "$REF_NAME" != main ]; then
+if { [ "$event" = workflow_dispatch ] || [ "$event" = push ]; } && [ -n "${REF_NAME:-}" ] && [ "$REF_NAME" != main ]; then
   event=pull_request
   git fetch --quiet --no-tags origin main 2> /dev/null || true
   base="$(git merge-base origin/main "$head" 2> /dev/null || true)"

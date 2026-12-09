@@ -1,9 +1,13 @@
 name: ci
 
 on:
+  # Branches of agents and Dependabot, pushed by a person's or an app's token. Not
+  # `pull_request`: GitHub holds every pull_request run of a pull request that
+  # github-actions[bot] opened or updated (the automation's, and update-branch) behind a
+  # manual "Approve workflows to run" click, however the repository's settings read.
+  # A push run needs no approval; the automation's own branches get ci by dispatch.
   push:
-    branches: [main]
-  pull_request:
+    branches: [main, 'claude/**', 'dependabot/**']
   workflow_dispatch:
   # Weekly on main, so a change outside the repository (runner images, a registry, a
   # TeX Live package) is noticed even without commits; watchdog.yml reports a failure.
@@ -16,8 +20,8 @@ permissions:
 # A pull request's newer push cancels the older run. Everywhere else every commit gets
 # its own verdict: release.yml and image.yml need ci's success on that exact commit.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
 
 # The automation (autorelease, maintenance) dispatches ci on its own automation/* branch,
 # because a pull request opened with GITHUB_TOKEN starts no workflow without a maintainer's
