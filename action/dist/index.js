@@ -2489,7 +2489,7 @@ function joinParts(parts) {
   return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, MAX_MESSAGE_LENGTH);
 }
 function classifyWarning(source, message) {
-  let m = /^(Citation|Reference) [`']([^']+)' on page (\d+) undefined/.exec(message);
+  let m = /^(Citation|Reference) [`']([^']+)'(?: on page \d+)? undefined/.exec(message);
   if (m) {
     return m[1] === "Citation" ? { kind: "undefined-citation", data: { key: m[2] } } : { kind: "undefined-reference", data: { label: m[2] } };
   }

@@ -545,3 +545,36 @@ describe('wrapped non-ASCII lines (pdfTeX counts bytes)', () => {
     expect(second(XETEX, chars79)).toBe(`${chars79}continued`);
   });
 });
+
+describe('undefined citations and references without a page number', () => {
+  it("reads biblatex's own \"Citation 'key' undefined\" warning", () => {
+    const parsed = parseLog(
+      log(
+        '(./main.tex',
+        "Package biblatex Warning: Citation 'smith2020' undefined on input line 12.",
+        '',
+        "Package biblatex Warning: Reference 'sec:a' undefined on input line 14.",
+        '',
+        ')',
+      ),
+    );
+    const [cite, ref] = parsed.warnings;
+    expect(cite).toMatchObject({ kind: 'undefined-citation', data: { key: 'smith2020' }, line: 12 });
+    expect(ref).toMatchObject({ kind: 'undefined-reference', data: { label: 'sec:a' }, line: 14 });
+  });
+
+  it('keeps reading a wrapped key with a page number', () => {
+    const key = `fig:${'long-label-'.repeat(8)}end`;
+    const text = log(
+      '(./main.tex',
+      ...wrap(`LaTeX Warning: Reference \`${key}' on page 3 undefined on input line 100.`),
+      '',
+      ')',
+    );
+    expect(parseLog(text).warnings[0]).toMatchObject({
+      kind: 'undefined-reference',
+      data: { label: key },
+      page: 3,
+    });
+  });
+});

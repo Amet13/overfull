@@ -723,7 +723,7 @@ fn object(value: Value) -> Map<String, Value> {
 }
 
 static CITATION: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(Citation|Reference) [`']([^']+)' on page [0-9]+ undefined"));
+    LazyLock::new(|| re(r"^(Citation|Reference) [`']([^']+)'(?: on page [0-9]+)? undefined"));
 static UNDEFINED_SUMMARY: LazyLock<Regex> =
     LazyLock::new(|| re(r"^There were undefined (?:references|citations)"));
 static MULTIPLY_DEFINED: LazyLock<Regex> =

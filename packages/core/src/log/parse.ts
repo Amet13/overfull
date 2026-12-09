@@ -481,7 +481,7 @@ function classifyWarning(
   source: string,
   message: string,
 ): { kind: LogWarningKind; data: Record<string, unknown> } {
-  let m = /^(Citation|Reference) [`']([^']+)' on page (\d+) undefined/.exec(message);
+  let m = /^(Citation|Reference) [`']([^']+)'(?: on page \d+)? undefined/.exec(message);
   if (m) {
     return m[1] === 'Citation'
       ? { kind: 'undefined-citation', data: { key: m[2] } }
