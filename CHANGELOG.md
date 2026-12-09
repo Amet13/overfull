@@ -18,7 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   archive and prints the findings (`verify.check` in `--json`); a failing check exits 1, so what you
   upload is what was tested. Slice 4: the plan also warns (`warnings` in `--json`, `!` lines on stderr) about `\pdfoutput=1`
   outside the first five lines of the main file, files read under a different letter case than on disk, and
-  names that differ only in case.
+  names that differ only in case. Slice 5: the MCP server has a `pack` tool (plan with `listOnly`, or
+  write `overfull-pack.tar.gz` in the project; it takes no output path and does not compile the
+  archive), and the GitHub Action has `pack` and `pack-strip-comments` inputs and a `pack` output
+  that write the archive after the check.
 - Required sections and checklists (Refs #194): profile fields `requiredSections` and
   `checklist`, and rules `required-section-missing`, `checklist-missing` and
   `checklist-unfinished` (leftover `\answerTODO`, `\justificationTODO` or instruction block).

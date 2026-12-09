@@ -6,6 +6,7 @@ import {
   exitCodeFor,
   formatHuman,
   neutralizeWorkflowCommands,
+  main as overfull,
   type RenderOptions,
   renderReport,
   reportTarget,
@@ -66,7 +67,28 @@ export async function run(env: Env, write: (text: string) => void): Promise<numb
     writeReport(target, renderReport(report, 'sarif', render));
     setOutput('sarif', target.path);
   }
+  let packFailed = false;
+  if (inputs.pack) {
+    // The same command a person runs: plan from the build's .fls, write inside the project.
+    const out: string[] = [];
+    const err: string[] = [];
+    const argv = ['pack', `--out=${inputs.pack}`];
+    if (inputs.packStripComments) argv.push('--strip-comments');
+    const code = await overfull(argv, {
+      cwd,
+      env,
+      isTTY: false,
+      stdout: (s) => out.push(s),
+      stderr: (s) => err.push(s),
+    });
+    write(`${guard.start}${neutralizeWorkflowCommands(err.join(''))}${guard.end}`);
+    if (code === 0 || code === 1) setOutput('pack', resolve(cwd, inputs.pack));
+    packFailed = code !== 0;
+    if (packFailed)
+      write(`::error::overfull pack failed (exit code ${code}); see the log above.\n`);
+  }
   setOutput('status', report.status);
   setOutput('report', reportPath);
-  return exitCodeFor(report, inputs.failOn);
+  const checkCode = exitCodeFor(report, inputs.failOn);
+  return checkCode === 0 && packFailed ? 1 : checkCode;
 }

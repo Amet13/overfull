@@ -53,15 +53,15 @@ var __toESM = (mod, isNodeMode, target2) => (target2 = mod != null ? __create(__
 function unescapeXml(s) {
   return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 }
-function* auxKeys(text2) {
+function* auxKeys(text3) {
   const re = /\\citation\{([^{}]*)\}|\\abx@aux@cite\{([^{}]*)\}(?:\{([^{}]*)\})?/g;
-  for (const m of text2.matchAll(re)) {
+  for (const m of text3.matchAll(re)) {
     if (m[1] !== void 0) yield* m[1].split(",");
     else yield m[3] ?? m[2];
   }
 }
-function* bcfKeys(text2) {
-  for (const m of text2.matchAll(/<bcf:citekey\b[^>]*>([^<]*)<\/bcf:citekey>/g)) {
+function* bcfKeys(text3) {
+  for (const m of text3.matchAll(/<bcf:citekey\b[^>]*>([^<]*)<\/bcf:citekey>/g)) {
     yield unescapeXml(m[1]);
   }
 }
@@ -87,6 +87,47 @@ var init_cited = __esm({
   }
 });
 
+// ../packages/core/src/bib/format.ts
+function orderFields(names) {
+  const known2 = FIELD_ORDER.filter((n) => names.includes(n));
+  const rest = names.filter((n) => !FIELD_ORDER.includes(n)).sort();
+  return [...known2, ...rest];
+}
+function formatBibEntry(entry) {
+  const names = orderFields(
+    Object.keys(entry.fields).map((n) => n.toLowerCase()).filter((n) => (entry.fields[n] ?? "").trim() !== "")
+  );
+  const width = Math.max(0, ...names.map((n) => n.length));
+  const lines = names.map((n) => `  ${n.padEnd(width)} = {${entry.fields[n].trim()}}`);
+  const body = lines.length ? `
+${lines.join(",\n")},
+` : "\n";
+  return `@${entry.type.toLowerCase()}{${entry.key},${body}}
+`;
+}
+var FIELD_ORDER;
+var init_format = __esm({
+  "../packages/core/src/bib/format.ts"() {
+    "use strict";
+    FIELD_ORDER = [
+      "author",
+      "editor",
+      "title",
+      "booktitle",
+      "journal",
+      "year",
+      "volume",
+      "number",
+      "pages",
+      "publisher",
+      "doi",
+      "url",
+      "eprint",
+      "archiveprefix"
+    ];
+  }
+});
+
 // ../packages/core/src/bib/tex.ts
 function accent(base, mark) {
   const letter = base === "\\i" ? "i" : base === "\\j" ? "j" : base;
@@ -108,7 +149,7 @@ function replaceCommands(s) {
     /\\([A-Za-z]+|[,; ])\*?(\{\})?( ?)/g,
     (_m, name, empty, space = "") => {
       if (name in LOGOS) return LOGOS[name] + (empty ? space : "");
-      const keep = (text2) => text2 + space;
+      const keep = (text3) => text3 + space;
       if (name in SPECIAL_LETTERS) return keep(SPECIAL_LETTERS[name]);
       if (name in GREEK_MAP) return keep(GREEK_MAP[name]);
       if (name in NAMED_SYMBOLS) return keep(NAMED_SYMBOLS[name]);
@@ -313,9 +354,9 @@ var init_tex = __esm({
 });
 
 // ../packages/core/src/bib/names.ts
-function splitTopLevel(s, sep4) {
-  const sticky = new RegExp(sep4.source.replace(/^\^/, ""), `${sep4.flags.replace(/[gy]/g, "")}y`);
-  const leadingSpace = /^\^?\\s/.test(sep4.source);
+function splitTopLevel(s, sep6) {
+  const sticky = new RegExp(sep6.source.replace(/^\^/, ""), `${sep6.flags.replace(/[gy]/g, "")}y`);
+  const leadingSpace = /^\^?\\s/.test(sep6.source);
   const parts = [];
   let depth = 0;
   let last = 0;
@@ -377,13 +418,13 @@ var init_names = __esm({
 });
 
 // ../packages/core/src/bib/parse.ts
-function parseBibWithIssues(text2) {
-  const parser = new Parser(text2);
+function parseBibWithIssues(text3) {
+  const parser = new Parser(text3);
   parser.run();
   return { entries: parser.entries, issues: parser.issues };
 }
-function parseBib(text2) {
-  return parseBibWithIssues(text2).entries;
+function parseBib(text3) {
+  return parseBibWithIssues(text3).entries;
 }
 var MONTHS, ParseError, Parser;
 var init_parse = __esm({
@@ -419,9 +460,9 @@ var init_parse = __esm({
       issues = [];
       seenKeys = /* @__PURE__ */ new Map();
       text;
-      constructor(text2) {
-        this.text = text2;
-        for (let i = 0; i < text2.length; i++) if (text2[i] === "\n") this.lineStarts.push(i + 1);
+      constructor(text3) {
+        this.text = text3;
+        for (let i = 0; i < text3.length; i++) if (text3[i] === "\n") this.lineStarts.push(i + 1);
       }
       lineOf(pos) {
         let lo = 0;
@@ -700,6 +741,7 @@ var init_bib = __esm({
   "../packages/core/src/bib/index.ts"() {
     "use strict";
     init_cited();
+    init_format();
     init_parse();
   }
 });
@@ -956,11 +998,109 @@ function escapeInText(char, skip) {
     return edits.length ? edits : `no \`${char}\` in running text on that line`;
   };
 }
-var FIXERS;
+function unifiedDiff(file, from, to, context = 3) {
+  const a = from.split("\n");
+  const b = to.split("\n");
+  if (a.at(-1) === "" && b.at(-1) === "") {
+    a.pop();
+    b.pop();
+  }
+  const changed = [];
+  for (let k2 = 0; k2 < a.length; k2++) if (a[k2] !== b[k2]) changed.push(k2);
+  if (!changed.length) return "";
+  const out = [`--- a/${file}`, `+++ b/${file}`];
+  let k = 0;
+  while (k < changed.length) {
+    let last = changed[k];
+    let n = k + 1;
+    while (n < changed.length && changed[n] - last <= 2 * context)
+      last = changed[n++];
+    const first3 = changed[k];
+    const start = Math.max(0, first3 - context);
+    const end = Math.min(a.length - 1, last + context);
+    out.push(`@@ -${start + 1},${end - start + 1} +${start + 1},${end - start + 1} @@`);
+    for (let r = start; r <= end; r++) {
+      if (a[r] === b[r]) out.push(` ${a[r]}`);
+      else out.push(`-${a[r]}`, `+${b[r]}`);
+    }
+    k = n;
+  }
+  return `${out.join("\n")}
+`;
+}
+function applyEdits(src, edits) {
+  const sorted = [...edits].sort((x, y) => x.start - y.start);
+  let out = "";
+  let at = 0;
+  for (const e of sorted) {
+    if (e.start < at || src.slice(e.start, e.end) !== e.old) return void 0;
+    out += src.slice(at, e.start) + e.new;
+    at = e.end;
+  }
+  return out + src.slice(at);
+}
+function proposeFixes(problems, read) {
+  const patches = [];
+  const fixed = [];
+  const skipped3 = /* @__PURE__ */ new Map();
+  const skip = (rule, reason) => {
+    const key = `${rule}\0${reason}`;
+    const have = skipped3.get(key);
+    if (have) have.count++;
+    else skipped3.set(key, { rule, reason, count: 1 });
+  };
+  const done = /* @__PURE__ */ new Map();
+  for (const p of problems) {
+    const fixer = FIXERS[p.rule];
+    if (!fixer) {
+      skip(p.rule, NO_FIX);
+      continue;
+    }
+    const { file, line } = p.location ?? {};
+    if (!file || !line || !/\.tex$/i.test(file)) {
+      skip(p.rule, "the problem has no line in a .tex file");
+      continue;
+    }
+    const key = `${p.rule}\0${file}\0${line}`;
+    if (done.has(key)) {
+      const patch2 = done.get(key);
+      if (patch2) fixed.push(p);
+      else skip(p.rule, "no change was found");
+      continue;
+    }
+    const src = read(file);
+    if (src === void 0) {
+      done.set(key, void 0);
+      skip(p.rule, "the file cannot be read");
+      continue;
+    }
+    const result = fixer(src, line);
+    if (typeof result === "string") {
+      done.set(key, void 0);
+      skip(p.rule, result);
+      continue;
+    }
+    const edits = result.map((r) => ({
+      file,
+      start: r.start,
+      end: r.end,
+      old: src.slice(r.start, r.end),
+      new: r.text
+    }));
+    const patched = applyEdits(src, edits);
+    const patch = { rule: p.rule, file, line, edits, diff: unifiedDiff(file, src, patched) };
+    done.set(key, patch);
+    patches.push(patch);
+    fixed.push(p);
+  }
+  return { patches, skipped: [...skipped3.values()], fixed };
+}
+var NO_FIX, FIXERS;
 var init_fix = __esm({
   "../packages/core/src/fix/index.ts"() {
     "use strict";
     init_scan();
+    NO_FIX = "no mechanical fix";
     FIXERS = {
       "misplaced-alignment-tab": escapeInText("&", RAW | MATH | ALIGN),
       "missing-dollar": escapeInText("_", RAW | MATH)
@@ -976,8 +1116,8 @@ function pageOnlyProblems(report) {
 }
 function queryText(evidence2) {
   if (!evidence2) return void 0;
-  const text2 = evidence2.replace(/^…|…$/g, "").replace(/\s+/g, " ").trim();
-  return text2.length >= 3 ? text2.slice(0, 200) : void 0;
+  const text3 = evidence2.replace(/^…|…$/g, "").replace(/\s+/g, " ").trim();
+  return text3.length >= 3 ? text3.slice(0, 200) : void 0;
 }
 function rectOf(p) {
   const r = p.data?.rect;
@@ -987,9 +1127,9 @@ function locateQuery(p) {
   const page = p.location?.page;
   if (page === void 0) return void 0;
   const rect = rectOf(p);
-  const text2 = queryText(typeof p.data?.locate === "string" ? p.data.locate : p.evidence);
-  if (!rect && !text2) return void 0;
-  return { page, ...rect ? { rect } : {}, ...text2 ? { text: text2 } : {} };
+  const text3 = queryText(typeof p.data?.locate === "string" ? p.data.locate : p.evidence);
+  if (!rect && !text3) return void 0;
+  return { page, ...rect ? { rect } : {}, ...text3 ? { text: text3 } : {} };
 }
 async function locateProblems(report, locator) {
   const asked = [];
@@ -1159,11 +1299,11 @@ var init_explain_data = __esm({
 });
 
 // ../packages/core/src/log/hints.ts
-function words(text2) {
-  return text2.split(/\s+/).filter(Boolean);
+function words(text3) {
+  return text3.split(/\s+/).filter(Boolean);
 }
-function list(text2) {
-  return text2.split(",").map((item) => item.trim()).filter(Boolean);
+function list(text3) {
+  return text3.split(",").map((item) => item.trim()).filter(Boolean);
 }
 function editDistance(a, b, max = 3) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -1486,8 +1626,8 @@ var init_hints = __esm({
 });
 
 // ../packages/core/src/log/paths.ts
-function spacedPathLength(text2, start) {
-  const m = SPACED_PATH_AT.exec(text2.slice(start, start + 1100));
+function spacedPathLength(text3, start) {
+  const m = SPACED_PATH_AT.exec(text3.slice(start, start + 1100));
   return m ? m[0].length : 0;
 }
 function isDistributionPath(path) {
@@ -1548,8 +1688,8 @@ function firstContextBefore(error) {
   const first3 = error.context[0] ?? "";
   return first3.replace(/^l\.\d+ /, "").replace(/^<[^>]*> ?/, "");
 }
-function trailingControlSequence(text2) {
-  return /\\([A-Za-z@]+|[^A-Za-z@\s])\s*$/.exec(text2)?.[1];
+function trailingControlSequence(text3) {
+  return /\\([A-Za-z@]+|[^A-Za-z@\s])\s*$/.exec(text3)?.[1];
 }
 function wordAtStop(error) {
   if (!error.source) return "";
@@ -1561,8 +1701,8 @@ function textNearStop(error, length = 40) {
   const before = (error.source?.before ?? "").replace(/^\.\.\./, "").trim();
   return before.length > length ? `\u2026${before.slice(-length)}` : before;
 }
-function escapeSpecials(text2) {
-  return text2.replace(/\\?([_&#%$])/g, "\\$1").replace(/\^/g, "\\^{}");
+function escapeSpecials(text3) {
+  return text3.replace(/\\?([_&#%$])/g, "\\$1").replace(/\^/g, "\\^{}");
 }
 function loadAdvice(pkg) {
   const m = /^([a-z][\w-]*)(.*)$/.exec(pkg);
@@ -1572,8 +1712,8 @@ function loadAdvice(pkg) {
 function hasPackage(ctx, name) {
   return ctx.packages.has(name);
 }
-function windowsPathIn(text2) {
-  const braced = /\{([^{}]*\\[^{}]*)\}/.exec(text2)?.[1];
+function windowsPathIn(text3) {
+  const braced = /\{([^{}]*\\[^{}]*)\}/.exec(text3)?.[1];
   if (braced && /(?:^[A-Za-z]:\\|\\[\w.-]+\\|\\[\w-]+\.[A-Za-z]{2,4}$)/.test(braced)) return braced;
   return void 0;
 }
@@ -1685,7 +1825,7 @@ var init_explain = __esm({
     init_explain_data();
     init_hints();
     init_paths();
-    code = (text2) => `\`${text2}\``;
+    code = (text3) => `\`${text3}\``;
     explainUndefinedControlSequence = (_m, error, ctx) => {
       const path = windowsPathIn(sourceText(error)) ?? windowsPathIn(error.context.join(" "));
       if (path) return undefinedInGraphicsPath(path);
@@ -1984,14 +2124,14 @@ var init_explain = __esm({
     };
     simple = (rule, message, detail, fix) => () => ({ rule, check: "build", message, detail, fix });
     explainMissingBeginDocument = (_m, error) => {
-      const text2 = sourceText(error);
+      const text3 = sourceText(error);
       return {
         rule: "missing-begin-document",
         check: "build",
-        message: text2 ? `Text in the preamble before ${code("\\begin{document}")}: ${code(text2.slice(0, 60))}` : `Text appears before ${code("\\begin{document}")}`,
+        message: text3 ? `Text in the preamble before ${code("\\begin{document}")}: ${code(text3.slice(0, 60))}` : `Text appears before ${code("\\begin{document}")}`,
         detail: "Only definitions and package settings may appear in the preamble. Typeset text (or a stray character, often from a broken package or a byte-order mark) starts the document too early.",
         fix: "Move the text after `\\begin{document}` or comment it out with `%`.",
-        ...text2 ? { data: { text: text2 } } : {}
+        ...text3 ? { data: { text: text3 } } : {}
       };
     };
     explainPreambleOnly = (_m, error) => {
@@ -2240,10 +2380,10 @@ function engineFamily(firstLine) {
   if (/^This is (?:pdf|e-|)TeX/.test(firstLine)) return "pdftex";
   return "unknown";
 }
-function utf8Bytes(text2) {
+function utf8Bytes(text3) {
   let bytes2 = 0;
-  for (let i = 0; i < text2.length; i++) {
-    const code3 = text2.charCodeAt(i);
+  for (let i = 0; i < text3.length; i++) {
+    const code3 = text3.charCodeAt(i);
     if (code3 < 128) bytes2 += 1;
     else if (code3 < 2048) bytes2 += 2;
     else if (code3 >= 55296 && code3 <= 56319) {
@@ -2253,8 +2393,8 @@ function utf8Bytes(text2) {
   }
   return bytes2;
 }
-function isAscii(text2) {
-  for (let i = 0; i < text2.length; i++) if (text2.charCodeAt(i) >= 128) return false;
+function isAscii(text3) {
+  for (let i = 0; i < text3.length; i++) if (text3.charCodeAt(i) >= 128) return false;
   return true;
 }
 function isFullWidth(line, engine) {
@@ -2281,8 +2421,8 @@ var init_lines = __esm({
       lines;
       engine;
       index = 0;
-      constructor(text2) {
-        this.lines = text2.split(/\r?\n/);
+      constructor(text3) {
+        this.lines = text3.split(/\r?\n/);
         if (this.lines.length > 0 && this.lines[this.lines.length - 1] === "") this.lines.pop();
         this.engine = engineFamily(this.lines[0] ?? "");
       }
@@ -2300,7 +2440,7 @@ var init_lines = __esm({
       next() {
         const start = this.index;
         let segment = this.nextRaw();
-        let text2 = segment;
+        let text3 = segment;
         while (isFullWidth(segment, this.engine) && this.index < this.lines.length) {
           const following = this.lines[this.index] ?? "";
           if (following === "") {
@@ -2308,22 +2448,22 @@ var init_lines = __esm({
             break;
           }
           if (STARTS_FRESH.test(following) || SPACED_FILE_LINE.test(following)) break;
-          text2 += following;
+          text3 += following;
           segment = following;
           this.index++;
         }
-        return { text: text2, start };
+        return { text: text3, start };
       }
     };
   }
 });
 
 // ../packages/core/src/log/parse.ts
-function escapeRegExp(text2) {
-  return text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegExp(text3) {
+  return text3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
-function messageHeader(text2) {
-  let m = /^LaTeX(?:3)? (Font )?(Warning|Info): ?(.*)$/.exec(text2);
+function messageHeader(text3) {
+  let m = /^LaTeX(?:3)? (Font )?(Warning|Info): ?(.*)$/.exec(text3);
   if (m) {
     const font = Boolean(m[1]);
     return {
@@ -2333,7 +2473,7 @@ function messageHeader(text2) {
       continuation: font ? /^\(Font\)\s+(.*)$/ : /^ {8,}(\S.*)$/
     };
   }
-  m = /^(?:Package|Class|Module) (\S+) (Warning|Info): ?(.*)$/.exec(text2);
+  m = /^(?:Package|Class|Module) (\S+) (Warning|Info): ?(.*)$/.exec(text3);
   if (m) {
     const name = m[1] ?? "";
     return {
@@ -2382,8 +2522,8 @@ function classifyWarning(source, message) {
   if (m) return { kind: "float-too-large", data: { amountPt: Number(m[1]) } };
   return { kind: "other", data: {} };
 }
-function parseLog(text2, options = {}) {
-  return new Parser2(text2, options.root).run();
+function parseLog(text3, options = {}) {
+  return new Parser2(text3, options.root).run();
 }
 var ERROR_START, FILE_LINE_ERROR, RUNAWAY, CONTEXT_BEFORE, SOURCE_LINE, TERMINAL_CONTEXT, ERROR_BOILERPLATE, BANNER, OUTPUT, BOX, MISSING_CHAR, NO_FILE, MAX_ERROR_LINES, MAX_MESSAGE_LENGTH, HAS_TEX_EXTENSION, PLAIN_MESSAGE, FileStack, Parser2;
 var init_parse2 = __esm({
@@ -2437,27 +2577,27 @@ var init_parse2 = __esm({
         if (!top || top.innermost === top.project) return void 0;
         return top.project;
       }
-      scan(text2) {
-        for (let i = 0; i < text2.length; i++) {
-          const c = text2[i];
-          if (c === "(") i = this.open(text2, i + 1) - 1;
+      scan(text3) {
+        for (let i = 0; i < text3.length; i++) {
+          const c = text3[i];
+          if (c === "(") i = this.open(text3, i + 1) - 1;
           else if (c === ")") this.close();
-          else if (c === "[") this.maybePage(text2, i);
+          else if (c === "[") this.maybePage(text3, i);
         }
       }
-      open(text2, start) {
+      open(text3, start) {
         let end = start;
-        if (text2[start] === '"') {
-          const close = text2.indexOf('"', start + 1);
-          end = close === -1 ? text2.length : close + 1;
+        if (text3[start] === '"') {
+          const close = text3.indexOf('"', start + 1);
+          end = close === -1 ? text3.length : close + 1;
         } else {
-          while (end < text2.length && !/[\s()[\]{}<>"]/.test(text2[end] ?? "")) end++;
-          if (end < text2.length && /\s/.test(text2[end] ?? "") && !HAS_TEX_EXTENSION.test(text2.slice(start, end))) {
-            const spaced = spacedPathLength(text2, start);
+          while (end < text3.length && !/[\s()[\]{}<>"]/.test(text3[end] ?? "")) end++;
+          if (end < text3.length && /\s/.test(text3[end] ?? "") && !HAS_TEX_EXTENSION.test(text3.slice(start, end))) {
+            const spaced = spacedPathLength(text3, start);
             if (spaced > end - start) end = start + spaced;
           }
         }
-        const token = text2.slice(start, end);
+        const token = text3.slice(start, end);
         const unquoted = token.startsWith('"') ? token.slice(1, -1) : token;
         if (isFileToken(unquoted)) {
           const path = normalizePath(unquoted, this.root);
@@ -2475,10 +2615,10 @@ var init_parse2 = __esm({
         const entry = this.entries.pop();
         if (entry?.path) this.lastClosed = entry.path;
       }
-      maybePage(text2, i) {
-        const before = i === 0 ? " " : text2[i - 1] ?? " ";
+      maybePage(text3, i) {
+        const before = i === 0 ? " " : text3[i - 1] ?? " ";
         if (!/[\s\]})]/.test(before)) return;
-        const m = /^\[(\d+)/.exec(text2.slice(i, i + 12));
+        const m = /^\[(\d+)/.exec(text3.slice(i, i + 12));
         if (m) this.page = Number(m[1]);
       }
     };
@@ -2495,9 +2635,9 @@ var init_parse2 = __esm({
         files: []
       };
       root;
-      constructor(text2, root) {
+      constructor(text3, root) {
         this.root = root;
-        this.reader = new LineReader(text2);
+        this.reader = new LineReader(text3);
         this.stack = new FileStack(root);
       }
       run() {
@@ -2506,58 +2646,58 @@ var init_parse2 = __esm({
         return this.result;
       }
       handle(line) {
-        const text2 = line.text;
-        if (line.start === 0 && this.banner(text2)) return;
-        if (ERROR_START.test(text2) || this.fileLineError(text2)) {
+        const text3 = line.text;
+        if (line.start === 0 && this.banner(text3)) return;
+        if (ERROR_START.test(text3) || this.fileLineError(text3)) {
           this.error(line);
           return;
         }
-        if (RUNAWAY.test(text2)) {
+        if (RUNAWAY.test(text3)) {
           this.runaway = this.reader.done ? "" : this.reader.next().text;
           return;
         }
-        const header = messageHeader(text2);
+        const header = messageHeader(text3);
         if (header) {
           this.message(line, header);
           return;
         }
-        if (BOX.test(text2)) {
+        if (BOX.test(text3)) {
           this.box(line);
           return;
         }
-        if (MISSING_CHAR.test(text2)) {
+        if (MISSING_CHAR.test(text3)) {
           this.missingChar(line);
           return;
         }
-        if (this.output(text2)) return;
-        const noFile = NO_FILE.exec(text2);
+        if (this.output(text3)) return;
+        const noFile = NO_FILE.exec(text3);
         if (noFile) {
-          this.warn(line, "no-file", "TeX", text2, { file: normalizePath(noFile[1] ?? "", this.root) });
+          this.warn(line, "no-file", "TeX", text3, { file: normalizePath(noFile[1] ?? "", this.root) });
           return;
         }
-        if (PLAIN_MESSAGE.test(text2)) return;
-        this.stack.scan(text2);
+        if (PLAIN_MESSAGE.test(text3)) return;
+        this.stack.scan(text3);
       }
-      banner(text2) {
-        const m = BANNER.exec(text2);
+      banner(text3) {
+        const m = BANNER.exec(text3);
         if (!m) return false;
         this.result.engine = `${m[1]} ${m[2]} (${m[3]})`;
         if (m[4]) this.result.format = m[4];
         return true;
       }
-      fileLineError(text2) {
-        const m = FILE_LINE_ERROR.exec(text2);
+      fileLineError(text3) {
+        const m = FILE_LINE_ERROR.exec(text3);
         if (!m) return null;
         return isFileToken(m[1] ?? "") || /^[\w./-]+$/.test(m[1] ?? "") ? m : null;
       }
-      output(text2) {
-        const m = OUTPUT.exec(text2);
+      output(text3) {
+        const m = OUTPUT.exec(text3);
         if (m) {
           this.result.outputFile = { name: m[1] ?? "", pages: Number(m[2]) };
           if (m[3]) this.result.outputFile.bytes = Number(m[3]);
           return true;
         }
-        if (text2.startsWith("No pages of output")) {
+        if (text3.startsWith("No pages of output")) {
           this.result.noPages = true;
           return true;
         }
@@ -2854,8 +2994,8 @@ function fatalWithoutError(parsed, problems) {
 function indexWarnings(warnings) {
   const map = /* @__PURE__ */ new Map();
   for (const w of warnings) {
-    const list2 = map.get(w.kind);
-    if (list2) list2.push(w);
+    const list5 = map.get(w.kind);
+    if (list5) list5.push(w);
     else map.set(w.kind, [w]);
   }
   return { get: (kind) => map.get(kind) ?? [] };
@@ -2864,17 +3004,17 @@ function groupBy(warnings, key) {
   const groups = /* @__PURE__ */ new Map();
   for (const w of warnings) {
     const value = String(w.data[key] ?? "");
-    const list2 = groups.get(value);
-    if (list2) list2.push(w);
+    const list5 = groups.get(value);
+    if (list5) list5.push(w);
     else groups.set(value, [w]);
   }
   return groups;
 }
-function occurrences(list2) {
-  return list2.map((w) => compact({ file: w.file, line: w.line, page: w.page }));
+function occurrences(list5) {
+  return list5.map((w) => compact({ file: w.file, line: w.line, page: w.page }));
 }
-function undefinedCitations(list2, notInBib) {
-  return [...groupBy(list2, "key")].map(([key, items]) => {
+function undefinedCitations(list5, notInBib) {
+  return [...groupBy(list5, "key")].map(([key, items]) => {
     const first3 = items[0];
     const missing = notInBib.has(key);
     return compact({
@@ -2890,8 +3030,8 @@ function undefinedCitations(list2, notInBib) {
     });
   });
 }
-function undefinedReferences(list2) {
-  return [...groupBy(list2, "label")].map(([label, items]) => {
+function undefinedReferences(list5) {
+  return [...groupBy(list5, "label")].map(([label, items]) => {
     const first3 = items[0];
     return compact({
       rule: "undefined-reference",
@@ -2924,20 +3064,20 @@ function staleState(parsed, w, packages) {
 }
 function bibliographyProblem(state, citations, raw) {
   const keys = [...new Set(citations.map((c) => String(c.data.key)))];
-  const tool = state.bibTool;
-  const command = code2(`${tool === "Biber" ? "biber" : "bibtex"} ${state.job}`);
+  const tool2 = state.bibTool;
+  const command = code2(`${tool2 === "Biber" ? "biber" : "bibtex"} ${state.job}`);
   const missing = state.bibliography === "missing";
   const suffix = keys.length > 0 ? ` (${plural(keys.length, "citation")} ${keys.length === 1 ? "shows" : "show"} as [?])` : "";
   return compact({
     rule: missing ? "bibliography-missing" : "bibliography-stale",
     check: "output",
     severity: missing || keys.length > 0 ? "error" : "warning",
-    message: missing ? `The bibliography has not been built: ${tool} was not run${suffix}` : `The bibliography is out of date: ${tool} needs to run again${suffix}`,
-    detail: missing ? `There is no .bbl file yet, so every citation is undefined and the bibliography is empty. This is expected after a single LaTeX run.` : `The citations changed since ${tool} last ran.`,
-    fix: `Build with \`latexmk\` (it runs ${tool} and LaTeX as often as needed), or run ${command} and then LaTeX twice.`,
+    message: missing ? `The bibliography has not been built: ${tool2} was not run${suffix}` : `The bibliography is out of date: ${tool2} needs to run again${suffix}`,
+    detail: missing ? `There is no .bbl file yet, so every citation is undefined and the bibliography is empty. This is expected after a single LaTeX run.` : `The citations changed since ${tool2} last ran.`,
+    fix: `Build with \`latexmk\` (it runs ${tool2} and LaTeX as often as needed), or run ${command} and then LaTeX twice.`,
     related: keys.length > 0 ? keys.length : void 0,
     evidence: evidence(raw),
-    data: keys.length > 0 ? { tool, keys } : { tool }
+    data: keys.length > 0 ? { tool: tool2, keys } : { tool: tool2 }
   });
 }
 function rerunProblem(references2, raw, labelsChanged) {
@@ -2965,8 +3105,8 @@ function rerunProblem(references2, raw, labelsChanged) {
     data: labels.length > 0 ? { labels } : void 0
   });
 }
-function duplicateLabels(list2) {
-  return [...groupBy(list2, "label")].map(([label, items]) => {
+function duplicateLabels(list5) {
+  return [...groupBy(list5, "label")].map(([label, items]) => {
     const first3 = items[0];
     return compact({
       rule: "duplicate-label",
@@ -3000,8 +3140,8 @@ function overlapsError(box, errors) {
     (e) => e.file === box.file && e.line !== void 0 && e.line >= from && e.line <= to
   );
 }
-function overfullBoxes(list2, thresholdPt, errors) {
-  const significant2 = list2.filter(
+function overfullBoxes(list5, thresholdPt, errors) {
+  const significant2 = list5.filter(
     (w) => Number(w.data.amountPt ?? 0) > thresholdPt && !overlapsError(w, errors)
   );
   const byFile = /* @__PURE__ */ new Map();
@@ -3019,7 +3159,7 @@ function overfullBoxes(list2, thresholdPt, errors) {
     const lines = worst.data.lines;
     const vertical = worst.data.box === "vbox";
     const others = items.length - 1;
-    const text2 = vertical ? "" : boxText(worst.raw);
+    const text3 = vertical ? "" : boxText(worst.raw);
     const where = lines ? lines[0] === lines[1] ? `line ${lines[0]}` : `lines ${lines[0]}\u2013${lines[1]}` : "";
     return compact({
       rule: "overfull-box",
@@ -3027,16 +3167,16 @@ function overfullBoxes(list2, thresholdPt, errors) {
       severity: "warning",
       message: vertical ? `Content is ${amount.toFixed(1)}pt too tall for the page${where ? ` (${where})` : ""}` : `Text sticks ${amount.toFixed(1)}pt into the margin${where ? ` (${where})` : ""}${others > 0 ? `; ${plural(others, "more overfull box", "more overfull boxes")} in this file` : ""}`,
       location: location(worst.file, worst.line, worst.page),
-      detail: vertical ? "A page or box holds more material than fits vertically." : `TeX could not break the line without exceeding the text width${text2 ? `: ${code2(text2)}` : ""}. Long URLs, code, file names and unhyphenated words are the usual cause.`,
+      detail: vertical ? "A page or box holds more material than fits vertically." : `TeX could not break the line without exceeding the text width${text3 ? `: ${code2(text3)}` : ""}. Long URLs, code, file names and unhyphenated words are the usual cause.`,
       fix: vertical ? "Shrink the float or table, allow it to break across pages, or move material." : "Rephrase or allow a break: use `\\url{}`/`\\path{}` for URLs and identifiers, `\\-` to suggest hyphenation, or load `microtype` for finer spacing. Wide tables and figures: scale them to `\\linewidth`.",
       evidence: evidence([worst.raw]),
       data: compact({ amountPt: amount, box: worst.data.box, lines, others, thresholdPt })
     });
   });
 }
-function fontSubstitutions(list2) {
+function fontSubstitutions(list5) {
   const groups = /* @__PURE__ */ new Map();
-  for (const w of list2) {
+  for (const w of list5) {
     const key = `${w.data.from}\u2192${w.data.to}`;
     const group = groups.get(key);
     if (group) group.push(w);
@@ -3060,9 +3200,9 @@ function fontSubstitutions(list2) {
     });
   });
 }
-function missingGlyphs(list2) {
+function missingGlyphs(list5) {
   const byFont = /* @__PURE__ */ new Map();
-  for (const w of list2) {
+  for (const w of list5) {
     const font = String(w.data.font);
     const group = byFont.get(font);
     if (group) group.push(w);
@@ -3085,10 +3225,10 @@ function missingGlyphs(list2) {
     });
   });
 }
-function pdfStringTokens(list2) {
-  const first3 = list2[0];
+function pdfStringTokens(list5) {
+  const first3 = list5[0];
   if (!first3) return [];
-  const tokens2 = [...new Set(list2.map((w) => String(w.data.token)))];
+  const tokens2 = [...new Set(list5.map((w) => String(w.data.token)))];
   return [
     compact({
       rule: "pdf-string-token",
@@ -3098,8 +3238,8 @@ function pdfStringTokens(list2) {
       location: location(first3.file, first3.line, first3.page),
       detail: "hyperref turns headings into PDF bookmarks, which are plain text; it removed what it could not convert.",
       fix: "Give a plain-text alternative: `\\section{\\texorpdfstring{$\\alpha < 1$}{alpha < 1}}`.",
-      related: list2.length > 1 ? list2.length - 1 : void 0,
-      evidence: evidence(list2.slice(0, 4).map((w) => w.raw)),
+      related: list5.length > 1 ? list5.length - 1 : void 0,
+      evidence: evidence(list5.slice(0, 4).map((w) => w.raw)),
       data: { tokens: tokens2 }
     })
   ];
@@ -3232,9 +3372,9 @@ function outputSummary(problems) {
 function skipped(check2, reason) {
   return { check: check2, status: "skipped", problems: [], skippedReason: reason };
 }
-function analyzeLog(text2, opts = {}) {
-  const parsed = parseLog(text2, { root: opts.root });
-  if (text2.trim() === "") {
+function analyzeLog(text3, opts = {}) {
+  const parsed = parseLog(text3, { root: opts.root });
+  if (text3.trim() === "") {
     return {
       build: skipped("build", "The log file is empty"),
       output: skipped("output", "The log file is empty"),
@@ -3288,7 +3428,7 @@ var init_analyze = __esm({
     CASCADE_LINES = 3;
     MAX_EVIDENCE_LINES = 40;
     DEFAULT_OVERFULL_PT = 10;
-    code2 = (text2) => `\`${text2}\``;
+    code2 = (text3) => `\`${text3}\``;
     plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
     CONSEQUENCE_RULES = /* @__PURE__ */ new Set([
       "missing-dollar",
@@ -3454,15 +3594,15 @@ var init_tex2 = __esm({
 });
 
 // ../packages/core/src/log/bibliography.ts
-function bblEntries(text2) {
+function bblEntries(text3) {
   const out = [];
   const re = /\\(?:bibitem\s*(?:\[[^[\]]{0,2000}\]\s*)?\{([^{}\\]{1,1000})\}|entry\s*\{([^{}\\]{1,1000})\})/g;
   let pos = 0;
   let line = 1;
-  for (let m = re.exec(text2); m; m = re.exec(text2)) {
+  for (let m = re.exec(text3); m; m = re.exec(text3)) {
     const key = (m[1] ?? m[2] ?? "").trim();
     if (!key) continue;
-    for (; pos < m.index; pos++) if (text2.charCodeAt(pos) === 10) line++;
+    for (; pos < m.index; pos++) if (text3.charCodeAt(pos) === 10) line++;
     out.push({ key, offset: m.index, line });
   }
   return out;
@@ -3484,8 +3624,8 @@ function stripTrailingSpecials(s) {
 }
 function argumentSnippet(evidence2) {
   const m = /^<argument> (.+)$/m.exec(evidence2 ?? "");
-  const text2 = m?.[1] ? stripTrailingSpecials(m[1]) : void 0;
-  return text2 && text2.length >= 8 ? text2 : void 0;
+  const text3 = m?.[1] ? stripTrailingSpecials(m[1]) : void 0;
+  return text3 && text3.length >= 8 ? text3 : void 0;
 }
 function attributeBibliography(problems, src) {
   if (!src.bbl) return problems;
@@ -3966,11 +4106,144 @@ var init_log = __esm({
 });
 
 // ../packages/core/src/pack/index.ts
-var DEFAULT_MAX_FILE_BYTES;
+function parseFls(text3) {
+  const pwd = /^PWD (.+)$/m.exec(text3)?.[1]?.trim().replace(/\\/g, "/");
+  const seen = /* @__PURE__ */ new Set();
+  const files = [];
+  const outside = [];
+  for (const m of text3.matchAll(/^INPUT (.+)$/gm)) {
+    let p = m[1].trim().replace(/\\/g, "/");
+    if (/^\/|^[A-Za-z]:\//.test(p)) {
+      if (!pwd || !p.startsWith(`${pwd}/`)) continue;
+      p = p.slice(pwd.length + 1);
+    }
+    p = p.replace(/^(\.\/)+/, "");
+    if (!p || GENERATED.test(p)) continue;
+    if (p.startsWith("../")) {
+      if (!outside.includes(p)) outside.push(p);
+      continue;
+    }
+    if (seen.has(p)) continue;
+    seen.add(p);
+    files.push(p);
+  }
+  return { files, outside };
+}
+function planPack(o) {
+  const limit = o.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const read = new Set(o.read);
+  read.add(o.main);
+  const exist = new Map(o.files.map((f) => [f.path, f.size]));
+  const include = [];
+  const exclude = [];
+  for (const f of [...o.files].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) {
+    if (VCS.test(f.path)) exclude.push({ path: f.path, reason: "version-control" });
+    else if (GENERATED.test(f.path)) exclude.push({ path: f.path, reason: "build-product" });
+    else if (!read.has(f.path)) exclude.push({ path: f.path, reason: "not-read" });
+    else if (o.bbl && /\.bib$/i.test(f.path))
+      exclude.push({ path: f.path, reason: "bibliography-in-bbl" });
+    else if (f.size > limit)
+      exclude.push({
+        path: f.path,
+        reason: "too-large",
+        detail: `${(f.size / 1048576).toFixed(1)} MB over the ${(limit / 1048576).toFixed(0)} MB limit`
+      });
+    else include.push({ path: f.path, size: f.size });
+  }
+  for (const p of [...read].sort())
+    if (!exist.has(p) && !GENERATED.test(p)) exclude.push({ path: p, reason: "missing" });
+  if (o.bbl) {
+    const size = exist.get(o.bbl) ?? 0;
+    const name = `${o.main.replace(/\.tex$/i, "")}.bbl`;
+    include.push({ path: name, size, from: o.bbl });
+    include.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  }
+  return { include, exclude };
+}
+function stripComments2(src) {
+  const out = [];
+  let verb;
+  let block = false;
+  for (const line of src.split("\n")) {
+    if (block) {
+      if (/^\s*\\end\{comment\}/.test(line)) block = false;
+      continue;
+    }
+    if (verb) {
+      out.push(line);
+      if (line.includes(`\\end{${verb}}`)) verb = void 0;
+      continue;
+    }
+    if (/^\s*\\begin\{comment\}/.test(line)) {
+      block = true;
+      continue;
+    }
+    if (/^%&/.test(line)) {
+      out.push(line);
+      continue;
+    }
+    const v = /\\begin\{(verbatim\*?|lstlisting|minted|Verbatim)\}/.exec(line);
+    if (v && !line.includes(`\\end{${v[1]}}`)) verb = v[1];
+    if (v) {
+      out.push(line);
+      continue;
+    }
+    let cut = -1;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === "\\") i++;
+      else if (c === "%") {
+        cut = i;
+        break;
+      }
+    }
+    if (cut < 0) out.push(line);
+    else if (line.slice(0, cut).trim() === "") {
+    } else out.push(`${line.slice(0, cut).replace(/\s+$/, "")}%`);
+  }
+  return out.join("\n");
+}
+function packWarnings(o) {
+  const out = [];
+  const lines = o.mainText.split("\n");
+  const at = lines.findIndex((l) => /^[^%]*\\pdfoutput\s*=\s*1/.test(l));
+  if (at >= 5)
+    out.push({
+      rule: "pdfoutput-placement",
+      path: o.main,
+      message: `\\pdfoutput=1 is on line ${at + 1}; arXiv only honours it in the first 5 lines. Move it above \\documentclass.`
+    });
+  const exact = new Set(o.files.map((f) => f.path));
+  const byLower = /* @__PURE__ */ new Map();
+  for (const f of o.files) {
+    const k = f.path.toLowerCase();
+    byLower.set(k, [...byLower.get(k) ?? [], f.path]);
+  }
+  for (const p of [...new Set(o.read)].sort()) {
+    if (exact.has(p) || GENERATED.test(p)) continue;
+    const hit = byLower.get(p.toLowerCase())?.[0];
+    if (hit)
+      out.push({
+        path: p,
+        rule: "case-mismatch",
+        message: `The build read ${p} but the file is ${hit}. Linux (arXiv) is case-sensitive: fix the spelling in the source.`
+      });
+  }
+  for (const names of [...byLower.values()].filter((n) => n.length > 1).sort())
+    out.push({
+      rule: "case-collision",
+      path: names.slice().sort()[0],
+      message: `${names.slice().sort().join(" and ")} differ only in letter case; they collide on case-insensitive disks.`
+    });
+  return out;
+}
+var GENERATED, DEFAULT_MAX_FILE_BYTES, VCS;
 var init_pack = __esm({
   "../packages/core/src/pack/index.ts"() {
     "use strict";
+    GENERATED = /\.(aux|bbl|bcf|blg|fdb_latexmk|fls|lof|lot|lol|log|out|toc|nav|snm|vrb|xmpi|run\.xml|synctex\.gz|xdv|glo|gls|glg|idx|ind|ilg|ist)$|-luamml-mathml\.html$/i;
     DEFAULT_MAX_FILE_BYTES = 10 * 1024 * 1024;
+    VCS = /(^|\/)(\.git|\.hg|\.svn|\.overfull|node_modules|__MACOSX)(\/|$)|(^|\/)\.DS_Store$/;
   }
 });
 
@@ -4126,14 +4399,14 @@ var init_rules2 = __esm({
 function hasAltKey(options) {
   return options !== void 0 && /(?:^|[,\s])(?:alt\s*=|artifact\b)/.test(options);
 }
-function figureAltSourceProblems(texFiles, severity) {
+function figureAltSourceProblems(texFiles, severity2) {
   const problems = [];
   for (const use of findCommands(texFiles, ["includegraphics"])) {
     if (hasAltKey(use.optional)) continue;
     problems.push({
       rule: "figure-missing-alt",
       check: "accessibility",
-      severity,
+      severity: severity2,
       message: `\`\\includegraphics{${use.arg.trim()}}\` has no alt text`,
       location: { file: use.file, line: use.line },
       fix: FIGURE_ALT_FIX,
@@ -4143,14 +4416,14 @@ function figureAltSourceProblems(texFiles, severity) {
   const tikzLocation = (file, src, at, len, line) => {
     const start = src.lastIndexOf("\n", at - 1) + 1;
     const nl = src.indexOf("\n", at);
-    const text2 = src.slice(start, nl < 0 ? void 0 : nl);
-    const end = Math.min(at + len, start + text2.length);
+    const text3 = src.slice(start, nl < 0 ? void 0 : nl);
+    const end = Math.min(at + len, start + text3.length);
     return {
       file,
       line,
-      column: codePointColumn(text2, at - start),
+      column: codePointColumn(text3, at - start),
       end_line: line,
-      end_column: codePointColumn(text2, end - start)
+      end_column: codePointColumn(text3, end - start)
     };
   };
   const begin = /\\begin\s*\{tikzpicture\}/g;
@@ -4170,7 +4443,7 @@ function figureAltSourceProblems(texFiles, severity) {
       problems.push({
         rule: "figure-missing-alt",
         check: "accessibility",
-        severity,
+        severity: severity2,
         message: "`tikzpicture` has no alt text",
         location: tikzLocation(f.path, src, m.index, m[0].length, lineAt(m.index)),
         fix: FIGURE_ALT_FIX,
@@ -4475,22 +4748,22 @@ function readXmp(md) {
   if (langStr) out.language = langStr;
   const creators = md.get("dc:creator");
   if (Array.isArray(creators)) {
-    const list2 = creators.filter((c) => typeof c === "string" && c.trim() !== "");
-    if (list2.length) out.creators = list2;
+    const list5 = creators.filter((c) => typeof c === "string" && c.trim() !== "");
+    if (list5.length) out.creators = list5;
   }
   const part = Number.parseInt(String(md.get("pdfuaid:part") ?? ""), 10);
   if (Number.isFinite(part)) out.pdfuaPart = part;
   return out;
 }
 function pageText(items) {
-  let text2 = "";
+  let text3 = "";
   for (const item of items) {
     const s = pick(item, "str");
     if (typeof s !== "string") continue;
-    text2 += s;
-    if (pick(item, "hasEOL") === true) text2 += "\n";
+    text3 += s;
+    if (pick(item, "hasEOL") === true) text3 += "\n";
   }
-  return text2;
+  return text3;
 }
 function lineAround(all, at) {
   const row = all.filter((p) => Math.abs(p.y - at.y) <= 1).sort((a, b) => a.x - b.x);
@@ -4503,17 +4776,17 @@ function lineAround(all, at) {
   let j = i;
   while (i > 0 && gap(i - 1) < WORD_GAP_PT) i--;
   while (j < row.length - 1 && gap(j) < WORD_GAP_PT) j++;
-  const run3 = row.slice(i, j + 1);
-  let text2 = "";
-  run3.forEach((p, k) => {
-    const prev = run3[k - 1];
+  const run4 = row.slice(i, j + 1);
+  let text3 = "";
+  run4.forEach((p, k) => {
+    const prev = run4[k - 1];
     const space = prev ? p.x - (prev.x + prev.w) : 0;
-    text2 += (prev && space > 0.5 && !/\s$/.test(text2) && !/^\s/.test(p.s) ? " " : "") + p.s;
+    text3 += (prev && space > 0.5 && !/\s$/.test(text3) && !/^\s/.test(p.s) ? " " : "") + p.s;
   });
-  const first3 = run3[0];
-  const last = run3[run3.length - 1];
-  const top = Math.max(...run3.map((p) => p.y + p.h));
-  return { text: text2.replace(/\s+/g, " ").trim(), rect: [first3.x, at.y, last.x + last.w, top] };
+  const first3 = run4[0];
+  const last = run4[run4.length - 1];
+  const top = Math.max(...run4.map((p) => p.y + p.h));
+  return { text: text3.replace(/\s+/g, " ").trim(), rect: [first3.x, at.y, last.x + last.w, top] };
 }
 function textBoxOf(items, view) {
   const [x0 = 0, , , y1 = 0] = view;
@@ -4643,14 +4916,14 @@ var init_extract = __esm({
 });
 
 // ../packages/core/src/pdf/fonts.ts
-function parsePdffonts(text2) {
-  const lines = text2.split(/\r?\n/);
+function parsePdffonts(text3) {
+  const lines = text3.split(/\r?\n/);
   const sepIndex = lines.findIndex((l) => /^-{4,}( -+)+\s*$/.test(l));
   if (sepIndex < 0) return [];
-  const sep4 = lines[sepIndex] ?? "";
+  const sep6 = lines[sepIndex] ?? "";
   const starts = [];
   const re = /-+/g;
-  for (let m = re.exec(sep4); m; m = re.exec(sep4)) starts.push(m.index);
+  for (let m = re.exec(sep6); m; m = re.exec(sep6)) starts.push(m.index);
   const typeStart = starts[1] ?? 37;
   const encStart = starts[2] ?? 55;
   const fonts = [];
@@ -4674,45 +4947,45 @@ var init_fonts = __esm({
 });
 
 // ../packages/core/src/pdf/output.ts
-function proseHits(text2) {
+function proseHits(text3) {
   const hits = [];
   BARE_QQ.lastIndex = 0;
-  for (let m = BARE_QQ.exec(text2); m; m = BARE_QQ.exec(text2)) {
+  for (let m = BARE_QQ.exec(text3); m; m = BARE_QQ.exec(text3)) {
     const i = m.index;
-    const prev = text2[i - 1] ?? " ";
-    const next = text2[i + 2] ?? " ";
+    const prev = text3[i - 1] ?? " ";
+    const next = text3[i + 2] ?? " ";
     if (!/[\s\u00a0~([]/.test(prev) || !/[\s\u00a0.,;:)\]]/.test(next)) continue;
-    const before = text2.slice(Math.max(0, i - 12), i);
-    const after = text2.slice(i + 2, i + 18);
+    const before = text3.slice(Math.max(0, i - 12), i);
+    const after = text3.slice(i + 2, i + 18);
     if (PROSE_BEFORE.test(before) || PROSE_AFTER.test(after)) hits.push({ index: i, length: 2 });
   }
   return hits;
 }
-function fromHit(text2, index, length) {
-  const tail = text2.slice(index, index + length + 48).replace(/\s+/g, " ");
+function fromHit(text3, index, length) {
+  const tail = text3.slice(index, index + length + 48).replace(/\s+/g, " ");
   const cut = tail.length > length + 40 ? tail.slice(0, tail.lastIndexOf(" ")) : tail;
   return (cut.length > length ? cut : tail).trim();
 }
-function snippet(text2, index, length) {
+function snippet(text3, index, length) {
   const start = Math.max(0, index - 30);
-  const end = Math.min(text2.length, index + length + 30);
-  return text2.slice(start, end).replace(/\s+/g, " ").trim();
+  const end = Math.min(text3.length, index + length + 30);
+  return text3.slice(start, end).replace(/\s+/g, " ").trim();
 }
-function findAll(text2, re) {
+function findAll(text3, re) {
   const hits = [];
   re.lastIndex = 0;
-  for (let m = re.exec(text2); m; m = re.exec(text2)) {
+  for (let m = re.exec(text3); m; m = re.exec(text3)) {
     hits.push({ index: m.index, length: m[0].length });
     if (m[0].length === 0) re.lastIndex++;
   }
   return hits;
 }
-function refHits(text2) {
-  const ctx = findAll(text2, CONTEXT_REF);
+function refHits(text3) {
+  const ctx = findAll(text3, CONTEXT_REF);
   const covered = (i) => ctx.some((h) => i >= h.index && i < h.index + h.length);
-  const alone = findAll(text2, STANDALONE_REF).filter((h) => !covered(h.index + h.length - 1));
+  const alone = findAll(text3, STANDALONE_REF).filter((h) => !covered(h.index + h.length - 1));
   const seen = (i) => covered(i + 1) || alone.some((h) => i >= h.index && i < h.index + h.length);
-  const prose = proseHits(text2).filter((h) => !seen(h.index));
+  const prose = proseHits(text3).filter((h) => !seen(h.index));
   return [...ctx, ...alone, ...prose].sort((a, b) => a.index - b.index);
 }
 function pdfOutputProblems(facts) {
@@ -4850,11 +5123,11 @@ function stripMarkup(s) {
   );
   return stripTags(decoded).replace(/\s+/g, " ").trim();
 }
-function foldText(plain3) {
-  return plain3.toLowerCase().normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c);
+function foldText(plain4) {
+  return plain4.toLowerCase().normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[α-ωϑϕς]/g, (c) => ` ${GREEK_NAMES[c] ?? c} `).replace(/[ßøæœłðþıŋ]/g, (c) => FOLD[c] ?? c);
 }
-function wordsOf(plain3) {
-  return foldText(plain3).replace(NO_SPACE_SCRIPTS, " $1 ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+function wordsOf(plain4) {
+  return foldText(plain4).replace(NO_SPACE_SCRIPTS, " $1 ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
 }
 function titleWords(title, isTex = true) {
   return wordsOf(isTex ? texToPlain(title) : stripMarkup(title));
@@ -4882,9 +5155,9 @@ function dice(a, b) {
   }
   return 2 * shared / (a.length + b.length);
 }
-function mainTitle(plain3) {
-  const m = /^(.+?)(?:\s*[:?!.]\s+|\s+[-–—]+\s+|\s*—\s*)\S/.exec(plain3);
-  return m ? m[1] : plain3;
+function mainTitle(plain4) {
+  const m = /^(.+?)(?:\s*[:?!.]\s+|\s+[-–—]+\s+|\s*—\s*)\S/.exec(plain4);
+  return m ? m[1] : plain4;
 }
 function titleSimilarity(bibTitle, recordTitle) {
   const bibPlain = texToPlain(bibTitle);
@@ -5083,7 +5356,7 @@ function parseXml(xml) {
       if (ctx) all.push(ctx);
     }
     const contexts = all.slice(0, MAX_CONTEXTS);
-    const failure = withPages(
+    const failure2 = withPages(
       {
         specification: a.specification ?? "",
         clause: a.clause ?? "",
@@ -5094,8 +5367,8 @@ function parseXml(xml) {
       all
     );
     const tn = num(a.testNumber);
-    if (tn !== void 0) failure.testNumber = tn;
-    failures.push(failure);
+    if (tn !== void 0) failure2.testNumber = tn;
+    failures.push(failure2);
   }
   const compliantAttr = head.isCompliant ?? head.compliant;
   const result = {
@@ -5141,7 +5414,7 @@ function parseJson(data) {
     if (status && status !== "failed") continue;
     const all = asArray(r.checks).filter(isObj).filter((c) => text(c.status).toLowerCase() !== "passed").map((c) => text(c.context)).filter(Boolean);
     const contexts = all.slice(0, MAX_CONTEXTS);
-    const failure = withPages(
+    const failure2 = withPages(
       {
         specification: text(r.specification),
         clause: text(r.clause),
@@ -5152,8 +5425,8 @@ function parseJson(data) {
       all
     );
     const tn = num(r.testNumber);
-    if (tn !== void 0) failure.testNumber = tn;
-    failures.push(failure);
+    if (tn !== void 0) failure2.testNumber = tn;
+    failures.push(failure2);
   }
   const compliant = typeof vr.compliant === "boolean" ? vr.compliant : typeof vr.isCompliant === "boolean" ? vr.isCompliant : failures.length === 0;
   const result = { compliant, failures: mergeByClause(failures) };
@@ -5248,8 +5521,8 @@ var init_cache = __esm({
 });
 
 // ../packages/core/src/refs/sha256.ts
-function sha256Hex(text2) {
-  const msg = new TextEncoder().encode(text2);
+function sha256Hex(text3) {
+  const msg = new TextEncoder().encode(text3);
   const bitLen = msg.length * 8;
   const total = msg.length + 9 + 63 >> 6 << 6;
   const buf = new Uint8Array(total);
@@ -5381,6 +5654,157 @@ var init_sha256 = __esm({
 });
 
 // ../packages/core/src/refs/entry.ts
+function asciiWord(s) {
+  return foldText(s).replace(/[^a-z0-9]/g, "");
+}
+function generateKey(entry) {
+  const [first3] = parseNames(entry.fields.author ?? entry.fields.editor);
+  const surname = first3 ? asciiWord(
+    first3.corporate ? first3.family.split(/\s+/)[0] ?? "" : first3.family.split(/\s+/).pop() ?? ""
+  ) : "";
+  const year = /\d{4}/.exec(entry.fields.year ?? entry.fields.date ?? "")?.[0] ?? "";
+  const words2 = foldText(texToPlain(entry.fields.title ?? "")).split(/[^a-z0-9]+/).filter(Boolean);
+  const word = words2.find((w) => !STOPWORDS.has(w) && w.length > 1) ?? words2[0] ?? "";
+  return `${surname || "anon"}${year}${word}`;
+}
+function htmlUnescape(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name) => {
+    if (name[0] === "#") {
+      const code3 = name[1] === "x" || name[1] === "X" ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1));
+      return Number.isFinite(code3) && code3 > 0 && code3 <= 1114111 ? String.fromCodePoint(code3) : whole;
+    }
+    return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
+  });
+}
+function stripPictographs(s) {
+  const out = s.replace(
+    new RegExp("\\p{Extended_Pictographic}|[\\u{1F3FB}-\\u{1F3FF}]|\\u200d|\\ufe0e|\\ufe0f", "gu"),
+    ""
+  );
+  return out === s ? s : out.replace(/ {2,}/g, " ").replace(/\s+([}.,;:!?])/g, "$1").trim();
+}
+function escapeLooseTex(s) {
+  let out = "";
+  let math = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    const escaped = i > 0 && s[i - 1] === "\\";
+    if (c === "$" && !escaped) math = !math;
+    if (!escaped && (c === "&" || c === "%" || c === "#" || c === "_" && !math)) out += "\\";
+    out += c;
+  }
+  return out;
+}
+function cleanValue(v) {
+  return stripPictographs(htmlUnescape(v));
+}
+function escapeTex(s) {
+  return s.replace(/[\\{}&%$#_^~]/g, (c) => {
+    if (c === "\\") return "\\textbackslash{}";
+    if (c === "^") return "\\^{}";
+    if (c === "~") return "\\~{}";
+    return `\\${c}`;
+  });
+}
+function bibType(record) {
+  if (record.source === "arxiv") return "misc";
+  return CROSSREF_TYPES[record.type ?? ""] ?? "misc";
+}
+function venueName(record) {
+  if (!record.venue || record.source !== "dblp") return record.venue;
+  let venue2 = record.venue;
+  const open = venue2.lastIndexOf(" (");
+  if (open > 0 && venue2.endsWith(")") && /^\d+$/.test(venue2.slice(open + 2, -1))) {
+    venue2 = venue2.slice(0, open).trimEnd();
+  }
+  return DBLP_VENUES[venue2] ?? venue2;
+}
+function authorField(record) {
+  return record.authors.map(
+    (a) => a.given ? `${escapeTex(cleanValue(a.family))}, ${escapeTex(cleanValue(a.given))}` : `{${escapeTex(cleanValue(a.family))}}`
+  ).join(" and ");
+}
+function entryFromRecord(record) {
+  const type = bibType(record);
+  const fields = {};
+  if (record.authors.length) fields.author = authorField(record);
+  fields.title = escapeTex(cleanValue(stripMarkup(record.title)));
+  const venue2 = venueName(record);
+  if (venue2 && record.source !== "arxiv") {
+    fields[type === "inproceedings" || type === "incollection" ? "booktitle" : "journal"] = escapeTex(cleanValue(venue2));
+  }
+  const year = record.years.length ? Math.min(...record.years) : void 0;
+  if (year) fields.year = String(year);
+  if (record.doi && !record.doi.startsWith("10.48550/")) fields.doi = record.doi;
+  if (record.arxivId) {
+    fields.eprint = record.arxivId;
+    fields.archiveprefix = "arXiv";
+    fields.url = `https://arxiv.org/abs/${record.arxivId}`;
+  } else if (record.url && !record.doi) {
+    fields.url = record.url;
+  }
+  const entry = { key: "", type, fields, line: 0, raw: "" };
+  entry.key = generateKey(entry);
+  return entry;
+}
+function sanitizeTexValue(value) {
+  let out = "";
+  let math = false;
+  let endsInWord = false;
+  for (let i = 0; i < value.length; ) {
+    const c = value[i];
+    endsInWord = false;
+    if (c === "^" && value[i + 1] === "^") {
+      out += "\\textasciicircum{}\\textasciicircum{}";
+      i += 2;
+      continue;
+    }
+    if (c === "$") math = !math;
+    if (c !== "\\") {
+      out += c;
+      i++;
+      continue;
+    }
+    const word = /^[A-Za-z]+/.exec(value.slice(i + 1))?.[0];
+    if (word) {
+      const allowed = TEXT_MACROS.has(word) || math && MATH_MACROS.has(word);
+      out += allowed ? `\\${word}` : `\\textbackslash{}${word}`;
+      endsInWord = allowed;
+      i += 1 + word.length;
+      continue;
+    }
+    const next = value[i + 1];
+    const caretPair = next === "^" && value[i + 2] === "^";
+    if (next !== void 0 && CONTROL_SYMBOLS.has(next) && !caretPair) {
+      out += `\\${next}`;
+      i += 2;
+      continue;
+    }
+    out += "\\textbackslash{}";
+    i++;
+  }
+  return endsInWord ? `${out}{}` : out;
+}
+function entryFromPublisherBibtex(bibtex, doi) {
+  const [parsed] = parseBib(bibtex);
+  if (!parsed?.fields.title) return null;
+  const fields = {};
+  for (const [name, value] of Object.entries(parsed.fields)) {
+    if (DROP_FIELDS.has(name)) continue;
+    const decoded = cleanValue(value);
+    const clean2 = sanitizeTexValue(TEXT_FIELDS.has(name) ? escapeLooseTex(decoded) : decoded);
+    fields[name] = name === "pages" ? clean2.replace(/\s*[–—-]+\s*/g, "--") : clean2;
+  }
+  fields.doi = doi;
+  if (fields.url && isDoiOrgUrl(fields.url)) delete fields.url;
+  if (fields.collection) {
+    fields.series ??= fields.collection;
+    delete fields.collection;
+  }
+  const entry = { key: "", type: parsed.type, fields, line: 0, raw: "" };
+  entry.key = generateKey(entry);
+  return entry;
+}
 function provenanceCanonical(entry) {
   const f = entry.fields;
   const ws = (v) => (v ?? "").replace(/\s+/g, " ").trim();
@@ -5397,6 +5821,16 @@ function provenanceCanonical(entry) {
 function provenanceHash(entry) {
   return sha256Hex(provenanceCanonical(entry)).slice(0, 12);
 }
+function markCited(entry, source, date = /* @__PURE__ */ new Date()) {
+  const day = typeof date === "string" ? date : date.toISOString().slice(0, 10);
+  return {
+    ...entry,
+    fields: {
+      ...entry.fields,
+      [PROVENANCE_FIELD]: `cite ${source} ${day} ${provenanceHash(entry)}`
+    }
+  };
+}
 function provenanceOf(entry) {
   const value = entry.fields[PROVENANCE_FIELD]?.replace(/\s+/g, " ").trim();
   const m = value ? /^cite\s+\S+\s+\d{4}-\d{2}-\d{2}\s+([0-9a-f]{12})$/i.exec(value) : null;
@@ -5408,12 +5842,255 @@ function isAuthorProvided(entry) {
     `${entry.fields.note ?? ""} ${entry.fields.annote ?? ""}`
   );
 }
-var MATH_MACROS, CONTROL_SYMBOLS, PROVENANCE_FIELD;
+function isDoiOrgUrl(value) {
+  try {
+    const host = new URL(value.trim()).hostname.toLowerCase();
+    return host === "doi.org" || host === "dx.doi.org";
+  } catch {
+    return false;
+  }
+}
+var STOPWORDS, NAMED_ENTITIES, TEXT_FIELDS, CROSSREF_TYPES, DBLP_VENUES, DROP_FIELDS, TEXT_MACROS, MATH_MACROS, CONTROL_SYMBOLS, PROVENANCE_FIELD;
 var init_entry = __esm({
   "../packages/core/src/refs/entry.ts"() {
     "use strict";
+    init_names();
+    init_parse();
+    init_tex();
     init_normalize();
     init_sha256();
+    STOPWORDS = /* @__PURE__ */ new Set([
+      "a",
+      "an",
+      "the",
+      "on",
+      "of",
+      "in",
+      "for",
+      "and",
+      "to",
+      "with",
+      "at",
+      "by",
+      "from",
+      "towards",
+      "toward",
+      "via",
+      "is",
+      "are",
+      "do",
+      "does",
+      "how",
+      "what",
+      "why",
+      "when",
+      "can",
+      "we",
+      "all",
+      "into",
+      "about",
+      "over",
+      "under",
+      "using",
+      "der",
+      "die",
+      "das",
+      "le",
+      "la",
+      "les",
+      "zur",
+      "uber"
+    ]);
+    NAMED_ENTITIES = {
+      amp: "&",
+      lt: "<",
+      gt: ">",
+      quot: '"',
+      apos: "'",
+      nbsp: "\xA0",
+      ndash: "\u2013",
+      mdash: "\u2014"
+    };
+    TEXT_FIELDS = /* @__PURE__ */ new Set([
+      "title",
+      "booktitle",
+      "journal",
+      "journaltitle",
+      "publisher",
+      "series",
+      "collection",
+      "school",
+      "institution",
+      "organization"
+    ]);
+    CROSSREF_TYPES = {
+      "journal-article": "article",
+      "article-journal": "article",
+      "proceedings-article": "inproceedings",
+      "paper-conference": "inproceedings",
+      "book-chapter": "incollection",
+      chapter: "incollection",
+      book: "book",
+      monograph: "book",
+      "edited-book": "book",
+      dissertation: "phdthesis",
+      thesis: "phdthesis",
+      report: "techreport",
+      "Journal Articles": "article",
+      "Conference and Workshop Papers": "inproceedings",
+      "Parts in Books or Collections": "incollection",
+      "Books and Theses": "book",
+      article: "article"
+    };
+    DBLP_VENUES = {
+      NIPS: "Advances in Neural Information Processing Systems",
+      NeurIPS: "Advances in Neural Information Processing Systems",
+      ICLR: "International Conference on Learning Representations (ICLR)",
+      ICML: "International Conference on Machine Learning (ICML)",
+      CVPR: "Conference on Computer Vision and Pattern Recognition (CVPR)",
+      ICCV: "International Conference on Computer Vision (ICCV)",
+      ECCV: "European Conference on Computer Vision (ECCV)",
+      ACL: "Annual Meeting of the Association for Computational Linguistics (ACL)",
+      EMNLP: "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+      NAACL: "Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)",
+      "NAACL-HLT": "Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)",
+      AAAI: "AAAI Conference on Artificial Intelligence (AAAI)",
+      IJCAI: "International Joint Conference on Artificial Intelligence (IJCAI)",
+      AISTATS: "International Conference on Artificial Intelligence and Statistics (AISTATS)",
+      KDD: "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+      COLT: "Conference on Learning Theory (COLT)",
+      UAI: "Conference on Uncertainty in Artificial Intelligence (UAI)",
+      OSDI: "USENIX Symposium on Operating Systems Design and Implementation (OSDI)",
+      SOSP: "ACM Symposium on Operating Systems Principles (SOSP)",
+      NSDI: "USENIX Symposium on Networked Systems Design and Implementation (NSDI)",
+      "USENIX ATC": "USENIX Annual Technical Conference (USENIX ATC)",
+      "J. Mach. Learn. Res.": "Journal of Machine Learning Research",
+      "Trans. Mach. Learn. Res.": "Transactions on Machine Learning Research",
+      "Trans. Assoc. Comput. Linguistics": "Transactions of the Association for Computational Linguistics",
+      "Comput. Linguistics": "Computational Linguistics",
+      "Commun. ACM": "Communications of the ACM",
+      "J. ACM": "Journal of the ACM",
+      "ACM Comput. Surv.": "ACM Computing Surveys",
+      "Proc. VLDB Endow.": "Proceedings of the VLDB Endowment",
+      "Neural Comput.": "Neural Computation",
+      "Mach. Learn.": "Machine Learning",
+      "Artif. Intell.": "Artificial Intelligence",
+      "Int. J. Comput. Vis.": "International Journal of Computer Vision",
+      "IEEE Trans. Pattern Anal. Mach. Intell.": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "Nat.": "Nature"
+    };
+    DROP_FIELDS = /* @__PURE__ */ new Set([
+      "issn",
+      "abstract",
+      "abstractnote",
+      "keywords",
+      "copyright",
+      "language",
+      "month"
+    ]);
+    TEXT_MACROS = /* @__PURE__ */ new Set([
+      // Accents and special letters (`\c{c}`, `\v{s}`, `{\ss}`, `{\o}`).
+      "c",
+      "d",
+      "b",
+      "H",
+      "k",
+      "r",
+      "t",
+      "u",
+      "v",
+      "i",
+      "j",
+      "l",
+      "L",
+      "o",
+      "O",
+      "ae",
+      "AE",
+      "oe",
+      "OE",
+      "aa",
+      "AA",
+      "ss",
+      "SS",
+      "dh",
+      "DH",
+      "dj",
+      "DJ",
+      "th",
+      "TH",
+      "ng",
+      "NG",
+      // Fonts and formatting.
+      "textit",
+      "textbf",
+      "textsc",
+      "textrm",
+      "textsf",
+      "texttt",
+      "textup",
+      "textsl",
+      "textmd",
+      "textnormal",
+      "emph",
+      "textsuperscript",
+      "textsubscript",
+      "mathrm",
+      "mathit",
+      "mathbf",
+      "mathsf",
+      "mathtt",
+      "mathcal",
+      "mathbb",
+      "mathfrak",
+      "it",
+      "bf",
+      "em",
+      "sc",
+      "rm",
+      "sf",
+      "tt",
+      "sl",
+      "upshape",
+      "itshape",
+      "bfseries",
+      "scshape",
+      // Text symbols (CrossRef writes many of these).
+      "textendash",
+      "textemdash",
+      "textquoteright",
+      "textquoteleft",
+      "textquotedblleft",
+      "textquotedblright",
+      "textquotesingle",
+      "textregistered",
+      "texttrademark",
+      "textcopyright",
+      "textdegree",
+      "textasciitilde",
+      "textasciicircum",
+      "textbackslash",
+      "textunderscore",
+      "textbar",
+      "textless",
+      "textgreater",
+      "textbullet",
+      "textperiodcentered",
+      "textellipsis",
+      "textmu",
+      "ldots",
+      "dots",
+      "S",
+      "P",
+      "dag",
+      "ddag",
+      "pounds",
+      "copyright",
+      "guillemotleft",
+      "guillemotright",
+      "TeX",
+      "LaTeX"
+    ]);
     MATH_MACROS = /* @__PURE__ */ new Set([
       ..."alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa lambda mu nu xi pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega".split(
         " "
@@ -5452,8 +6129,8 @@ var init_entry = __esm({
 // ../packages/core/src/refs/http.ts
 function sleep(ms, signal) {
   if (ms <= 0) return Promise.resolve();
-  return new Promise((resolve7, reject) => {
-    const timer = setTimeout(resolve7, ms);
+  return new Promise((resolve13, reject) => {
+    const timer = setTimeout(resolve13, ms);
     signal?.addEventListener(
       "abort",
       () => {
@@ -5608,9 +6285,9 @@ var init_http = __esm({
         if (!limit) return () => {
         };
         while ((this.active.get(host) ?? 0) >= limit) {
-          await new Promise((resolve7) => {
+          await new Promise((resolve13) => {
             const queue = this.waiting.get(host) ?? [];
-            queue.push(resolve7);
+            queue.push(resolve13);
             this.waiting.set(host, queue);
           });
         }
@@ -5663,8 +6340,8 @@ var init_http = __esm({
           await other;
         }
         let done;
-        const gate = new Promise((resolve7) => {
-          done = resolve7;
+        const gate = new Promise((resolve13) => {
+          done = resolve13;
         });
         this.probing.set(host, gate);
         return () => {
@@ -5996,13 +6673,24 @@ async function resolveDoi(client, doi) {
   if (!record.doi) record.doi = doi;
   return { kind: "found", record };
 }
-var CSL;
+async function fetchDoiBibtex(client, doi) {
+  try {
+    const res = await client.get(doiUrl(doi), BIBTEX);
+    if (res.status !== 200 || !/^\s*@/.test(res.body)) return null;
+    return res.body;
+  } catch (err) {
+    if (err instanceof SourceUnavailableError) return null;
+    throw err;
+  }
+}
+var CSL, BIBTEX;
 var init_doi = __esm({
   "../packages/core/src/refs/sources/doi.ts"() {
     "use strict";
     init_http();
     init_csl();
     CSL = "application/vnd.citationstyles.csl+json";
+    BIBTEX = "application/x-bibtex";
   }
 });
 
@@ -6033,8 +6721,8 @@ function europepmcTitleUrl(title) {
   return searchUrl(`TITLE:"${words2}"`);
 }
 function authorsOf(r) {
-  const list2 = r.authorList?.author ?? [];
-  const named = list2.map((a) => {
+  const list5 = r.authorList?.author ?? [];
+  const named = list5.map((a) => {
     if (a.lastName) return { family: a.lastName, ...a.firstName ? { given: a.firstName } : {} };
     return { family: (a.collectiveName ?? a.fullName ?? "").trim() };
   }).filter((a) => a.family);
@@ -6149,8 +6837,8 @@ function otherIdentifiers(entry, doi) {
   if (openreview) ids.openreviewId = openreview;
   return ids;
 }
-function versionNamed(text2, id) {
-  const lower = text2.toLowerCase();
+function versionNamed(text3, id) {
+  const lower = text3.toLowerCase();
   const at = lower.indexOf(`${id.toLowerCase()}v`);
   if (at < 0) return void 0;
   const digits = /^\d+/.exec(lower.slice(at + id.length + 1))?.[0];
@@ -6413,9 +7101,9 @@ function asMismatch(facts, a) {
   };
   return { ...a, verdict: "mismatch", differences: differencesFor(facts, a.record, signals) };
 }
-function bestAssessment(list2) {
+function bestAssessment(list5) {
   const rank = (a) => a.verdict === "verified" ? 2 : a.verdict === "mismatch" ? 1 : 0;
-  return [...list2].filter((a) => a.verdict !== "none").sort((a, b) => rank(b) - rank(a) || b.score - a.score)[0];
+  return [...list5].filter((a) => a.verdict !== "none").sort((a, b) => rank(b) - rank(a) || b.score - a.score)[0];
 }
 var STRONG_TITLE, SIMILAR_TITLE, DIFFERENT_WORK_TITLE, REDEPOSIT_TYPES, DISTINCTIVE_TITLE_WORDS, transliterated;
 var init_match = __esm({
@@ -6587,10 +7275,10 @@ var init_extra = __esm({
 });
 
 // ../packages/core/src/refs/reviewer.ts
-function openItemPlaces(text2) {
+function openItemPlaces(text3) {
   let doc;
   try {
-    doc = JSON.parse(text2);
+    doc = JSON.parse(text3);
   } catch {
     return [];
   }
@@ -6663,9 +7351,9 @@ var init_reviewer = __esm({
 
 // ../packages/core/src/refs/sources/crossref.ts
 function crossrefSearchUrl(q, mailto) {
-  const text2 = [q.title, q.firstAuthor, q.year].filter(Boolean).join(" ");
+  const text3 = [q.title, q.firstAuthor, q.year].filter(Boolean).join(" ");
   const params = new URLSearchParams({
-    "query.bibliographic": text2,
+    "query.bibliographic": text3,
     rows: q.authors?.length ? "10" : "5",
     select: SELECT
   });
@@ -6709,8 +7397,8 @@ function dblpSearchUrl(title) {
   const params = new URLSearchParams({ q: title, format: "json", h: String(MAX_HITS) });
   return `https://${SEARCH_HOST}/search/publ/api?${params}`;
 }
-function dblpPerson(text2) {
-  const clean2 = text2.replace(/\s+\d{4}$/, "");
+function dblpPerson(text3) {
+  const clean2 = text3.replace(/\s+\d{4}$/, "");
   const [name] = parseNames(clean2);
   if (!name) return { family: clean2 };
   return name.given ? { given: name.given, family: name.family } : { family: name.family };
@@ -6727,8 +7415,8 @@ function arxivIdOf(info3) {
 }
 function fromDblp(info3) {
   if (!info3.title) return null;
-  const authorField = info3.authors?.author;
-  const authors = (Array.isArray(authorField) ? authorField : authorField ? [authorField] : []).map((a) => dblpPerson(a.text ?? "")).filter((a) => a.family);
+  const authorField2 = info3.authors?.author;
+  const authors = (Array.isArray(authorField2) ? authorField2 : authorField2 ? [authorField2] : []).map((a) => dblpPerson(a.text ?? "")).filter((a) => a.family);
   const year = Number(info3.year);
   const record = {
     source: "dblp",
@@ -6834,7 +7522,7 @@ function fromSparql(iri, d) {
   const year = [...d.years].sort()[0];
   const info3 = {
     authors: {
-      author: [...d.authors.entries()].sort(([a], [b]) => a - b).map(([, text2]) => ({ text: text2 }))
+      author: [...d.authors.entries()].sort(([a], [b]) => a - b).map(([, text3]) => ({ text: text3 }))
     },
     url: iri
   };
@@ -7152,23 +7840,23 @@ async function europepmcByIdCached(ctx, id) {
   return value.record;
 }
 function titleSources(ctx, q) {
-  const plain3 = q.isTex ? texToPlain(q.title) : q.title;
+  const plain4 = q.isTex ? texToPlain(q.title) : q.title;
   const { client, opts } = ctx;
   const crossrefQuery = {
-    title: plain3,
+    title: plain4,
     ...q.firstAuthor ? { firstAuthor: q.firstAuthor } : {},
     ...q.year ? { year: q.year } : {}
   };
-  const list2 = [
+  const list5 = [
     ["crossref", () => crossrefSearch(client, crossrefQuery, opts.mailto)],
-    ["dblp", () => dblpSearch(client, plain3)],
-    ["arxiv", () => arxivSearch(client, plain3)]
+    ["dblp", () => dblpSearch(client, plain4)],
+    ["arxiv", () => arxivSearch(client, plain4)]
   ];
   const key = opts.openalexKey;
-  if (key) list2.push(["openalex", () => openalexSearch(client, plain3, key, opts.mailto)]);
-  return list2.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
+  if (key) list5.push(["openalex", () => openalexSearch(client, plain4, key, opts.mailto)]);
+  return list5.filter(([source]) => sourceAllowed(opts, source) && !q.skip?.includes(source));
 }
-async function searchOne(ctx, cacheKey, source, run3) {
+async function searchOne(ctx, cacheKey, source, run4) {
   const cache2 = ctx.opts.cache;
   const hit = cache2 && !ctx.opts.refresh ? await cache2.get(cacheKey) : void 0;
   const cachedRecords = hit?.[source];
@@ -7179,7 +7867,7 @@ async function searchOne(ctx, cacheKey, source, run3) {
   )) {
     return cachedRecords;
   }
-  const records = await run3();
+  const records = await run4();
   if (cache2) {
     const write = (writes.get(cache2) ?? Promise.resolve()).then(async () => {
       const latest = await cache2.get(cacheKey) ?? {};
@@ -7199,13 +7887,13 @@ async function searchOne(ctx, cacheKey, source, run3) {
   return records;
 }
 function crossrefAuthorSearch(ctx, title, surnames) {
-  const plain3 = texToPlain(title);
+  const plain4 = texToPlain(title);
   const key = `${titleCacheKey(title, void 0, true)}|authors:${surnames.join(" ")}`;
   return searchOne(
     ctx,
     key,
     "crossref",
-    () => crossrefSearch(ctx.client, { title: plain3, authors: surnames }, ctx.opts.mailto)
+    () => crossrefSearch(ctx.client, { title: plain4, authors: surnames }, ctx.opts.mailto)
   );
 }
 async function titleSearch(ctx, q, visit) {
@@ -7220,12 +7908,12 @@ async function titleSearch(ctx, q, visit) {
     sources.filter(([s]) => s !== "crossref" && s !== "dblp")
   ].filter((wave) => wave.length > 0);
   for (const wave of waves) {
-    const pending = wave.map(([source, run3]) => {
+    const pending = wave.map(([source, run4]) => {
       if (ctx.deadline !== void 0 && Date.now() > ctx.deadline) {
         const reason = `${source} not asked: lookup time budget used up`;
         return Promise.resolve({ source, reason });
       }
-      return searchOne(ctx, cacheKey, source, run3).then(
+      return searchOne(ctx, cacheKey, source, run4).then(
         (records) => ({ source, records }),
         (err) => ({ source, err })
       );
@@ -7244,13 +7932,13 @@ async function titleSearch(ctx, q, visit) {
     }
   }
   if ((ctx.deadline === void 0 || Date.now() <= ctx.deadline) && !ctx.opts.openalexKey && sourceAllowed(ctx.opts, "openalex") && !outcome.searched.includes("dblp")) {
-    const plain3 = q.isTex ? texToPlain(q.title) : q.title;
+    const plain4 = q.isTex ? texToPlain(q.title) : q.title;
     try {
       const records = await searchOne(
         ctx,
         cacheKey,
         "openalex",
-        () => openalexSearch(ctx.client, plain3, void 0, ctx.opts.mailto)
+        () => openalexSearch(ctx.client, plain4, void 0, ctx.opts.mailto)
       );
       outcome.searched.push("openalex");
       if (visit(records, "openalex")) return outcome;
@@ -7267,12 +7955,12 @@ async function titleSearch(ctx, q, visit) {
     ],
     ["europepmc", () => europepmcSearch(ctx.client, plainTitle2)]
   ];
-  for (const [source, run3] of fallbacks) {
+  for (const [source, run4] of fallbacks) {
     if (outcome.searched.length >= MAX_TITLE_ANSWERS) break;
     if (ctx.deadline !== void 0 && Date.now() > ctx.deadline) break;
     if (!sourceAllowed(ctx.opts, source)) continue;
     try {
-      const records = await searchOne(ctx, cacheKey, source, run3);
+      const records = await searchOne(ctx, cacheKey, source, run4);
       outcome.searched.push(source);
       if (visit(records, source)) return outcome;
     } catch (err) {
@@ -7832,9 +8520,9 @@ async function settleSharedTitle(ctx, facts, ev) {
     reason: `no record with this title lists any of the entry's authors (${surnames.join(", ")})`
   };
 }
-function bestForDoi(list2, doi) {
-  const sameDoi = list2.filter((a) => doi && a.record.doi?.toLowerCase() === doi);
-  return bestAssessment(sameDoi) ?? bestAssessment(list2);
+function bestForDoi(list5, doi) {
+  const sameDoi = list5.filter((a) => doi && a.record.doi?.toLowerCase() === doi);
+  return bestAssessment(sameDoi) ?? bestAssessment(list5);
 }
 function withUncheckedDoi(result, a, ids, ev) {
   if (!ev.doiUnchecked || !ids.doi) return result;
@@ -8491,11 +9179,314 @@ var init_check = __esm({
   }
 });
 
+// ../packages/core/src/refs/lookup.ts
+function significantWords(title) {
+  return title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w && !STOPWORDS2.has(w)).length;
+}
+function matchesHint(r, hint) {
+  if (!hint) return true;
+  if (hint.author) {
+    const surname = foldName(hint.author.trim().split(/\s+/).pop() ?? "");
+    if (!r.authors.some((a) => namesMatch(foldName(a.family), surname))) return false;
+  }
+  if (hint.year !== void 0 && !r.years.some((y) => Math.abs(y - hint.year) <= 1)) {
+    return false;
+  }
+  return true;
+}
+function toCandidate(r) {
+  return {
+    title: r.title,
+    authors: r.authors.map((a) => a.given ? `${a.given} ${a.family}` : a.family),
+    ...r.years.length ? { year: Math.min(...r.years) } : {},
+    ...r.venue ? { venue: r.venue } : {},
+    ...r.doi ? { doi: r.doi } : {},
+    ...r.arxivId ? { arxivId: r.arxivId } : {},
+    source: r.source
+  };
+}
+function queryKind(query3) {
+  const arxiv = parseArxivId(query3);
+  if (arxiv) return { kind: "arxiv", value: arxiv };
+  const doi = parseDoi(query3);
+  if (doi) return { kind: "doi", value: doi };
+  const acl = parseAclId(query3);
+  if (acl) return { kind: "acl", value: acl };
+  const pmid = parsePmid(query3);
+  if (pmid) return { kind: "pmid", value: pmid };
+  const pmcid = parsePmcid(query3);
+  if (pmcid) return { kind: "pmcid", value: pmcid };
+  return { kind: "title", value: query3.trim() };
+}
+function typeRank(r) {
+  if (r.source === "arxiv" || r.type === "Informal and Other Publications") return 2;
+  if (PUBLISHED_TYPES.has(r.type ?? "")) return 3;
+  if (r.type === "posted-content" || r.type === "preprint") return 1;
+  return 0;
+}
+function sharesAuthor(a, b) {
+  return a.authors.some(
+    (x) => b.authors.some((y) => namesMatch(foldName(x.family), foldName(y.family)))
+  );
+}
+function pickTitleMatch(query3, records, hint) {
+  const strong = records.map((record) => ({ record, sim: titleSimilarity(query3, record.title) })).filter((c) => c.sim >= LOOKUP_TITLE_THRESHOLD && matchesHint(c.record, hint));
+  if (!strong.length) return null;
+  const anchor = [...strong].sort(
+    (a, b) => firstYear(a.record) - firstYear(b.record) || typeRank(b.record) - typeRank(a.record)
+  )[0];
+  const anchorYear = firstYear(anchor.record);
+  const family = strong.filter((c) => c === anchor || sharesAuthor(c.record, anchor.record));
+  const effectiveRank = (r) => firstYear(r) - anchorYear > 2 ? Math.min(typeRank(r), 1) : typeRank(r);
+  const best = [...family].sort(
+    (a, b) => effectiveRank(b.record) - effectiveRank(a.record) || (b.record.citations ?? 0) - (a.record.citations ?? 0) || Number(!!b.record.doi) - Number(!!a.record.doi) || firstYear(a.record) - firstYear(b.record)
+  )[0];
+  const rivals = strong.filter((c) => !family.includes(c) && effectiveRank(c.record) >= 2);
+  const unhintedShort = !hint?.author && hint?.year === void 0 && significantWords(query3) < MIN_UNHINTED_TITLE_WORDS;
+  if (rivals.length || unhintedShort) {
+    const seen = [best.record];
+    for (const c of [...rivals, ...strong]) {
+      if (!seen.some((r) => r === c.record || sharesAuthor(r, c.record))) seen.push(c.record);
+    }
+    if (seen.length > 1 || unhintedShort) return { ambiguous: seen.slice(0, 5) };
+  }
+  return { record: best.record, confidence: best.sim };
+}
+function track(ctx) {
+  ctx.outcome ??= { searched: [], failures: [] };
+  return ctx.outcome;
+}
+async function tracked(ctx, source, run4) {
+  const o = track(ctx);
+  try {
+    const v = await run4();
+    if (!o.searched.includes(source)) o.searched.push(source);
+    return v;
+  } catch (err) {
+    if (!ctx.opts.signal?.aborted) o.failures.push({ source, reason: failureReason(err) });
+    throw err;
+  }
+}
+async function lookupDoi(ctx, doi) {
+  const res = await tracked(ctx, "doi.org", () => resolveDoiCached(ctx, doi));
+  if (res.kind !== "found") return null;
+  const bibtex = await fetchDoiBibtex(ctx.client, doi);
+  const entry = bibtex && entryFromPublisherBibtex(bibtex, doi) || entryFromRecord(res.record);
+  return { entry, source: "doi.org", confidence: 1 };
+}
+async function lookupArxiv(ctx, id) {
+  const record = await tracked(ctx, "arxiv", () => arxivByIdCached(ctx, id));
+  if (!record) return null;
+  const published = await publishedVersion(ctx, record) ?? await publishedByTitle(ctx, record);
+  return published ? { ...published, source: "arxiv", confidence: 1 } : { entry: entryFromRecord(record), source: "arxiv", confidence: 1 };
+}
+function keepEprint(entry, arxivId) {
+  if (arxivId && !entry.fields.eprint) {
+    entry.fields.eprint = arxivId;
+    entry.fields.archiveprefix ??= "arXiv";
+  }
+  return entry;
+}
+function isPublishedVersionOf(r, preprint) {
+  return typeRank(r) === 3 && titleSimilarity(preprint.title, r.title) >= LOOKUP_TITLE_THRESHOLD && sharesAuthor(r, preprint);
+}
+function closestPublished(records, preprint) {
+  const year = firstYear(preprint);
+  return records.filter((r) => isPublishedVersionOf(r, preprint)).sort(
+    (a, b) => Math.abs(firstYear(a) - year) - Math.abs(firstYear(b) - year) || Number(!!b.doi) - Number(!!a.doi)
+  )[0];
+}
+async function entryFor(ctx, record, title, arxivId, confidence) {
+  if (record.doi && !record.doi.startsWith("10.48550/")) {
+    const viaDoi = await lookupDoi(ctx, record.doi).catch(() => null);
+    if (viaDoi && titleSimilarity(title, viaDoi.entry.fields.title ?? "") >= LOOKUP_TITLE_THRESHOLD) {
+      return {
+        ...viaDoi,
+        entry: keepEprint(viaDoi.entry, arxivId),
+        source: record.source,
+        confidence
+      };
+    }
+  }
+  return {
+    entry: keepEprint(entryFromRecord(record), arxivId),
+    source: record.source,
+    confidence
+  };
+}
+async function publishedByTitle(ctx, preprint) {
+  if (preprint.source !== "arxiv" || !preprint.title) return null;
+  ctx.deadline ??= Date.now() + (ctx.opts.titleBudgetMs ?? TITLE_LOOKUP_BUDGET_MS);
+  let found;
+  const author = preprint.authors[0]?.family;
+  const query3 = {
+    title: preprint.title,
+    isTex: false,
+    skip: ["arxiv"],
+    ...author ? { firstAuthor: author } : {}
+  };
+  await titleSearch(ctx, query3, (records) => {
+    found = closestPublished(records, preprint);
+    return found !== void 0;
+  }).catch(() => void 0);
+  const published = found;
+  return published ? entryFor(ctx, published, preprint.title, preprint.arxivId, 1) : null;
+}
+async function publishedVersion(ctx, record) {
+  if (record.source !== "arxiv" || !record.doi || record.doi.startsWith("10.48550/")) return null;
+  const viaDoi = await lookupDoi(ctx, record.doi).catch(() => null);
+  if (!viaDoi || titleSimilarity(record.title, viaDoi.entry.fields.title ?? "") < LOOKUP_TITLE_THRESHOLD) {
+    return null;
+  }
+  if (record.arxivId) {
+    viaDoi.entry.fields.eprint ??= record.arxivId;
+    viaDoi.entry.fields.archiveprefix ??= "arXiv";
+  }
+  return viaDoi;
+}
+async function entryFromIdRecord(ctx, record) {
+  if (record.doi && !record.doi.startsWith("10.48550/")) {
+    const viaDoi = await lookupDoi(ctx, record.doi).catch(() => null);
+    if (viaDoi && titleSimilarity(record.title, viaDoi.entry.fields.title ?? "") >= LOOKUP_TITLE_THRESHOLD) {
+      return { ...viaDoi, source: record.source, confidence: 1 };
+    }
+  }
+  return { entry: entryFromRecord(record), source: record.source, confidence: 1 };
+}
+async function lookupAcl(ctx, id) {
+  const record = await tracked(ctx, "acl", () => aclByIdCached(ctx, id));
+  return record ? entryFromIdRecord(ctx, record) : null;
+}
+async function lookupEuropePmc(ctx, id) {
+  const record = await tracked(ctx, "europepmc", () => europepmcByIdCached(ctx, id));
+  return record ? entryFromIdRecord(ctx, record) : null;
+}
+async function lookupTitle(ctx, title, hint) {
+  ctx.deadline ??= Date.now() + (ctx.opts.titleBudgetMs ?? TITLE_LOOKUP_BUDGET_MS);
+  const records = [];
+  const surname = hint?.author?.trim().split(/\s+/).pop();
+  const query3 = {
+    title,
+    isTex: false,
+    ...surname ? { firstAuthor: surname, hinted: true } : {},
+    ...hint?.year !== void 0 ? { year: hint.year } : {}
+  };
+  const outcome = await titleSearch(ctx, query3, (found) => {
+    records.push(...found);
+    return false;
+  });
+  const o = track(ctx);
+  for (const s of outcome.searched) if (!o.searched.includes(s)) o.searched.push(s);
+  o.failures.push(...outcome.failures);
+  const picked = pickTitleMatch(title, records, hint);
+  if (picked && "ambiguous" in picked) {
+    throw new AmbiguousLookupError(title, picked.ambiguous.map(toCandidate));
+  }
+  const pick2 = picked;
+  if (!pick2 || pick2.confidence < LOOKUP_MIN_CONFIDENCE) {
+    if (!outcome.searched.length && outcome.failures.length) {
+      throw new Error(`lookup failed: ${outcome.failures.map((f) => f.reason).join("; ")}`);
+    }
+    return null;
+  }
+  const { record } = pick2;
+  const published = await publishedVersion(ctx, record);
+  if (published) return { ...published, source: record.source, confidence: pick2.confidence };
+  const version = record.arxivId && typeRank(record) < 3 ? closestPublished(records, record) : void 0;
+  if (version) return entryFor(ctx, version, title, record.arxivId, pick2.confidence);
+  const arxivId = record.arxivId ?? records.find((r) => r.arxivId && isPublishedVersionOf(record, r))?.arxivId;
+  return entryFor(ctx, record, title, arxivId, pick2.confidence);
+}
+async function lookup(query3, opts = {}) {
+  if (opts.offline) return null;
+  const ctx = { client: new HttpClient(opts), opts };
+  const { kind, value } = queryKind(query3);
+  try {
+    if (kind === "doi") return await lookupDoi(ctx, value);
+    if (kind === "arxiv") return await lookupArxiv(ctx, value);
+    if (kind === "acl") return await lookupAcl(ctx, value);
+    if (kind === "pmid") return await lookupEuropePmc(ctx, { pmid: value });
+    if (kind === "pmcid") return await lookupEuropePmc(ctx, { pmcid: value });
+    return await lookupTitle(ctx, value, opts.hint);
+  } finally {
+    const o = track(ctx);
+    opts.onSearch?.({
+      searched: o.searched,
+      failures: o.failures.filter((f) => !o.searched.includes(f.source))
+    });
+  }
+}
+var LOOKUP_TITLE_THRESHOLD, LOOKUP_MIN_CONFIDENCE, PUBLISHED_TYPES, AmbiguousLookupError, MIN_UNHINTED_TITLE_WORDS, STOPWORDS2, firstYear, TITLE_LOOKUP_BUDGET_MS;
+var init_lookup = __esm({
+  "../packages/core/src/refs/lookup.ts"() {
+    "use strict";
+    init_entry();
+    init_http();
+    init_normalize();
+    init_search();
+    init_acl();
+    init_arxiv();
+    init_doi();
+    init_europepmc();
+    LOOKUP_TITLE_THRESHOLD = 0.95;
+    LOOKUP_MIN_CONFIDENCE = 0.8;
+    PUBLISHED_TYPES = /* @__PURE__ */ new Set([
+      "journal-article",
+      "article-journal",
+      "proceedings-article",
+      "paper-conference",
+      "book-chapter",
+      "chapter",
+      "book",
+      "monograph",
+      "edited-book",
+      "dissertation",
+      "article",
+      "Journal Articles",
+      "Conference and Workshop Papers",
+      "Parts in Books or Collections",
+      "Books and Theses"
+    ]);
+    AmbiguousLookupError = class extends Error {
+      candidates;
+      constructor(query3, candidates) {
+        super(
+          candidates.length > 1 ? `"${query3}" matches ${candidates.length} different works. Use a DOI or arXiv id, or narrow it with an author or year.` : `"${query3}" is too short to identify one work. Use a DOI or arXiv id, or add an author or year.`
+        );
+        this.name = "AmbiguousLookupError";
+        this.candidates = candidates;
+      }
+    };
+    MIN_UNHINTED_TITLE_WORDS = 3;
+    STOPWORDS2 = /* @__PURE__ */ new Set([
+      "a",
+      "an",
+      "the",
+      "of",
+      "on",
+      "in",
+      "for",
+      "and",
+      "to",
+      "with",
+      "by",
+      "at"
+    ]);
+    firstYear = (r) => r.years.length ? Math.min(...r.years) : 9999;
+    TITLE_LOOKUP_BUDGET_MS = 1e4;
+  }
+});
+
 // ../packages/core/src/refs/index.ts
 var init_refs = __esm({
   "../packages/core/src/refs/index.ts"() {
     "use strict";
     init_check();
+    init_entry();
+    init_kind();
+    init_lookup();
+    init_normalize();
+    init_doi();
     init_verify();
   }
 });
@@ -8577,9 +9568,9 @@ function stripUnsafe(s) {
 function safeLines(s) {
   return s.split(/\r\n|[\r\n\u0085\u2028\u2029]/).map(oneLine);
 }
-function neutralizeWorkflowCommands(text2) {
+function neutralizeWorkflowCommands(text3) {
   let prev;
-  let out = text2;
+  let out = text3;
   do {
     prev = out;
     out = out.replace(COMMAND_AT_LINE_START, "$1$2\u200B$3");
@@ -8624,8 +9615,8 @@ Fix: ${p.fix}` : `${page}${p.message}`;
   return `::${cmd} ${props.join(",")}::${escapeData(msg)}`;
 }
 function githubAnnotations(report, opts = {}) {
-  const list2 = sortedProblems(report).map((p) => annotation(p, opts));
-  return opts.limit ? list2.slice(0, opts.limit) : list2;
+  const list5 = sortedProblems(report).map((p) => annotation(p, opts));
+  return opts.limit ? list5.slice(0, opts.limit) : list5;
 }
 var init_annotations = __esm({
   "../packages/core/src/report/annotations.ts"() {
@@ -8819,9 +9810,9 @@ function formatHuman(report, opts = {}) {
   const nameWidth = Math.max(...report.checks.map((ch2) => ch2.check.length), 5) + 2;
   for (const ch2 of report.checks) {
     const glyph = statusPaint[ch2.status](STATUS_GLYPH[ch2.status]);
-    const text2 = oneLine(checkLine(ch2));
+    const text3 = oneLine(checkLine(ch2));
     lines.push(
-      `  ${glyph} ${pad(ch2.check, nameWidth)}${ch2.status === "skipped" ? c.dim(text2) : text2}`
+      `  ${glyph} ${pad(ch2.check, nameWidth)}${ch2.status === "skipped" ? c.dim(text3) : text3}`
     );
   }
   const problems = sortedProblems(report);
@@ -8955,6 +9946,10 @@ function limitProblems(report, max, opts = {}) {
       return omit(c, (p, n) => n > max && (counts.get(p.rule) ?? 0) > above);
     })
   };
+}
+function onlyRules(report, rules) {
+  const wanted = new Set(rules);
+  return { ...report, checks: report.checks.map((c) => omit(c, (p) => !wanted.has(p.rule))) };
 }
 function countRules(problems) {
   const counts = /* @__PURE__ */ new Map();
@@ -9106,8 +10101,8 @@ var init_markdown = __esm({
 });
 
 // ../packages/core/src/venue/arxiv-texlive.ts
-function bblFormatVersion(text2) {
-  return /biblatex bbl format version (\d+(?:\.\d+)*)/.exec(text2.slice(0, 2e3))?.[1];
+function bblFormatVersion(text3) {
+  return /biblatex bbl format version (\d+(?:\.\d+)*)/.exec(text3.slice(0, 2e3))?.[1];
 }
 var ARXIV_TEXLIVE;
 var init_arxiv_texlive = __esm({
@@ -9174,23 +10169,23 @@ function bibFiles(uses, main2) {
   return [...new Set(out)];
 }
 function bblVersionProblems(bbl) {
-  const format = bblFormatVersion(bbl.text);
-  if (!format) return [];
+  const format2 = bblFormatVersion(bbl.text);
+  if (!format2) return [];
   const { versions, defaultYear } = ARXIV_TEXLIVE;
   const current = versions.find((v) => v.year === defaultYear);
-  if (!current || current.bblFormats.includes(format)) return [];
-  const older = versions.find((v) => v.bblFormats.includes(format));
+  if (!current || current.bblFormats.includes(format2)) return [];
+  const older = versions.find((v) => v.bblFormats.includes(format2));
   const supported = `TeX Live ${current.year}, the default, reads format ${current.bblFormats.join(" or ")}`;
   return [
     {
       rule: "arxiv-bbl-version",
       check: "venue",
       severity: "warning",
-      message: older ? `${bbl.path} has biblatex .bbl format ${format}; on arXiv only TeX Live ${older.year} reads it (${supported})` : `${bbl.path} has biblatex .bbl format ${format}, which arXiv cannot read (${supported})`,
+      message: older ? `${bbl.path} has biblatex .bbl format ${format2}; on arXiv only TeX Live ${older.year} reads it (${supported})` : `${bbl.path} has biblatex .bbl format ${format2}, which arXiv cannot read (${supported})`,
       location: { file: bbl.path },
       fix: `Upload the .bib files without the .bbl, so arXiv runs Biber or BibTeX itself, or build the .bbl with TeX Live ${current.year} (biblatex ${current.biblatex}, Biber ${current.biber})${older ? `, or choose TeX Live ${older.year} when you submit` : ""}`,
       data: {
-        format,
+        format: format2,
         arxivFormats: current.bblFormats,
         texLive: current.year,
         source: ARXIV_TEXLIVE.source[0],
@@ -9380,9 +10375,9 @@ function simpleMacros(files) {
   }
   return macros;
 }
-function expandMacros(text2, macros) {
-  if (!macros.size) return text2;
-  let out = text2;
+function expandMacros(text3, macros) {
+  if (!macros.size) return text3;
+  let out = text3;
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let changed = false;
     let budget = MAX_BODY * 4;
@@ -9502,14 +10497,14 @@ function anonymityProblems(ctx, profile) {
   const authors = cls?.anonymized ? [] : findCommands(files, ["author"]);
   const macros = authors.length ? simpleMacros(files) : /* @__PURE__ */ new Map();
   for (const use of authors) {
-    const text2 = authorText(use.arg, macros);
-    if (!text2 || ANON.test(text2)) continue;
-    if (!new RegExp("\\p{L}{2,}", "u").test(text2)) continue;
+    const text3 = authorText(use.arg, macros);
+    if (!text3 || ANON.test(text3)) continue;
+    if (!new RegExp("\\p{L}{2,}", "u").test(text3)) continue;
     problems.push({
       rule: "anonymity-author-named",
       check: "venue",
       severity: "error",
-      message: `\\author names someone: "${text2.slice(0, 60)}${text2.length > 60 ? "\u2026" : ""}"`,
+      message: `\\author names someone: "${text3.slice(0, 60)}${text3.length > 60 ? "\u2026" : ""}"`,
       location: { file: use.file, line: use.line },
       fix: authorFix(profile, cls)
     });
@@ -10300,10 +11295,10 @@ function pageLimitProblems(profile, ctx) {
 }
 function floatsAfterEnd(aux, endPage, endLabel) {
   const labels = parseAuxLabels(aux);
-  const pageOf = (p) => /^\d+$/.test(p) ? Number(p) : void 0;
+  const pageOf2 = (p) => /^\d+$/.test(p) ? Number(p) : void 0;
   let appendixPage = Number.POSITIVE_INFINITY;
   for (const [name, l] of labels) {
-    const page = pageOf(l.page);
+    const page = pageOf2(l.page);
     if (page !== void 0 && !FLOAT_LABEL.test(name) && APPENDIX_LABEL.test(name)) {
       appendixPage = Math.min(appendixPage, page);
     }
@@ -10312,7 +11307,7 @@ function floatsAfterEnd(aux, endPage, endLabel) {
   for (const [name, l] of labels) {
     if (!FLOAT_LABEL.test(name) || APPENDIX_LABEL.test(name.replace(FLOAT_LABEL, ""))) continue;
     if (/^[A-Z](?:\.|$)/.test(l.ref)) continue;
-    const page = pageOf(l.page);
+    const page = pageOf2(l.page);
     if (page === void 0 || page <= endPage || page >= appendixPage) continue;
     const kind = /^(fig|figure):/i.test(name) ? "Figure" : "Table";
     problems.push({
@@ -10550,11 +11545,11 @@ function reviewRecordPaths(files) {
   for (const f of files) if (/-answered\.pdf$/i.test(f)) out.push(f);
   return out;
 }
-function roundNamesReviewers(text2) {
-  if (text2.length > MAX_ROUND_BYTES) return false;
+function roundNamesReviewers(text3) {
+  if (text3.length > MAX_ROUND_BYTES) return false;
   let doc;
   try {
-    doc = JSON.parse(text2);
+    doc = JSON.parse(text3);
   } catch {
     return false;
   }
@@ -10572,15 +11567,15 @@ function reviewRecordProblems(profile, ctx) {
   if (!paths.length) return [];
   const named = profile.anonymous && (ctx.reviewRounds ?? []).some((r) => roundNamesReviewers(r.text));
   return paths.map((path) => {
-    const severity = named && path === ".proofback/" ? "error" : "warning";
+    const severity2 = named && path === ".proofback/" ? "error" : "warning";
     const where = profile.arxiv ? "Leave it out of the source you upload to arXiv" : "Leave it out of the source you submit";
     return {
       rule: "review-records-in-source",
       check: "venue",
-      severity,
+      severity: severity2,
       message: `${path} holds review records. ${where}`,
       location: { file: path },
-      fix: severity === "error" ? "A round in `.proofback/` names its reviewers. Build the upload from a clean copy without `.proofback/`, or re-import with `proofback import --anonymize-authors`." : "Build the upload from a list of files that leaves this path out, or set `venue.reviewRecords: ignore` in overfull.yml if it is not a review record.",
+      fix: severity2 === "error" ? "A round in `.proofback/` names its reviewers. Build the upload from a clean copy without `.proofback/`, or re-import with `proofback import --anonymize-authors`." : "Build the upload from a list of files that leaves this path out, or set `venue.reviewRecords: ignore` in overfull.yml if it is not a review record.",
       data: { path }
     };
   });
@@ -10700,8 +11695,8 @@ function hasVenueRules(profile) {
 function leftoverSeverity(profile, problems) {
   const mode = profile.leftovers ?? (profile.arxiv ? "error" : "warn");
   if (mode === "off") return [];
-  const severity = mode === "error" ? "error" : "warning";
-  return problems.map((p) => ({ ...p, severity }));
+  const severity2 = mode === "error" ? "error" : "warning";
+  return problems.map((p) => ({ ...p, severity: severity2 }));
 }
 function venueCheck(profile, ctx) {
   if (!ctx.facts && !ctx.texFiles?.length && !ctx.aux) {
@@ -11304,13 +12299,13 @@ function merge(parent, inline3) {
 function known(name, venues) {
   return Object.hasOwn(builtinProfiles, name) || Object.hasOwn(venues, name);
 }
-function lookup(name, venues) {
+function lookup2(name, venues) {
   const built = Object.hasOwn(builtinProfiles, name) ? builtinProfiles[name] : void 0;
   if (built) return { ...built };
   const data = Object.hasOwn(venues, name) ? venues[name] : void 0;
   if (!data) throw new UnknownProfileError(name, venues);
   const { extends: base, ...fields } = data;
-  const parent = lookup(base ?? "generic", venues);
+  const parent = lookup2(base ?? "generic", venues);
   const withDescription = {
     description: `${data.name}${data.year !== void 0 ? ` (${data.year})` : ""}`,
     ...fields
@@ -11318,10 +12313,10 @@ function lookup(name, venues) {
   return merge(parent, withDescription);
 }
 function resolveProfile(nameOrInline, venues = venueProfileData) {
-  if (typeof nameOrInline === "string") return lookup(nameOrInline, venues);
+  if (typeof nameOrInline === "string") return lookup2(nameOrInline, venues);
   const { extends: base, ...inline3 } = nameOrInline;
   const baseName4 = base ?? (inline3.id && known(inline3.id, venues) ? inline3.id : "generic");
-  return merge(lookup(baseName4, venues), inline3);
+  return merge(lookup2(baseName4, venues), inline3);
 }
 var ALL_CHECKS, builtinProfiles, UnknownProfileError;
 var init_profiles = __esm({
@@ -11668,15 +12663,15 @@ function profilesForStyleFile(fileName, profiles = venueProfileData) {
 function documentClassName(source) {
   return /\\documentclass(?:\[[^[\]]*\])?\{([^{}]+)\}/.exec(source)?.[1]?.trim() ?? null;
 }
-function guessVenue(input2, lookup2 = profilesForStyleFile) {
+function guessVenue(input2, lookup3 = profilesForStyleFile) {
   const { sources, documentClass } = input2;
   const names = /* @__PURE__ */ new Set();
   for (const f of input2.fileNames ?? []) if (/\.(sty|cls|bst)$/i.test(f)) names.add(f);
   for (const m of sources.matchAll(/\\(?:usepackage|RequirePackage)(?:\[[^[\]]*\])?\{([^{}]+)\}/g))
     for (const p of m[1].split(",")) names.add(`${p.trim()}.sty`);
   if (documentClass) names.add(`${documentClass}.cls`);
-  const styleFiles = [...names].sort().filter((n) => lookup2(n).length > 0);
-  const profiles = [...new Set(styleFiles.flatMap((n) => lookup2(n)))].sort();
+  const styleFiles = [...names].sort().filter((n) => lookup3(n).length > 0);
+  const profiles = [...new Set(styleFiles.flatMap((n) => lookup3(n)))].sort();
   const result = (profile, how) => ({ profile, how, styleFiles });
   if (profiles.length === 1) {
     const only = profiles[0];
@@ -11767,8 +12762,8 @@ function joinPath3(root, file) {
 }
 function messageOf(p) {
   const page = p.location?.page && !p.location.file ? `Page ${p.location.page}: ` : "";
-  const text2 = `${page}${oneLine(p.message)}`;
-  return p.fix ? `${text2} Fix: ${oneLine(p.fix)}` : text2;
+  const text3 = `${page}${oneLine(p.message)}`;
+  return p.fix ? `${text3} Fix: ${oneLine(p.fix)}` : text3;
 }
 function ruleDescriptor(id, problem3) {
   const info3 = getRule(id);
@@ -11870,6 +12865,7 @@ var init_report = __esm({
     init_html();
     init_human();
     init_json();
+    init_limit();
     init_markdown();
     init_sarif();
     init_shared();
@@ -12841,13 +13837,13 @@ var require_Collection = __commonJS({
 var require_stringifyComment = __commonJS({
   "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
     "use strict";
-    var stringifyComment = (str2) => str2.replace(/^(?!$)(?: $)?/gm, "#");
+    var stringifyComment = (str5) => str5.replace(/^(?!$)(?: $)?/gm, "#");
     function indentComment(comment, indent) {
       if (/^\n+$/.test(comment))
         return comment.substring(1);
       return indent ? comment.replace(/^(?! *$)/gm, indent) : comment;
     }
-    var lineComment = (str2, indent, comment) => str2.endsWith("\n") ? indentComment(comment, indent) : comment.includes("\n") ? "\n" + indentComment(comment, indent) : (str2.endsWith(" ") ? "" : " ") + comment;
+    var lineComment = (str5, indent, comment) => str5.endsWith("\n") ? indentComment(comment, indent) : comment.includes("\n") ? "\n" + indentComment(comment, indent) : (str5.endsWith(" ") ? "" : " ") + comment;
     exports.indentComment = indentComment;
     exports.lineComment = lineComment;
     exports.stringifyComment = stringifyComment;
@@ -12861,14 +13857,14 @@ var require_foldFlowLines = __commonJS({
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
     var FOLD_QUOTED = "quoted";
-    function foldFlowLines(text2, indent, mode = "flow", { indentAtStart, lineWidth = 80, minContentWidth = 20, onFold, onOverflow } = {}) {
+    function foldFlowLines(text3, indent, mode = "flow", { indentAtStart, lineWidth = 80, minContentWidth = 20, onFold, onOverflow } = {}) {
       if (!lineWidth || lineWidth < 0)
-        return text2;
+        return text3;
       if (lineWidth < minContentWidth)
         minContentWidth = 0;
       const endStep = Math.max(1 + minContentWidth, 1 + lineWidth - indent.length);
-      if (text2.length <= endStep)
-        return text2;
+      if (text3.length <= endStep)
+        return text3;
       const folds = [];
       const escapedFolds = {};
       let end = lineWidth - indent.length;
@@ -12885,14 +13881,14 @@ var require_foldFlowLines = __commonJS({
       let escStart = -1;
       let escEnd = -1;
       if (mode === FOLD_BLOCK) {
-        i = consumeMoreIndentedLines(text2, i, indent.length);
+        i = consumeMoreIndentedLines(text3, i, indent.length);
         if (i !== -1)
           end = i + endStep;
       }
-      for (let ch2; ch2 = text2[i += 1]; ) {
+      for (let ch2; ch2 = text3[i += 1]; ) {
         if (mode === FOLD_QUOTED && ch2 === "\\") {
           escStart = i;
-          switch (text2[i + 1]) {
+          switch (text3[i + 1]) {
             case "x":
               i += 3;
               break;
@@ -12909,12 +13905,12 @@ var require_foldFlowLines = __commonJS({
         }
         if (ch2 === "\n") {
           if (mode === FOLD_BLOCK)
-            i = consumeMoreIndentedLines(text2, i, indent.length);
+            i = consumeMoreIndentedLines(text3, i, indent.length);
           end = i + indent.length + endStep;
           split = void 0;
         } else {
           if (ch2 === " " && prev && prev !== " " && prev !== "\n" && prev !== "	") {
-            const next = text2[i + 1];
+            const next = text3[i + 1];
             if (next && next !== " " && next !== "\n" && next !== "	")
               split = i;
           }
@@ -12926,12 +13922,12 @@ var require_foldFlowLines = __commonJS({
             } else if (mode === FOLD_QUOTED) {
               while (prev === " " || prev === "	") {
                 prev = ch2;
-                ch2 = text2[i += 1];
+                ch2 = text3[i += 1];
                 overflow = true;
               }
               const j = i > escEnd + 1 ? i - 2 : escStart - 1;
               if (escapedFolds[j])
-                return text2;
+                return text3;
               folds.push(j);
               escapedFolds[j] = true;
               end = j + endStep;
@@ -12946,39 +13942,39 @@ var require_foldFlowLines = __commonJS({
       if (overflow && onOverflow)
         onOverflow();
       if (folds.length === 0)
-        return text2;
+        return text3;
       if (onFold)
         onFold();
-      let res = text2.slice(0, folds[0]);
+      let res = text3.slice(0, folds[0]);
       for (let i2 = 0; i2 < folds.length; ++i2) {
         const fold = folds[i2];
-        const end2 = folds[i2 + 1] || text2.length;
+        const end2 = folds[i2 + 1] || text3.length;
         if (fold === 0)
           res = `
-${indent}${text2.slice(0, end2)}`;
+${indent}${text3.slice(0, end2)}`;
         else {
           if (mode === FOLD_QUOTED && escapedFolds[fold])
-            res += `${text2[fold]}\\`;
+            res += `${text3[fold]}\\`;
           res += `
-${indent}${text2.slice(fold + 1, end2)}`;
+${indent}${text3.slice(fold + 1, end2)}`;
         }
       }
       return res;
     }
-    function consumeMoreIndentedLines(text2, i, indent) {
+    function consumeMoreIndentedLines(text3, i, indent) {
       let end = i;
       let start = i + 1;
-      let ch2 = text2[start];
+      let ch2 = text3[start];
       while (ch2 === " " || ch2 === "	") {
         if (i < start + indent) {
-          ch2 = text2[++i];
+          ch2 = text3[++i];
         } else {
           do {
-            ch2 = text2[++i];
+            ch2 = text3[++i];
           } while (ch2 && ch2 !== "\n");
           end = i;
           start = i + 1;
-          ch2 = text2[start];
+          ch2 = text3[start];
         }
       }
       return end;
@@ -13001,16 +13997,16 @@ var require_stringifyString = __commonJS({
       lineWidth: ctx.options.lineWidth,
       minContentWidth: ctx.options.minContentWidth
     });
-    var containsDocumentMarker = (str2) => /^(%|---|\.\.\.)/m.test(str2);
-    function lineLengthOverLimit(str2, lineWidth, indentLength) {
+    var containsDocumentMarker = (str5) => /^(%|---|\.\.\.)/m.test(str5);
+    function lineLengthOverLimit(str5, lineWidth, indentLength) {
       if (!lineWidth || lineWidth < 0)
         return false;
       const limit = lineWidth - indentLength;
-      const strLen = str2.length;
+      const strLen = str5.length;
       if (strLen <= limit)
         return false;
       for (let i = 0, start = 0; i < strLen; ++i) {
-        if (str2[i] === "\n") {
+        if (str5[i] === "\n") {
           if (i - start > limit)
             return true;
           start = i + 1;
@@ -13027,11 +14023,11 @@ var require_stringifyString = __commonJS({
       const { implicitKey } = ctx;
       const minMultiLineLength = ctx.options.doubleQuotedMinMultiLineLength;
       const indent = ctx.indent || (containsDocumentMarker(value) ? "  " : "");
-      let str2 = "";
+      let str5 = "";
       let start = 0;
       for (let i = 0, ch2 = json[i]; ch2; ch2 = json[++i]) {
         if (ch2 === " " && json[i + 1] === "\\" && json[i + 2] === "n") {
-          str2 += json.slice(start, i) + "\\ ";
+          str5 += json.slice(start, i) + "\\ ";
           i += 1;
           start = i;
           ch2 = "\\";
@@ -13040,38 +14036,38 @@ var require_stringifyString = __commonJS({
           switch (json[i + 1]) {
             case "u":
               {
-                str2 += json.slice(start, i);
+                str5 += json.slice(start, i);
                 const code3 = json.substr(i + 2, 4);
                 switch (code3) {
                   case "0000":
-                    str2 += "\\0";
+                    str5 += "\\0";
                     break;
                   case "0007":
-                    str2 += "\\a";
+                    str5 += "\\a";
                     break;
                   case "000b":
-                    str2 += "\\v";
+                    str5 += "\\v";
                     break;
                   case "001b":
-                    str2 += "\\e";
+                    str5 += "\\e";
                     break;
                   case "0085":
-                    str2 += "\\N";
+                    str5 += "\\N";
                     break;
                   case "00a0":
-                    str2 += "\\_";
+                    str5 += "\\_";
                     break;
                   case "2028":
-                    str2 += "\\L";
+                    str5 += "\\L";
                     break;
                   case "2029":
-                    str2 += "\\P";
+                    str5 += "\\P";
                     break;
                   default:
                     if (code3.substr(0, 2) === "00")
-                      str2 += "\\x" + code3.substr(2);
+                      str5 += "\\x" + code3.substr(2);
                     else
-                      str2 += json.substr(i, 6);
+                      str5 += json.substr(i, 6);
                 }
                 i += 5;
                 start = i + 1;
@@ -13081,14 +14077,14 @@ var require_stringifyString = __commonJS({
               if (implicitKey || json[i + 2] === '"' || json.length < minMultiLineLength) {
                 i += 1;
               } else {
-                str2 += json.slice(start, i) + "\n\n";
+                str5 += json.slice(start, i) + "\n\n";
                 while (json[i + 2] === "\\" && json[i + 3] === "n" && json[i + 4] !== '"') {
-                  str2 += "\n";
+                  str5 += "\n";
                   i += 2;
                 }
-                str2 += indent;
+                str5 += indent;
                 if (json[i + 2] === " ")
-                  str2 += "\\";
+                  str5 += "\\";
                 i += 1;
                 start = i + 1;
               }
@@ -13097,8 +14093,8 @@ var require_stringifyString = __commonJS({
               i += 1;
           }
       }
-      str2 = start ? str2 + json.slice(start) : json;
-      return implicitKey ? str2 : foldFlowLines.foldFlowLines(str2, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, false));
+      str5 = start ? str5 + json.slice(start) : json;
+      return implicitKey ? str5 : foldFlowLines.foldFlowLines(str5, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, false));
     }
     function singleQuotedString(value, ctx) {
       if (ctx.options.singleQuote === false || ctx.implicitKey && value.includes("\n") || /[ \t]\n|\n[ \t]/.test(value))
@@ -13226,15 +14222,15 @@ ${indent}${start}${value}${end}`;
           return quotedString(value, ctx);
         }
       }
-      const str2 = value.replace(/\n+/g, `$&
+      const str5 = value.replace(/\n+/g, `$&
 ${indent}`);
       if (actualString) {
-        const test = (tag2) => tag2.default && tag2.tag !== "tag:yaml.org,2002:str" && tag2.test?.test(str2);
+        const test = (tag2) => tag2.default && tag2.tag !== "tag:yaml.org,2002:str" && tag2.test?.test(str5);
         const { compat, tags } = ctx.doc.schema;
         if (tags.some(test) || compat?.some(test))
           return quotedString(value, ctx);
       }
-      return implicitKey ? str2 : foldFlowLines.foldFlowLines(str2, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
+      return implicitKey ? str5 : foldFlowLines.foldFlowLines(str5, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
     }
     function stringifyString(item, ctx, onComment, onChompKeep) {
       const { implicitKey, inFlow } = ctx;
@@ -13386,11 +14382,11 @@ var require_stringify = __commonJS({
       const props = stringifyProps(node, tagObj, ctx);
       if (props.length > 0)
         ctx.indentAtStart = (ctx.indentAtStart ?? 0) + props.length + 1;
-      const str2 = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
+      const str5 = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
       if (!props)
-        return str2;
-      return identity.isScalar(node) || str2[0] === "{" || str2[0] === "[" ? `${props} ${str2}` : `${props}
-${ctx.indent}${str2}`;
+        return str5;
+      return identity.isScalar(node) || str5[0] === "{" || str5[0] === "[" ? `${props} ${str5}` : `${props}
+${ctx.indent}${str5}`;
     }
     exports.createStringifyContext = createStringifyContext;
     exports.stringify = stringify;
@@ -13425,8 +14421,8 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str2 = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
-      if (!explicitKey && !ctx.inFlow && str2.length > 1024) {
+      let str5 = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      if (!explicitKey && !ctx.inFlow && str5.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
         explicitKey = true;
@@ -13435,27 +14431,27 @@ var require_stringifyPair = __commonJS({
         if (allNullValues || value == null) {
           if (keyCommentDone && onComment)
             onComment();
-          return str2 === "" ? "?" : explicitKey ? `? ${str2}` : str2;
+          return str5 === "" ? "?" : explicitKey ? `? ${str5}` : str5;
         }
       } else if (allNullValues && !simpleKeys || value == null && explicitKey) {
-        str2 = `? ${str2}`;
+        str5 = `? ${str5}`;
         if (keyComment && !keyCommentDone) {
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
+          str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(keyComment));
         } else if (chompKeep && onChompKeep)
           onChompKeep();
-        return str2;
+        return str5;
       }
       if (keyCommentDone)
         keyComment = null;
       if (explicitKey) {
         if (keyComment)
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
-        str2 = `? ${str2}
+          str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(keyComment));
+        str5 = `? ${str5}
 ${indent}:`;
       } else {
-        str2 = `${str2}:`;
+        str5 = `${str5}:`;
         if (keyComment)
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
+          str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(keyComment));
       }
       let vsb, vcb, valueComment;
       if (identity.isNode(value)) {
@@ -13471,7 +14467,7 @@ ${indent}:`;
       }
       ctx.implicitKey = false;
       if (!explicitKey && !keyComment && identity.isScalar(value))
-        ctx.indentAtStart = str2.length + 1;
+        ctx.indentAtStart = str5.length + 1;
       chompKeep = false;
       if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
         ctx.indent = ctx.indent.substring(2);
@@ -13515,16 +14511,16 @@ ${ctx.indent}`;
       } else if (valueStr === "" || valueStr[0] === "\n") {
         ws = "";
       }
-      str2 += ws + valueStr;
+      str5 += ws + valueStr;
       if (ctx.inFlow) {
         if (valueCommentDone && onComment)
           onComment();
       } else if (valueComment && !valueCommentDone) {
-        str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(valueComment));
+        str5 += stringifyComment.lineComment(str5, ctx.indent, commentString(valueComment));
       } else if (chompKeep && onChompKeep) {
         onChompKeep();
       }
-      return str2;
+      return str5;
     }
     exports.stringifyPair = stringifyPair;
   }
@@ -13751,31 +14747,31 @@ var require_stringifyCollection = __commonJS({
           }
         }
         chompKeep = false;
-        let str3 = stringify.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
+        let str6 = stringify.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
         if (comment2)
-          str3 += stringifyComment.lineComment(str3, itemIndent, commentString(comment2));
+          str6 += stringifyComment.lineComment(str6, itemIndent, commentString(comment2));
         if (chompKeep && comment2)
           chompKeep = false;
-        lines.push(blockItemPrefix + str3);
+        lines.push(blockItemPrefix + str6);
       }
-      let str2;
+      let str5;
       if (lines.length === 0) {
-        str2 = flowChars.start + flowChars.end;
+        str5 = flowChars.start + flowChars.end;
       } else {
-        str2 = lines[0];
+        str5 = lines[0];
         for (let i = 1; i < lines.length; ++i) {
           const line = lines[i];
-          str2 += line ? `
+          str5 += line ? `
 ${indent}${line}` : "\n";
         }
       }
       if (comment) {
-        str2 += "\n" + stringifyComment.indentComment(commentString(comment), indent);
+        str5 += "\n" + stringifyComment.indentComment(commentString(comment), indent);
         if (onComment)
           onComment();
       } else if (chompKeep && onChompKeep)
         onChompKeep();
-      return str2;
+      return str5;
     }
     function stringifyFlowCollection({ items }, ctx, { flowChars, itemIndent }) {
       const { indent, indentStep, flowCollectionPadding: fcPadding, options: { commentString } } = ctx;
@@ -13818,21 +14814,21 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           reqNewline = true;
-        let str2 = stringify.stringify(item, itemCtx, () => comment = null);
-        reqNewline || (reqNewline = lines.length > linesAtValue || str2.includes("\n"));
+        let str5 = stringify.stringify(item, itemCtx, () => comment = null);
+        reqNewline || (reqNewline = lines.length > linesAtValue || str5.includes("\n"));
         if (i < items.length - 1) {
-          str2 += ",";
+          str5 += ",";
         } else if (ctx.options.trailingComma) {
           if (ctx.options.lineWidth > 0) {
-            reqNewline || (reqNewline = lines.reduce((sum, line) => sum + line.length + 2, 2) + (str2.length + 2) > ctx.options.lineWidth);
+            reqNewline || (reqNewline = lines.reduce((sum, line) => sum + line.length + 2, 2) + (str5.length + 2) > ctx.options.lineWidth);
           }
           if (reqNewline) {
-            str2 += ",";
+            str5 += ",";
           }
         }
         if (comment)
-          str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment));
-        lines.push(str2);
+          str5 += stringifyComment.lineComment(str5, itemIndent, commentString(comment));
+        lines.push(str5);
         linesAtValue = lines.length;
       }
       const { start, end } = flowChars;
@@ -13844,11 +14840,11 @@ ${indent}${line}` : "\n";
           reqNewline = ctx.options.lineWidth > 0 && len > ctx.options.lineWidth;
         }
         if (reqNewline) {
-          let str2 = start;
+          let str5 = start;
           for (const line of lines)
-            str2 += line ? `
+            str5 += line ? `
 ${indentStep}${indent}${line}` : "\n";
-          return `${str2}
+          return `${str5}
 ${indent}${end}`;
         } else {
           return `${start}${fcPadding}${lines.join(" ")}${fcPadding}${end}`;
@@ -14180,7 +15176,7 @@ var require_string = __commonJS({
       identify: (value) => typeof value === "string",
       default: true,
       tag: "tag:yaml.org,2002:str",
-      resolve: (str2) => str2,
+      resolve: (str5) => str5,
       stringify(item, ctx, onComment, onChompKeep) {
         ctx = Object.assign({ actualString: true }, ctx);
         return stringifyString.stringifyString(item, ctx, onComment, onChompKeep);
@@ -14218,7 +15214,7 @@ var require_bool = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
-      resolve: (str2) => new Scalar.Scalar(str2[0] === "t" || str2[0] === "T"),
+      resolve: (str5) => new Scalar.Scalar(str5[0] === "t" || str5[0] === "T"),
       stringify({ source, value }, ctx) {
         if (source && boolTag.test.test(source)) {
           const sv = source[0] === "t" || source[0] === "T";
@@ -14236,14 +15232,14 @@ var require_bool = __commonJS({
 var require_stringifyNumber = __commonJS({
   "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
     "use strict";
-    function stringifyNumber({ format, minFractionDigits, tag: tag2, value }) {
+    function stringifyNumber({ format: format2, minFractionDigits, tag: tag2, value }) {
       if (typeof value === "bigint")
         return String(value);
       const num3 = typeof value === "number" ? value : Number(value);
       if (!isFinite(num3))
         return isNaN(num3) ? ".nan" : num3 < 0 ? "-.inf" : ".inf";
       let n = Object.is(value, -0) ? "-0" : JSON.stringify(value);
-      if (!format && minFractionDigits && (!tag2 || tag2 === "tag:yaml.org,2002:float") && /^-?\d/.test(n) && !n.includes("e")) {
+      if (!format2 && minFractionDigits && (!tag2 || tag2 === "tag:yaml.org,2002:float") && /^-?\d/.test(n) && !n.includes("e")) {
         let i = n.indexOf(".");
         if (i < 0) {
           i = n.length;
@@ -14270,7 +15266,7 @@ var require_float = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,
-      resolve: (str2) => str2.slice(-3).toLowerCase() === "nan" ? NaN : str2[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
+      resolve: (str5) => str5.slice(-3).toLowerCase() === "nan" ? NaN : str5[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
       stringify: stringifyNumber.stringifyNumber
     };
     var floatExp = {
@@ -14279,7 +15275,7 @@ var require_float = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "EXP",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)[eE][-+]?[0-9]+$/,
-      resolve: (str2) => parseFloat(str2),
+      resolve: (str5) => parseFloat(str5),
       stringify(node) {
         const num3 = Number(node.value);
         return isFinite(num3) ? num3.toExponential() : stringifyNumber.stringifyNumber(node);
@@ -14290,11 +15286,11 @@ var require_float = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$/,
-      resolve(str2) {
-        const node = new Scalar.Scalar(parseFloat(str2));
-        const dot = str2.indexOf(".");
-        if (dot !== -1 && str2[str2.length - 1] === "0")
-          node.minFractionDigits = str2.length - dot - 1;
+      resolve(str5) {
+        const node = new Scalar.Scalar(parseFloat(str5));
+        const dot = str5.indexOf(".");
+        if (dot !== -1 && str5[str5.length - 1] === "0")
+          node.minFractionDigits = str5.length - dot - 1;
         return node;
       },
       stringify: stringifyNumber.stringifyNumber
@@ -14311,7 +15307,7 @@ var require_int = __commonJS({
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
-    var intResolve = (str2, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str2) : parseInt(str2.substring(offset), radix);
+    var intResolve = (str5, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str5) : parseInt(str5.substring(offset), radix);
     function intStringify(node, radix, prefix) {
       const { value } = node;
       if (intIdentify(value) && value >= 0)
@@ -14324,15 +15320,15 @@ var require_int = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "OCT",
       test: /^0o[0-7]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 8, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 2, 8, opt),
       stringify: (node) => intStringify(node, 8, "0o")
     };
-    var int = {
+    var int3 = {
       identify: intIdentify,
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^[-+]?[0-9]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 0, 10, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 0, 10, opt),
       stringify: stringifyNumber.stringifyNumber
     };
     var intHex = {
@@ -14341,10 +15337,10 @@ var require_int = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "HEX",
       test: /^0x[0-9a-fA-F]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 16, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 2, 16, opt),
       stringify: (node) => intStringify(node, 16, "0x")
     };
-    exports.int = int;
+    exports.int = int3;
     exports.intHex = intHex;
     exports.intOct = intOct;
   }
@@ -14360,16 +15356,16 @@ var require_schema = __commonJS({
     var string = require_string();
     var bool = require_bool();
     var float = require_float();
-    var int = require_int();
+    var int3 = require_int();
     var schema = [
       map.map,
       seq.seq,
       string.string,
       _null.nullTag,
       bool.boolTag,
-      int.intOct,
-      int.int,
-      int.intHex,
+      int3.intOct,
+      int3.int,
+      int3.intHex,
       float.floatNaN,
       float.floatExp,
       float.float
@@ -14394,7 +15390,7 @@ var require_schema2 = __commonJS({
         identify: (value) => typeof value === "string",
         default: true,
         tag: "tag:yaml.org,2002:str",
-        resolve: (str2) => str2,
+        resolve: (str5) => str5,
         stringify: stringifyJSON
       },
       {
@@ -14411,7 +15407,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:bool",
         test: /^true$|^false$/,
-        resolve: (str2) => str2 === "true",
+        resolve: (str5) => str5 === "true",
         stringify: stringifyJSON
       },
       {
@@ -14419,7 +15415,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:int",
         test: /^-?(?:0|[1-9][0-9]*)$/,
-        resolve: (str2, _onError, { intAsBigInt }) => intAsBigInt ? BigInt(str2) : parseInt(str2, 10),
+        resolve: (str5, _onError, { intAsBigInt }) => intAsBigInt ? BigInt(str5) : parseInt(str5, 10),
         stringify: ({ value }) => intIdentify(value) ? value.toString() : JSON.stringify(value)
       },
       {
@@ -14427,7 +15423,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:float",
         test: /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$/,
-        resolve: (str2) => parseFloat(str2),
+        resolve: (str5) => parseFloat(str5),
         stringify: stringifyJSON
       }
     ];
@@ -14435,9 +15431,9 @@ var require_schema2 = __commonJS({
       default: true,
       tag: "",
       test: /^/,
-      resolve(str2, onError) {
-        onError(`Unresolved plain scalar ${JSON.stringify(str2)}`);
-        return str2;
+      resolve(str5, onError) {
+        onError(`Unresolved plain scalar ${JSON.stringify(str5)}`);
+        return str5;
       }
     };
     var schema = [map.map, seq.seq].concat(jsonScalars, jsonError);
@@ -14469,10 +15465,10 @@ var require_binary = __commonJS({
         if (typeof node_buffer.Buffer === "function") {
           return node_buffer.Buffer.from(src, "base64");
         } else if (typeof atob === "function") {
-          const str2 = atob(src.replace(/[\n\r]/g, ""));
-          const buffer = new Uint8Array(str2.length);
-          for (let i = 0; i < str2.length; ++i)
-            buffer[i] = str2.charCodeAt(i);
+          const str5 = atob(src.replace(/[\n\r]/g, ""));
+          const buffer = new Uint8Array(str5.length);
+          for (let i = 0; i < str5.length; ++i)
+            buffer[i] = str5.charCodeAt(i);
           return buffer;
         } else {
           onError("This environment does not support reading binary tags; either Buffer or atob is required");
@@ -14483,28 +15479,28 @@ var require_binary = __commonJS({
         if (!value)
           return "";
         const buf = value;
-        let str2;
+        let str5;
         if (typeof node_buffer.Buffer === "function") {
-          str2 = buf instanceof node_buffer.Buffer ? buf.toString("base64") : node_buffer.Buffer.from(buf.buffer).toString("base64");
+          str5 = buf instanceof node_buffer.Buffer ? buf.toString("base64") : node_buffer.Buffer.from(buf.buffer).toString("base64");
         } else if (typeof btoa === "function") {
           let s = "";
           for (let i = 0; i < buf.length; ++i)
             s += String.fromCharCode(buf[i]);
-          str2 = btoa(s);
+          str5 = btoa(s);
         } else {
           throw new Error("This environment does not support writing binary tags; either Buffer or btoa is required");
         }
         type ?? (type = Scalar.Scalar.BLOCK_LITERAL);
         if (type !== Scalar.Scalar.QUOTE_DOUBLE) {
           const lineWidth = Math.max(ctx.options.lineWidth - ctx.indent.length, ctx.options.minContentWidth);
-          const n = Math.ceil(str2.length / lineWidth);
+          const n = Math.ceil(str5.length / lineWidth);
           const lines = new Array(n);
           for (let i = 0, o = 0; i < n; ++i, o += lineWidth) {
-            lines[i] = str2.substr(o, lineWidth);
+            lines[i] = str5.substr(o, lineWidth);
           }
-          str2 = lines.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
+          str5 = lines.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
         }
-        return stringifyString.stringifyString({ comment, type, value: str2 }, ctx, onComment, onChompKeep);
+        return stringifyString.stringifyString({ comment, type, value: str5 }, ctx, onComment, onChompKeep);
       }
     };
     exports.binary = binary;
@@ -14710,7 +15706,7 @@ var require_float2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,
-      resolve: (str2) => str2.slice(-3).toLowerCase() === "nan" ? NaN : str2[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
+      resolve: (str5) => str5.slice(-3).toLowerCase() === "nan" ? NaN : str5[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
       stringify: stringifyNumber.stringifyNumber
     };
     var floatExp = {
@@ -14719,7 +15715,7 @@ var require_float2 = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "EXP",
       test: /^[-+]?(?:[0-9][0-9_]*)?(?:\.[0-9_]*)?[eE][-+]?[0-9]+$/,
-      resolve: (str2) => parseFloat(str2.replace(/_/g, "")),
+      resolve: (str5) => parseFloat(str5.replace(/_/g, "")),
       stringify(node) {
         const num3 = Number(node.value);
         return isFinite(num3) ? num3.toExponential() : stringifyNumber.stringifyNumber(node);
@@ -14730,11 +15726,11 @@ var require_float2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*$/,
-      resolve(str2) {
-        const node = new Scalar.Scalar(parseFloat(str2.replace(/_/g, "")));
-        const dot = str2.indexOf(".");
+      resolve(str5) {
+        const node = new Scalar.Scalar(parseFloat(str5.replace(/_/g, "")));
+        const dot = str5.indexOf(".");
         if (dot !== -1) {
-          const f = str2.substring(dot + 1).replace(/_/g, "");
+          const f = str5.substring(dot + 1).replace(/_/g, "");
           if (f[f.length - 1] === "0")
             node.minFractionDigits = f.length;
         }
@@ -14754,34 +15750,34 @@ var require_int2 = __commonJS({
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
-    function intResolve(str2, offset, radix, { intAsBigInt }) {
-      const sign = str2[0];
+    function intResolve(str5, offset, radix, { intAsBigInt }) {
+      const sign = str5[0];
       if (sign === "-" || sign === "+")
         offset += 1;
-      str2 = str2.substring(offset).replace(/_/g, "");
+      str5 = str5.substring(offset).replace(/_/g, "");
       if (intAsBigInt) {
         switch (radix) {
           case 2:
-            str2 = `0b${str2}`;
+            str5 = `0b${str5}`;
             break;
           case 8:
-            str2 = `0o${str2}`;
+            str5 = `0o${str5}`;
             break;
           case 16:
-            str2 = `0x${str2}`;
+            str5 = `0x${str5}`;
             break;
         }
-        const n2 = BigInt(str2);
+        const n2 = BigInt(str5);
         return sign === "-" ? BigInt(-1) * n2 : n2;
       }
-      const n = parseInt(str2, radix);
+      const n = parseInt(str5, radix);
       return sign === "-" ? -1 * n : n;
     }
     function intStringify(node, radix, prefix) {
       const { value } = node;
       if (intIdentify(value)) {
-        const str2 = value.toString(radix);
-        return value < 0 ? "-" + prefix + str2.substr(1) : prefix + str2;
+        const str5 = value.toString(radix);
+        return value < 0 ? "-" + prefix + str5.substr(1) : prefix + str5;
       }
       return stringifyNumber.stringifyNumber(node);
     }
@@ -14791,7 +15787,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "BIN",
       test: /^[-+]?0b[0-1_]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 2, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 2, 2, opt),
       stringify: (node) => intStringify(node, 2, "0b")
     };
     var intOct = {
@@ -14800,15 +15796,15 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "OCT",
       test: /^[-+]?0[0-7_]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 1, 8, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 1, 8, opt),
       stringify: (node) => intStringify(node, 8, "0")
     };
-    var int = {
+    var int3 = {
       identify: intIdentify,
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^[-+]?[0-9][0-9_]*$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 0, 10, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 0, 10, opt),
       stringify: stringifyNumber.stringifyNumber
     };
     var intHex = {
@@ -14817,10 +15813,10 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "HEX",
       test: /^[-+]?0x[0-9a-fA-F_]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 16, opt),
+      resolve: (str5, _onError, opt) => intResolve(str5, 2, 16, opt),
       stringify: (node) => intStringify(node, 16, "0x")
     };
-    exports.int = int;
+    exports.int = int3;
     exports.intBin = intBin;
     exports.intHex = intHex;
     exports.intOct = intOct;
@@ -14921,9 +15917,9 @@ var require_timestamp = __commonJS({
   "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
-    function parseSexagesimal(str2, asBigInt) {
-      const sign = str2[0];
-      const parts = sign === "-" || sign === "+" ? str2.substring(1) : str2;
+    function parseSexagesimal(str5, asBigInt) {
+      const sign = str5[0];
+      const parts = sign === "-" || sign === "+" ? str5.substring(1) : str5;
       const num3 = (n) => asBigInt ? BigInt(n) : Number(n);
       const res = parts.replace(/_/g, "").split(":").reduce((res2, p) => res2 * num3(60) + num3(p), num3(0));
       return sign === "-" ? num3(-1) * res : res;
@@ -14960,7 +15956,7 @@ var require_timestamp = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "TIME",
       test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+$/,
-      resolve: (str2, _onError, { intAsBigInt }) => parseSexagesimal(str2, intAsBigInt),
+      resolve: (str5, _onError, { intAsBigInt }) => parseSexagesimal(str5, intAsBigInt),
       stringify: stringifySexagesimal
     };
     var floatTime = {
@@ -14969,7 +15965,7 @@ var require_timestamp = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "TIME",
       test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*$/,
-      resolve: (str2) => parseSexagesimal(str2, false),
+      resolve: (str5) => parseSexagesimal(str5, false),
       stringify: stringifySexagesimal
     };
     var timestamp = {
@@ -14980,8 +15976,8 @@ var require_timestamp = __commonJS({
       // may be omitted altogether, resulting in a date format. In such a case, the time part is
       // assumed to be 00:00:00Z (start of day, UTC).
       test: RegExp("^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?:(?:t|T|[ \\t]+)([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}(\\.[0-9]+)?)(?:[ \\t]*(Z|[-+][012]?[0-9](?::[0-9]{2})?))?)?$"),
-      resolve(str2) {
-        const match = str2.match(timestamp.test);
+      resolve(str5) {
+        const match = str5.match(timestamp.test);
         if (!match)
           throw new Error("!!timestamp expects a date, starting with yyyy-mm-dd");
         const [, year, month, day, hour, minute, second] = match.map(Number);
@@ -15015,7 +16011,7 @@ var require_schema3 = __commonJS({
     var binary = require_binary();
     var bool = require_bool2();
     var float = require_float2();
-    var int = require_int2();
+    var int3 = require_int2();
     var merge2 = require_merge();
     var omap = require_omap();
     var pairs = require_pairs();
@@ -15028,10 +16024,10 @@ var require_schema3 = __commonJS({
       _null.nullTag,
       bool.trueTag,
       bool.falseTag,
-      int.intBin,
-      int.intOct,
-      int.int,
-      int.intHex,
+      int3.intBin,
+      int3.intOct,
+      int3.int,
+      int3.intHex,
       float.floatNaN,
       float.floatExp,
       float.float,
@@ -15058,7 +16054,7 @@ var require_tags = __commonJS({
     var string = require_string();
     var bool = require_bool();
     var float = require_float();
-    var int = require_int();
+    var int3 = require_int();
     var schema = require_schema();
     var schema$1 = require_schema2();
     var binary = require_binary();
@@ -15082,9 +16078,9 @@ var require_tags = __commonJS({
       floatExp: float.floatExp,
       floatNaN: float.floatNaN,
       floatTime: timestamp.floatTime,
-      int: int.int,
-      intHex: int.intHex,
-      intOct: int.intOct,
+      int: int3.int,
+      intHex: int3.intHex,
+      intOct: int3.intOct,
       intTime: timestamp.intTime,
       map: map.map,
       merge: merge2.merge,
@@ -15857,10 +16853,10 @@ var require_resolve_block_map = __commonJS({
       let offset = bm.offset;
       let commentEnd = null;
       for (const collItem of bm.items) {
-        const { start, key, sep: sep4, value } = collItem;
+        const { start, key, sep: sep6, value } = collItem;
         const keyProps = resolveProps.resolveProps(start, {
           indicator: "explicit-key-ind",
-          next: key ?? sep4?.[0],
+          next: key ?? sep6?.[0],
           offset,
           onError,
           parentIndent: bm.indent,
@@ -15874,7 +16870,7 @@ var require_resolve_block_map = __commonJS({
             else if ("indent" in key && key.indent !== bm.indent)
               onError(offset, "BAD_INDENT", startColMsg);
           }
-          if (!keyProps.anchor && !keyProps.tag && !sep4) {
+          if (!keyProps.anchor && !keyProps.tag && !sep6) {
             commentEnd = keyProps.end;
             if (keyProps.comment) {
               if (map.comment)
@@ -15898,7 +16894,7 @@ var require_resolve_block_map = __commonJS({
         ctx.atKey = false;
         if (utilMapIncludes.mapIncludes(ctx, map.items, keyNode))
           onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
-        const valueProps = resolveProps.resolveProps(sep4 ?? [], {
+        const valueProps = resolveProps.resolveProps(sep6 ?? [], {
           indicator: "map-value-ind",
           next: value,
           offset: keyNode.range[2],
@@ -15914,7 +16910,7 @@ var require_resolve_block_map = __commonJS({
             if (ctx.options.strict && keyProps.start < valueProps.found.offset - 1024)
               onError(keyNode.range, "KEY_OVER_1024_CHARS", "The : indicator must be at most 1024 chars after the start of an implicit block mapping key");
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep4, null, valueProps, onError);
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : composeEmptyNode(ctx, offset, sep6, null, valueProps, onError);
           if (ctx.schema.compat)
             utilFlowIndentCheck.flowIndentCheck(bm.indent, value, onError);
           offset = valueNode.range[2];
@@ -16005,7 +17001,7 @@ var require_resolve_end = __commonJS({
       let comment = "";
       if (end) {
         let hasSpace = false;
-        let sep4 = "";
+        let sep6 = "";
         for (const token of end) {
           const { source, type } = token;
           switch (type) {
@@ -16019,13 +17015,13 @@ var require_resolve_end = __commonJS({
               if (!comment)
                 comment = cb;
               else
-                comment += sep4 + cb;
-              sep4 = "";
+                comment += sep6 + cb;
+              sep6 = "";
               break;
             }
             case "newline":
               if (comment)
-                sep4 += source;
+                sep6 += source;
               hasSpace = true;
               break;
             default:
@@ -16068,18 +17064,18 @@ var require_resolve_flow_collection = __commonJS({
       let offset = fc.offset + fc.start.source.length;
       for (let i = 0; i < fc.items.length; ++i) {
         const collItem = fc.items[i];
-        const { start, key, sep: sep4, value } = collItem;
+        const { start, key, sep: sep6, value } = collItem;
         const props = resolveProps.resolveProps(start, {
           flow: fcName,
           indicator: "explicit-key-ind",
-          next: key ?? sep4?.[0],
+          next: key ?? sep6?.[0],
           offset,
           onError,
           parentIndent: fc.indent,
           startOnNewline: false
         });
         if (!props.found) {
-          if (!props.anchor && !props.tag && !sep4 && !value) {
+          if (!props.anchor && !props.tag && !sep6 && !value) {
             if (i === 0 && props.comma)
               onError(props.comma, "UNEXPECTED_TOKEN", `Unexpected , in ${fcName}`);
             else if (i < fc.items.length - 1)
@@ -16133,8 +17129,8 @@ var require_resolve_flow_collection = __commonJS({
             }
           }
         }
-        if (!isMap && !sep4 && !props.found) {
-          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep4, null, props, onError);
+        if (!isMap && !sep6 && !props.found) {
+          const valueNode = value ? composeNode(ctx, value, props, onError) : composeEmptyNode(ctx, props.end, sep6, null, props, onError);
           coll.items.push(valueNode);
           offset = valueNode.range[2];
           if (isBlock(value))
@@ -16146,7 +17142,7 @@ var require_resolve_flow_collection = __commonJS({
           if (isBlock(key))
             onError(keyNode.range, "BLOCK_IN_FLOW", blockMsg);
           ctx.atKey = false;
-          const valueProps = resolveProps.resolveProps(sep4 ?? [], {
+          const valueProps = resolveProps.resolveProps(sep6 ?? [], {
             flow: fcName,
             indicator: "map-value-ind",
             next: value,
@@ -16157,8 +17153,8 @@ var require_resolve_flow_collection = __commonJS({
           });
           if (valueProps.found) {
             if (!isMap && !props.found && ctx.options.strict) {
-              if (sep4)
-                for (const st of sep4) {
+              if (sep6)
+                for (const st of sep6) {
                   if (st === valueProps.found)
                     break;
                   if (st.type === "newline") {
@@ -16175,7 +17171,7 @@ var require_resolve_flow_collection = __commonJS({
             else
               onError(valueProps.start, "MISSING_CHAR", `Missing , or : between ${fcName} items`);
           }
-          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep4, null, valueProps, onError) : null;
+          const valueNode = value ? composeNode(ctx, value, valueProps, onError) : valueProps.found ? composeEmptyNode(ctx, valueProps.end, sep6, null, valueProps, onError) : null;
           if (valueNode) {
             if (isBlock(value))
               onError(valueNode.range, "BLOCK_IN_FLOW", blockMsg);
@@ -16355,7 +17351,7 @@ var require_resolve_block_scalar = __commonJS({
           chompStart = i + 1;
       }
       let value = "";
-      let sep4 = "";
+      let sep6 = "";
       let prevMoreIndented = false;
       for (let i = 0; i < contentStart; ++i)
         value += lines[i][0].slice(trimIndent) + "\n";
@@ -16372,24 +17368,24 @@ var require_resolve_block_scalar = __commonJS({
           indent = "";
         }
         if (type === Scalar.Scalar.BLOCK_LITERAL) {
-          value += sep4 + indent.slice(trimIndent) + content;
-          sep4 = "\n";
+          value += sep6 + indent.slice(trimIndent) + content;
+          sep6 = "\n";
         } else if (indent.length > trimIndent || content[0] === "	") {
-          if (sep4 === " ")
-            sep4 = "\n";
-          else if (!prevMoreIndented && sep4 === "\n")
-            sep4 = "\n\n";
-          value += sep4 + indent.slice(trimIndent) + content;
-          sep4 = "\n";
+          if (sep6 === " ")
+            sep6 = "\n";
+          else if (!prevMoreIndented && sep6 === "\n")
+            sep6 = "\n\n";
+          value += sep6 + indent.slice(trimIndent) + content;
+          sep6 = "\n";
           prevMoreIndented = true;
         } else if (content === "") {
-          if (sep4 === "\n")
+          if (sep6 === "\n")
             value += "\n";
           else
-            sep4 = "\n";
+            sep6 = "\n";
         } else {
-          value += sep4 + content;
-          sep4 = " ";
+          value += sep6 + content;
+          sep6 = " ";
           prevMoreIndented = false;
         }
       }
@@ -16572,25 +17568,25 @@ var require_resolve_flow_scalar = __commonJS({
         trimBoth = /^[ \t]+|[ \t]+$/g;
       }
       let res = match[1].replace(trimEnd, "");
-      let sep4 = " ";
+      let sep6 = " ";
       let pos = line.lastIndex;
       while (match = line.exec(source)) {
         const lm = match[1].replace(trimBoth, "");
         if (lm === "") {
-          if (sep4 === "\n")
-            res += sep4;
+          if (sep6 === "\n")
+            res += sep6;
           else
-            sep4 = "\n";
+            sep6 = "\n";
         } else {
-          res += sep4 + lm;
-          sep4 = " ";
+          res += sep6 + lm;
+          sep6 = " ";
         }
         pos = line.lastIndex;
       }
       const last = /[ \t]*(.*)/sy;
       last.lastIndex = pos;
       match = last.exec(source);
-      return res + sep4 + (match?.[1] ?? "");
+      return res + sep6 + (match?.[1] ?? "");
     }
     function doubleQuotedValue(source, onError) {
       let res = "";
@@ -17400,14 +18396,14 @@ var require_cst_stringify = __commonJS({
         }
       }
     }
-    function stringifyItem({ start, key, sep: sep4, value }) {
+    function stringifyItem({ start, key, sep: sep6, value }) {
       let res = "";
       for (const st of start)
         res += st.source;
       if (key)
         res += stringifyToken(key);
-      if (sep4)
-        for (const st of sep4)
+      if (sep6)
+        for (const st of sep6)
           res += st.source;
       if (value)
         res += stringifyToken(value);
@@ -18208,15 +19204,15 @@ var require_parser = __commonJS({
     var node_process = __require("process");
     var cst = require_cst();
     var lexer = require_lexer();
-    function includesToken(list2, type) {
-      for (let i = 0; i < list2.length; ++i)
-        if (list2[i].type === type)
+    function includesToken(list5, type) {
+      for (let i = 0; i < list5.length; ++i)
+        if (list5[i].type === type)
           return true;
       return false;
     }
-    function findNonEmptyIndex(list2) {
-      for (let i = 0; i < list2.length; ++i) {
-        switch (list2[i].type) {
+    function findNonEmptyIndex(list5) {
+      for (let i = 0; i < list5.length; ++i) {
+        switch (list5[i].type) {
           case "space":
           case "comment":
           case "newline":
@@ -18574,18 +19570,18 @@ var require_parser = __commonJS({
         if (this.type === "map-value-ind") {
           const prev = getPrevProps(this.peek(2));
           const start = getFirstKeyStartProps(prev);
-          let sep4;
+          let sep6;
           if (scalar.end) {
-            sep4 = scalar.end;
-            sep4.push(this.sourceToken);
+            sep6 = scalar.end;
+            sep6.push(this.sourceToken);
             delete scalar.end;
           } else
-            sep4 = [this.sourceToken];
+            sep6 = [this.sourceToken];
           const map = {
             type: "block-map",
             offset: scalar.offset,
             indent: scalar.indent,
-            items: [{ start, key: scalar, sep: sep4 }]
+            items: [{ start, key: scalar, sep: sep6 }]
           };
           this.onKeyLine = true;
           this.stack[this.stack.length - 1] = map;
@@ -18738,15 +19734,15 @@ var require_parser = __commonJS({
                 } else if (isFlowToken(it.key) && !includesToken(it.sep, "newline")) {
                   const start2 = getFirstKeyStartProps(it.start);
                   const key = it.key;
-                  const sep4 = it.sep;
-                  sep4.push(this.sourceToken);
+                  const sep6 = it.sep;
+                  sep6.push(this.sourceToken);
                   delete it.key;
                   delete it.sep;
                   this.stack.push({
                     type: "block-map",
                     offset: this.offset,
                     indent: this.indent,
-                    items: [{ start: start2, key, sep: sep4 }]
+                    items: [{ start: start2, key, sep: sep6 }]
                   });
                 } else if (start.length > 0) {
                   it.sep = it.sep.concat(start, this.sourceToken);
@@ -18940,13 +19936,13 @@ var require_parser = __commonJS({
             const prev = getPrevProps(parent);
             const start = getFirstKeyStartProps(prev);
             fixFlowSeqItems(fc);
-            const sep4 = fc.end.splice(1, fc.end.length);
-            sep4.push(this.sourceToken);
+            const sep6 = fc.end.splice(1, fc.end.length);
+            sep6.push(this.sourceToken);
             const map = {
               type: "block-map",
               offset: fc.offset,
               indent: fc.indent,
-              items: [{ start, key: fc, sep: sep4 }]
+              items: [{ start, key: fc, sep: sep6 }]
             };
             this.onKeyLine = true;
             this.stack[this.stack.length - 1] = map;
@@ -19124,7 +20120,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse(src, reviver, options) {
+    function parse2(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -19165,7 +20161,7 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
-    exports.parse = parse;
+    exports.parse = parse2;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument;
     exports.stringify = stringify;
@@ -19239,10 +20235,33 @@ function testRefsTiming(env) {
   if (!testRun || env.OVERFULL_TEST_NO_SPACING !== "1") return {};
   return { arxivIntervalMs: 0, crossrefIntervalMs: 0, dblpSparqlIntervalMs: 0, retryDelayMs: 0 };
 }
+function noteProject(io, location2) {
+  if (location2.above) io.stderr(`Using ${location2.above}.
+`);
+}
+function canAsk(io) {
+  return io.isTTY && io.stdinIsTTY === true;
+}
+function useColor(io) {
+  if (io.env.NO_COLOR !== void 0 && io.env.NO_COLOR !== "") return false;
+  if (io.env.FORCE_COLOR && io.env.FORCE_COLOR !== "0") return true;
+  return io.isTTY;
+}
+function progressLine(io, label) {
+  if (!io.stderrIsTTY) return void 0;
+  return (done, total) => {
+    io.stderr(done >= total ? "\r\x1B[K" : `\r${label} ${done}/${total}`);
+  };
+}
+function jsonOut(obj) {
+  return `${JSON.stringify({ tool: "overfull", version: VERSION, schema_version: JSON_SCHEMA_VERSION, ...obj }, null, 2)}
+`;
+}
 var UsageError, EXIT_INTERNAL;
 var init_io = __esm({
   "../packages/cli/src/io.ts"() {
     "use strict";
+    init_src();
     init_version();
     UsageError = class extends Error {
       constructor(message) {
@@ -19372,10 +20391,10 @@ function reportTarget(root, path, what) {
   }
   return { path: insideRootForWrite(root, path, what), inProject: true };
 }
-function writeReport(target2, text2) {
+function writeReport(target2, text3) {
   mkdirSync(dirname2(target2.path), { recursive: true });
   if (!target2.inProject) {
-    writeFileSync(target2.path, text2);
+    writeFileSync(target2.path, text3);
     return;
   }
   const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | (constants.O_NOFOLLOW ?? 0);
@@ -19388,9 +20407,16 @@ function writeReport(target2, text2) {
     throw err;
   }
   try {
-    writeFileSync(fd, text2);
+    writeFileSync(fd, text3);
   } finally {
     closeSync(fd);
+  }
+}
+function isDanglingSymlink(path) {
+  try {
+    return lstatSync(path).isSymbolicLink() && !existsSync(path);
+  } catch {
+    return false;
   }
 }
 function isCI(env) {
@@ -19398,6 +20424,34 @@ function isCI(env) {
     const v = env[k];
     return v !== void 0 && v !== "" && v.toLowerCase() !== "false" && v !== "0";
   });
+}
+function inGitHubActions(env) {
+  return env.GITHUB_ACTIONS === "true";
+}
+function neutralizingWriter(write) {
+  let pending = "";
+  let midLine = false;
+  return (s) => {
+    let out = "";
+    for (const part of s.split(/(?<=[\r\n])/)) {
+      if (!part) continue;
+      const complete = /[\r\n]$/.test(part);
+      if (midLine) {
+        out += part;
+        if (complete) midLine = false;
+        continue;
+      }
+      pending += part;
+      const head = pending.replace(LEADING_WS, "");
+      const maybeMarker = head === "" || "::".startsWith(head) || "##[".startsWith(head);
+      if (complete || !maybeMarker) {
+        out += neutralizeWorkflowCommands(pending);
+        pending = "";
+        midLine = !complete;
+      }
+    }
+    if (out) write(out);
+  };
 }
 function stopCommands() {
   const token = `overfull-${randomBytes(16).toString("hex")}`;
@@ -19571,8 +20625,8 @@ function detectMain(root, outputDirs = ["."]) {
       fd = openSync2(abs, "r");
       const st = fstatSync(fd);
       if (!st.isFile() || st.size > MAX_TEX_BYTES) continue;
-      const text2 = readFileSync(fd, "utf8").replace(/(^|[^\\])%.*$/gm, "$1");
-      if (/\\documentclass\b/.test(text2)) candidates.push(name);
+      const text3 = readFileSync(fd, "utf8").replace(/(^|[^\\])%.*$/gm, "$1");
+      if (/\\documentclass\b/.test(text3)) candidates.push(name);
     } catch {
     } finally {
       if (fd !== void 0) closeSync2(fd);
@@ -19639,6 +20693,18 @@ var init_project = __esm({
 });
 
 // ../packages/cli/src/config.ts
+var config_exports = {};
+__export(config_exports, {
+  DEFAULT_IMAGE: () => DEFAULT_IMAGE,
+  closest: () => closest2,
+  editDistance: () => editDistance2,
+  findConfigFile: () => findConfigFile,
+  latexmkrcDirs: () => latexmkrcDirs,
+  loadConfig: () => loadConfig,
+  locateProject: () => locateProject,
+  parseChecks: () => parseChecks,
+  requireMain: () => requireMain
+});
 import { existsSync as existsSync3, readdirSync as readdirSync2, readFileSync as readFileSync2 } from "node:fs";
 import { basename as basename3, dirname as dirname3, isAbsolute as isAbsolute3, join as join2, relative as relative3, resolve as resolve2 } from "node:path";
 function latexmkrcDirs(root) {
@@ -19646,13 +20712,13 @@ function latexmkrcDirs(root) {
   for (const name of [".latexmkrc", "latexmkrc"]) {
     const p = join2(root, name);
     if (!existsSync3(p)) continue;
-    const text2 = readFileSync2(p, "utf8").replace(/(^|[^\\$])#.*$/gm, "$1");
-    const o = /\$out_dir\s*=\s*['"]([^'"]+)['"]/.exec(text2);
-    const a = /\$aux_dir\s*=\s*['"]([^'"]+)['"]/.exec(text2);
-    const plain3 = (d) => d !== void 0 && /^[A-Za-z0-9._/-]+$/.test(d) && !d.startsWith("/") && !d.startsWith("-") && !d.split("/").includes("..");
-    if (plain3(o?.[1])) out.outDir = o?.[1];
-    if (plain3(a?.[1])) out.auxDir = a?.[1];
-    const j = /\$jobname\s*=\s*['"]([^'"]+)['"]/.exec(text2);
+    const text3 = readFileSync2(p, "utf8").replace(/(^|[^\\$])#.*$/gm, "$1");
+    const o = /\$out_dir\s*=\s*['"]([^'"]+)['"]/.exec(text3);
+    const a = /\$aux_dir\s*=\s*['"]([^'"]+)['"]/.exec(text3);
+    const plain4 = (d) => d !== void 0 && /^[A-Za-z0-9._/-]+$/.test(d) && !d.startsWith("/") && !d.startsWith("-") && !d.split("/").includes("..");
+    if (plain4(o?.[1])) out.outDir = o?.[1];
+    if (plain4(a?.[1])) out.auxDir = a?.[1];
+    const j = /\$jobname\s*=\s*['"]([^'"]+)['"]/.exec(text3);
     if (j?.[1] && /^[A-Za-z0-9._-]+$/.test(j[1]) && !j[1].startsWith("-")) out.jobname = j[1];
     break;
   }
@@ -19759,8 +20825,8 @@ function validateVenue(v, file) {
   return out;
 }
 function parseChecks(v, file, field = "checks") {
-  const list2 = stringList(v, field, file);
-  for (const c of list2) {
+  const list5 = stringList(v, field, file);
+  for (const c of list5) {
     if (!CHECK_IDS.includes(c)) {
       throw new ConfigError(
         file,
@@ -19768,7 +20834,7 @@ function parseChecks(v, file, field = "checks") {
       );
     }
   }
-  return list2;
+  return list5;
 }
 function discoverBib(root, main2) {
   const mainPath = join2(root, main2);
@@ -19792,6 +20858,30 @@ function discoverBib(root, main2) {
   } catch {
     return [];
   }
+}
+function findConfigFile(dir) {
+  let d = resolve2(dir);
+  for (; ; ) {
+    for (const name of [CONFIG_FILE, "overfull.yaml"]) {
+      if (existsSync3(join2(d, name))) return join2(d, name);
+    }
+    if (existsSync3(join2(d, ".git"))) return void 0;
+    const parent = dirname3(d);
+    if (parent === d) return void 0;
+    d = parent;
+  }
+}
+function locateProject(cwd, explicit) {
+  const same = { root: cwd, rebase: (p) => p };
+  if (explicit) return same;
+  const file = findConfigFile(cwd);
+  if (!file || resolve2(dirname3(file)) === resolve2(cwd)) return same;
+  const root = dirname3(file);
+  return {
+    root,
+    above: relative3(cwd, file).split("\\").join("/"),
+    rebase: (p) => isAbsolute3(p) ? p : relative3(root, resolve2(cwd, p)).split("\\").join("/") || "."
+  };
 }
 function configFileIn(cwd, explicit) {
   if (explicit) {
@@ -19975,12 +21065,12 @@ var init_config = __esm({
 
 // ../packages/cli/src/gcc.ts
 function gccLine(p) {
-  const severity = SEVERITY[p.severity];
+  const severity2 = SEVERITY[p.severity];
   const page = p.location?.page && !p.location.file ? `page ${p.location.page}: ` : "";
   const message = `${page}${oneLine(p.message)} [${p.rule}]`;
   const file = p.location?.file;
-  if (!file) return `overfull: ${severity}: ${message}`;
-  return `${oneLine(file)}:${p.location?.line ?? 1}:1: ${severity}: ${message}`;
+  if (!file) return `overfull: ${severity2}: ${message}`;
+  return `${oneLine(file)}:${p.location?.line ?? 1}:1: ${severity2}: ${message}`;
 }
 function formatGcc(report) {
   const lines = sortedProblems(report).map(gccLine);
@@ -20031,67 +21121,784 @@ var init_gcc = __esm({
 });
 
 // ../packages/cli/src/guard/settings.ts
+import { execFileSync } from "node:child_process";
+import {
+  closeSync as closeSync3,
+  constants as constants3,
+  existsSync as existsSync4,
+  fstatSync as fstatSync2,
+  mkdirSync as mkdirSync2,
+  openSync as openSync3,
+  realpathSync as realpathSync3,
+  writeSync
+} from "node:fs";
+import { dirname as dirname4, resolve as resolve3, sep as sep3 } from "node:path";
+function commandsOf(group) {
+  if (!isObject2(group) || !Array.isArray(group.hooks)) return [];
+  return group.hooks.flatMap(
+    (h) => isObject2(h) && typeof h.command === "string" ? [h.command] : []
+  );
+}
+function mergeHookSettings(existing, wanted) {
+  let have;
+  let want;
+  try {
+    have = JSON.parse(existing);
+    want = JSON.parse(wanted);
+  } catch {
+    return { error: "is not valid JSON; left alone" };
+  }
+  if (!isObject2(have) || !isObject2(want)) return { error: "is not a JSON object; left alone" };
+  const wantHooks = isObject2(want.hooks) ? want.hooks : {};
+  if (have.hooks !== void 0 && !isObject2(have.hooks))
+    return { error: 'has a "hooks" value that is not an object; left alone' };
+  const merged = { ...have, hooks: { ...have.hooks } };
+  const hooks = merged.hooks;
+  let changed = false;
+  for (const [event, groups] of Object.entries(wantHooks)) {
+    if (!Array.isArray(groups)) continue;
+    const current = hooks[event];
+    if (current !== void 0 && !Array.isArray(current))
+      return { error: `has "hooks.${event}" that is not a list; left alone` };
+    const list5 = Array.isArray(current) ? [...current] : [];
+    const present = new Set(list5.flatMap(commandsOf));
+    for (const g of groups) {
+      if (commandsOf(g).every((c) => present.has(c))) continue;
+      list5.push(g);
+      changed = true;
+    }
+    hooks[event] = list5;
+  }
+  return changed ? { text: `${JSON.stringify(merged, null, 2)}
+` } : {};
+}
+function installGitHook(root, dryRun) {
+  const gitOut = (args) => execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"]
+  }).trim();
+  let gitDir;
+  let hook;
+  try {
+    const base = realpathSync3.native(root);
+    gitDir = realpathSync3.native(resolve3(base, gitOut(["rev-parse", "--absolute-git-dir"])));
+    hook = resolve3(base, gitOut(["rev-parse", "--git-path", "hooks/pre-commit"]));
+  } catch {
+    return { status: "no-git" };
+  }
+  const fold = (p) => process.platform === "win32" ? p.toLowerCase() : p;
+  if (!fold(hook).startsWith(fold(gitDir + sep3)))
+    return { status: "elsewhere", path: hook, line: PRE_COMMIT_LINE };
+  if (dryRun)
+    return existsSync4(hook) ? { status: "exists", path: hook, line: PRE_COMMIT_LINE } : { status: "would-write", path: hook };
+  try {
+    mkdirSync2(dirname4(hook), { recursive: true });
+    const fs = openSync3(hook, constants3.O_WRONLY | constants3.O_CREAT | constants3.O_EXCL, 493);
+    try {
+      if (!fstatSync2(fs).isFile()) return { status: "exists", path: hook, line: PRE_COMMIT_LINE };
+      writeSync(fs, PRE_COMMIT_SCRIPT);
+    } finally {
+      closeSync3(fs);
+    }
+  } catch (err) {
+    if (err.code === "EEXIST")
+      return { status: "exists", path: hook, line: PRE_COMMIT_LINE };
+    throw err;
+  }
+  return { status: "written", path: hook };
+}
+var HOOK_SETTINGS_FILES, isObject2, PRE_COMMIT_SCRIPT, PRE_COMMIT_LINE;
 var init_settings = __esm({
   "../packages/cli/src/guard/settings.ts"() {
     "use strict";
+    HOOK_SETTINGS_FILES = /* @__PURE__ */ new Set([
+      ".claude/settings.json",
+      ".gemini/settings.json",
+      ".codex/hooks.json"
+    ]);
+    isObject2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+    PRE_COMMIT_SCRIPT = `#!/bin/sh
+# Installed by \`overfull init --here --hooks\`: blocks hand-written .bib entries.
+# Without overfull on PATH it only prints a notice and lets the commit through.
+if ! command -v overfull >/dev/null 2>&1; then
+  echo "overfull guard: overfull is not on PATH, so .bib entries were not checked." >&2
+  exit 0
+fi
+exec overfull guard --staged
+`;
+    PRE_COMMIT_LINE = "overfull guard --staged || exit 1";
   }
 });
 
 // ../packages/cli/src/templates.ts
+import {
+  cpSync,
+  existsSync as existsSync5,
+  mkdirSync as mkdirSync3,
+  readdirSync as readdirSync3,
+  readFileSync as readFileSync3,
+  symlinkSync,
+  writeFileSync as writeFileSync2
+} from "node:fs";
+import { dirname as dirname5, join as join3, relative as relative4, sep as sep4 } from "node:path";
+import { fileURLToPath } from "node:url";
+function isTemplateFile(rel2) {
+  const parts = rel2.split(/[\\/]/);
+  if (parts.some((p) => SKIP_DIRS2.has(p) || p.startsWith("_minted"))) return false;
+  const name = parts[parts.length - 1] ?? "";
+  if (BUILD_OUTPUT.test(name) || name.startsWith("overfull-diff")) return false;
+  if (parts.length === 1 && name.toLowerCase().endsWith(".pdf")) return false;
+  return true;
+}
+function copyTemplate(src, dest) {
+  mkdirSync3(dest, { recursive: true });
+  cpSync(src, dest, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter: (from) => {
+      const rel2 = relative4(src, from);
+      return rel2 === "" || isTemplateFile(rel2.split(sep4).join("/"));
+    }
+  });
+  const agents = join3(dest, ".agents", "skills");
+  const claude = join3(dest, ".claude", "skills");
+  if (existsSync5(agents) && !existsSync5(claude)) {
+    mkdirSync3(dirname5(claude), { recursive: true });
+    try {
+      symlinkSync(join3("..", ".agents", "skills"), claude, "dir");
+    } catch {
+      cpSync(agents, claude, { recursive: true });
+    }
+  }
+}
+function templatesDir() {
+  const here = dirname5(fileURLToPath(import.meta.url));
+  for (const candidate of [
+    join3(here, "..", "templates"),
+    join3(here, "..", "..", "..", "templates")
+  ]) {
+    if (existsSync5(candidate) && readdirSync3(candidate).some((n) => TEMPLATE_NAMES.includes(n))) {
+      return candidate;
+    }
+  }
+  return void 0;
+}
+function embeddedTemplates() {
+  return typeof __OVERFULL_TEMPLATES__ === "object" ? __OVERFULL_TEMPLATES__ : void 0;
+}
+function hasEmbeddedTemplate(name) {
+  const all = embeddedTemplates();
+  return !!all && Object.keys(all).some((k) => k.startsWith(`${name}/`));
+}
+function writeEmbeddedTemplate(name, dest) {
+  const all = embeddedTemplates() ?? {};
+  mkdirSync3(dest, { recursive: true });
+  for (const [key, value] of Object.entries(all)) {
+    if (!key.startsWith(`${name}/`)) continue;
+    const rel2 = key.slice(name.length + 1);
+    if (!isTemplateFile(rel2)) continue;
+    const target2 = join3(dest, ...rel2.split("/"));
+    mkdirSync3(dirname5(target2), { recursive: true });
+    if (typeof value === "string") {
+      writeFileSync2(target2, Buffer.from(value, "base64"));
+    } else {
+      try {
+        symlinkSync(value.link, target2, "dir");
+      } catch {
+        cpSync(join3(dirname5(target2), value.link), target2, { recursive: true });
+      }
+    }
+  }
+}
+function isAgentKitFile(rel2) {
+  return (AGENT_KIT_FILES.has(rel2) || rel2.startsWith(AGENT_KIT_PREFIX)) && isTemplateFile(rel2);
+}
+function agentKit() {
+  const all = embeddedTemplates();
+  const files = [];
+  for (const name of TEMPLATE_NAMES) {
+    files.length = 0;
+    if (all) {
+      for (const [key, value] of Object.entries(all)) {
+        if (!key.startsWith(`${name}/`) || typeof value !== "string") continue;
+        const rel2 = key.slice(name.length + 1);
+        if (isAgentKitFile(rel2)) files.push({ path: rel2, content: Buffer.from(value, "base64") });
+      }
+    } else {
+      const root = templatesDir();
+      const src = root ? join3(root, name) : void 0;
+      if (!src || !existsSync5(src)) continue;
+      const walk2 = (dir) => {
+        for (const entry of readdirSync3(dir, { withFileTypes: true })) {
+          const full = join3(dir, entry.name);
+          if (entry.isDirectory()) walk2(full);
+          else if (entry.isFile()) {
+            const rel2 = relative4(src, full).split(sep4).join("/");
+            if (isAgentKitFile(rel2)) files.push({ path: rel2, content: readFileSync3(full) });
+          }
+        }
+      };
+      walk2(src);
+    }
+    if (files.some((f) => f.path === "AGENTS.md"))
+      return files.sort((a, b) => a.path.localeCompare(b.path));
+  }
+  return void 0;
+}
+var TEMPLATE_NAMES, REMOVED_TEMPLATES, BUILD_OUTPUT, SKIP_DIRS2, AGENT_KIT_FILES, AGENT_KIT_PREFIX;
 var init_templates = __esm({
   "../packages/cli/src/templates.ts"() {
     "use strict";
+    TEMPLATE_NAMES = ["thesis", "paper"];
+    REMOVED_TEMPLATES = {
+      slides: "https://github.com/Amet13/overfull/tree/v3.2.0/templates/slides"
+    };
+    BUILD_OUTPUT = /\.(aux|bbl|bcf|bcf-SAVE-ERROR|blg|fdb_latexmk|fls|lof|lot|lol|log|run\.xml|synctex\.gz|toc|out|xdv|nav|snm|vrb|idx|ilg|ind|glo|gls|glg|ist|xmpi)$|-luamml-mathml\.html$/;
+    SKIP_DIRS2 = /* @__PURE__ */ new Set([".overfull", "node_modules", ".git"]);
+    AGENT_KIT_FILES = /* @__PURE__ */ new Set([
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      ".github/copilot-instructions.md",
+      ".cursor/rules/overfull.mdc",
+      // Hook settings (guard): merged into an existing file by `init --here`, never overwritten.
+      ".claude/settings.json",
+      ".gemini/settings.json",
+      ".codex/hooks.json"
+    ]);
+    AGENT_KIT_PREFIX = ".agents/skills/";
   }
 });
 
 // ../packages/cli/src/adopt.ts
 import {
-  closeSync as closeSync3,
-  cpSync,
-  existsSync as existsSync4,
-  fstatSync as fstatSync2,
+  closeSync as closeSync4,
+  cpSync as cpSync2,
+  existsSync as existsSync6,
+  fstatSync as fstatSync3,
   lstatSync as lstatSync2,
-  mkdirSync as mkdirSync2,
-  openSync as openSync3,
-  readdirSync as readdirSync3,
-  readFileSync as readFileSync3,
+  mkdirSync as mkdirSync4,
+  openSync as openSync4,
+  readdirSync as readdirSync4,
+  readFileSync as readFileSync4,
   readlinkSync,
-  symlinkSync,
-  writeFileSync as writeFileSync2
+  symlinkSync as symlinkSync2,
+  writeFileSync as writeFileSync3
 } from "node:fs";
-import { dirname as dirname4, join as join3 } from "node:path";
+import { dirname as dirname6, join as join4 } from "node:path";
+function engineWord(word) {
+  const w = word.toLowerCase();
+  if (w === "pdflatex" || w === "pdftex") return "pdflatex";
+  if (w === "lualatex" || w === "luatex") return "lualatex";
+  if (w === "xelatex" || w === "xetex") return "xelatex";
+  return void 0;
+}
+function engineFromLatexmkrc(root) {
+  for (const name of [".latexmkrc", "latexmkrc"]) {
+    const p = join4(root, name);
+    if (!existsSync6(p)) continue;
+    const text3 = readFileSync4(p, "utf8").replace(/(^|[^\\$])#.*$/gm, "$1");
+    const mode = /\$pdf_mode\s*=\s*(\d)/.exec(text3)?.[1];
+    const prog = /\$pdflatex\s*=\s*['"]([^'"]*)['"]/.exec(text3)?.[1] ?? "";
+    const named = /lualatex/.test(prog) ? "lualatex" : /xelatex/.test(prog) ? "xelatex" : void 0;
+    if (mode === "4") return { engine: "lualatex", how: `\`$pdf_mode = 4\` in ${name}` };
+    if (mode === "5") return { engine: "xelatex", how: `\`$pdf_mode = 5\` in ${name}` };
+    if (named) return { engine: named, how: `\`$pdflatex\` runs ${named} in ${name}` };
+    if (mode === "1") return { engine: "pdflatex", how: `\`$pdf_mode = 1\` in ${name}` };
+    return void 0;
+  }
+  return void 0;
+}
 function readSources(root) {
   const out = [];
   for (const path of listFiles(root)) {
     if (!/\.tex$/i.test(path)) continue;
     let fd;
     try {
-      fd = openSync3(join3(root, path), "r");
-      if (fstatSync2(fd).size > MAX_TEX_BYTES) continue;
-      const raw = readFileSync3(fd, "utf8");
+      fd = openSync4(join4(root, path), "r");
+      if (fstatSync3(fd).size > MAX_TEX_BYTES) continue;
+      const raw = readFileSync4(fd, "utf8");
       out.push({ path, raw, text: raw.replace(/(^|[^\\])%.*$/gm, "$1") });
     } catch {
     } finally {
-      if (fd !== void 0) closeSync3(fd);
+      if (fd !== void 0) closeSync4(fd);
     }
     if (out.length >= 400) break;
   }
   return out;
 }
-function detectProfile(root, all, documentClass, lookup2) {
-  const g = guessVenue({ sources: all, fileNames: listFiles(root), documentClass }, lookup2);
+function findMainFile(root, rc, given) {
+  if (given !== void 0) {
+    const main2 = safeRelPath(given);
+    if (!existsSync6(join4(root, main2))) throw new UsageError(`Main file not found: ${given}`);
+    return { main: main2, mainHow: "given with --main" };
+  }
+  const found = detectMain(root, [
+    .../* @__PURE__ */ new Set([".", rc.outDir ?? ".", rc.auxDir ?? rc.outDir ?? "."])
+  ]);
+  if (found.main) {
+    const mainHow = found.how === "main.tex" ? "the file is named main.tex" : found.how === "matching build output" ? "the only .tex file with \\documentclass that has a matching .log or .pdf" : "the only .tex file here with \\documentclass";
+    return { main: found.main, mainHow };
+  }
+  if (found.candidates.length > 1) throw ambiguousMainError(found.candidates);
+  throw new UsageError(
+    "No .tex file with \\documentclass found in this folder. Run this in the folder of your LaTeX project, or name the file with `--main path/to/main.tex`."
+  );
+}
+function detectEngine2(root, mainRaw, all) {
+  const viaRc = engineFromLatexmkrc(root);
+  if (viaRc) return { engine: viaRc.engine, engineHow: viaRc.how, engineFromLatexmkrc: true };
+  const magic = /^\s*%\s*!T[eE]X\s+(?:TS-)?program\s*=\s*([A-Za-z]+)/m.exec(mainRaw)?.[1];
+  const magicEngine = magic ? engineWord(magic) : void 0;
+  const pick2 = (engine, engineHow) => ({
+    engine,
+    engineHow,
+    engineFromLatexmkrc: false
+  });
+  if (magicEngine) return pick2(magicEngine, `\`% !TEX program = ${magic}\` line`);
+  if (/\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{[^}]*\b(?:fontspec|unicode-math)\b/.test(all)) {
+    const xe = /\\XeTeX|\\usepackage(?:\[[^\]]*\])?\{[^}]*\b(?:xeCJK|xltxtra|xunicode)\b/.test(all);
+    return xe ? pick2("xelatex", "fontspec or unicode-math is loaded together with XeTeX-only commands") : pick2("lualatex", "fontspec or unicode-math is loaded, which needs LuaLaTeX or XeLaTeX");
+  }
+  if (/\\DocumentMetadata\b/.test(all) && /\\directlua|luacode|luatex|lualatex/i.test(all))
+    return pick2("lualatex", "\\DocumentMetadata is used together with LuaTeX commands");
+  return pick2("pdflatex", "no engine setting found: pdfLaTeX is the LaTeX default");
+}
+function detectBib(root, main2, sources) {
+  const mainDir = dirname6(main2);
+  const bib = [];
+  const bibWhere = /* @__PURE__ */ new Set();
+  const add = (f, how) => {
+    if (/^[a-z]+:\/\//i.test(f) || f.startsWith("/") || f.split(/[\\/]/).includes("..")) return;
+    const p = mainDir === "." ? f : join4(mainDir, f).split("\\").join("/");
+    if (!bib.includes(p)) bib.push(p);
+    bibWhere.add(how);
+  };
+  for (const s of sources) {
+    for (const m of s.text.matchAll(/\\addbibresource(?:\[[^\]]*\])?\{([^}]+)\}/g))
+      add(m[1].trim(), `\\addbibresource in ${s.path}`);
+    for (const m of s.text.matchAll(/\\bibliography\{([^}]+)\}/g)) {
+      for (const b of m[1].split(",")) {
+        const name = b.trim();
+        if (name) add(name.endsWith(".bib") ? name : `${name}.bib`, `\\bibliography in ${s.path}`);
+      }
+    }
+  }
+  if (bib.length) return { bib, bibHow: [...bibWhere].join(", ") };
+  const rootBibs = readdirSync4(root).filter((f) => f.endsWith(".bib")).sort();
+  return {
+    bib: rootBibs,
+    bibHow: rootBibs.length ? "no \\bibliography or \\addbibresource found; every .bib file in this folder" : "no \\bibliography, \\addbibresource or .bib file found"
+  };
+}
+function detectBackend(all, hasBib) {
+  const biblatex = /\\(?:usepackage|RequirePackage)(?:\[([^\]]*)\])?\{[^}]*\bbiblatex\b/.exec(all);
+  if (biblatex) {
+    return /backend\s*=\s*bibtex/i.test(biblatex[1] ?? "") ? { backend: "bibtex", backendHow: "biblatex is loaded with backend=bibtex" } : { backend: "biber", backendHow: "biblatex is loaded without backend=bibtex" };
+  }
+  if (hasBib || /\\bibliographystyle\b/.test(all))
+    return { backend: "bibtex", backendHow: "no biblatex; \\bibliography with BibTeX" };
+  return { backend: "none", backendHow: "no bibliography found" };
+}
+function detectProfile(root, all, documentClass, lookup3) {
+  const g = guessVenue({ sources: all, fileNames: listFiles(root), documentClass }, lookup3);
   return { profile: g.profile, profileHow: g.how, styleFiles: g.styleFiles };
 }
 function documentClassOf(sources, main2, all) {
   const mainSrc = sources.find((s) => s.path === main2);
   return documentClassName(mainSrc?.text ?? all);
 }
-function detectVenue(root, main2, lookup2 = profilesForStyleFile) {
+function detectVenue(root, main2, lookup3 = profilesForStyleFile) {
   const sources = readSources(root);
   const all = sources.map((s) => s.text).join("\n");
-  const found = detectProfile(root, all, documentClassOf(sources, main2, all), lookup2);
+  const found = detectProfile(root, all, documentClassOf(sources, main2, all), lookup3);
   return { profile: found.profile, how: found.profileHow };
 }
+function detectProject(root, opts = {}) {
+  const rc = latexmkrcDirs(root);
+  const { main: main2, mainHow } = findMainFile(root, rc, opts.main);
+  const sources = readSources(root);
+  const all = sources.map((s) => s.text).join("\n");
+  const mainSrc = sources.find((s) => s.path === main2);
+  const jobname = safeJobname(rc.jobname ?? (main2.split("/").pop() ?? main2).replace(/\.tex$/i, ""));
+  const jobnameHow = rc.jobname ? "`$jobname` in .latexmkrc" : "the main file name, which is what latexmk uses";
+  const documentClass = documentClassOf(sources, main2, all);
+  const bib = detectBib(root, main2, sources);
+  return {
+    main: main2,
+    mainHow,
+    jobname,
+    jobnameHow,
+    ...detectEngine2(root, mainSrc?.raw ?? sources.map((s) => s.raw).join("\n"), all),
+    ...bib,
+    ...detectBackend(all, bib.bib.length > 0),
+    documentClass,
+    ...withEndLabel(
+      detectProfile(root, all, documentClass, opts.styleLookup ?? profilesForStyleFile),
+      all
+    )
+  };
+}
+function withEndLabel(found, all) {
+  let endLabel;
+  try {
+    endLabel = resolveProfile(found.profile).pageLimit?.endLabel;
+  } catch {
+    return found;
+  }
+  if (!endLabel || all.includes(`\\label{${endLabel}}`)) return found;
+  return { ...found, endLabel };
+}
+function renderConfig(d) {
+  const bib = d.bib.length ? `[${d.bib.map(plain3).join(", ")}]` : "[]";
+  return `# overfull.yml: written by \`overfull init --here\` from what is in this folder.
+# Each value has a comment saying how it was found. Change what is wrong.
+# Docs: https://amet13.github.io/overfull/
+
+# Main file: ${d.mainHow}.
+main: ${plain3(d.main)}
+# Job name (the output is <jobname>.pdf and <jobname>.log): ${d.jobnameHow}.
+jobname: ${d.jobname}
+# Bibliography files: ${d.bibHow}.
+bib: ${bib}
+# Venue profile: ${d.profileHow}.
+# Heuristic, kept simple: a venue style file found in the venue data picks that
+# venue; a report, book or memoir class with \\chapter picks "thesis"; anything
+# else is "generic". Run \`overfull explain --list\` and see the Venues page to change it.
+profile: ${d.profile}
+# Checks to run: all of them. Remove one to skip it.
+checks: [build, output, references, accessibility, venue]
+references:
+  # Your e-mail lets CrossRef and OpenAlex put you in their faster "polite pool".
+  # mailto: you@example.org
+  ignore: []
+  # Off here: the entries in your .bib file were not written by \`overfull cite\`,
+  # so none carries its proof. Overfull still looks every entry up in the indexes.
+  # Turn it on (true) once the bibliography grows only through \`overfull cite\`, or
+  # when an AI agent works on this project: then an entry that no index verifies
+  # and that \`cite\` did not write is reported as reference-unproven.
+  requireCite: false
+# No venue rules are set. For a page limit, add for example:
+# venue:
+#   pageLimit: { max: 8 }
+build:
+  engine: auto             # local latexmk if installed, otherwise Docker
+  image: ${DEFAULT_IMAGE}  # the Overfull Docker image used when latexmk is not installed
+
+# Found, and not settings (latexmk reads these from your project itself):
+#   TeX engine: ${d.engine}, from ${d.engineHow}.
+#   Bibliography backend: ${d.backend}, because ${d.backendHow}.
+#   Document class: ${d.documentClass ?? "not found"}, from \\documentclass in the main file.
+`;
+}
+function renderLatexmkrc(d) {
+  return `# latexmk configuration written by \`overfull init --here\`.
+# \`overfull build\` builds with LuaLaTeX when a project has no .latexmkrc; this file
+# keeps ${d.engine}, which was found from: ${d.engineHow}.
+$pdf_mode = ${d.engine === "xelatex" ? 5 : 1};   # 1 = pdflatex, 4 = lualatex, 5 = xelatex
+`;
+}
+function renderMakefile(d) {
+  const T = "	";
+  return `# Makefile: shortcuts for building and checking the document.
+# Written by \`overfull init --here\`. Uses the \`overfull\` CLI when it is installed;
+# otherwise everything runs in the Overfull Docker image, so the only requirement is Docker.
+#   make build                          build the PDF (${d.engine})
+#   make build IMAGE=overfull:dev       use another image
+#   make cite ARGS=10.1145/3442188.3445922   add a verified reference
+# Run \`make help\` for all targets.
+
+JOB    ?= $(shell sed -n 's/^jobname: *\\([^ #]*\\).*/\\1/p' overfull.yml)
+IMAGE  ?= $(or $(OVERFULL_IMAGE),${BUILD_IMAGE})
+BASE   ?= origin/main
+PAGES  ?= 1-3
+ARGS   ?=
+RULE   ?=
+# Engine flags are left out when .latexmkrc names the engine.
+LATEXMK_FLAGS ?= ${[...d.engineFromLatexmkrc ? [] : [ENGINE_FLAG[d.engine]], "-interaction=nonstopmode", "-file-line-error"].join(" ")}
+MAIN   ?= ${d.main}
+
+OVERFULL := $(shell command -v overfull 2>/dev/null)
+# Run as your own user so build files are not owned by root.
+DOCKER   := docker run --rm -t -u "$(shell id -u):$(shell id -g)" -e HOME=/tmp \\
+            -v "$(CURDIR):/work" -w /work $(IMAGE)
+
+ifdef OVERFULL
+  RUN_OVERFULL = overfull
+else
+  RUN_OVERFULL = $(DOCKER) overfull
+endif
+
+# latexmk directly, for the targets that need its options (watch, clean).
+ifneq ($(shell command -v latexmk 2>/dev/null),)
+  RUN_LATEXMK = latexmk
+else
+  RUN_LATEXMK = $(DOCKER) latexmk
+endif
+
+.DEFAULT_GOAL := help
+.PHONY: help build watch check cite explain doctor pages diff clean
+
+help: ## Show this help
+${T}@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  make %-8s %s\\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+build: ## Build the PDF (overfull build; missing packages are installed in Docker)
+${T}$(RUN_OVERFULL) build $(ARGS)
+
+watch: ## Rebuild the PDF on every save
+${T}$(RUN_LATEXMK) $(LATEXMK_FLAGS) -jobname=$(JOB) -pvc -view=none $(MAIN)
+
+check: ## Preflight: build log, PDF, references, accessibility
+${T}$(RUN_OVERFULL) check $(ARGS)
+
+cite: ## Add a verified reference: make cite ARGS=<doi | arXiv:id | "title">
+${T}$(RUN_OVERFULL) cite $(ARGS)
+
+explain: ## Explain a check rule: make explain RULE=overfull-box
+${T}$(RUN_OVERFULL) explain $(RULE)
+
+doctor: ## Show what is installed and what can build
+${T}$(RUN_OVERFULL) doctor
+
+pages: ## Render pages to PNG for review, e.g. make pages PAGES=4-6
+${T}$(RUN_OVERFULL) pages $(PAGES)
+
+diff: ## PDF with changes against BASE (default origin/main)
+${T}$(RUN_OVERFULL) diff --base $(BASE)
+
+clean: ## Remove build files (keeps the PDF)
+${T}$(RUN_LATEXMK) -c -jobname=$(JOB) $(MAIN)
+`;
+}
+function makefileSnippet(d) {
+  const T = "	";
+  return `.PHONY: preflight
+preflight: ## Overfull: build log, PDF, references, accessibility
+${T}overfull check
+
+# Build with the engine Overfull detected (${d.engine}); missing packages are installed:
+#   overfull build
+`;
+}
+function renderWorkflow(d) {
+  return `# Build the PDF in the Overfull image, run the preflight and publish results.
+# Written by \`overfull init --here\`. Engine: ${d.engine} (${d.engineHow}).
+# Push: PDF artifact + job summary. Pull request: also a PDF of the changes.
+# Uses the image ${BUILD_IMAGE}: the packages most papers need, and \`overfull build\`
+# installs anything else it lacks.
+name: preflight
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ${BUILD_IMAGE}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history for \`overfull diff\`
+          persist-credentials: false
+
+      # The job runs as root in the image while the checkout belongs to the
+      # runner user: let git (used by \`overfull diff\`) trust this one directory.
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Build
+        run: overfull build
+
+      # Reference lookups saved by the last push to the default branch: a warm run asks
+      # the indexes only about new or changed entries. Saved only from that branch, so
+      # a pull request cannot change what later runs reuse.
+      - name: Restore reference lookups
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/overfull
+          key: overfull-refs-\${{ github.run_id }}
+          restore-keys: overfull-refs-
+
+      # One run: annotations on the changed lines, the report in the job summary and
+      # as a shareable HTML page; its exit code sets the job status.
+      - name: Preflight
+        env:
+          # Optional, for faster reference lookups that are rate-limited less: a contact
+          # e-mail as a repository variable, an OpenAlex key as a secret. Unset is fine.
+          OVERFULL_MAILTO: \${{ vars.OVERFULL_MAILTO }}
+          OPENALEX_API_KEY: \${{ secrets.OPENALEX_API_KEY }}
+        run: overfull check --annotations --write markdown="$GITHUB_STEP_SUMMARY" --write html=overfull-report.html
+
+      - name: Save reference lookups
+        if: \${{ !cancelled() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/overfull
+          key: overfull-refs-\${{ github.run_id }}-\${{ github.run_attempt }}
+
+      # Also after a failed check: the PDF of the changes helps to review the fix.
+      - name: Diff against base branch
+        if: github.event_name == 'pull_request' && (success() || failure())
+        env:
+          BASE_REF: \${{ github.base_ref }}
+        run: overfull diff --base "origin/$BASE_REF"
+
+      - name: Upload PDF
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pdf
+          path: |
+            *.pdf
+            *.log
+            overfull-report.html
+          if-no-files-found: warn
+`;
+}
+function planAdopt(d, parts, root) {
+  const files = [
+    { path: "overfull.yml", content: renderConfig(d), note: "detected settings" }
+  ];
+  const hasRc = [".latexmkrc", "latexmkrc"].some((n) => existsSync6(join4(root, n)));
+  if (!hasRc && d.engine !== "lualatex") {
+    files.push({
+      path: ".latexmkrc",
+      content: renderLatexmkrc(d),
+      note: `keeps ${d.engine} (without a .latexmkrc, \`overfull build\` uses LuaLaTeX)`
+    });
+  }
+  let link;
+  if (parts.agents) {
+    const kit = agentKit();
+    if (!kit)
+      throw new UsageError(
+        "The agent files are not bundled with this overfull install (no template found). Reinstall overfull."
+      );
+    for (const f of kit)
+      files.push({
+        path: f.path,
+        content: f.content,
+        note: "agent files",
+        ...HOOK_SETTINGS_FILES.has(f.path) ? { mergeHooks: true } : {}
+      });
+    link = { path: ".claude/skills", target: "../.agents/skills", copyFrom: ".agents/skills" };
+  }
+  if (parts.ci)
+    files.push({
+      path: ".github/workflows/preflight.yml",
+      content: renderWorkflow(d),
+      note: "CI workflow"
+    });
+  if (parts.make)
+    files.push({
+      path: "Makefile",
+      content: renderMakefile(d),
+      note: "build and check targets",
+      neverOverwrite: true
+    });
+  if (parts.vscode)
+    files.push({
+      path: ".vscode/tasks.json",
+      content: VSCODE_TASKS,
+      note: "VS Code task: problems in the editor",
+      neverOverwrite: true
+    });
+  return { files, ...link ? { link } : {} };
+}
+function lstatOrUndefined(p) {
+  try {
+    return lstatSync2(p);
+  } catch {
+    return void 0;
+  }
+}
+function handleExisting(f, p, st, d, opts, result) {
+  const skip = (reason) => {
+    result.skipped.push({ path: f.path, reason });
+    return true;
+  };
+  if (st.isSymbolicLink()) return skip("is a symbolic link; left alone");
+  if (!st.isFile()) return skip("exists and is not a regular file");
+  const content = typeof f.content === "string" ? Buffer.from(f.content) : f.content;
+  if (readFileSync4(p).equals(content)) return skip("already there, unchanged");
+  if (f.mergeHooks) {
+    const merged = mergeHookSettings(readFileSync4(p, "utf8"), content.toString("utf8"));
+    if (merged.error) return skip(merged.error);
+    if (merged.text === void 0) return skip("already has the Overfull hook");
+    if (!opts.dryRun) writeFileSync3(p, merged.text);
+    result.written.push({
+      path: f.path,
+      note: "Overfull hook added; your other settings are kept"
+    });
+    return true;
+  }
+  if (f.neverOverwrite) {
+    if (f.path === "Makefile") result.makefileLines = makefileSnippet(d);
+    return skip(
+      f.path === ".vscode/tasks.json" ? "exists; left untouched (add the task from the CLI guide by hand)" : "exists; left untouched"
+    );
+  }
+  return opts.force ? false : skip("exists; use --force to overwrite");
+}
+function applyLink(root, link, p, dryRun, result) {
+  const st = lstatOrUndefined(p);
+  if (st?.isSymbolicLink() && readlinkSync(p) === link.target) {
+    result.skipped.push({ path: link.path, reason: "already there, unchanged" });
+    return;
+  }
+  if (st) {
+    result.skipped.push({
+      path: link.path,
+      reason: st.isSymbolicLink() ? "is a link to somewhere else; left alone" : "exists; left alone"
+    });
+    return;
+  }
+  if (!dryRun) {
+    mkdirSync4(dirname6(p), { recursive: true });
+    try {
+      symlinkSync2(link.target, p, "dir");
+    } catch {
+      cpSync2(join4(root, link.copyFrom), p, { recursive: true });
+    }
+  }
+  result.written.push({
+    path: link.path,
+    note: `link to ${link.target}, for Claude Code; a copy where links are not allowed`
+  });
+}
+function applyPlan(root, plan2, d, opts) {
+  const abs = /* @__PURE__ */ new Map();
+  for (const f of plan2.files) abs.set(f.path, insideRootForWrite(root, join4(root, f.path), f.path));
+  if (plan2.link)
+    abs.set(plan2.link.path, insideRootForWrite(root, join4(root, plan2.link.path), plan2.link.path));
+  const result = { written: [], skipped: [] };
+  for (const f of plan2.files) {
+    const p = abs.get(f.path);
+    const st = lstatOrUndefined(p);
+    if (st && handleExisting(f, p, st, d, opts, result)) continue;
+    if (!opts.dryRun) {
+      mkdirSync4(dirname6(p), { recursive: true });
+      writeFileSync3(p, f.content);
+    }
+    result.written.push({ path: f.path, note: st ? `${f.note} (overwritten)` : f.note });
+  }
+  if (plan2.link) applyLink(root, plan2.link, abs.get(plan2.link.path), opts.dryRun, result);
+  return result;
+}
+var plain3, ENGINE_FLAG, BUILD_IMAGE;
 var init_adopt = __esm({
   "../packages/cli/src/adopt.ts"() {
     "use strict";
@@ -20103,39 +21910,46 @@ var init_adopt = __esm({
     init_project();
     init_safety();
     init_templates();
+    plain3 = (s) => /^[A-Za-z0-9._/-]+$/.test(s) ? s : JSON.stringify(s);
+    ENGINE_FLAG = {
+      pdflatex: "-pdf",
+      lualatex: "-lualatex",
+      xelatex: "-xelatex"
+    };
+    BUILD_IMAGE = DEFAULT_IMAGE;
   }
 });
 
 // ../packages/cli/src/cache.ts
 import { createHash } from "node:crypto";
-import { lstatSync as lstatSync3, mkdirSync as mkdirSync3, readFileSync as readFileSync4, realpathSync as realpathSync3, writeFileSync as writeFileSync3 } from "node:fs";
+import { lstatSync as lstatSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync5, realpathSync as realpathSync4, writeFileSync as writeFileSync4 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname as dirname5, join as join4, relative as relative4, sep as sep3 } from "node:path";
+import { dirname as dirname7, join as join5, relative as relative5, sep as sep5 } from "node:path";
 function userCacheDir(env, platform = process.platform) {
   const home = env.HOME || env.USERPROFILE || homedir();
   if (platform === "win32")
-    return join4(env.LOCALAPPDATA || join4(home, "AppData", "Local"), "overfull");
-  return join4(env.XDG_CACHE_HOME || join4(home, ".cache"), "overfull");
+    return join5(env.LOCALAPPDATA || join5(home, "AppData", "Local"), "overfull");
+  return join5(env.XDG_CACHE_HOME || join5(home, ".cache"), "overfull");
 }
 function refsCacheMode(flag2, env) {
   if (flag2) return "project";
   return env.OVERFULL_REFS_CACHE?.trim().toLowerCase() === "project" ? "project" : "user";
 }
 function refsCachePath(root, mode, env) {
-  if (mode === "project") return join4(root, ".overfull", "cache", "refs.json");
+  if (mode === "project") return join5(root, ".overfull", "cache", "refs.json");
   let real = root;
   try {
-    real = realpathSync3(root);
+    real = realpathSync4(root);
   } catch {
   }
   const key = createHash("sha256").update(real).digest("hex").slice(0, 16);
-  return join4(userCacheDir(env), key, "refs.json");
+  return join5(userCacheDir(env), key, "refs.json");
 }
 function symlinkOnPath(root, file) {
-  const parts = relative4(root, file).split(sep3).filter(Boolean);
+  const parts = relative5(root, file).split(sep5).filter(Boolean);
   let p = root;
   for (const part of parts) {
-    p = join4(p, part);
+    p = join5(p, part);
     try {
       if (lstatSync3(p).isSymbolicLink()) return p;
     } catch {
@@ -20174,7 +21988,7 @@ var init_cache2 = __esm({
       constructor(path) {
         this.path = path;
         try {
-          const parsed = JSON.parse(readFileSync4(path, "utf8"));
+          const parsed = JSON.parse(readFileSync5(path, "utf8"));
           if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
             this.data = parsed;
         } catch {
@@ -20199,8 +22013,8 @@ var init_cache2 = __esm({
           if (at !== void 0 && now - at > PRUNE_AFTER_MS) delete this.data[key];
         }
         try {
-          mkdirSync3(dirname5(this.path), { recursive: true });
-          writeFileSync3(this.path, `${JSON.stringify(this.data, null, 1)}
+          mkdirSync5(dirname7(this.path), { recursive: true });
+          writeFileSync4(this.path, `${JSON.stringify(this.data, null, 1)}
 `);
           this.dirty = false;
         } catch {
@@ -20211,19 +22025,19 @@ var init_cache2 = __esm({
 });
 
 // ../packages/cli/src/git-remote.ts
-import { closeSync as closeSync4, fstatSync as fstatSync3, openSync as openSync4, readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
-import { dirname as dirname6, isAbsolute as isAbsolute4, join as join5, resolve as resolve3 } from "node:path";
+import { closeSync as closeSync5, fstatSync as fstatSync4, openSync as openSync5, readFileSync as readFileSync6, statSync as statSync2 } from "node:fs";
+import { dirname as dirname8, isAbsolute as isAbsolute4, join as join6, resolve as resolve4 } from "node:path";
 function readSmall(path) {
   let fd;
   try {
-    fd = openSync4(path, "r");
-    const st = fstatSync3(fd);
+    fd = openSync5(path, "r");
+    const st = fstatSync4(fd);
     if (!st.isFile() || st.size > MAX_CONFIG_BYTES) return void 0;
-    return readFileSync5(fd, "utf8");
+    return readFileSync6(fd, "utf8");
   } catch {
     return void 0;
   } finally {
-    if (fd !== void 0) closeSync4(fd);
+    if (fd !== void 0) closeSync5(fd);
   }
 }
 function isDirectory(path) {
@@ -20234,24 +22048,24 @@ function isDirectory(path) {
   }
 }
 function gitConfigText(root) {
-  let d = resolve3(root);
+  let d = resolve4(root);
   for (let level = 0; level < MAX_LEVELS; level++) {
-    const dotGit = join5(d, ".git");
+    const dotGit = join6(d, ".git");
     const pointer = readSmall(dotGit);
     let gitDir;
     if (pointer !== void 0) {
       const target2 = /^gitdir:(.*)$/m.exec(pointer)?.[1]?.trim();
       if (!target2) return void 0;
-      gitDir = isAbsolute4(target2) ? target2 : resolve3(d, target2);
+      gitDir = isAbsolute4(target2) ? target2 : resolve4(d, target2);
     } else if (isDirectory(dotGit)) {
       gitDir = dotGit;
     }
     if (gitDir) {
-      const common = readSmall(join5(gitDir, "commondir"))?.trim();
-      if (common) gitDir = isAbsolute4(common) ? common : resolve3(gitDir, common);
-      return readSmall(join5(gitDir, "config"));
+      const common = readSmall(join6(gitDir, "commondir"))?.trim();
+      if (common) gitDir = isAbsolute4(common) ? common : resolve4(gitDir, common);
+      return readSmall(join6(gitDir, "config"));
     }
-    const parent = dirname6(d);
+    const parent = dirname8(d);
     if (parent === d) return void 0;
     d = parent;
   }
@@ -20271,11 +22085,11 @@ function remoteOwner(url) {
   }
 }
 function gitRemoteOwners(root) {
-  const text2 = gitConfigText(root);
-  if (!text2) return [];
+  const text3 = gitConfigText(root);
+  if (!text3) return [];
   const owners = /* @__PURE__ */ new Set();
   let inRemote = false;
-  for (const line of text2.split(/\r?\n/)) {
+  for (const line of text3.split(/\r?\n/)) {
     const section2 = /^\s*\[([^\]]*)\]/.exec(line);
     if (section2) {
       inRemote = /^remote\s+"/.test(section2[1].trim());
@@ -20322,8 +22136,8 @@ var init_locator = __esm({
 
 // ../packages/cli/src/tools.ts
 import { spawn } from "node:child_process";
-import { accessSync, constants as constants3 } from "node:fs";
-import { delimiter, isAbsolute as isAbsolute5, join as join6, win32 } from "node:path";
+import { accessSync, constants as constants4 } from "node:fs";
+import { delimiter, isAbsolute as isAbsolute5, join as join7, win32 } from "node:path";
 function which(cmd, env = process.env, opts = {}) {
   const win = (opts.platform ?? process.platform) === "win32";
   const exts = win ? (env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter((e) => e && (opts.allowBatch || !/^\.(bat|cmd)$/i.test(e))) : [""];
@@ -20331,15 +22145,20 @@ function which(cmd, env = process.env, opts = {}) {
   for (const dir of (env.PATH ?? env.Path ?? "").split(sepChar)) {
     if (!dir || !(win ? win32.isAbsolute(dir) : isAbsolute5(dir))) continue;
     for (const ext of exts) {
-      const p = join6(dir, cmd + ext);
+      const p = join7(dir, cmd + ext);
       try {
-        accessSync(p, win ? constants3.F_OK : constants3.X_OK);
+        accessSync(p, win ? constants4.F_OK : constants4.X_OK);
         return p;
       } catch {
       }
     }
   }
   return void 0;
+}
+function batchOnly(cmd, env = process.env, platform = process.platform) {
+  if (platform !== "win32" || which(cmd, env, { platform })) return void 0;
+  const found = which(cmd, env, { platform, allowBatch: true });
+  return found && /\.(bat|cmd)$/i.test(found) ? found : void 0;
 }
 function resolveCommand(cmd, env = process.env, opts = {}) {
   if (/[\\/]/.test(cmd)) return cmd;
@@ -20415,6 +22234,21 @@ function quoteWindowsArg(arg) {
   if (/["%!^&|<>\r\n]/.test(arg)) throw new Error(`Unsupported character in argument: ${arg}`);
   return /[\s]/.test(arg) || arg === "" ? `"${arg}"` : arg;
 }
+function imageUnavailable(stderr) {
+  return /manifest unknown|not found|denied|pull access|repository does not exist|unauthorized/i.test(
+    stderr
+  );
+}
+function imageUnavailableMessage(image) {
+  return `The image ${image} is not available. Build it locally with \`docker build -f docker/Dockerfile -t overfull:dev .\` from the Overfull repo and set OVERFULL_IMAGE=overfull:dev, or pass --image.`;
+}
+async function dockerImageStatus(image) {
+  if (await dockerImagePresent(image)) return "local";
+  const r = await run("docker", ["manifest", "inspect", image], { timeoutMs: 5e3 });
+  if (r.code === 0) return "remote";
+  if (r.code === 124 || r.error) return "unknown";
+  return imageUnavailable(r.stderr) ? "unavailable" : "unknown";
+}
 async function dockerImagePresent(image) {
   const r = await run("docker", ["image", "inspect", image], { timeoutMs: 8e3 });
   return r.code === 0;
@@ -20427,7 +22261,16 @@ function bindMount(dir, readonly = false) {
   const source = /[",]/.test(field) ? `"${field.replace(/"/g, '""')}"` : field;
   return ["--mount", `type=bind,${source},target=/work${readonly ? ",readonly" : ""}`];
 }
-function dockerToolArgs(image, dir, tool, args) {
+function dockerRunArgs(image, dir, command, opts = {}) {
+  const user = typeof process.getuid === "function" && typeof process.getgid === "function" ? ["--user", `${process.getuid()}:${process.getgid()}`] : [];
+  const env = Object.entries({ HOME: "/tmp", ...opts.env }).flatMap(([k, v]) => [
+    "-e",
+    `${k}=${v}`
+  ]);
+  const workdir = opts.subdir && opts.subdir !== "." ? `/work/${opts.subdir.split("\\").join("/")}` : "/work";
+  return ["run", "--rm", ...user, ...env, ...bindMount(dir), "-w", workdir, image, ...command];
+}
+function dockerToolArgs(image, dir, tool2, args) {
   return [
     "run",
     "--rm",
@@ -20444,7 +22287,7 @@ function dockerToolArgs(image, dir, tool, args) {
     "-w",
     "/work",
     "--entrypoint",
-    tool,
+    tool2,
     image,
     ...args
   ];
@@ -20533,8 +22376,8 @@ function createValidAbsoluteUrl(url, baseUrl = null, options = null) {
   const absoluteUrl = baseUrl ? URL.parse(url, baseUrl) : URL.parse(url);
   return _isValidProtocol(absoluteUrl) ? absoluteUrl : null;
 }
-function stripPath(str2) {
-  return str2.substring(str2.lastIndexOf("/") + 1);
+function stripPath(str5) {
+  return str5.substring(str5.lastIndexOf("/") + 1);
 }
 function util_shadow(obj, prop, value, nonSerializable2 = false) {
   Object.defineProperty(obj, prop, {
@@ -20562,22 +22405,22 @@ function bytesToString(bytes2) {
   }
   return strBuf.join("");
 }
-function stringToBytes(str2) {
-  if (typeof str2 !== "string") {
+function stringToBytes(str5) {
+  if (typeof str5 !== "string") {
     unreachable("Invalid argument for stringToBytes");
   }
-  const length = str2.length;
+  const length = str5.length;
   const bytes2 = new Uint8Array(length);
   for (let i = 0; i < length; ++i) {
-    bytes2[i] = str2.charCodeAt(i) & 255;
+    bytes2[i] = str5.charCodeAt(i) & 255;
   }
   return bytes2;
 }
-function stringToUTF8String(str2) {
-  return decodeURIComponent(escape(str2));
+function stringToUTF8String(str5) {
+  return decodeURIComponent(escape(str5));
 }
-function utf8StringToString(str2) {
-  return unescape(encodeURIComponent(str2));
+function utf8StringToString(str5) {
+  return unescape(encodeURIComponent(str5));
 }
 function isArrayEqual(arr1, arr2) {
   if (arr1.length !== arr2.length) {
@@ -20590,12 +22433,12 @@ function isArrayEqual(arr1, arr2) {
   }
   return true;
 }
-function normalizeUnicode(str2) {
+function normalizeUnicode(str5) {
   if (!NormalizeRegex) {
     NormalizeRegex = /([\u00a0\u00b5\u037e\u0eb3\u2000-\u200a\u202f\u2126\ufb00-\ufb04\ufb06\ufb20-\ufb36\ufb38-\ufb3c\ufb3e\ufb40\ufb41\ufb43\ufb44\ufb46-\ufba1\ufba4-\ufba9\ufbae-\ufbb1\ufbd3-\ufbdc\ufbde-\ufbe7\ufbea-\ufbf8\ufbfc\ufbfd\ufc00-\ufc5d\ufc64-\ufcf1\ufcf5-\ufd3d\ufd88\ufdf4\ufdfa\ufdfb\ufe71\ufe77\ufe79\ufe7b\ufe7d]+)|(\ufb05+)/gu;
     NormalizationMap = /* @__PURE__ */ new Map([["\uFB05", "\u017Ft"]]);
   }
-  return str2.replaceAll(NormalizeRegex, (_, p1, p2) => p1 ? p1.normalize("NFKC") : NormalizationMap.get(p2));
+  return str5.replaceAll(NormalizeRegex, (_, p1, p2) => p1 ? p1.normalize("NFKC") : NormalizationMap.get(p2));
 }
 function _isValidExplicitDest(validRef, validName, dest) {
   if (!Array.isArray(dest) || dest.length < 2) {
@@ -20661,19 +22504,19 @@ function isDict(v, type) {
 function isRefsEqual(v1, v2) {
   return v1.num === v2.num && v1.gen === v2.gen;
 }
-function isCSSString(str2) {
-  const quote = str2[0];
-  if (str2.length < 2 || quote !== `"` && quote !== `'` || str2.at(-1) !== quote) {
+function isCSSString(str5) {
+  const quote = str5[0];
+  if (str5.length < 2 || quote !== `"` && quote !== `'` || str5.at(-1) !== quote) {
     return false;
   }
-  const end = str2.length - 1;
+  const end = str5.length - 1;
   for (let i = 1; i < end; i++) {
-    const char = str2[i];
+    const char = str5[i];
     if (char === quote || CONTROL_CHAR_REGEXP.test(char)) {
       return false;
     }
     if (char === "\\") {
-      if (++i >= end || CONTROL_CHAR_REGEXP.test(str2[i])) {
+      if (++i >= end || CONTROL_CHAR_REGEXP.test(str5[i])) {
         return false;
       }
     }
@@ -20687,45 +22530,45 @@ function serializeFontFamily(fontFamily) {
   const escaped = fontFamily.replaceAll(/["\\\p{Cc}]/gu, (char) => char === `"` || char === "\\" ? `\\${char}` : `\\${char.codePointAt(0).toString(16)} `);
   return `"${escaped}"`;
 }
-function isAscii2(str2) {
-  return typeof str2 === "string" && (!str2 || /^[\x00-\x7F]*$/.test(str2));
+function isAscii2(str5) {
+  return typeof str5 === "string" && (!str5 || /^[\x00-\x7F]*$/.test(str5));
 }
-function stringToAsciiOrUTF16BE(str2) {
-  return str2 === null || str2 === void 0 || isAscii2(str2) ? str2 : stringToUTF16String(str2, true);
+function stringToAsciiOrUTF16BE(str5) {
+  return str5 === null || str5 === void 0 || isAscii2(str5) ? str5 : stringToUTF16String(str5, true);
 }
-function stringToUTF16HexString(str2) {
+function stringToUTF16HexString(str5) {
   const buf = [];
-  for (let i = 0, ii = str2.length; i < ii; i++) {
-    const char = str2.charCodeAt(i);
+  for (let i = 0, ii = str5.length; i < ii; i++) {
+    const char = str5.charCodeAt(i);
     buf.push(Util.hexNums[char >> 8 & 255], Util.hexNums[char & 255]);
   }
   return buf.join("");
 }
-function stringToUTF16String(str2, bigEndian = false) {
+function stringToUTF16String(str5, bigEndian = false) {
   const buf = [];
   if (bigEndian) {
     buf.push("\xFE\xFF");
   }
-  for (let i = 0, ii = str2.length; i < ii; i++) {
-    const char = str2.charCodeAt(i);
+  for (let i = 0, ii = str5.length; i < ii; i++) {
+    const char = str5.charCodeAt(i);
     buf.push(String.fromCharCode(char >> 8 & 255), String.fromCharCode(char & 255));
   }
   return buf.join("");
 }
-function stringToPDFString(str2, keepEscapeSequence = false) {
-  if (str2[0] >= "\xEF") {
+function stringToPDFString(str5, keepEscapeSequence = false) {
+  if (str5[0] >= "\xEF") {
     let encoding;
-    if (str2[0] === "\xFE" && str2[1] === "\xFF") {
+    if (str5[0] === "\xFE" && str5[1] === "\xFF") {
       encoding = "utf-16be";
-      if (str2.length % 2 === 1) {
-        str2 = str2.slice(0, -1);
+      if (str5.length % 2 === 1) {
+        str5 = str5.slice(0, -1);
       }
-    } else if (str2[0] === "\xFF" && str2[1] === "\xFE") {
+    } else if (str5[0] === "\xFF" && str5[1] === "\xFE") {
       encoding = "utf-16le";
-      if (str2.length % 2 === 1) {
-        str2 = str2.slice(0, -1);
+      if (str5.length % 2 === 1) {
+        str5 = str5.slice(0, -1);
       }
-    } else if (str2[0] === "\xEF" && str2[1] === "\xBB" && str2[2] === "\xBF") {
+    } else if (str5[0] === "\xEF" && str5[1] === "\xBB" && str5[2] === "\xBF") {
       encoding = "utf-8";
     }
     if (encoding) {
@@ -20733,7 +22576,7 @@ function stringToPDFString(str2, keepEscapeSequence = false) {
         const decoder = PDFStringTextDecoders[encoding] ??= new TextDecoder(encoding, {
           fatal: true
         });
-        const buffer = stringToBytes(str2);
+        const buffer = stringToBytes(str5);
         const decoded = decoder.decode(buffer);
         return keepEscapeSequence || !decoded.includes("\x1B") ? decoded : decoded.replaceAll(/\x1b[^\x1b]*(?:\x1b|$)/g, "");
       } catch (ex) {
@@ -20742,27 +22585,27 @@ function stringToPDFString(str2, keepEscapeSequence = false) {
     }
   }
   const strBuf = [];
-  for (let i = 0, ii = str2.length; i < ii; i++) {
-    const charCode = str2.charCodeAt(i);
+  for (let i = 0, ii = str5.length; i < ii; i++) {
+    const charCode = str5.charCodeAt(i);
     if (!keepEscapeSequence && charCode === 27) {
-      while (++i < ii && str2.charCodeAt(i) !== 27) {
+      while (++i < ii && str5.charCodeAt(i) !== 27) {
       }
       continue;
     }
     const code3 = PDFStringTranslateTable[charCode];
-    strBuf.push(code3 ? String.fromCharCode(code3) : str2.charAt(i));
+    strBuf.push(code3 ? String.fromCharCode(code3) : str5.charAt(i));
   }
   return strBuf.join("");
 }
 function getLookupTableFactory(initializer, useArray = false) {
-  let lookup2;
+  let lookup3;
   return function() {
     if (initializer) {
-      lookup2 = useArray ? [] : /* @__PURE__ */ Object.create(null);
-      initializer(lookup2);
+      lookup3 = useArray ? [] : /* @__PURE__ */ Object.create(null);
+      initializer(lookup3);
       initializer = null;
     }
-    return lookup2;
+    return lookup3;
   };
 }
 function arrayBuffersToBytes(arr) {
@@ -20914,29 +22757,29 @@ function parseXFAPath(path) {
     };
   });
 }
-function escapePDFName(str2) {
+function escapePDFName(str5) {
   const buffer = [];
   let start = 0;
-  for (let i = 0, ii = str2.length; i < ii; i++) {
-    const char = str2.charCodeAt(i);
+  for (let i = 0, ii = str5.length; i < ii; i++) {
+    const char = str5.charCodeAt(i);
     if (char < 33 || char > 126 || char === 35 || char === 40 || char === 41 || char === 60 || char === 62 || char === 91 || char === 93 || char === 123 || char === 125 || char === 47 || char === 37) {
       if (start < i) {
-        buffer.push(str2.substring(start, i));
+        buffer.push(str5.substring(start, i));
       }
       buffer.push(`#${char.toString(16).padStart(2, "0")}`);
       start = i + 1;
     }
   }
   if (buffer.length === 0) {
-    return str2;
+    return str5;
   }
-  if (start < str2.length) {
-    buffer.push(str2.substring(start));
+  if (start < str5.length) {
+    buffer.push(str5.substring(start));
   }
   return buffer.join("");
 }
-function escapeString(str2) {
-  return str2.replaceAll(/([()\\\n\r])/g, (match) => {
+function escapeString(str5) {
+  return str5.replaceAll(/([()\\\n\r])/g, (match) => {
     if (match === "\n") {
       return "\\n";
     } else if (match === "\r") {
@@ -20945,7 +22788,7 @@ function escapeString(str2) {
     return `\\${match}`;
   });
 }
-function _collectJS(entry, xref, list2, parents) {
+function _collectJS(entry, xref, list5, parents) {
   if (!entry) {
     return;
   }
@@ -20960,7 +22803,7 @@ function _collectJS(entry, xref, list2, parents) {
   }
   if (Array.isArray(entry)) {
     for (const element of entry) {
-      _collectJS(element, xref, list2, parents);
+      _collectJS(element, xref, list5, parents);
     }
   } else if (entry instanceof Dict) {
     if (isName(entry.get("S"), "JavaScript")) {
@@ -20973,20 +22816,20 @@ function _collectJS(entry, xref, list2, parents) {
       }
       code3 &&= stringToPDFString(code3, true).replaceAll("\0", "");
       if (code3) {
-        list2.push(code3.trim());
+        list5.push(code3.trim());
       }
     }
-    _collectJS(entry.getRaw("Next"), xref, list2, parents);
+    _collectJS(entry.getRaw("Next"), xref, list5, parents);
   }
   if (parent) {
     parents.remove(parent);
   }
 }
 function _collectAction(dict, name, xref, actions) {
-  const list2 = [];
-  _collectJS(dict, xref, list2, new RefSet());
-  if (list2.length) {
-    actions.set(name, list2);
+  const list5 = [];
+  _collectJS(dict, xref, list5, new RefSet());
+  if (list5.length) {
+    actions.set(name, list5);
   }
 }
 function collectActions(xref, dict, eventType) {
@@ -21015,32 +22858,32 @@ function collectActions(xref, dict, eventType) {
   }
   return actions.size ? actions : null;
 }
-function* codePointIter(str2) {
-  for (let i = 0, ii = str2.length; i < ii; i++) {
-    const char = str2.codePointAt(i);
+function* codePointIter(str5) {
+  for (let i = 0, ii = str5.length; i < ii; i++) {
+    const char = str5.codePointAt(i);
     if (char > 55295 && (char < 57344 || char > 65533)) {
       i++;
     }
     yield char;
   }
 }
-function encodeToXmlString(str2) {
+function encodeToXmlString(str5) {
   const buffer = [];
   let start = 0;
-  for (let i = 0, ii = str2.length; i < ii; i++) {
-    const char = str2.codePointAt(i);
+  for (let i = 0, ii = str5.length; i < ii; i++) {
+    const char = str5.codePointAt(i);
     if (32 <= char && char <= 126) {
       const entity = XMLEntities[char];
       if (entity) {
         if (start < i) {
-          buffer.push(str2.substring(start, i));
+          buffer.push(str5.substring(start, i));
         }
         buffer.push(entity);
         start = i + 1;
       }
     } else {
       if (start < i) {
-        buffer.push(str2.substring(start, i));
+        buffer.push(str5.substring(start, i));
       }
       buffer.push(`&#x${char.toString(16).toUpperCase()};`);
       if (char > 65535) {
@@ -21050,10 +22893,10 @@ function encodeToXmlString(str2) {
     }
   }
   if (buffer.length === 0) {
-    return str2;
+    return str5;
   }
-  if (start < str2.length) {
-    buffer.push(str2.substring(start));
+  if (start < str5.length) {
+    buffer.push(str5.substring(start));
   }
   return buffer.join("");
 }
@@ -21106,10 +22949,10 @@ function validateCSSFont(cssFontInfo) {
   cssFontInfo.italicAngle = isNaN(angle) || angle < -90 || angle > 90 ? DEFAULT_CSS_FONT_OBLIQUE : italicAngle.toString();
   return true;
 }
-function recoverJsURL(str2) {
+function recoverJsURL(str5) {
   const URL_OPEN_METHODS = ["app.launchURL", "window.open", "xfa.host.gotoURL"];
   const regex = new RegExp("^\\s*(" + URL_OPEN_METHODS.join("|").replaceAll(".", "\\.") + `)\\((?:'|")([^'"]*)(?:'|")(?:,\\s*(\\w+)\\)|\\))`, "i");
-  const jsUrl = regex.exec(str2);
+  const jsUrl = regex.exec(str5);
   if (jsUrl?.[2]) {
     return {
       url: jsUrl[2],
@@ -22212,8 +24055,8 @@ async function JBig2(moduleArg = {}) {
     }
     var info3 = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    return new Promise((resolve7) => {
-      instantiateWasm(info3, (inst) => resolve7(receiveInstance(inst)));
+    return new Promise((resolve13) => {
+      instantiateWasm(info3, (inst) => resolve13(receiveInstance(inst)));
     });
   }
   class ExitStatus {
@@ -22381,12 +24224,12 @@ async function JBig2(moduleArg = {}) {
     h: _setImageData,
     f: _setLineData
   };
-  async function run3() {
+  async function run4() {
     preRun();
     var setStatus = Module["setStatus"];
     if (setStatus) {
       setStatus("Running...");
-      await new Promise((resolve7) => setTimeout(resolve7, 1));
+      await new Promise((resolve13) => setTimeout(resolve13, 1));
       setTimeout(setStatus, 1, "");
     }
     if (ABORT) return;
@@ -22396,7 +24239,7 @@ async function JBig2(moduleArg = {}) {
   }
   var wasmExports;
   wasmExports = await createWasm();
-  await run3();
+  await run4();
   return Module;
 }
 async function OpenJPEG(moduleArg = {}) {
@@ -22480,8 +24323,8 @@ async function OpenJPEG(moduleArg = {}) {
     }
     var info3 = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
-    return new Promise((resolve7) => {
-      instantiateWasm(info3, (inst) => resolve7(receiveInstance(inst)));
+    return new Promise((resolve13) => {
+      instantiateWasm(info3, (inst) => resolve13(receiveInstance(inst)));
     });
   }
   class ExitStatus {
@@ -22560,16 +24403,16 @@ async function OpenJPEG(moduleArg = {}) {
     if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
       return UTF8Decoder.decode(heapOrArray.subarray(idx, endPtr));
     }
-    var str2 = "";
+    var str5 = "";
     while (idx < endPtr) {
       var u0 = heapOrArray[idx++];
       if (!(u0 & 128)) {
-        str2 += String.fromCharCode(u0);
+        str5 += String.fromCharCode(u0);
         continue;
       }
       var u1 = heapOrArray[idx++] & 63;
       if ((u0 & 224) == 192) {
-        str2 += String.fromCharCode((u0 & 31) << 6 | u1);
+        str5 += String.fromCharCode((u0 & 31) << 6 | u1);
         continue;
       }
       var u2 = heapOrArray[idx++] & 63;
@@ -22579,13 +24422,13 @@ async function OpenJPEG(moduleArg = {}) {
         u0 = (u0 & 7) << 18 | u1 << 12 | u2 << 6 | heapOrArray[idx++] & 63;
       }
       if (u0 < 65536) {
-        str2 += String.fromCharCode(u0);
+        str5 += String.fromCharCode(u0);
       } else {
         var ch2 = u0 - 65536;
-        str2 += String.fromCharCode(55296 | ch2 >> 10, 56320 | ch2 & 1023);
+        str5 += String.fromCharCode(55296 | ch2 >> 10, 56320 | ch2 & 1023);
       }
     }
-    return str2;
+    return str5;
   };
   var printChar = (stream, curr) => {
     var buffer = printCharBuffers[stream];
@@ -22664,12 +24507,12 @@ async function OpenJPEG(moduleArg = {}) {
     f: _setImageData,
     a: _storeErrorMessage
   };
-  async function run3() {
+  async function run4() {
     preRun();
     var setStatus = Module["setStatus"];
     if (setStatus) {
       setStatus("Running...");
-      await new Promise((resolve7) => setTimeout(resolve7, 1));
+      await new Promise((resolve13) => setTimeout(resolve13, 1));
       setTimeout(setStatus, 1, "");
     }
     if (ABORT) return;
@@ -22679,7 +24522,7 @@ async function OpenJPEG(moduleArg = {}) {
   }
   var wasmExports;
   wasmExports = await createWasm();
-  await run3();
+  await run4();
   return Module;
 }
 function getInlineImageCacheKey(bytes2) {
@@ -22702,10 +24545,10 @@ function toHexDigit(ch2) {
   }
   return -1;
 }
-function strToInt(str2) {
+function strToInt(str5) {
   let a = 0;
-  for (let i = 0; i < str2.length; i++) {
-    a = a << 8 | str2.charCodeAt(i);
+  for (let i = 0; i < str5.length; i++) {
+    a = a << 8 | str5.charCodeAt(i);
   }
   return a >>> 0;
 }
@@ -23567,9 +25410,9 @@ function getSubroutineBias(subrs) {
 function parseCmap(data, start, end) {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const offset = view.getUint16(start + 2) === 1 ? view.getUint32(start + 8) : view.getUint32(start + 16);
-  const format = view.getUint16(start + offset);
+  const format2 = view.getUint16(start + offset);
   let ranges, p, i;
-  if (format === 4) {
+  if (format2 === 4) {
     const segCount = view.getUint16(start + offset + 6) >> 1;
     p = start + offset + 14;
     ranges = [];
@@ -23597,7 +25440,7 @@ function parseCmap(data, start, end) {
       }
     }
     return ranges;
-  } else if (format === 12) {
+  } else if (format2 === 12) {
     const groups = view.getUint32(start + offset + 12);
     p = start + offset + 16;
     ranges = [];
@@ -23612,7 +25455,7 @@ function parseCmap(data, start, end) {
     }
     return ranges;
   }
-  throw new FormatError(`unsupported cmap: ${format}`);
+  throw new FormatError(`unsupported cmap: ${format2}`);
 }
 function parseCff(data, start, end, seacAnalysisEnabled) {
   const properties = {};
@@ -23852,7 +25695,7 @@ function compileCharString(charStringCode, cmds, font, glyphId) {
   let x = 0, y = 0;
   let stems = 0;
   let firstPoint = null;
-  function parse(code3) {
+  function parse2(code3) {
     const view = new DataView(code3.buffer, code3.byteOffset, code3.byteLength);
     let i = 0;
     while (i < code3.length) {
@@ -23935,7 +25778,7 @@ function compileCharString(charStringCode, cmds, font, glyphId) {
             subrCode = font.subrs[n + font.subrsBias];
           }
           if (subrCode) {
-            parse(subrCode);
+            parse2(subrCode);
           }
           break;
         case 11:
@@ -24118,7 +25961,7 @@ function compileCharString(charStringCode, cmds, font, glyphId) {
           n = stack.pop() + font.gsubrsBias;
           subrCode = font.gsubrs[n];
           if (subrCode) {
-            parse(subrCode);
+            parse2(subrCode);
           }
           break;
         case 30:
@@ -24184,7 +26027,7 @@ function compileCharString(charStringCode, cmds, font, glyphId) {
       }
     }
   }
-  parse(charStringCode);
+  parse2(charStringCode);
 }
 function isHexDigit(code3) {
   return code3 >= 48 && code3 <= 57 || code3 >= 65 && code3 <= 70 || code3 >= 97 && code3 <= 102;
@@ -24320,8 +26163,8 @@ function isCidKeyedType1File(file) {
   if (sample.length < 2 || sample[0] !== 37 || sample[1] !== 33) {
     return false;
   }
-  const text2 = bytesToString(sample);
-  return text2.includes("Resource-CIDFont") || /\/CIDFontType\s+0\b/.test(text2);
+  const text3 = bytesToString(sample);
+  return text3.includes("Resource-CIDFont") || /\/CIDFontType\s+0\b/.test(text3);
 }
 function adjustWidths(properties) {
   if (!properties.fontMatrix || properties.fontMatrix[0] === FONT_IDENTITY_MATRIX[0]) {
@@ -24435,8 +26278,8 @@ function writeUint32(bytes2, index, value) {
   bytes2[index] = value >>> 24;
 }
 function isTrueTypeFile(file) {
-  const header = file.peekBytes(4), str2 = bytesToString(header);
-  return str2 === "\0\0\0" || str2 === "true";
+  const header = file.peekBytes(4), str5 = bytesToString(header);
+  return str5 === "\0\0\0" || str5 === "true";
 }
 function isTrueTypeCollectionFile(file) {
   const header = file.peekBytes(4);
@@ -24923,14 +26766,14 @@ function createNameTable(name, proto) {
   const strings = [proto[0][0] || "Original licence", proto[0][1] || name, proto[0][2] || "Unknown", proto[0][3] || "uniqueID", proto[0][4] || name, proto[0][5] || "Version 0.11", proto[0][6] || createPostscriptName(name), proto[0][7] || "Unknown", proto[0][8] || "Unknown", proto[0][9] || "Unknown"];
   const stringsBytes = strings.map(stringToBytes);
   const stringsUnicodeBytes = new Array(strings.length);
-  let i, ii, j, jj, str2;
+  let i, ii, j, jj, str5;
   for (i = 0, ii = strings.length; i < ii; i++) {
-    str2 = proto[1][i] || strings[i];
+    str5 = proto[1][i] || strings[i];
     const strUnicode = new DataBuilder({
-      exactLength: str2.length * 2
+      exactLength: str5.length * 2
     });
-    for (j = 0, jj = str2.length; j < jj; j++) {
-      strUnicode.setInt16(str2.charCodeAt(j));
+    for (j = 0, jj = str5.length; j < jj; j++) {
+      strUnicode.setInt16(str5.charCodeAt(j));
     }
     stringsUnicodeBytes[i] = strUnicode.data;
   }
@@ -24943,7 +26786,7 @@ function createNameTable(name, proto) {
   for (i = 0, ii = platformsBytes.length; i < ii; i++) {
     const strs = namesBytes[i];
     for (j = 0, jj = strs.length; j < jj; j++) {
-      str2 = strs[j];
+      str5 = strs[j];
       const nameRecord = new DataBuilder({
         exactLength: 6 + platformsBytes[i].length + encodingsBytes[i].length + languagesBytes[i].length
       });
@@ -24951,10 +26794,10 @@ function createNameTable(name, proto) {
       nameRecord.setArray(encodingsBytes[i]);
       nameRecord.setArray(languagesBytes[i]);
       nameRecord.setInt16(j);
-      nameRecord.setInt16(str2.length);
+      nameRecord.setInt16(str5.length);
       nameRecord.setInt16(strOffset);
       nameRecords.push(nameRecord.data);
-      strOffset += str2.length;
+      strOffset += str5.length;
     }
   }
   const namesRecordCount = stringsBytes.length * platformsBytes.length;
@@ -25551,7 +27394,7 @@ function reverseValues(arr, start, end) {
     arr[j] = temp;
   }
 }
-function createBidiText(str2, isLTR, vertical = false) {
+function createBidiText(str5, isLTR, vertical = false) {
   let dir = "ltr";
   if (vertical) {
     dir = "ttb";
@@ -25559,23 +27402,23 @@ function createBidiText(str2, isLTR, vertical = false) {
     dir = "rtl";
   }
   return {
-    str: str2,
+    str: str5,
     dir
   };
 }
-function bidi(str2, startLevel = -1, vertical = false) {
+function bidi(str5, startLevel = -1, vertical = false) {
   let isLTR = true;
-  const strLength = str2.length;
+  const strLength = str5.length;
   if (strLength === 0 || vertical) {
-    return createBidiText(str2, isLTR, vertical);
+    return createBidiText(str5, isLTR, vertical);
   }
   chars.length = strLength;
   types.length = strLength;
   let numBidi = 0;
   let i, ii;
   for (i = 0; i < strLength; ++i) {
-    chars[i] = str2.charAt(i);
-    const charCode = str2.charCodeAt(i);
+    chars[i] = str5.charAt(i);
+    const charCode = str5.charCodeAt(i);
     let charType = "L";
     if (charCode <= 255) {
       charType = baseTypes[charCode];
@@ -25596,7 +27439,7 @@ function bidi(str2, startLevel = -1, vertical = false) {
   }
   if (numBidi === 0) {
     isLTR = true;
-    return createBidiText(str2, isLTR);
+    return createBidiText(str5, isLTR);
   }
   if (startLevel === -1) {
     if (numBidi / strLength < 0.3 && strLength > 4) {
@@ -25778,9 +27621,9 @@ function getStyleToAppend(style) {
   }
   return "";
 }
-function getFamilyName(str2) {
+function getFamilyName(str5) {
   const keywords = /* @__PURE__ */ new Set(["thin", "extralight", "ultralight", "demilight", "semilight", "light", "book", "regular", "normal", "medium", "demibold", "semibold", "bold", "extrabold", "ultrabold", "black", "heavy", "extrablack", "ultrablack", "roman", "italic", "oblique", "ultracondensed", "extracondensed", "condensed", "semicondensed", "normal", "semiexpanded", "expanded", "extraexpanded", "ultraexpanded", "bolditalic"]);
-  return str2.split(/[- ,+]+/g).filter((tok) => !keywords.has(tok.toLowerCase())).join(" ");
+  return str5.split(/[- ,+]+/g).filter((tok) => !keywords.has(tok.toLowerCase())).join(" ");
 }
 function generateFont({
   alias,
@@ -25991,8 +27834,8 @@ function addCachedImageOps(opList, {
     args[0].count++;
   }
 }
-function parseDefaultAppearance(str2) {
-  return new DefaultAppearanceEvaluator(str2).parse();
+function parseDefaultAppearance(str5) {
+  return new DefaultAppearanceEvaluator(str5).parse();
 }
 function parseAppearanceStream(stream, xref, globalColorSpaceCache) {
   return new AppearanceStreamEvaluator(stream, xref, globalColorSpaceCache).parse();
@@ -26058,8 +27901,8 @@ function getSoundFormat(dict) {
   };
 }
 function soundStreamToWav(stream, samples) {
-  const format = getSoundFormat(stream.dict);
-  if (!format) {
+  const format2 = getSoundFormat(stream.dict);
+  if (!format2) {
     return null;
   }
   const {
@@ -26067,7 +27910,7 @@ function soundStreamToWav(stream, samples) {
     sampleRate,
     bitsPerSample,
     encoding
-  } = format;
+  } = format2;
   const blockAlign = channels * (bitsPerSample >> 3);
   const dataLength = samples.length - samples.length % blockAlign;
   if (dataLength === 0) {
@@ -26295,7 +28138,7 @@ async function createImage(bitmap, xref, {
     imageStreamPromise = canvas.convertToBlob({
       type: "image/jpeg",
       quality: 1
-    }).then((blob) => blob.bytes()).then((bytes2) => createRawImage(bytes2, image));
+    }).then((blob2) => blob2.bytes()).then((bytes2) => createRawImage(bytes2, image));
   }
   let smaskStreamPromise = Promise.resolve(null);
   let smaskRenderStream = null;
@@ -26342,8 +28185,8 @@ function addChildren(node, nodesToVisit) {
     }
   }
 }
-function stripQuotes(str2) {
-  return str2.startsWith("'") || str2.startsWith('"') ? str2.slice(1, -1) : str2;
+function stripQuotes(str5) {
+  return str5.startsWith("'") || str5.startsWith('"') ? str5.slice(1, -1) : str5;
 }
 function getInteger({
   data,
@@ -26387,12 +28230,12 @@ function getStringOption(data, options) {
     validate: (k) => options.includes(k)
   });
 }
-function getMeasurement(str2, def = "0") {
+function getMeasurement(str5, def = "0") {
   def ||= "0";
-  if (!str2) {
+  if (!str5) {
     return getMeasurement(def);
   }
-  const match = str2.trim().match(measurementPattern);
+  const match = str5.trim().match(measurementPattern);
   if (!match) {
     return getMeasurement(def);
   }
@@ -26752,12 +28595,12 @@ function setMinMaxDimensions(node, style) {
     }
   }
 }
-function layoutText(text2, xfaFont, margin, lineHeight, fontFinder, width) {
+function layoutText(text3, xfaFont, margin, lineHeight, fontFinder, width) {
   const measure = new TextMeasure(xfaFont, margin, lineHeight, fontFinder);
-  if (typeof text2 === "string") {
-    measure.addString(text2);
+  if (typeof text3 === "string") {
+    measure.addString(text3);
   } else {
-    text2[$pushGlyphs](measure);
+    text3[$pushGlyphs](measure);
   }
   return measure.compute(width);
 }
@@ -26802,9 +28645,9 @@ function layoutNode(node, availableSpace) {
       height = res.height;
       isBroken = res.isBroken;
     } else {
-      const text2 = node.value[$text]();
-      if (text2) {
-        const res = layoutText(text2, font, margin, lineHeight, fontFinder, maxWidth);
+      const text3 = node.value[$text]();
+      if (text3) {
+        const res = layoutText(text3, font, margin, lineHeight, fontFinder, maxWidth);
         width = res.width;
         height = res.height;
         isBroken = res.isBroken;
@@ -27099,8 +28942,8 @@ function setFontFamily(xfaFont, node, fontFinder, style) {
     }
   }
 }
-function fixURL(str2) {
-  const absoluteUrl = createValidAbsoluteUrl(str2, null, {
+function fixURL(str5) {
+  const absoluteUrl = createValidAbsoluteUrl(str5, null, {
     addDefaultProtocol: true,
     tryConvertEncoding: true
   });
@@ -27754,12 +29597,12 @@ function calculateMD5(data, offset, length) {
   }
   return new Uint8Array([h0, h0 >> 8, h0 >> 16, h0 >>> 24, h1, h1 >> 8, h1 >> 16, h1 >>> 24, h2, h2 >> 8, h2 >> 16, h2 >>> 24, h3, h3 >> 8, h3 >> 16, h3 >>> 24]);
 }
-function decodeString(str2) {
+function decodeString(str5) {
   try {
-    return stringToUTF8String(str2);
+    return stringToUTF8String(str5);
   } catch (ex) {
     warn(`UTF-8 decoding failed: "${ex}".`);
-    return str2;
+    return str5;
   }
 }
 function ch(result, x, y, z, tmp) {
@@ -28029,9 +29872,9 @@ function calculateSHA256(data, offset, length) {
   }
   return new Uint8Array([h0 >> 24, h0 >> 16, h0 >> 8, h0, h1 >> 24, h1 >> 16, h1 >> 8, h1, h2 >> 24, h2 >> 16, h2 >> 8, h2, h3 >> 24, h3 >> 16, h3 >> 8, h3, h4 >> 24, h4 >> 16, h4 >> 8, h4, h5 >> 24, h5 >> 16, h5 >> 8, h5, h6 >> 24, h6 >> 16, h6 >> 8, h6, h7 >> 24, h7 >> 16, h7 >> 8, h7]);
 }
-function saslPrep(str2) {
+function saslPrep(str5) {
   let mapped = "";
-  for (const char of str2) {
+  for (const char of str5) {
     const code3 = char.codePointAt(0);
     if (NON_ASCII_SPACES.has(code3)) {
       mapped += " ";
@@ -28226,15 +30069,15 @@ function numberToPDFString(value) {
   if (Number.isInteger(value) && Math.abs(value) >= 1e21) {
     return BigInt(value).toString();
   }
-  const str2 = value.toFixed(10);
-  let end = str2.length;
-  while (str2[end - 1] === "0") {
+  const str5 = value.toFixed(10);
+  let end = str5.length;
+  while (str5[end - 1] === "0") {
     end--;
   }
-  if (str2[end - 1] === ".") {
+  if (str5[end - 1] === ".") {
     end--;
   }
-  return str2.slice(0, end);
+  return str5.slice(0, end);
 }
 async function writeValue(value, buffer, transform) {
   if (value instanceof Name) {
@@ -28280,21 +30123,21 @@ function computeMD5(filesize, xrefInfo) {
   const time = Math.floor(Date.now() / 1e3);
   const filename = xrefInfo.filename || "";
   const md5Buffer = [time.toString(), filename, filesize.toString(), ...xrefInfo.infoMap.values()];
-  const md5BufferLen = Math.sumPrecise(md5Buffer.map((str2) => str2.length));
+  const md5BufferLen = Math.sumPrecise(md5Buffer.map((str5) => str5.length));
   const array = new Uint8Array(md5BufferLen);
   let offset = 0;
-  for (const str2 of md5Buffer) {
-    offset = writeString(str2, offset, array);
+  for (const str5 of md5Buffer) {
+    offset = writeString(str5, offset, array);
   }
   return bytesToString(calculateMD5(array, 0, array.length));
 }
-function writeXFADataForAcroform(str2, changes) {
+function writeXFADataForAcroform(str5, changes2) {
   const xml = new SimpleXMLParser({
     hasAttributes: true
-  }).parseFromString(str2);
+  }).parseFromString(str5);
   for (const {
     xfa
-  } of changes) {
+  } of changes2) {
     if (!xfa) {
       continue;
     }
@@ -28328,7 +30171,7 @@ async function updateAcroform({
   hasXfaDatasetsEntry,
   xfaDatasetsRef,
   needAppearances,
-  changes
+  changes: changes2
 }) {
   if (hasXfa && !hasXfaDatasetsEntry && !xfaDatasetsRef) {
     warn("XFA - Cannot save it");
@@ -28346,23 +30189,23 @@ async function updateAcroform({
   if (needAppearances) {
     dict.set("NeedAppearances", true);
   }
-  changes.put(acroFormRef, {
+  changes2.put(acroFormRef, {
     data: dict
   });
 }
 function updateXFA({
   xfaData,
   xfaDatasetsRef,
-  changes,
+  changes: changes2,
   xref
 }) {
   if (xfaData === null) {
     const datasets = xref.fetchIfRef(xfaDatasetsRef);
-    xfaData = writeXFADataForAcroform(datasets.getString(), changes);
+    xfaData = writeXFADataForAcroform(datasets.getString(), changes2);
   }
   const xfaDataStream = new StringStream(xfaData, new Dict(xref));
   xfaDataStream.dict.setIfName("Type", "EmbeddedFile");
-  changes.put(xfaDatasetsRef, {
+  changes2.put(xfaDatasetsRef, {
     data: xfaDataStream
   });
 }
@@ -28456,12 +30299,12 @@ function computeIDs(baseOffset, xrefInfo, newXref) {
     newXref.set("ID", [xrefInfo.fileIds[0] || md5, md5]);
   }
 }
-function getTrailerDict(xrefInfo, changes, useXrefStream) {
+function getTrailerDict(xrefInfo, changes2, useXrefStream) {
   const newXref = new Dict(null);
   newXref.setIfDefined("Prev", xrefInfo?.startXRef);
   const refForXrefTable = xrefInfo.newRef;
   if (useXrefStream) {
-    changes.put(refForXrefTable, {
+    changes2.put(refForXrefTable, {
       data: ""
     });
     newXref.set("Size", refForXrefTable.num + 1);
@@ -28474,13 +30317,13 @@ function getTrailerDict(xrefInfo, changes, useXrefStream) {
   newXref.setIfDefined("Encrypt", xrefInfo?.encryptRef);
   return newXref;
 }
-async function writeChanges(changes, xref, buffer = []) {
+async function writeChanges(changes2, xref, buffer = []) {
   const newRefs = [];
   for (const [ref, {
     data,
     objStreamRef,
     index
-  }] of changes.items()) {
+  }] of changes2.items()) {
     if (objStreamRef) {
       newRefs.push({
         ref,
@@ -28509,7 +30352,7 @@ async function writeChanges(changes, xref, buffer = []) {
 async function incrementalUpdate({
   originalData,
   xrefInfo,
-  changes,
+  changes: changes2,
   xref = null,
   hasXfa = false,
   xfaDatasetsRef = null,
@@ -28528,19 +30371,19 @@ async function incrementalUpdate({
     hasXfaDatasetsEntry,
     xfaDatasetsRef,
     needAppearances,
-    changes
+    changes: changes2
   });
   if (hasXfa) {
     updateXFA({
       xfaData,
       xfaDatasetsRef,
-      changes,
+      changes: changes2,
       xref
     });
   }
-  const newXref = getTrailerDict(xrefInfo, changes, useXrefStream);
+  const newXref = getTrailerDict(xrefInfo, changes2, useXrefStream);
   const buffer = [];
-  const newRefs = await writeChanges(changes, xref, buffer);
+  const newRefs = await writeChanges(changes2, xref, buffer);
   let baseOffset = originalData.length;
   const lastByte = originalData.at(-1);
   if (lastByte !== 10 && lastByte !== 13) {
@@ -28555,12 +30398,12 @@ async function incrementalUpdate({
     }
   }
   await (useXrefStream ? getXRefStreamTable(xrefInfo, baseOffset, newRefs, newXref, buffer) : getXRefTable(xrefInfo, baseOffset, newRefs, newXref, buffer));
-  const totalLength = originalData.length + Math.sumPrecise(buffer.map((str2) => str2.length));
+  const totalLength = originalData.length + Math.sumPrecise(buffer.map((str5) => str5.length));
   const array = new Uint8Array(totalLength);
   array.set(originalData);
   let offset = originalData.length;
-  for (const str2 of buffer) {
-    offset = writeString(str2, offset, array);
+  for (const str5 of buffer) {
+    offset = writeString(str5, offset, array);
   }
   return array;
 }
@@ -28843,20 +30686,20 @@ var init_pdf_worker = __esm({
       };
     });
     an_object_or_undefined_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var $String = String;
       var $TypeError = TypeError;
       module.exports = function(argument) {
-        if (argument === void 0 || isObject2(argument)) return argument;
+        if (argument === void 0 || isObject4(argument)) return argument;
         throw new $TypeError($String(argument) + " is not an object or undefined");
       };
     });
     an_object_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var $String = String;
       var $TypeError = TypeError;
       module.exports = function(argument) {
-        if (isObject2(argument)) return argument;
+        if (isObject4(argument)) return argument;
         throw new $TypeError($String(argument) + " is not an object");
       };
     });
@@ -28910,7 +30753,7 @@ var init_pdf_worker = __esm({
       var DESCRIPTORS = descriptors_namespaceFn();
       var globalThis2 = global_this_namespaceFn();
       var isCallable = is_callable_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var hasOwn = has_own_property_namespaceFn();
       var classof = classof_namespaceFn();
       var tryToString = try_to_string_namespaceFn();
@@ -28955,18 +30798,18 @@ var init_pdf_worker = __esm({
         BigUint64Array: 8
       };
       var isView = function isView2(it) {
-        if (!isObject2(it)) return false;
+        if (!isObject4(it)) return false;
         var klass = classof(it);
         return klass === "DataView" || hasOwn(TypedArrayConstructorsList, klass) || hasOwn(BigIntArrayConstructorsList, klass);
       };
       var getTypedArrayConstructor = function(it) {
         var proto = getPrototypeOf(it);
-        if (!isObject2(proto)) return;
+        if (!isObject4(proto)) return;
         var state = getInternalState(proto);
         return state && hasOwn(state, TYPED_ARRAY_CONSTRUCTOR) ? state[TYPED_ARRAY_CONSTRUCTOR] : getTypedArrayConstructor(proto);
       };
       var isTypedArray = function(it) {
-        if (!isObject2(it)) return false;
+        if (!isObject4(it)) return false;
         var klass = classof(it);
         return hasOwn(TypedArrayConstructorsList, klass) || hasOwn(BigIntArrayConstructorsList, klass);
       };
@@ -29053,7 +30896,7 @@ var init_pdf_worker = __esm({
         defineBuiltInAccessor(TypedArrayPrototype, TO_STRING_TAG, {
           configurable: true,
           get: function() {
-            return isObject2(this) ? this[TYPED_ARRAY_TAG] : void 0;
+            return isObject4(this) ? this[TYPED_ARRAY_TAG] : void 0;
           }
         });
         for (NAME in TypedArrayConstructorsList) if (globalThis2[NAME]) {
@@ -29076,11 +30919,11 @@ var init_pdf_worker = __esm({
     });
     array_from_constructor_and_list_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var lengthOfArrayLike = length_of_array_like_namespaceFn();
-      module.exports = function(Constructor, list2, $length) {
+      module.exports = function(Constructor, list5, $length) {
         var index = 0;
-        var length = arguments.length > 2 ? $length : lengthOfArrayLike(list2);
+        var length = arguments.length > 2 ? $length : lengthOfArrayLike(list5);
         var result = new Constructor(length);
-        while (length > index) result[index] = list2[index++];
+        while (length > index) result[index] = list5[index++];
         return result;
       };
     });
@@ -29310,9 +31153,9 @@ var init_pdf_worker = __esm({
     });
     document_create_element_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var globalThis2 = global_this_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var document2 = globalThis2.document;
-      var EXISTS = isObject2(document2) && isObject2(document2.createElement);
+      var EXISTS = isObject4(document2) && isObject4(document2.createElement);
       module.exports = function(it) {
         return EXISTS ? document2.createElement(it) : {};
       };
@@ -29643,7 +31486,7 @@ var init_pdf_worker = __esm({
     internal_state_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var NATIVE_WEAK_MAP = weak_map_basic_detection_namespaceFn();
       var globalThis2 = global_this_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var createNonEnumerableProperty = create_non_enumerable_property_namespaceFn();
       var hasOwn = has_own_property_namespaceFn();
       var shared = shared_store_namespaceFn();
@@ -29659,7 +31502,7 @@ var init_pdf_worker = __esm({
       var getterFor = function(TYPE) {
         return function(it) {
           var state;
-          if (!isObject2(it) || (state = get(it)).type !== TYPE) {
+          if (!isObject4(it) || (state = get(it)).type !== TYPE) {
             throw new TypeError2("Incompatible receiver, " + TYPE + " required");
           }
           return state;
@@ -29762,19 +31605,19 @@ var init_pdf_worker = __esm({
       };
     });
     is_possible_prototype_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       module.exports = function(argument) {
-        return isObject2(argument) || argument === null;
+        return isObject4(argument) || argument === null;
       };
     });
     is_pure_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       module.exports = false;
     });
     is_raw_json_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var getInternalState = internal_state_namespaceFn().get;
       module.exports = function isRawJSON(O) {
-        if (!isObject2(O)) return false;
+        if (!isObject4(O)) return false;
         var state = getInternalState(O);
         return !!state && state.type === "RawJSON";
       };
@@ -30028,7 +31871,7 @@ var init_pdf_worker = __esm({
     iterators_core_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var fails = fails_namespaceFn();
       var isCallable = is_callable_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var create = object_create_namespaceFn();
       var getPrototypeOf = object_get_prototype_of_namespaceFn();
       var defineBuiltIn = define_built_in_namespaceFn();
@@ -30045,7 +31888,7 @@ var init_pdf_worker = __esm({
           if (PrototypeOfArrayIteratorPrototype !== Object.prototype) IteratorPrototype = PrototypeOfArrayIteratorPrototype;
         }
       }
-      var NEW_ITERATOR_PROTOTYPE = !isObject2(IteratorPrototype) || fails(function() {
+      var NEW_ITERATOR_PROTOTYPE = !isObject4(IteratorPrototype) || fails(function() {
         var test = {};
         return IteratorPrototype[ITERATOR].call(test) !== test;
       });
@@ -30086,7 +31929,7 @@ var init_pdf_worker = __esm({
       var defineProperty = Object.defineProperty;
       var stringSlice = uncurryThis("".slice);
       var replace = uncurryThis("".replace);
-      var join9 = uncurryThis([].join);
+      var join18 = uncurryThis([].join);
       var CONFIGURABLE_LENGTH = DESCRIPTORS && !fails(function() {
         return defineProperty(function() {
         }, "length", { value: 8 }).length !== 8;
@@ -30113,7 +31956,7 @@ var init_pdf_worker = __esm({
         }
         var state = enforceInternalState(value);
         if (!hasOwn(state, "source")) {
-          state.source = join9(TEMPLATE, typeof name == "string" ? name : "");
+          state.source = join18(TEMPLATE, typeof name == "string" ? name : "");
         }
         return value;
       };
@@ -30146,13 +31989,13 @@ var init_pdf_worker = __esm({
       var aCallable = a_callable_namespaceFn();
       var $TypeError = TypeError;
       var PromiseCapability = function(C) {
-        var resolve7, reject;
+        var resolve13, reject;
         this.promise = new C(function($$resolve, $$reject) {
-          if (resolve7 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
-          resolve7 = $$resolve;
+          if (resolve13 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
+          resolve13 = $$resolve;
           reject = $$reject;
         });
-        this.resolve = aCallable(resolve7);
+        this.resolve = aCallable(resolve13);
         this.reject = aCallable(reject);
       };
       module.exports.f = function(C) {
@@ -30370,7 +32213,7 @@ var init_pdf_worker = __esm({
     });
     object_set_prototype_of_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var uncurryThisAccessor = function_uncurry_this_accessor_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var requireObjectCoercible = require_object_coercible_namespaceFn();
       var aPossiblePrototype = a_possible_prototype_namespaceFn();
       module.exports = Object.setPrototypeOf || ("__proto__" in {} ? (function() {
@@ -30386,7 +32229,7 @@ var init_pdf_worker = __esm({
         return function setPrototypeOf(O, proto) {
           requireObjectCoercible(O);
           aPossiblePrototype(proto);
-          if (!isObject2(O)) return O;
+          if (!isObject4(O)) return O;
           if (CORRECT_SETTER) setter(O, proto);
           else O.__proto__ = proto;
           return O;
@@ -30396,13 +32239,13 @@ var init_pdf_worker = __esm({
     ordinary_to_primitive_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var call = function_call_namespaceFn();
       var isCallable = is_callable_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var $TypeError = TypeError;
       module.exports = function(input2, pref) {
         var fn, val;
-        if (pref === "string" && isCallable(fn = input2.toString) && !isObject2(val = call(fn, input2))) return val;
-        if (isCallable(fn = input2.valueOf) && !isObject2(val = call(fn, input2))) return val;
-        if (pref !== "string" && isCallable(fn = input2.toString) && !isObject2(val = call(fn, input2))) return val;
+        if (pref === "string" && isCallable(fn = input2.toString) && !isObject4(val = call(fn, input2))) return val;
+        if (isCallable(fn = input2.valueOf) && !isObject4(val = call(fn, input2))) return val;
+        if (pref !== "string" && isCallable(fn = input2.toString) && !isObject4(val = call(fn, input2))) return val;
         throw new $TypeError("Can't convert object to primitive value");
       };
     });
@@ -30476,14 +32319,14 @@ var init_pdf_worker = __esm({
     };
     promise_resolve_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var anObject = an_object_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var newPromiseCapability = new_promise_capability_namespaceFn();
       module.exports = function(C, x) {
         anObject(C);
-        if (isObject2(x) && x.constructor === C) return x;
+        if (isObject4(x) && x.constructor === C) return x;
         var promiseCapability = newPromiseCapability.f(C);
-        var resolve7 = promiseCapability.resolve;
-        resolve7(x);
+        var resolve13 = promiseCapability.resolve;
+        resolve13(x);
         return promiseCapability.promise;
       };
     });
@@ -30804,7 +32647,7 @@ var init_pdf_worker = __esm({
     };
     to_primitive_namespaceFn = /* @__PURE__ */ __webpack_require__.cw((module) => {
       var call = function_call_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var isSymbol = is_symbol_namespaceFn();
       var getMethod = get_method_namespaceFn();
       var ordinaryToPrimitive = ordinary_to_primitive_namespaceFn();
@@ -30812,13 +32655,13 @@ var init_pdf_worker = __esm({
       var $TypeError = TypeError;
       var TO_PRIMITIVE = wellKnownSymbol("toPrimitive");
       module.exports = function(input2, pref) {
-        if (!isObject2(input2) || isSymbol(input2)) return input2;
+        if (!isObject4(input2) || isSymbol(input2)) return input2;
         var exoticToPrim = getMethod(input2, TO_PRIMITIVE);
         var result;
         if (exoticToPrim) {
           if (pref === void 0) pref = "default";
           result = call(exoticToPrim, input2, pref);
-          if (!isObject2(result) || isSymbol(result)) return result;
+          if (!isObject4(result) || isSymbol(result)) return result;
           throw new $TypeError("Can't convert object to primitive value");
         }
         if (pref === void 0) pref = "number";
@@ -31482,7 +33325,7 @@ var init_pdf_worker = __esm({
       var fails = fails_namespaceFn();
       var isArray = is_array_namespaceFn();
       var isCallable = is_callable_namespaceFn();
-      var isObject2 = is_object_namespaceFn();
+      var isObject4 = is_object_namespaceFn();
       var create = object_create_namespaceFn();
       var isRawJSON = is_raw_json_namespaceFn();
       var isSymbol = is_symbol_namespaceFn();
@@ -31572,7 +33415,7 @@ var init_pdf_worker = __esm({
         return kind === "Number" && hasInternalSlot(thisNumberValue, it) || kind === "String" && hasInternalSlot(stringValueOf, it) || kind === "Boolean" && hasInternalSlot(booleanValueOf, it) || !!bigIntValueOf && kind === "BigInt" && hasInternalSlot(bigIntValueOf, it);
       };
       var isSerializedAsObject = function(it) {
-        if (!isObject2(it) || isCallable(it) || isArray(it)) return false;
+        if (!isObject4(it) || isCallable(it) || isArray(it)) return false;
         try {
           return !isBoxedPrimitive(it);
         } catch (error) {
@@ -31583,7 +33426,7 @@ var init_pdf_worker = __esm({
         return {
           toJSON: function() {
             var element = holder[key];
-            if (isObject2(element) || typeof element == "bigint") {
+            if (isObject4(element) || typeof element == "bigint") {
               var elementToJSON = element.toJSON;
               if (isCallable(elementToJSON)) element = call(elementToJSON, element, key);
             }
@@ -31607,7 +33450,7 @@ var init_pdf_worker = __esm({
         return ordered2;
       };
       if ($stringify) $({ target: "JSON", stat: true, arity: 3, forced: WRONG_SYMBOLS_CONVERSION || ILL_FORMED_UNICODE || !NATIVE_RAW_JSON }, {
-        stringify: function stringify(text2, replacer, space) {
+        stringify: function stringify(text3, replacer, space) {
           var replacerFunction = isCallable(replacer) ? replacer : void 0;
           var propertyList = replacerFunction ? void 0 : getPropertyList(replacer);
           var keyPrefix = propertyList && getKeyPrefix(propertyList);
@@ -31617,7 +33460,7 @@ var init_pdf_worker = __esm({
           var currentOrdered;
           var marked = false;
           var root = true;
-          var json = stringifyWithProperSymbolsConversion(text2, function(key, value) {
+          var json = stringifyWithProperSymbolsConversion(text3, function(key, value) {
             key = $String(key);
             if (propertyList) {
               if (key === END_MARK) {
@@ -32121,7 +33964,7 @@ var init_pdf_worker = __esm({
       var charAt = uncurryThis("".charAt);
       var Uint8Array2 = globalThis2.Uint8Array;
       var $Array = globalThis2.Array;
-      var join9 = uncurryThis([].join);
+      var join18 = uncurryThis([].join);
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toBase64 || !(function() {
         try {
           var target2 = new Uint8Array2();
@@ -32167,7 +34010,7 @@ var init_pdf_worker = __esm({
               result[written++] = "=";
             }
           }
-          return join9(result, "");
+          return join18(result, "");
         }
       });
     });
@@ -32178,7 +34021,7 @@ var init_pdf_worker = __esm({
       var anUint8Array = an_uint8_array_namespaceFn();
       var notDetached = array_buffer_not_detached_namespaceFn();
       var numberToString = uncurryThis(1.1.toString);
-      var join9 = uncurryThis([].join);
+      var join18 = uncurryThis([].join);
       var $Array = Array;
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toHex || !(function() {
@@ -32198,7 +34041,7 @@ var init_pdf_worker = __esm({
             var hex = numberToString(this[i], 16);
             result[i] = hex.length === 1 ? "0" + hex : hex;
           }
-          return join9(result, "");
+          return join18(result, "");
         }
       });
     });
@@ -32291,7 +34134,7 @@ var init_pdf_worker = __esm({
       var USE_NATIVE_URL = url_constructor_detection_namespaceFn();
       var URL2 = getBuiltIn("URL");
       $({ target: "URL", stat: true, forced: !USE_NATIVE_URL }, {
-        parse: function parse(url) {
+        parse: function parse2(url) {
           var length = validateArgumentsLength(arguments.length, 1);
           var urlString = toString(url);
           var base = length < 2 || arguments[1] === void 0 ? void 0 : toString(arguments[1]);
@@ -33082,33 +34925,33 @@ var init_pdf_worker = __esm({
     };
     Ref = class _Ref {
       #str;
-      constructor(str2, num3, gen) {
-        this.#str = str2;
+      constructor(str5, num3, gen) {
+        this.#str = str5;
         this.num = num3;
         this.gen = gen;
       }
       toString() {
         return this.#str;
       }
-      static fromString(str2) {
-        let ref = RefCache.get(str2);
+      static fromString(str5) {
+        let ref = RefCache.get(str5);
         if (ref) {
           return ref;
         }
-        const m = /^([1-9]\d*)R([1-9]\d*)?$/.exec(str2);
+        const m = /^([1-9]\d*)R([1-9]\d*)?$/.exec(str5);
         if (!m) {
           return null;
         }
-        ref = new _Ref(str2, parseInt(m[1], 10), !m[2] ? 0 : parseInt(m[2], 10));
-        RefCache.set(str2, ref);
+        ref = new _Ref(str5, parseInt(m[1], 10), !m[2] ? 0 : parseInt(m[2], 10));
+        RefCache.set(str5, ref);
         return ref;
       }
       static get(num3, gen) {
-        const str2 = gen === 0 ? `${num3}R` : `${num3}R${gen}`;
-        let ref = RefCache.get(str2);
+        const str5 = gen === 0 ? `${num3}R` : `${num3}R${gen}`;
+        let ref = RefCache.get(str5);
         if (!ref) {
-          ref = new _Ref(str2, num3, gen);
-          RefCache.set(str2, ref);
+          ref = new _Ref(str5, num3, gen);
+          RefCache.set(str5, ref);
         }
         return ref;
       }
@@ -33540,20 +35383,20 @@ var init_pdf_worker = __esm({
     };
     IndexedCS = class extends ColorSpace {
       #rgbLookup;
-      constructor(base, highVal, lookup2) {
+      constructor(base, highVal, lookup3) {
         super("Indexed", 1);
         this.highVal = highVal;
         const count = highVal + 1;
         const length = base.numComps * count;
         const palette2 = new Uint8Array(length);
-        if (lookup2 instanceof BaseStream) {
-          palette2.set(lookup2.getBytes(length));
-        } else if (typeof lookup2 === "string") {
+        if (lookup3 instanceof BaseStream) {
+          palette2.set(lookup3.getBytes(length));
+        } else if (typeof lookup3 === "string") {
           for (let i = 0; i < length; ++i) {
-            palette2[i] = lookup2.charCodeAt(i);
+            palette2[i] = lookup3.charCodeAt(i);
           }
         } else {
-          throw new FormatError(`IndexedCS - unrecognized lookup table: ${lookup2}`);
+          throw new FormatError(`IndexedCS - unrecognized lookup table: ${lookup3}`);
         }
         this.#rgbLookup = new Uint8ClampedArray(count * 3);
         base.getRgbBuffer(palette2, 0, count, this.#rgbLookup, 0, 8, 0);
@@ -34128,8 +35971,8 @@ var init_pdf_worker = __esm({
       }
     };
     StringStream = class extends Stream {
-      constructor(str2, dict = null) {
-        super(stringToBytes(str2), NaN, NaN, dict);
+      constructor(str5, dict = null) {
+        super(stringToBytes(str5), NaN, NaN, dict);
       }
     };
     NullStream = class extends Stream {
@@ -35271,8 +37114,8 @@ var init_pdf_worker = __esm({
             case "Indexed":
               baseCS = this.#subParse(cs[1], options);
               const hiVal = MathClamp(xref.fetchIfRef(cs[2]), 0, 255);
-              const lookup2 = xref.fetchIfRef(cs[3]);
-              return new IndexedCS(baseCS, hiVal, lookup2);
+              const lookup3 = xref.fetchIfRef(cs[3]);
+              return new IndexedCS(baseCS, hiVal, lookup3);
             case "Separation":
             case "DeviceN":
               const name = xref.fetchIfRef(cs[1]);
@@ -36796,22 +38639,22 @@ var init_pdf_worker = __esm({
     };
     Ascii85Stream = class extends DecodeStream {
       #input = new Uint8Array(5);
-      constructor(str2, maybeLength) {
+      constructor(str5, maybeLength) {
         if (maybeLength) {
           maybeLength *= 0.8;
         }
         super(maybeLength);
-        this.stream = str2;
-        this.dict = str2.dict;
+        this.stream = str5;
+        this.dict = str5.dict;
       }
       readBlock() {
         const TILDA_CHAR = 126;
         const Z_LOWER_CHAR = 122;
         const EOF2 = -1;
-        const str2 = this.stream;
-        let c = str2.getByte();
+        const str5 = this.stream;
+        let c = str5.getByte();
         while (isWhiteSpace(c)) {
-          c = str2.getByte();
+          c = str5.getByte();
         }
         if (c === EOF2 || c === TILDA_CHAR) {
           this.eof = true;
@@ -36827,9 +38670,9 @@ var init_pdf_worker = __esm({
           const input2 = this.#input;
           input2[0] = c;
           for (i = 1; i < 5; ++i) {
-            c = str2.getByte();
+            c = str5.getByte();
             while (isWhiteSpace(c)) {
-              c = str2.getByte();
+              c = str5.getByte();
             }
             input2[i] = c;
             if (c === EOF2 || c === TILDA_CHAR) {
@@ -36854,13 +38697,13 @@ var init_pdf_worker = __esm({
       }
     };
     AsciiHexStream = class extends DecodeStream {
-      constructor(str2, maybeLength) {
+      constructor(str5, maybeLength) {
         if (maybeLength) {
           maybeLength *= 0.5;
         }
         super(maybeLength);
-        this.stream = str2;
-        this.dict = str2.dict;
+        this.stream = str5;
+        this.dict = str5.dict;
         this.firstDigit = -1;
       }
       readBlock() {
@@ -38586,35 +40429,35 @@ var init_pdf_worker = __esm({
         }
       }
       const LOOKUP = new Int32Array(2048);
-      function unpackLookupTable(lookup2, utfMap, utfRle) {
+      function unpackLookupTable(lookup3, utfMap, utfRle) {
         for (let i = 0; i < 256; ++i) {
-          lookup2[i] = i & 63;
-          lookup2[512 + i] = i >> 2;
-          lookup2[1792 + i] = 2 + (i >> 6);
+          lookup3[i] = i & 63;
+          lookup3[512 + i] = i >> 2;
+          lookup3[1792 + i] = 2 + (i >> 6);
         }
         for (let i = 0; i < 128; ++i) {
-          lookup2[1024 + i] = 4 * (utfMap.charCodeAt(i) - 32);
+          lookup3[1024 + i] = 4 * (utfMap.charCodeAt(i) - 32);
         }
         for (let i = 0; i < 64; ++i) {
-          lookup2[1152 + i] = i & 1;
-          lookup2[1216 + i] = 2 + (i & 1);
+          lookup3[1152 + i] = i & 1;
+          lookup3[1216 + i] = 2 + (i & 1);
         }
         let offset = 1280;
         for (let k = 0; k < 19; ++k) {
           const value = k & 3;
           const rep = utfRle.charCodeAt(k) - 32;
           for (let i = 0; i < rep; ++i) {
-            lookup2[offset++] = value;
+            lookup3[offset++] = value;
           }
         }
         for (let i = 0; i < 16; ++i) {
-          lookup2[1792 + i] = 1;
-          lookup2[2032 + i] = 6;
+          lookup3[1792 + i] = 1;
+          lookup3[2032 + i] = 6;
         }
-        lookup2[1792] = 0;
-        lookup2[2047] = 7;
+        lookup3[1792] = 0;
+        lookup3[2047] = 7;
         for (let i = 0; i < 256; ++i) {
-          lookup2[1536 + i] = lookup2[1792 + i] << 3;
+          lookup3[1536 + i] = lookup3[1792 + i] << 3;
         }
       }
       unpackLookupTable(LOOKUP, `         !!  !                  "#$##%#$&'##(#)#++++++++++((&*'##,---,---,-----,-----,-----&#'###.///.///./////./////./////&#'# `, "A/*  ':  & : $  \x81 @");
@@ -38953,11 +40796,11 @@ var init_pdf_worker = __esm({
         if (!this.#modulePromise) {
           const {
             promise,
-            resolve: resolve7
+            resolve: resolve13
           } = Promise.withResolvers();
           this.#modulePromise = Promise.race([promise, ImageDecoder2({
             warn,
-            instantiateWasm: this.#instantiateWasm.bind(this, resolve7)
+            instantiateWasm: this.#instantiateWasm.bind(this, resolve13)
           })]);
         }
         return this.#modulePromise;
@@ -39016,11 +40859,11 @@ var init_pdf_worker = __esm({
       }
     };
     CCITTFaxStream = class extends DecodeStream {
-      constructor(str2, maybeLength, params) {
+      constructor(str5, maybeLength, params) {
         super(maybeLength);
-        this.stream = str2;
+        this.stream = str5;
         this.maybeLength = maybeLength;
-        this.dict = str2.dict;
+        this.dict = str5.dict;
         if (!(params instanceof Dict)) {
           params = Dict.empty;
         }
@@ -39064,16 +40907,16 @@ var init_pdf_worker = __esm({
       static #MAX_JS_DECODED_LENGTH = 16384;
       #isAsync = true;
       #decodeInJS = false;
-      constructor(str2, maybeLength) {
+      constructor(str5, maybeLength) {
         super(maybeLength);
-        this.stream = str2;
-        this.dict = str2.dict;
-        if (str2 instanceof Stream && str2.length < _FlateStream.#MIN_NATIVE_COMPRESSED_LENGTH) {
-          util_assert(!str2.isAsync, "Stream sub-classes are never asynchronous");
+        this.stream = str5;
+        this.dict = str5.dict;
+        if (str5 instanceof Stream && str5.length < _FlateStream.#MIN_NATIVE_COMPRESSED_LENGTH) {
+          util_assert(!str5.isAsync, "Stream sub-classes are never asynchronous");
           this.#decodeInJS = true;
         }
-        const cmf = str2.getByte();
-        const flg = str2.getByte();
+        const cmf = str5.getByte();
+        const flg = str5.getByte();
         if (cmf === -1 || flg === -1) {
           throw new FormatError(`Invalid header in flate stream: ${cmf}, ${flg}`);
         }
@@ -39125,12 +40968,12 @@ var init_pdf_worker = __esm({
         return this.#isAsync;
       }
       getBits(bits) {
-        const str2 = this.stream;
+        const str5 = this.stream;
         let codeSize = this.codeSize;
         let codeBuf = this.codeBuf;
         let b;
         while (codeSize < bits) {
-          if ((b = str2.getByte()) === -1) {
+          if ((b = str5.getByte()) === -1) {
             throw new FormatError("Bad encoding in flate stream");
           }
           codeBuf |= b << codeSize;
@@ -39142,14 +40985,14 @@ var init_pdf_worker = __esm({
         return b;
       }
       getCode(table) {
-        const str2 = this.stream;
+        const str5 = this.stream;
         const codes = table[0];
         const maxLen = table[1];
         let codeSize = this.codeSize;
         let codeBuf = this.codeBuf;
         let b;
         while (codeSize < maxLen) {
-          if ((b = str2.getByte()) === -1) {
+          if ((b = str5.getByte()) === -1) {
             break;
           }
           codeBuf |= b << codeSize;
@@ -39208,14 +41051,14 @@ var init_pdf_worker = __esm({
       }
       #readBlock() {
         let buffer, len;
-        const str2 = this.stream;
+        const str5 = this.stream;
         let hdr = this.getBits(3);
         if (hdr & 1) {
           this.eof = true;
         }
         hdr >>= 1;
         if (hdr === 0) {
-          const header = str2.getBytes(4);
+          const header = str5.getBytes(4);
           if (header.length < 4) {
             throw new FormatError("Bad block header in flate stream");
           }
@@ -39227,11 +41070,11 @@ var init_pdf_worker = __esm({
           this.codeBuf = 0;
           this.codeSize = 0;
           if (blockLen === 0) {
-            if (str2.peekByte() === -1) {
+            if (str5.peekByte() === -1) {
               this.eof = true;
             }
           } else {
-            const block = str2.getBytes(blockLen);
+            const block = str5.getBytes(blockLen);
             const bufferLength = this.bufferLength, newLength = bufferLength + block.length;
             buffer = this.ensureBuffer(newLength);
             buffer.set(block, bufferLength);
@@ -39499,10 +41342,10 @@ var init_pdf_worker = __esm({
       }
     };
     LZWStream = class extends DecodeStream {
-      constructor(str2, maybeLength, earlyChange) {
+      constructor(str5, maybeLength, earlyChange) {
         super(maybeLength);
-        this.stream = str2;
-        this.dict = str2.dict;
+        this.stream = str5;
+        this.dict = str5.dict;
         this.cachedData = 0;
         this.bitsCached = 0;
         const maxLzwDictionarySize = 4096;
@@ -39607,21 +41450,21 @@ var init_pdf_worker = __esm({
       }
     };
     PredictorStream = class extends DecodeStream {
-      constructor(str2, maybeLength, params) {
+      constructor(str5, maybeLength, params) {
         super(maybeLength);
         if (!(params instanceof Dict)) {
-          return str2;
+          return str5;
         }
         const predictor = this.predictor = params.get("Predictor") || 1;
         if (predictor <= 1) {
-          return str2;
+          return str5;
         }
         if (predictor !== 2 && (predictor < 10 || predictor > 15)) {
           throw new FormatError(`Unsupported predictor: ${predictor}`);
         }
         this.readBlock = predictor === 2 ? this.readBlockTiff : this.readBlockPng;
-        this.stream = str2;
-        this.dict = str2.dict;
+        this.stream = str5;
+        this.dict = str5.dict;
         const colors = this.colors = params.get("Colors") || 1;
         const bits = this.bits = params.get("BPC", "BitsPerComponent") || 8;
         const columns = this.columns = params.get("Columns") || 1;
@@ -39783,10 +41626,10 @@ var init_pdf_worker = __esm({
       }
     };
     RunLengthStream = class extends DecodeStream {
-      constructor(str2, maybeLength) {
+      constructor(str5, maybeLength) {
         super(maybeLength);
-        this.stream = str2;
-        this.dict = str2.dict;
+        this.stream = str5;
+        this.dict = str5.dict;
       }
       readBlock() {
         const repeatHeader = this.stream.getBytes(2);
@@ -40699,40 +42542,40 @@ var init_pdf_worker = __esm({
             this.nextChar();
             throw new FormatError(`Illegal character: ${ch2}`);
         }
-        let str2 = String.fromCharCode(ch2);
+        let str5 = String.fromCharCode(ch2);
         if (ch2 < 32 || ch2 > 127) {
           const nextCh = this.peekChar();
           if (nextCh >= 32 && nextCh <= 127) {
             this.nextChar();
-            return Cmd.get(str2);
+            return Cmd.get(str5);
           }
         }
         const knownCommands = this.knownCommands;
-        let knownCommandFound = knownCommands?.[str2] !== void 0;
+        let knownCommandFound = knownCommands?.[str5] !== void 0;
         while ((ch2 = this.nextChar()) >= 0 && !specialChars[ch2]) {
-          const possibleCommand = str2 + String.fromCharCode(ch2);
+          const possibleCommand = str5 + String.fromCharCode(ch2);
           if (knownCommandFound && knownCommands[possibleCommand] === void 0) {
             break;
           }
-          if (str2.length === 128) {
-            throw new FormatError(`Command token too long: ${str2.length}`);
+          if (str5.length === 128) {
+            throw new FormatError(`Command token too long: ${str5.length}`);
           }
-          str2 = possibleCommand;
-          knownCommandFound = knownCommands?.[str2] !== void 0;
+          str5 = possibleCommand;
+          knownCommandFound = knownCommands?.[str5] !== void 0;
         }
-        if (str2 === "true") {
+        if (str5 === "true") {
           return true;
         }
-        if (str2 === "false") {
+        if (str5 === "false") {
           return false;
         }
-        if (str2 === "null") {
+        if (str5 === "null") {
           return null;
         }
-        if (str2 === "BI") {
+        if (str5 === "BI") {
           this.beginInlineImagePos = this.stream.pos;
         }
-        return Cmd.get(str2);
+        return Cmd.get(str5);
       }
       skipToNextLine() {
         let ch2 = this.currentChar;
@@ -40870,11 +42713,11 @@ var init_pdf_worker = __esm({
       getMap() {
         return this.#map.clone();
       }
-      readCharCode(str2, offset, out) {
+      readCharCode(str5, offset, out) {
         let c = 0;
         const codespaceRanges = this.codespaceRanges;
         for (let n = 0, nn = codespaceRanges.length; n < nn; n++) {
-          c = (c << 8 | str2.charCodeAt(offset + n)) >>> 0;
+          c = (c << 8 | str5.charCodeAt(offset + n)) >>> 0;
           const codespaceRange = codespaceRanges[n];
           for (let k = 0, kk = codespaceRange.length; k < kk; ) {
             const low = codespaceRange[k++];
@@ -46038,9 +47881,9 @@ var init_pdf_worker = __esm({
           return NaN;
         }
         function parseFloatOperand() {
-          let str2 = "";
+          let str5 = "";
           const eof = 15;
-          const lookup2 = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "E", "E-", null, "-"];
+          const lookup3 = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "E", "E-", null, "-"];
           const length = dict.length;
           while (pos < length) {
             const b = dict[pos++];
@@ -46049,13 +47892,13 @@ var init_pdf_worker = __esm({
             if (b1 === eof) {
               break;
             }
-            str2 += lookup2[b1];
+            str5 += lookup3[b1];
             if (b2 === eof) {
               break;
             }
-            str2 += lookup2[b2];
+            str5 += lookup3[b2];
           }
-          return parseFloat(str2);
+          return parseFloat(str5);
         }
         let operands = [];
         const entries = [];
@@ -46470,11 +48313,11 @@ var init_pdf_worker = __esm({
         const {
           bytes: bytes2
         } = this;
-        const format = bytes2[pos++];
+        const format2 = bytes2[pos++];
         const charset = [cid ? 0 : ".notdef"];
         let id, count, i;
         length -= 1;
-        switch (format) {
+        switch (format2) {
           case 0:
             for (i = 0; i < length; i++) {
               id = bytes2[pos++] << 8 | bytes2[pos++];
@@ -46506,13 +48349,13 @@ var init_pdf_worker = __esm({
           default:
             throw new FormatError("Unknown charset format");
         }
-        return new CFFCharset(false, format, charset);
+        return new CFFCharset(false, format2, charset);
       }
       parseEncoding(pos, properties, strings, charset) {
         const encoding = /* @__PURE__ */ Object.create(null);
         const bytes2 = this.bytes;
         let predefined = false;
-        let format, i, ii;
+        let format2, i, ii;
         let raw = null;
         function readSupplement() {
           const supplementsCount = bytes2[pos++];
@@ -46524,7 +48367,7 @@ var init_pdf_worker = __esm({
         }
         if (pos === 0 || pos === 1) {
           predefined = true;
-          format = pos;
+          format2 = pos;
           const baseEncoding = pos ? ExpertEncoding : StandardEncoding;
           for (i = 0, ii = charset.length; i < ii; i++) {
             const index = baseEncoding.indexOf(charset[i]);
@@ -46534,8 +48377,8 @@ var init_pdf_worker = __esm({
           }
         } else {
           const dataStart = pos;
-          format = bytes2[pos++];
-          switch (format & 127) {
+          format2 = bytes2[pos++];
+          switch (format2 & 127) {
             case 0:
               const glyphsCount = bytes2[pos++];
               for (i = 1; i <= glyphsCount; i++) {
@@ -46554,24 +48397,24 @@ var init_pdf_worker = __esm({
               }
               break;
             default:
-              throw new FormatError(`Unknown encoding format: ${format} in CFF`);
+              throw new FormatError(`Unknown encoding format: ${format2} in CFF`);
           }
           const dataEnd = pos;
-          if (format & 128) {
+          if (format2 & 128) {
             bytes2[dataStart] &= 127;
             readSupplement();
           }
           raw = bytes2.subarray(dataStart, dataEnd);
         }
-        format &= 127;
-        return new CFFEncoding(predefined, format, encoding, raw);
+        format2 &= 127;
+        return new CFFEncoding(predefined, format2, encoding, raw);
       }
       parseFDSelect(pos, length) {
         const bytes2 = this.bytes;
-        const format = bytes2[pos++];
+        const format2 = bytes2[pos++];
         const fdSelect = [];
         let i;
-        switch (format) {
+        switch (format2) {
           case 0:
             for (i = 0; i < length; ++i) {
               const id = bytes2[pos++];
@@ -46598,12 +48441,12 @@ var init_pdf_worker = __esm({
             pos += 2;
             break;
           default:
-            throw new FormatError(`parseFDSelect: Unknown format "${format}".`);
+            throw new FormatError(`parseFDSelect: Unknown format "${format2}".`);
         }
         if (fdSelect.length !== length) {
           throw new FormatError("parseFDSelect: Invalid font data.");
         }
-        return new CFFFDSelect(format, fdSelect);
+        return new CFFFDSelect(format2, fdSelect);
       }
     };
     CFF = class {
@@ -46672,12 +48515,12 @@ var init_pdf_worker = __esm({
         }
         return index - NUM_STANDARD_CFF_STRINGS <= this.strings.length ? this.strings[index - NUM_STANDARD_CFF_STRINGS] : CFFStandardStrings[0];
       }
-      getSID(str2) {
-        let index = CFFStandardStrings.indexOf(str2);
+      getSID(str5) {
+        let index = CFFStandardStrings.indexOf(str5);
         if (index !== -1) {
           return index;
         }
-        index = this.strings.indexOf(str2);
+        index = this.strings.indexOf(str5);
         return index !== -1 ? index + NUM_STANDARD_CFF_STRINGS : -1;
       }
       add(value) {
@@ -46805,23 +48648,23 @@ var init_pdf_worker = __esm({
       EXPERT_SUBSET: 2
     };
     CFFCharset = class {
-      constructor(predefined, format, charset) {
+      constructor(predefined, format2, charset) {
         this.predefined = predefined;
-        this.format = format;
+        this.format = format2;
         this.charset = charset;
       }
     };
     CFFEncoding = class {
-      constructor(predefined, format, encoding, raw) {
+      constructor(predefined, format2, encoding, raw) {
         this.predefined = predefined;
-        this.format = format;
+        this.format = format2;
         this.encoding = encoding;
         this.raw = raw;
       }
     };
     CFFFDSelect = class {
-      constructor(format, fdSelect) {
-        this.format = format;
+      constructor(format2, fdSelect) {
+        this.format = format2;
         this.fdSelect = fdSelect;
       }
       getFDIndex(glyphIndex) {
@@ -47171,18 +49014,18 @@ var init_pdf_worker = __esm({
         return encoding.raw;
       }
       compileFDSelect(fdSelect) {
-        const format = fdSelect.format;
+        const format2 = fdSelect.format;
         let out, i;
-        switch (format) {
+        switch (format2) {
           case 0:
             out = new Uint8Array(1 + fdSelect.fdSelect.length);
-            out[0] = format;
+            out[0] = format2;
             out.set(fdSelect.fdSelect, 1);
             break;
           case 3:
             const start = 0;
             let lastFD = fdSelect.fdSelect[0];
-            const ranges = [format, 0, 0, start >> 8 & 255, start & 255, lastFD];
+            const ranges = [format2, 0, 0, start >> 8 & 255, start & 255, lastFD];
             for (i = 1; i < fdSelect.fdSelect.length; i++) {
               const currentFD = fdSelect.fdSelect[i];
               if (currentFD !== lastFD) {
@@ -53659,11 +55502,11 @@ var init_pdf_worker = __esm({
               hasShortCmap: false
             };
           }
-          const format = file.getUint16();
+          const format2 = file.getUint16();
           let hasShortCmap = false;
           const mappings = [];
           let j, glyphId;
-          if (format === 0) {
+          if (format2 === 0) {
             file.skip(2 + 2);
             for (j = 0; j < 256; j++) {
               const index = file.getByte();
@@ -53676,7 +55519,7 @@ var init_pdf_worker = __esm({
               });
             }
             hasShortCmap = true;
-          } else if (format === 2) {
+          } else if (format2 === 2) {
             file.skip(2 + 2);
             const subHeaderKeys = [];
             let maxSubHeaderKey = 0;
@@ -53718,7 +55561,7 @@ var init_pdf_worker = __esm({
                 }
               }
             }
-          } else if (format === 4) {
+          } else if (format2 === 4) {
             file.skip(2 + 2);
             const segCount = file.getUint16() >> 1;
             file.skip(6);
@@ -53770,7 +55613,7 @@ var init_pdf_worker = __esm({
                 });
               }
             }
-          } else if (format === 6) {
+          } else if (format2 === 6) {
             file.skip(2 + 2);
             const firstCode = file.getUint16();
             const entryCount = file.getUint16();
@@ -53782,7 +55625,7 @@ var init_pdf_worker = __esm({
                 glyphId
               });
             }
-          } else if (format === 12) {
+          } else if (format2 === 12) {
             file.skip(2);
             const length = file.getInt32() >>> 0;
             file.skip(4);
@@ -53800,7 +55643,7 @@ var init_pdf_worker = __esm({
               }
             }
           } else {
-            warn("cmap table has unsupported format: " + format);
+            warn("cmap table has unsupported format: " + format2);
             return {
               platformId: -1,
               encodingId: -1,
@@ -54140,8 +55983,8 @@ var init_pdf_worker = __esm({
               }
               const customNames = [];
               while (font.pos < end) {
-                const strLen = font.getByte(), str2 = font.getString(strLen);
-                customNames.push(str2);
+                const strLen = font.getByte(), str5 = font.getString(strLen);
+                customNames.push(str5);
               }
               glyphNames = [];
               for (i = 0; i < numGlyphs2; ++i) {
@@ -54171,9 +56014,9 @@ var init_pdf_worker = __esm({
           font.pos = start;
           const names = [[], []], records = [];
           const length = nameTable.length, end = start + length;
-          const format = font.getUint16();
+          const format2 = font.getUint16();
           const FORMAT_0_HEADER_LENGTH = 6;
-          if (format !== 0 || length < FORMAT_0_HEADER_LENGTH) {
+          if (format2 !== 0 || length < FORMAT_0_HEADER_LENGTH) {
             return [names, records];
           }
           const numRecords = font.getUint16();
@@ -54205,11 +56048,11 @@ var init_pdf_worker = __esm({
             font.pos = pos;
             const nameIndex = record.name;
             if (record.encoding) {
-              let str2 = "";
+              let str5 = "";
               for (let j = 0, jj = record.length; j < jj; j += 2) {
-                str2 += String.fromCharCode(font.getUint16());
+                str5 += String.fromCharCode(font.getUint16());
               }
-              names[1][nameIndex] = str2;
+              names[1][nameIndex] = str5;
             } else {
               names[0][nameIndex] = font.getString(record.length);
             }
@@ -55129,13 +56972,13 @@ var init_pdf_worker = __esm({
       get glyphCacheValues() {
         return this.#glyphCache.values();
       }
-      encodeString(str2) {
+      encodeString(str5) {
         const buffers = [];
         const currentBuf = [];
         const hasCurrentBufErrors = () => buffers.length % 2 === 1;
         const getCharCode = this.toUnicode instanceof IdentityToUnicodeMap ? (unicode) => this.toUnicode.charCodeOf(unicode) : (unicode) => this.toUnicode.charCodeOf(String.fromCodePoint(unicode));
-        for (let i = 0, ii = str2.length; i < ii; i++) {
-          const unicode = str2.codePointAt(i);
+        for (let i = 0, ii = str5.length; i < ii; i++) {
+          const unicode = str5.codePointAt(i);
           if (unicode > 65535) {
             i++;
           }
@@ -55293,13 +57136,13 @@ var init_pdf_worker = __esm({
         for (let i = 2; i < NUMBER_OF_SAMPLES; i++) {
           const rgbOffset = i * 3;
           const r = rgb[rgbOffset], g = rgb[rgbOffset + 1], b = rgb[rgbOffset + 2];
-          const run3 = i - iBase;
-          maxSlopeR = Math.min(maxSlopeR, (r - rBase + 1) / run3);
-          maxSlopeG = Math.min(maxSlopeG, (g - gBase + 1) / run3);
-          maxSlopeB = Math.min(maxSlopeB, (b - bBase + 1) / run3);
-          minSlopeR = Math.max(minSlopeR, (r - rBase - 1) / run3);
-          minSlopeG = Math.max(minSlopeG, (g - gBase - 1) / run3);
-          minSlopeB = Math.max(minSlopeB, (b - bBase - 1) / run3);
+          const run4 = i - iBase;
+          maxSlopeR = Math.min(maxSlopeR, (r - rBase + 1) / run4);
+          maxSlopeG = Math.min(maxSlopeG, (g - gBase + 1) / run4);
+          maxSlopeB = Math.min(maxSlopeB, (b - bBase + 1) / run4);
+          minSlopeR = Math.max(minSlopeR, (r - rBase - 1) / run4);
+          minSlopeG = Math.max(minSlopeG, (g - gBase - 1) / run4);
+          minSlopeB = Math.max(minSlopeB, (b - bBase - 1) / run4);
           const slopesExist = minSlopeR <= maxSlopeR && minSlopeG <= maxSlopeG && minSlopeB <= maxSlopeB;
           if (!slopesExist) {
             const cssColor = Util.makeHexColor(rPrev, gPrev, bPrev);
@@ -61167,7 +63010,7 @@ var init_pdf_worker = __esm({
         }
         const {
           promise,
-          resolve: resolve7
+          resolve: resolve13
         } = Promise.withResolvers();
         let preEvaluatedFont;
         try {
@@ -61179,27 +63022,27 @@ var init_pdf_worker = __esm({
         }
         const {
           descriptor,
-          hash
+          hash: hash2
         } = preEvaluatedFont;
         const fontRefIsRef = fontRef instanceof Ref;
         let fontID;
-        if (hash && descriptor instanceof Dict) {
+        if (hash2 && descriptor instanceof Dict) {
           const fontAliases2 = descriptor.fontAliases ||= /* @__PURE__ */ Object.create(null);
-          if (fontAliases2[hash]) {
-            const aliasFontRef = fontAliases2[hash].aliasRef;
+          if (fontAliases2[hash2]) {
+            const aliasFontRef = fontAliases2[hash2].aliasRef;
             if (fontRefIsRef && aliasFontRef && this.fontCache.has(aliasFontRef)) {
               this.fontCache.putAlias(fontRef, aliasFontRef);
               return this.fontCache.get(fontRef);
             }
           } else {
-            fontAliases2[hash] = {
+            fontAliases2[hash2] = {
               fontID: this.idFactory.createFontId()
             };
           }
           if (fontRefIsRef) {
-            fontAliases2[hash].aliasRef = fontRef;
+            fontAliases2[hash2].aliasRef = fontRef;
           }
-          fontID = fontAliases2[hash].fontID;
+          fontID = fontAliases2[hash2].fontID;
         } else {
           fontID = this.idFactory.createFontId();
         }
@@ -61224,10 +63067,10 @@ var init_pdf_worker = __esm({
               throw new Error(`Type3 font load error: ${reason}`);
             }
           }
-          resolve7(translated);
+          resolve13(translated);
         }).catch((reason) => {
           warn(`loadFont - translateFont failed: "${reason}".`);
-          resolve7(new TranslatedFont({
+          resolve13(new TranslatedFont({
             loadedName: font.loadedName,
             font: new ErrorFont(reason?.message),
             dict: font
@@ -61462,11 +63305,11 @@ var init_pdf_worker = __esm({
             operatorList.addOp(OPS.endMarkedContent, []);
           }
         }
-        return new Promise(function promiseBody(resolve7, reject) {
+        return new Promise(function promiseBody(resolve13, reject) {
           const next = function(promise) {
             Promise.all([promise, operatorList.ready]).then(function() {
               try {
-                promiseBody(resolve7, reject);
+                promiseBody(resolve13, reject);
               } catch (ex) {
                 reject(ex);
               }
@@ -61964,7 +63807,7 @@ var init_pdf_worker = __esm({
           }
           closePendingMarkedContentOPS();
           closePendingRestoreOPS();
-          resolve7();
+          resolve13();
         }).catch((reason) => {
           if (reason instanceof AbortException) {
             return;
@@ -62163,11 +64006,11 @@ var init_pdf_worker = __esm({
           textContentItem.textAdvanceScale = scaleFactor;
         }
         function runBidiTransform(textChunk) {
-          let text2 = textChunk.str.join("");
+          let text3 = textChunk.str.join("");
           if (!disableNormalization) {
-            text2 = normalizeUnicode(text2);
+            text3 = normalizeUnicode(text3);
           }
-          const bidiResult = bidi(text2, -1, textChunk.vertical);
+          const bidiResult = bidi(text3, -1, textChunk.vertical);
           return {
             str: bidiResult.str,
             dir: bidiResult.dir,
@@ -62497,12 +64340,12 @@ var init_pdf_worker = __esm({
           textContent.styles = /* @__PURE__ */ Object.create(null);
         }
         const timeSlotManager = new TimeSlotManager();
-        return new Promise(function promiseBody(resolve7, reject) {
+        return new Promise(function promiseBody(resolve13, reject) {
           const next = function(promise) {
             enqueueChunk(true);
             Promise.all([promise, sink.ready]).then(function() {
               try {
-                promiseBody(resolve7, reject);
+                promiseBody(resolve13, reject);
               } catch (ex) {
                 reject(ex);
               }
@@ -62585,19 +64428,19 @@ var init_pdf_worker = __esm({
                   if (typeof item === "string") {
                     showSpacedTextBuffer.push(item);
                   } else if (typeof item === "number" && item !== 0) {
-                    const str2 = showSpacedTextBuffer.join("");
+                    const str5 = showSpacedTextBuffer.join("");
                     showSpacedTextBuffer.length = 0;
                     buildTextContentItem({
-                      chars: str2,
+                      chars: str5,
                       extraSpacing: item * spaceFactor
                     });
                   }
                 }
                 if (showSpacedTextBuffer.length > 0) {
-                  const str2 = showSpacedTextBuffer.join("");
+                  const str5 = showSpacedTextBuffer.join("");
                   showSpacedTextBuffer.length = 0;
                   buildTextContentItem({
-                    chars: str2,
+                    chars: str5,
                     extraSpacing: 0
                   });
                 }
@@ -62801,7 +64644,7 @@ var init_pdf_worker = __esm({
           flushTextContentItem();
           closePendingMarkedContentItems();
           enqueueChunk();
-          resolve7();
+          resolve13();
         }).catch((reason) => {
           if (reason instanceof AbortException) {
             return;
@@ -63089,18 +64932,18 @@ var init_pdf_worker = __esm({
               if (token.length % 2 !== 0) {
                 token = "\0" + token;
               }
-              const str2 = [];
+              const str5 = [];
               for (let k = 0; k < token.length; k += 2) {
                 const w1 = token.charCodeAt(k) << 8 | token.charCodeAt(k + 1);
                 if ((w1 & 63488) !== 55296) {
-                  str2.push(w1);
+                  str5.push(w1);
                   continue;
                 }
                 k += 2;
                 const w2 = token.charCodeAt(k) << 8 | token.charCodeAt(k + 1);
-                str2.push(((w1 & 1023) << 10) + (w2 & 1023) + 65536);
+                str5.push(((w1 & 1023) << 10) + (w2 & 1023) + 65536);
               }
-              map.set(charCode, String.fromCodePoint(...str2));
+              map.set(charCode, String.fromCodePoint(...str5));
             });
             return new ToUnicodeMap(map);
           } catch (reason) {
@@ -63295,7 +65138,7 @@ var init_pdf_worker = __esm({
           throw new FormatError("invalid font Subtype");
         }
         let composite = false;
-        let hash;
+        let hash2;
         if (type.name === "Type0") {
           const df = dict.get("DescendantFonts");
           if (!df) {
@@ -63322,18 +65165,18 @@ var init_pdf_worker = __esm({
         const descriptor = dict.get("FontDescriptor");
         const toUnicode = dict.get("ToUnicode") || baseDict.get("ToUnicode");
         if (descriptor) {
-          hash = new MurmurHash3_64();
+          hash2 = new MurmurHash3_64();
           const encoding = baseDict.getRaw("Encoding");
           if (encoding instanceof Name) {
-            hash.update(encoding.name);
+            hash2.update(encoding.name);
           } else if (encoding instanceof Ref) {
-            hash.update(encoding.toString());
+            hash2.update(encoding.toString());
           } else if (encoding instanceof Dict) {
             for (const entry of encoding.getRawValues()) {
               if (entry instanceof Name) {
-                hash.update(entry.name);
+                hash2.update(entry.name);
               } else if (entry instanceof Ref) {
-                hash.update(entry.toString());
+                hash2.update(entry.toString());
               } else if (Array.isArray(entry)) {
                 const diffLength = entry.length, diffBuf = new Array(diffLength);
                 for (let j = 0; j < diffLength; j++) {
@@ -63344,17 +65187,17 @@ var init_pdf_worker = __esm({
                     diffBuf[j] = diffEntry.toString();
                   }
                 }
-                hash.update(diffBuf.join());
+                hash2.update(diffBuf.join());
               }
             }
           }
-          hash.update(`${firstChar}-${lastChar}`);
+          hash2.update(`${firstChar}-${lastChar}`);
           if (toUnicode instanceof BaseStream) {
             const stream = toUnicode.stream || toUnicode;
             const uint8array = stream.buffer ? new Uint8Array(stream.buffer.buffer, 0, stream.bufferLength) : new Uint8Array(stream.bytes.buffer, stream.start, stream.end - stream.start);
-            hash.update(uint8array);
+            hash2.update(uint8array);
           } else if (toUnicode instanceof Name) {
-            hash.update(toUnicode.name);
+            hash2.update(toUnicode.name);
           }
           const widths = dict.get("Widths") || baseDict.get("Widths");
           if (Array.isArray(widths)) {
@@ -63364,10 +65207,10 @@ var init_pdf_worker = __esm({
                 widthsBuf.push(entry.toString());
               }
             }
-            hash.update(widthsBuf.join());
+            hash2.update(widthsBuf.join());
           }
           if (composite) {
-            hash.update("compositeFont");
+            hash2.update("compositeFont");
             const compositeWidths = dict.get("W") || baseDict.get("W");
             if (Array.isArray(compositeWidths)) {
               const widthsBuf = [];
@@ -63384,22 +65227,22 @@ var init_pdf_worker = __esm({
                   widthsBuf.push(`[${subWidthsBuf.join()}]`);
                 }
               }
-              hash.update(widthsBuf.join());
+              hash2.update(widthsBuf.join());
             }
             const cidToGidMap = dict.getRaw("CIDToGIDMap") || baseDict.getRaw("CIDToGIDMap");
             if (cidToGidMap instanceof Name) {
-              hash.update(cidToGidMap.name);
+              hash2.update(cidToGidMap.name);
             } else if (cidToGidMap instanceof Ref) {
-              hash.update(cidToGidMap.toString());
+              hash2.update(cidToGidMap.toString());
             } else if (cidToGidMap instanceof BaseStream) {
-              hash.update(cidToGidMap.peekBytes());
+              hash2.update(cidToGidMap.peekBytes());
             }
           }
           if (type.name === "Type3") {
             const charProcs = baseDict.get("CharProcs");
             if (charProcs instanceof Dict) {
               for (const [key, entry] of charProcs.getRawEntries()) {
-                hash.update(entry instanceof Ref ? `${key}\0${entry}` : key);
+                hash2.update(entry instanceof Ref ? `${key}\0${entry}` : key);
               }
             }
           }
@@ -63413,7 +65256,7 @@ var init_pdf_worker = __esm({
           firstChar,
           lastChar,
           toUnicode,
-          hash: hash ? hash.hexdigest() : ""
+          hash: hash2 ? hash2.hexdigest() : ""
         };
       }
       async translateFont({
@@ -63734,7 +65577,7 @@ var init_pdf_worker = __esm({
         util_assert(font.isType3Font, "Must be a Type3 font.");
         const {
           promise,
-          resolve: resolve7
+          resolve: resolve13
         } = Promise.withResolvers();
         this.#type3Loaded = promise;
         const type3Evaluator = evaluator.clone({
@@ -63786,7 +65629,7 @@ var init_pdf_worker = __esm({
           font.isCharBBox = true;
           font.bbox = this._bbox;
         }
-        resolve7();
+        resolve13();
         return this.#type3Loaded;
       }
       #removeType3ColorOperators(operatorList, fontBBoxSize = NaN) {
@@ -64445,8 +66288,8 @@ var init_pdf_worker = __esm({
       }
     };
     DefaultAppearanceEvaluator = class extends EvaluatorPreprocessor {
-      constructor(str2) {
-        super(new StringStream(str2));
+      constructor(str5) {
+        super(new StringStream(str5));
       }
       parse() {
         const operation = {
@@ -64694,9 +66537,9 @@ var init_pdf_worker = __esm({
         this.ctxMeasure.font = `1000px ${this.fontFamily}`;
         return this.ctxMeasure;
       }
-      createFontResources(text2) {
+      createFontResources(text3) {
         const ctx = this._createContext();
-        for (const line of text2.split(/\r\n?|\n/)) {
+        for (const line of text3.split(/\r\n?|\n/)) {
           for (const char of line.split("")) {
             const code3 = char.charCodeAt(0);
             if (this.widths.has(code3)) {
@@ -64732,11 +66575,11 @@ var init_pdf_worker = __esm({
           matrix: rotation !== 0 ? getRotationMatrix(rotation, h, lineHeight) : void 0
         };
       }
-      createAppearance(text2, rect, rotation, fontSize, bgColor, strokeAlpha) {
+      createAppearance(text3, rect, rotation, fontSize, bgColor, strokeAlpha) {
         const ctx = this._createContext();
         const lines = [];
         let maxWidth = -Infinity;
-        for (const line of text2.split(/\r\n?|\n/)) {
+        for (const line of text3.split(/\r\n?|\n/)) {
           lines.push(line);
           const lineWidth = ctx.measureText(line).width;
           maxWidth = Math.max(maxWidth, lineWidth);
@@ -65191,8 +67034,8 @@ var init_pdf_worker = __esm({
             while (j < s.length && s[j] !== "<") {
               j++;
             }
-            const text2 = s.substring(i, j);
-            this.onText(this._resolveEntities(text2));
+            const text3 = s.substring(i, j);
+            this.onText(this._resolveEntities(text3));
           }
           i = j;
         }
@@ -65202,13 +67045,13 @@ var init_pdf_worker = __esm({
       }
       onPi(name, value) {
       }
-      onComment(text2) {
+      onComment(text3) {
       }
-      onCdata(text2) {
+      onCdata(text3) {
       }
       onDoctype(doctypeContent) {
       }
-      onText(text2) {
+      onText(text3) {
       }
       onBeginElement(name, attributes, isEmpty) {
       }
@@ -65352,15 +67195,15 @@ var init_pdf_worker = __esm({
           documentElement
         };
       }
-      onText(text2) {
-        if (isWhitespaceString(text2)) {
+      onText(text3) {
+        if (isWhitespaceString(text3)) {
           return;
         }
-        const node = new SimpleDOMNode("#text", text2);
+        const node = new SimpleDOMNode("#text", text3);
         this._currentFragment.push(node);
       }
-      onCdata(text2) {
-        const node = new SimpleDOMNode("#text", text2);
+      onCdata(text3) {
+        const node = new SimpleDOMNode("#text", text3);
         this._currentFragment.push(node);
       }
       onBeginElement(name, attributes, isEmpty) {
@@ -65409,7 +67252,7 @@ var init_pdf_worker = __esm({
       }
       _repair(data) {
         return data.replace(/^[^<]+/, "").replaceAll(/>\\376\\377([^<]+)/g, function(all, codes) {
-          const bytes2 = codes.replaceAll(/\\([0-3])([0-7])([0-7])/g, (_, d1, d2, d3) => String.fromCharCode(d1 * 64 + d2 * 8 + d3 * 1)).replaceAll(/&(amp|apos|gt|lt|quot);/g, function(str2, name) {
+          const bytes2 = codes.replaceAll(/\\([0-3])([0-7])([0-7])/g, (_, d1, d2, d3) => String.fromCharCode(d1 * 64 + d2 * 8 + d3 * 1)).replaceAll(/&(amp|apos|gt|lt|quot);/g, function(str5, name) {
             switch (name) {
               case "amp":
                 return "&";
@@ -65542,7 +67385,7 @@ var init_pdf_worker = __esm({
         if (!this.#elementsByPage) {
           const elementsByPage = new RefMap();
           const visited = /* @__PURE__ */ new Set();
-          const walk = (dict, level) => {
+          const walk2 = (dict, level) => {
             if (!(dict instanceof Dict) || visited.has(dict)) {
               return;
             }
@@ -65559,7 +67402,7 @@ var init_pdf_worker = __esm({
               if (kid instanceof Dict) {
                 const type = kid.get("Type");
                 if (!isName(type, "MCR") && !isName(type, "OBJR")) {
-                  walk(kid, level + 1);
+                  walk2(kid, level + 1);
                   continue;
                 }
                 const kidPageRef = kid.getRaw("Pg");
@@ -65580,7 +67423,7 @@ var init_pdf_worker = __esm({
           };
           const kids = this.dict.get("K");
           for (const kid of Array.isArray(kids) ? kids : [kids]) {
-            walk(this.xref.fetchIfRef(kid), 0);
+            walk2(this.xref.fetchIfRef(kid), 0);
           }
           this.#elementsByPage = elementsByPage;
         }
@@ -65637,7 +67480,7 @@ var init_pdf_worker = __esm({
         xref,
         catalogRef,
         pdfManager,
-        changes
+        changes: changes2
       }) {
         const root = await pdfManager.ensureCatalog("cloneDict");
         const cache2 = new RefMap();
@@ -65662,13 +67505,13 @@ var init_pdf_worker = __esm({
           nums,
           xref,
           pdfManager,
-          changes,
+          changes: changes2,
           cache: cache2
         });
         structTreeRoot.set("ParentTreeNextKey", nextKey);
         cache2.put(parentTreeRef, parentTree);
         for (const [ref, obj] of cache2.items()) {
-          changes.put(ref, {
+          changes2.put(ref, {
             data: obj
           });
         }
@@ -65744,7 +67587,7 @@ var init_pdf_worker = __esm({
       async updateStructureTree({
         newAnnotationsByPage,
         pdfManager,
-        changes
+        changes: changes2
       }) {
         const {
           ref: structTreeRootRef,
@@ -65782,7 +67625,7 @@ var init_pdf_worker = __esm({
           nums,
           xref,
           pdfManager,
-          changes,
+          changes: changes2,
           cache: cache2
         });
         if (newNextKey === -1) {
@@ -65793,7 +67636,7 @@ var init_pdf_worker = __esm({
           cache2.put(numsRef, nums);
         }
         for (const [ref, obj] of cache2.items()) {
-          changes.put(ref, {
+          changes2.put(ref, {
             data: obj
           });
         }
@@ -65806,7 +67649,7 @@ var init_pdf_worker = __esm({
         nums,
         xref,
         pdfManager,
-        changes,
+        changes: changes2,
         cache: cache2
       }) {
         const objr = Name.get("OBJR");
@@ -65847,7 +67690,7 @@ var init_pdf_worker = __esm({
                     tagDict2.delete("ActualText");
                   }
                 }
-                changes.put(objRef, {
+                changes2.put(objRef, {
                   data: tagDict2
                 });
                 continue;
@@ -68459,8 +70302,8 @@ var init_pdf_worker = __esm({
         const lastFont = this.fontSelector.topFont();
         this.extraHeight += lastFont.paraMargin.top + lastFont.paraMargin.bottom;
       }
-      addString(str2) {
-        if (!str2) {
+      addString(str5) {
+        if (!str5) {
           return;
         }
         const lastFont = this.fontSelector.topFont();
@@ -68475,7 +70318,7 @@ var init_pdf_worker = __esm({
           const firstLineHeight = Math.max(1, noGap) * fontSize;
           const scale = fontSize / 1e3;
           const fallbackWidth = pdfFont.defaultWidth || pdfFont.charsToGlyphs(" ")[0].width;
-          for (const line of str2.split(/[\u2029\n]/)) {
+          for (const line of str5.split(/[\u2029\n]/)) {
             const encodedLine = pdfFont.encodeString(line).join("");
             const glyphs = pdfFont.charsToGlyphs(encodedLine);
             for (const glyph of glyphs) {
@@ -68487,7 +70330,7 @@ var init_pdf_worker = __esm({
           this.glyphs.pop();
           return;
         }
-        for (const line of str2.split(/[\u2029\n]/)) {
+        for (const line of str5.split(/[\u2029\n]/)) {
           for (const char of line.split("")) {
             this.glyphs.push([fontSize, 1.2 * fontSize, fontSize, char, false]);
           }
@@ -69186,8 +71029,8 @@ var init_pdf_worker = __esm({
         this[$appendChild](child);
         return true;
       }
-      [$onText](str2) {
-        this[$content] += str2;
+      [$onText](str5) {
+        this[$content] += str5;
       }
       [$finalize]() {
         if (this[$content] && this[_children].length > 0) {
@@ -69290,8 +71133,8 @@ var init_pdf_worker = __esm({
         super(nsId, name);
         this[$content] = "";
       }
-      [$onText](text2) {
-        this[$content] += text2;
+      [$onText](text3) {
+        this[$content] += text3;
       }
       [$finalize]() {
       }
@@ -71683,7 +73526,7 @@ var init_pdf_worker = __esm({
             return HTMLResult.EMPTY;
           }
         }
-        const blob = new Blob([buffer], {
+        const blob2 = new Blob([buffer], {
           type: this.contentType
         });
         let style;
@@ -71717,7 +73560,7 @@ var init_pdf_worker = __esm({
           attributes: {
             class: ["xfaImage"],
             style,
-            src: URL.createObjectURL(blob),
+            src: URL.createObjectURL(blob2),
             alt: parent ? ariaLabel(parent[$getParent]()) : null
           }
         });
@@ -73389,11 +75232,11 @@ var init_pdf_worker = __esm({
         warn(`XFA - Invalid content in Text: ${child[$nodeName]}.`);
         return false;
       }
-      [$onText](str2) {
+      [$onText](str5) {
         if (this[$content] instanceof XFAObject) {
           return;
         }
-        super[$onText](str2);
+        super[$onText](str5);
       }
       [$finalize]() {
         if (typeof this[$content] === "string") {
@@ -76451,17 +78294,17 @@ var init_pdf_worker = __esm({
       [$acceptWhitespace]() {
         return !NoWhites.has(this[$nodeName]);
       }
-      [$onText](str2, richText = false) {
+      [$onText](str5, richText = false) {
         if (!richText) {
-          str2 = str2.replaceAll(crlfRegExp, "");
+          str5 = str5.replaceAll(crlfRegExp, "");
           if (!this.style.includes("xfa-spacerun:yes")) {
-            str2 = str2.replaceAll(spacesRegExp, " ");
+            str5 = str5.replaceAll(spacesRegExp, " ");
           }
         } else {
           this[$richText] = true;
         }
-        if (str2) {
-          this[$content] += str2;
+        if (str5) {
+          this[$content] += str5;
         }
       }
       [$pushGlyphs](measure, mustPop = true) {
@@ -76954,19 +78797,19 @@ var init_pdf_worker = __esm({
         this._current[$finalize]();
         return this._current.element;
       }
-      onText(text2) {
-        text2 = text2.replace(this._nbsps, (match) => match.slice(1) + " ");
+      onText(text3) {
+        text3 = text3.replace(this._nbsps, (match) => match.slice(1) + " ");
         if (this._richText || this._current[$acceptWhitespace]()) {
-          this._current[$onText](text2, this._richText);
+          this._current[$onText](text3, this._richText);
           return;
         }
-        if (this._whiteRegex.test(text2)) {
+        if (this._whiteRegex.test(text3)) {
           return;
         }
-        this._current[$onText](text2.trim());
+        this._current[$onText](text3.trim());
       }
-      onCdata(text2) {
-        this._current[$onText](text2);
+      onCdata(text3) {
+        this._current[$onText](text3);
       }
       _mkAttributes(attributes, tagName) {
         let namespace = null;
@@ -77069,12 +78912,12 @@ var init_pdf_worker = __esm({
       }
       _createPagesHelper() {
         const iterator = this.form[$toPages]();
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve13, reject) => {
           const nextIteration = () => {
             try {
               const value = iterator.next();
               if (value.done) {
-                resolve7(value.value);
+                resolve13(value.value);
               } else {
                 setTimeout(nextIteration, 0);
               }
@@ -77347,7 +79190,7 @@ var init_pdf_worker = __esm({
       static getPrintData(annotation2) {
         throw new Error("Not implemented: getPrintData");
       }
-      static async saveNewAnnotations(evaluator, xref, task, annotations, imagePromises, changes) {
+      static async saveNewAnnotations(evaluator, xref, task, annotations, imagePromises, changes2) {
         let baseFontRef;
         const promises = [];
         const {
@@ -77366,11 +79209,11 @@ var init_pdf_worker = __esm({
                 baseFont.setIfName("Subtype", "Type1");
                 baseFont.setIfName("Encoding", "WinAnsiEncoding");
                 baseFontRef = xref.getNewTemporaryRef();
-                changes.put(baseFontRef, {
+                changes2.put(baseFontRef, {
                   data: baseFont
                 });
               }
-              promises.push(FreeTextAnnotation.createNewAnnotation(xref, annotation2, changes, {
+              promises.push(FreeTextAnnotation.createNewAnnotation(xref, annotation2, changes2, {
                 evaluator,
                 task,
                 baseFontRef
@@ -77378,13 +79221,13 @@ var init_pdf_worker = __esm({
               break;
             case AnnotationEditorType.HIGHLIGHT:
               if (annotation2.quadPoints) {
-                promises.push(HighlightAnnotation.createNewAnnotation(xref, annotation2, changes));
+                promises.push(HighlightAnnotation.createNewAnnotation(xref, annotation2, changes2));
               } else {
-                promises.push(InkAnnotation.createNewAnnotation(xref, annotation2, changes));
+                promises.push(InkAnnotation.createNewAnnotation(xref, annotation2, changes2));
               }
               break;
             case AnnotationEditorType.INK:
-              promises.push(InkAnnotation.createNewAnnotation(xref, annotation2, changes));
+              promises.push(InkAnnotation.createNewAnnotation(xref, annotation2, changes2));
               break;
             case AnnotationEditorType.STAMP:
               const image = isOffscreenCanvasSupported ? await imagePromises?.get(annotation2.bitmapId) : null;
@@ -77395,13 +79238,13 @@ var init_pdf_worker = __esm({
                 } = image;
                 if (smaskStream) {
                   const smaskRef = xref.getNewTemporaryRef();
-                  changes.put(smaskRef, {
+                  changes2.put(smaskRef, {
                     data: smaskStream
                   });
                   imageStream.dict.set("SMask", smaskRef);
                 }
                 const imageRef = image.imageRef = xref.getNewTemporaryRef();
-                changes.put(imageRef, {
+                changes2.put(imageRef, {
                   data: imageStream
                 });
                 image.imageStream = null;
@@ -77409,12 +79252,12 @@ var init_pdf_worker = __esm({
                 image.smaskStream = null;
                 image.smaskRenderStream = null;
               }
-              promises.push(StampAnnotation.createNewAnnotation(xref, annotation2, changes, {
+              promises.push(StampAnnotation.createNewAnnotation(xref, annotation2, changes2, {
                 image
               }));
               break;
             case AnnotationEditorType.SIGNATURE:
-              promises.push(StampAnnotation.createNewAnnotation(xref, annotation2, changes, {}));
+              promises.push(StampAnnotation.createNewAnnotation(xref, annotation2, changes2, {}));
               break;
           }
         }
@@ -77636,10 +79479,10 @@ var init_pdf_worker = __esm({
         return this.data.quadPoints !== null && this.flags !== 0 && this._isPrintable(this.flags);
       }
       _parseStringHelper(data) {
-        const str2 = typeof data === "string" ? stringToPDFString(data) : "";
-        const dir = str2 && bidi(str2).dir === "rtl" ? "rtl" : "ltr";
+        const str5 = typeof data === "string" ? stringToPDFString(data) : "";
+        const dir = str5 && bidi(str5).dir === "rtl" ? "rtl" : "ltr";
         return {
-          str: str2,
+          str: str5,
           dir
         };
       }
@@ -77851,7 +79694,7 @@ var init_pdf_worker = __esm({
           separateCanvas: isUsingOwnCanvas
         };
       }
-      async save(evaluator, task, annotationStorage, changes) {
+      async save(evaluator, task, annotationStorage, changes2) {
         return null;
       }
       get overlaysTextContent() {
@@ -77865,7 +79708,7 @@ var init_pdf_worker = __esm({
           return;
         }
         const resources = await this.loadResources(RESOURCES_KEYS_TEXT_CONTENT, this.appearance);
-        const text2 = [];
+        const text3 = [];
         const buffer = [];
         let firstPositionX = Infinity;
         let firstPositionY = Infinity;
@@ -77882,7 +79725,7 @@ var init_pdf_worker = __esm({
               firstPositionY = Math.min(firstPositionY, item.transform[5]);
               buffer.push(item.str);
               if (item.hasEOL) {
-                text2.push(buffer.join("").trimEnd());
+                text3.push(buffer.join("").trimEnd());
                 buffer.length = 0;
               }
             }
@@ -77902,14 +79745,14 @@ var init_pdf_worker = __esm({
           firstPosition = [firstPositionX, firstPositionY];
         }
         if (buffer.length) {
-          text2.push(buffer.join("").trimEnd());
+          text3.push(buffer.join("").trimEnd());
         }
-        if (text2.length > 1 || text2[0]) {
+        if (text3.length > 1 || text3[0]) {
           const appearanceDict = this.appearance.dict;
           const bbox = lookupRect(appearanceDict.getArray("BBox"), null);
           const matrix = lookupMatrix(appearanceDict.getArray("Matrix"), null);
           this.data.textPosition = this._transformPoint(firstPosition, bbox, matrix);
-          this.data.textContent = text2;
+          this.data.textContent = text3;
         }
       }
       _transformPoint(coords, bbox, matrix) {
@@ -78190,12 +80033,12 @@ var init_pdf_worker = __esm({
         this.appearance = new StringStream("/GS0 gs /Fm0 Do", appearanceDict);
         this._streams.push(this.appearance, appearanceStream);
       }
-      static async createNewAnnotation(xref, annotation2, changes, params) {
+      static async createNewAnnotation(xref, annotation2, changes2, params) {
         const annotationRef = annotation2.ref ||= xref.getNewTemporaryRef();
         const ap = await this.createNewAppearanceStream(annotation2, xref, params);
         let apRef = annotation2.appearanceRef ?? null;
         if (ap) {
-          changes.put(apRef = xref.getNewTemporaryRef(), {
+          changes2.put(apRef = xref.getNewTemporaryRef(), {
             data: ap
           });
         }
@@ -78205,7 +80048,7 @@ var init_pdf_worker = __esm({
         if (Number.isInteger(annotation2.parentTreeId)) {
           annotationDict.set("StructParent", annotation2.parentTreeId);
         }
-        changes.put(annotationRef, {
+        changes2.put(annotationRef, {
           data: annotationDict
         });
         const retRef = {
@@ -78224,7 +80067,7 @@ var init_pdf_worker = __esm({
           const popupRef = popup.ref ||= xref.getNewTemporaryRef();
           popup.parent = annotationRef;
           const popupDict = PopupAnnotation.createNewDict(popup, xref);
-          changes.put(popupRef, {
+          changes2.put(popupRef, {
             data: popupDict
           });
           annotationDict.setIfDefined("Contents", stringToAsciiOrUTF16BE(popup.contents));
@@ -78377,20 +80220,20 @@ var init_pdf_worker = __esm({
         } else {
           path = `0 0 ${width} ${height} re`;
         }
-        let str2 = "";
+        let str5 = "";
         if (this.backgroundColor) {
-          str2 = `${getPdfColor(this.backgroundColor, true)} ${path} f `;
+          str5 = `${getPdfColor(this.backgroundColor, true)} ${path} f `;
         }
         if (borderWidth > 0) {
-          str2 += `${borderWidth} w ${getPdfColor(this.borderColor, false)} ${path} S `;
+          str5 += `${borderWidth} w ${getPdfColor(this.borderColor, false)} ${path} S `;
         }
-        return str2;
+        return str5;
       }
       async getOperatorList(evaluator, task, intent, annotationStorage) {
         if (intent & RenderingIntentFlag.ANNOTATIONS_FORMS && !(this instanceof SignatureWidgetAnnotation) && !this.data.noHTML && !this.data.hasOwnCanvas) {
-          const list2 = this._getOperatorListNoAppearance();
-          list2.separateForm = true;
-          return list2;
+          const list5 = this._getOperatorListNoAppearance();
+          list5.separateForm = true;
+          return list5;
         }
         if (!this._hasText) {
           return super.getOperatorList(evaluator, task, intent, annotationStorage);
@@ -78455,24 +80298,24 @@ var init_pdf_worker = __esm({
       }
       amendSavedDict(annotationStorage, dict) {
       }
-      setValue(dict, value, xref, changes) {
+      setValue(dict, value, xref, changes2) {
         const {
           dict: parentDict,
           ref: parentRef
         } = getParentToUpdate(dict, this.ref, xref);
         if (!parentDict) {
           dict.set("V", value);
-        } else if (!changes.has(parentRef)) {
+        } else if (!changes2.has(parentRef)) {
           const newParentDict = parentDict.clone();
           newParentDict.set("V", value);
-          changes.put(parentRef, {
+          changes2.put(parentRef, {
             data: newParentDict
           });
           return newParentDict;
         }
         return null;
       }
-      async save(evaluator, task, annotationStorage, changes) {
+      async save(evaluator, task, annotationStorage, changes2) {
         const storageEntry = annotationStorage?.get(this.data.id);
         const flags = this._buildFlags(storageEntry?.noView, storageEntry?.noPrint);
         let value = storageEntry?.value, rotation = storageEntry?.rotation;
@@ -78527,10 +80370,10 @@ var init_pdf_worker = __esm({
           path: this.data.fieldName,
           value
         };
-        const newParentDict = this.setValue(dict, Array.isArray(value) ? value.map(stringToAsciiOrUTF16BE) : stringToAsciiOrUTF16BE(value), xref, changes);
+        const newParentDict = this.setValue(dict, Array.isArray(value) ? value.map(stringToAsciiOrUTF16BE) : stringToAsciiOrUTF16BE(value), xref, changes2);
         this.amendSavedDict(annotationStorage, newParentDict || dict);
         this._setMKDict(dict, rotation);
-        changes.put(this.ref, {
+        changes2.put(this.ref, {
           data: dict,
           xfa,
           needAppearances
@@ -78550,7 +80393,7 @@ var init_pdf_worker = __esm({
           if (rotationMatrix !== IDENTITY_MATRIX) {
             appearanceDict.set("Matrix", rotationMatrix);
           }
-          changes.put(newRef, {
+          changes2.put(newRef, {
             data: appearanceStream,
             xfa: null,
             needAppearances: false
@@ -78721,10 +80564,10 @@ var init_pdf_worker = __esm({
         await evaluator.handleSetFont(resources, [fontName && Name.get(fontName), fontSize], null, operatorList, task, initialState, null);
         return initialState.font;
       }
-      _getTextWidth(text2, font) {
-        return Math.sumPrecise(font.charsToGlyphs(text2).map((g) => g.width)) / 1e3;
+      _getTextWidth(text3, font) {
+        return Math.sumPrecise(font.charsToGlyphs(text3).map((g) => g.width)) / 1e3;
       }
-      _computeFontSize(height, width, text2, font, lineCount, maxWidth) {
+      _computeFontSize(height, width, text3, font, lineCount, maxWidth) {
         let {
           fontSize
         } = this.data.defaultAppearanceData;
@@ -78734,12 +80577,12 @@ var init_pdf_worker = __esm({
         if (!fontSize) {
           const roundWithTwoDigits = (x) => Math.floor(x * 100) / 100;
           if (lineCount === -1) {
-            const textWidth = this._getTextWidth(text2, font);
+            const textWidth = this._getTextWidth(text3, font);
             fontSize = roundWithTwoDigits(Math.min(height / /* inlined export .LINE_FACTOR */
             1.35, width / textWidth));
             numberOfLines = 1;
           } else {
-            const lines = text2.split(/\r\n?|\n/);
+            const lines = text3.split(/\r\n?|\n/);
             const cachedLines = [];
             for (const line of lines) {
               const encoded = font.encodeString(line).join("");
@@ -78795,13 +80638,13 @@ var init_pdf_worker = __esm({
         }
         return [this._defaultAppearance, fontSize, height / numberOfLines];
       }
-      _renderText(text2, font, fontSize, totalWidth, alignment, prevInfo, hPadding, vPadding) {
+      _renderText(text3, font, fontSize, totalWidth, alignment, prevInfo, hPadding, vPadding) {
         let shift;
         if (alignment === 1) {
-          const width = this._getTextWidth(text2, font) * fontSize;
+          const width = this._getTextWidth(text3, font) * fontSize;
           shift = (totalWidth - width) / 2;
         } else if (alignment === 2) {
-          const width = this._getTextWidth(text2, font) * fontSize;
+          const width = this._getTextWidth(text3, font) * fontSize;
           shift = totalWidth - width - hPadding;
         } else {
           shift = hPadding;
@@ -78809,7 +80652,7 @@ var init_pdf_worker = __esm({
         const shiftStr = core_utils_numberToString(shift - prevInfo.shift);
         prevInfo.shift = shift;
         vPadding = core_utils_numberToString(vPadding);
-        return `${shiftStr} ${vPadding} Td (${escapeString(text2)}) Tj`;
+        return `${shiftStr} ${vPadding} Td (${escapeString(text3)}) Tj`;
       }
       _getSaveFieldResources(xref) {
         const {
@@ -78911,37 +80754,37 @@ var init_pdf_worker = __esm({
             continue;
           }
           const isDate = m[1] === "Date";
-          let format = m[2];
-          const num3 = parseInt(format, 10);
+          let format2 = m[2];
+          const num3 = parseInt(format2, 10);
           if (!isNaN(num3) && Math.floor(Math.log10(num3)) + 1 === m[2].length) {
-            format = (isDate ? DateFormats : TimeFormats)[num3] ?? format;
+            format2 = (isDate ? DateFormats : TimeFormats)[num3] ?? format2;
           }
-          this.data.datetimeFormat = format;
+          this.data.datetimeFormat = format2;
           if (!canUseHTMLDateTime) {
             break;
           }
           if (isDate) {
-            if (/HH|MM|ss|h/.test(format)) {
+            if (/HH|MM|ss|h/.test(format2)) {
               this.data.datetimeType = "datetime-local";
-              this.data.timeStep = /ss/.test(format) ? 1 : 60;
+              this.data.timeStep = /ss/.test(format2) ? 1 : 60;
             } else {
               this.data.datetimeType = "date";
             }
             break;
           }
           this.data.datetimeType = "time";
-          this.data.timeStep = /ss/.test(format) ? 1 : 60;
+          this.data.timeStep = /ss/.test(format2) ? 1 : 60;
           break;
         }
       }
       get hasTextContent() {
         return !!this.appearance && !this._needAppearances;
       }
-      _getCombAppearance(defaultAppearance, font, text2, fontSize, width, vShift, alignment, isRTL, annotationStorage) {
+      _getCombAppearance(defaultAppearance, font, text3, fontSize, width, vShift, alignment, isRTL, annotationStorage) {
         const combWidth = width / this.data.maxLen;
         const colors = this.getBorderAndBackgroundAppearances(annotationStorage);
-        const cells = font.getCharPositions(text2).map(([start, end]) => {
-          const glyph = text2.substring(start, end);
+        const cells = font.getCharPositions(text3).map(([start, end]) => {
+          const glyph = text3.substring(start, end);
           return {
             glyph,
             width: this._getTextWidth(glyph, font) * fontSize
@@ -79044,11 +80887,11 @@ var init_pdf_worker = __esm({
       }
       async extractTextContent(evaluator, task, viewBox) {
         await super.extractTextContent(evaluator, task, viewBox);
-        const text2 = this.data.textContent;
-        if (!text2) {
+        const text3 = this.data.textContent;
+        if (!text3) {
           return;
         }
-        const allText = text2.join("\n");
+        const allText = text3.join("\n");
         if (allText === this.data.fieldValue) {
           return;
         }
@@ -79154,16 +80997,16 @@ var init_pdf_worker = __esm({
         value ??= this.data.checkBox ? this.data.fieldValue === this.data.exportValue : this.data.fieldValue === this.data.buttonValue;
         return this.#getOperatorListForAppearance(evaluator, task, intent, annotationStorage, rotation, value ? this.checkedAppearance : this.uncheckedAppearance);
       }
-      async save(evaluator, task, annotationStorage, changes) {
+      async save(evaluator, task, annotationStorage, changes2) {
         if (this.data.checkBox) {
-          this._saveCheckbox(evaluator, task, annotationStorage, changes);
+          this._saveCheckbox(evaluator, task, annotationStorage, changes2);
           return;
         }
         if (this.data.radioButton) {
-          this._saveRadioButton(evaluator, task, annotationStorage, changes);
+          this._saveRadioButton(evaluator, task, annotationStorage, changes2);
         }
       }
-      async _saveCheckbox(evaluator, task, annotationStorage, changes) {
+      async _saveCheckbox(evaluator, task, annotationStorage, changes2) {
         if (!annotationStorage) {
           return;
         }
@@ -79195,20 +81038,20 @@ var init_pdf_worker = __esm({
           value: value ? this.data.exportValue : ""
         };
         const name = Name.get(value ? this._onStateName : "Off");
-        this.setValue(dict, name, evaluator.xref, changes);
+        this.setValue(dict, name, evaluator.xref, changes2);
         dict.set("AS", name);
         dict.set("M", `D:${getModificationDate()}`);
         if (flags !== void 0) {
           dict.set("F", flags);
         }
         this._setMKDict(dict, rotation);
-        changes.put(this.ref, {
+        changes2.put(this.ref, {
           data: dict,
           xfa,
           needAppearances: false
         });
       }
-      async _saveRadioButton(evaluator, task, annotationStorage, changes) {
+      async _saveRadioButton(evaluator, task, annotationStorage, changes2) {
         if (!annotationStorage) {
           return;
         }
@@ -79241,7 +81084,7 @@ var init_pdf_worker = __esm({
         };
         const name = Name.get(value ? this._onStateName : "Off");
         if (value) {
-          this.setValue(dict, name, evaluator.xref, changes);
+          this.setValue(dict, name, evaluator.xref, changes2);
         }
         dict.set("AS", name);
         dict.set("M", `D:${getModificationDate()}`);
@@ -79249,7 +81092,7 @@ var init_pdf_worker = __esm({
           dict.set("F", flags);
         }
         this._setMKDict(dict, rotation);
-        changes.put(this.ref, {
+        changes2.put(this.ref, {
           data: dict,
           xfa,
           needAppearances: false
@@ -81319,10 +83162,10 @@ var init_pdf_worker = __esm({
     chunkSize = 512;
     DecryptStream = class extends DecodeStream {
       #nextChunk = null;
-      constructor(str2, maybeLength, decrypt2) {
+      constructor(str5, maybeLength, decrypt2) {
         super(maybeLength);
-        this.stream = str2;
-        this.dict = str2.dict;
+        this.stream = str5;
+        this.dict = str5.dict;
         this.decrypt = decrypt2;
       }
       readBlock() {
@@ -81556,12 +83399,12 @@ var init_pdf_worker = __esm({
           if (bufferLength < 16) {
             continue;
           }
-          const plain3 = this._decrypt(buffer, this._key);
+          const plain4 = this._decrypt(buffer, this._key);
           for (let j = 0; j < 16; ++j) {
-            plain3[j] ^= iv[j];
+            plain4[j] ^= iv[j];
           }
           iv = buffer;
-          result.push(plain3);
+          result.push(plain4);
           buffer = new Uint8Array(16);
           bufferLength = 0;
         }
@@ -81910,14 +83753,14 @@ var init_pdf_worker = __esm({
           hashData.fill(255, i, i + 4);
           i += 4;
         }
-        let hash = calculateMD5(hashData, 0, i);
+        let hash2 = calculateMD5(hashData, 0, i);
         const keyLengthInBytes = keyLength >> 3;
         if (revision >= 3) {
           for (j = 0; j < 50; ++j) {
-            hash = calculateMD5(hash, 0, keyLengthInBytes);
+            hash2 = calculateMD5(hash2, 0, keyLengthInBytes);
           }
         }
-        const encryptionKey = hash.subarray(0, keyLengthInBytes);
+        const encryptionKey = hash2.subarray(0, keyLengthInBytes);
         let cipher, checkData;
         if (revision >= 3) {
           i = 0;
@@ -81953,11 +83796,11 @@ var init_pdf_worker = __esm({
         while (i < 32) {
           hashData[i++] = _CipherTransformFactory._defaultPasswordBytes[j++];
         }
-        let hash = calculateMD5(hashData, 0, i);
+        let hash2 = calculateMD5(hashData, 0, i);
         const keyLengthInBytes = keyLength >> 3;
         if (revision >= 3) {
           for (j = 0; j < 50; ++j) {
-            hash = calculateMD5(hash, 0, hash.length);
+            hash2 = calculateMD5(hash2, 0, hash2.length);
           }
         }
         let cipher, userPassword;
@@ -81966,13 +83809,13 @@ var init_pdf_worker = __esm({
           const derivedKey = new Uint8Array(keyLengthInBytes);
           for (j = 19; j >= 0; j--) {
             for (let k = 0; k < keyLengthInBytes; ++k) {
-              derivedKey[k] = hash[k] ^ j;
+              derivedKey[k] = hash2[k] ^ j;
             }
             cipher = new ARCFourCipher(derivedKey);
             userPassword = cipher.encryptBlock(userPassword);
           }
         } else {
-          cipher = new ARCFourCipher(hash.subarray(0, keyLengthInBytes));
+          cipher = new ARCFourCipher(hash2.subarray(0, keyLengthInBytes));
           userPassword = cipher.encryptBlock(ownerPassword);
         }
         return userPassword;
@@ -81993,8 +83836,8 @@ var init_pdf_worker = __esm({
           key[i++] = 108;
           key[i++] = 84;
         }
-        const hash = calculateMD5(key, 0, i);
-        return hash.subarray(0, Math.min(n + 5, 16));
+        const hash2 = calculateMD5(key, 0, i);
+        return hash2.subarray(0, Math.min(n + 5, 16));
       }
       constructor(dict, fileId, password) {
         const filter = dict.get("Filter");
@@ -83106,7 +84949,7 @@ var init_pdf_worker = __esm({
           warn(`Cannot fetch \`oldAnnotation\` for: ${ref}.`);
         });
       }
-      async saveNewAnnotations(handler, task, annotations, imagePromises, changes) {
+      async saveNewAnnotations(handler, task, annotations, imagePromises, changes2) {
         if (this.xfaFactory) {
           throw new Error("XFA: Cannot save new annotations.");
         }
@@ -83116,7 +84959,7 @@ var init_pdf_worker = __esm({
         await this.#replaceIdByRef(annotations, deletedAnnotations, existingAnnotations);
         const pageDict = this.pageDict;
         const annotationsArray = this.annotations.filter((a) => !(a instanceof Ref && deletedAnnotations.has(a)));
-        const newData = await AnnotationFactory.saveNewAnnotations(partialEvaluator, this.xref, task, annotations, imagePromises, changes);
+        const newData = await AnnotationFactory.saveNewAnnotations(partialEvaluator, this.xref, task, annotations, imagePromises, changes2);
         for (const {
           ref
         } of newData.annotations) {
@@ -83126,21 +84969,21 @@ var init_pdf_worker = __esm({
         }
         const dict = pageDict.clone();
         dict.set("Annots", annotationsArray);
-        changes.put(this.ref, {
+        changes2.put(this.ref, {
           data: dict
         });
         for (const deletedRef of deletedAnnotations) {
-          changes.put(deletedRef, {
+          changes2.put(deletedRef, {
             data: null
           });
         }
       }
-      async save(handler, task, annotationStorage, changes) {
+      async save(handler, task, annotationStorage, changes2) {
         const partialEvaluator = this._createPartialEvaluator(handler);
         const annotations = await this._parsedAnnotations;
         const promises = [];
         for (const annotation2 of annotations) {
-          promises.push(annotation2.save(partialEvaluator, task, annotationStorage, changes).catch((reason) => {
+          promises.push(annotation2.save(partialEvaluator, task, annotationStorage, changes2).catch((reason) => {
             warn(`save - ignoring annotation data during "${task.name}" task: "${reason}".`);
             return null;
           }));
@@ -83559,12 +85402,12 @@ var init_pdf_worker = __esm({
             do {
               ch2 = stream.getByte();
             } while (isWhiteSpace(ch2));
-            let str2 = "";
+            let str5 = "";
             while (ch2 >= 32 && ch2 <= 57) {
-              str2 += String.fromCharCode(ch2);
+              str5 += String.fromCharCode(ch2);
               ch2 = stream.getByte();
             }
-            startXRef = parseInt(str2, 10);
+            startXRef = parseInt(str5, 10);
             if (isNaN(startXRef)) {
               startXRef = 0;
             }
@@ -83679,9 +85522,9 @@ var init_pdf_worker = __esm({
             continue;
           }
           try {
-            const str2 = stringToUTF8String(stream.getString());
+            const str5 = stringToUTF8String(stream.getString());
             const data = {
-              [key]: str2
+              [key]: str5
             };
             return util_shadow(this, "xfaDatasets", new DatasetReader(data));
           } catch {
@@ -85148,19 +86991,19 @@ var init_pdf_worker = __esm({
         const {
           length
         } = bytes2;
-        const hash = new MurmurHash3_64();
-        hash.update(dictStr);
-        hash.update(`#${length}`);
+        const hash2 = new MurmurHash3_64();
+        hash2.update(dictStr);
+        hash2.update(`#${length}`);
         if (length <= SAMPLE_SIZE * SAMPLE_COUNT) {
-          hash.update(bytes2);
+          hash2.update(bytes2);
         } else {
           const step = Math.floor((length - SAMPLE_SIZE) / (SAMPLE_COUNT - 1));
           for (let i = 0; i < SAMPLE_COUNT; i++) {
             const start = Math.min(i * step, length - SAMPLE_SIZE);
-            hash.update(bytes2.subarray(start, start + SAMPLE_SIZE));
+            hash2.update(bytes2.subarray(start, start + SAMPLE_SIZE));
           }
         }
-        return hash.hexdigest();
+        return hash2.hexdigest();
       }
       async #collectResourceStream(oldRef, stream, xref, resourceStreamPath) {
         const {
@@ -85400,13 +87243,13 @@ var init_pdf_worker = __esm({
         if (!document2) {
           return [];
         }
-        const compile2 = (list2) => {
-          if (!list2?.length) {
+        const compile2 = (list5) => {
+          if (!list5?.length) {
             return null;
           }
           const indices = /* @__PURE__ */ new Set();
           const ranges = [];
-          for (const item of list2) {
+          for (const item of list5) {
             if (Array.isArray(item)) {
               ranges.push(item);
             } else {
@@ -86829,11 +88672,11 @@ var init_pdf_worker = __esm({
             task,
             imagesPromises
           } = this.#newAnnotationsParams;
-          const changes = new RefMap();
-          const newData = await AnnotationFactory.saveNewAnnotations(page._createPartialEvaluator(handler), this.xrefWrapper, task, newAnnotations, imagesPromises, changes);
+          const changes2 = new RefMap();
+          const newData = await AnnotationFactory.saveNewAnnotations(page._createPartialEvaluator(handler), this.xrefWrapper, task, newAnnotations, imagesPromises, changes2);
           for (const [ref, {
             data
-          }] of changes.items()) {
+          }] of changes2.items()) {
             this.xref[ref.num] = data;
           }
           newAnnots ||= [];
@@ -87312,40 +89155,40 @@ var init_pdf_worker = __esm({
         return result;
       }
       async #createChanges(encrypt, encryptRef) {
-        const changes = new RefMap();
-        changes.put(Ref.get(0, 65535), {
+        const changes2 = new RefMap();
+        changes2.put(Ref.get(0, 65535), {
           data: null
         });
         for (let i = 1, ii = this.xref.length; i < ii; i++) {
           const ref = Ref.get(i, 0);
           const obj = this.xref[i];
           if (this.objStreamRefs?.has(i)) {
-            await this.#createObjectStream(ref, obj, changes);
+            await this.#createObjectStream(ref, obj, changes2);
           } else if (typeof obj === "string") {
             const buffer = [];
             await writeObject(ref, obj, buffer, {
               encrypt,
               encryptRef
             });
-            changes.put(ref, {
+            changes2.put(ref, {
               data: buffer.join("")
             });
           } else {
-            changes.put(ref, {
+            changes2.put(ref, {
               data: obj
             });
           }
         }
-        return [changes, this.newRef];
+        return [changes2, this.newRef];
       }
-      async #createObjectStream(objStreamRef, objRefs, changes) {
+      async #createObjectStream(objStreamRef, objRefs, changes2) {
         const streamBuffer = [""];
         const objOffsets = [];
         let offset = 0;
         const buffer = [];
         for (let i = 0, ii = objRefs.length; i < ii; i++) {
           const objRef = objRefs[i];
-          changes.put(objRef, {
+          changes2.put(objRef, {
             data: null,
             objStreamRef,
             index: i
@@ -87364,7 +89207,7 @@ var init_pdf_worker = __esm({
         dict.set("N", objRefs.length);
         dict.set("First", streamBuffer[0].length + 1);
         const objStream = new StringStream(streamBuffer.join("\n"), dict);
-        changes.put(objStreamRef, {
+        changes2.put(objStreamRef, {
           data: objStream
         });
       }
@@ -87372,12 +89215,12 @@ var init_pdf_worker = __esm({
         await this.#makeRoot();
         const infoMap = this.#makeInfo();
         const [encryptRef, encrypt, fileIds] = await this.#makeEncrypt();
-        const [changes, xrefTableRef] = await this.#createChanges(encrypt, encryptRef);
+        const [changes2, xrefTableRef] = await this.#createChanges(encrypt, encryptRef);
         const header = stringToBytes(`%PDF-${this.version}
 %\xFA\xDE\xFA\xCE`);
         return incrementalUpdate({
           originalData: header,
-          changes,
+          changes: changes2,
           xrefInfo: {
             startXRef: null,
             rootRef: this.rootRef,
@@ -87667,7 +89510,7 @@ var init_pdf_worker = __esm({
           }), fullReader = pdfStream.getFullReader();
           const {
             promise,
-            resolve: resolve7,
+            resolve: resolve13,
             reject
           } = Promise.withResolvers();
           let newPdfManager, cachedChunks = [];
@@ -87684,7 +89527,7 @@ var init_pdf_worker = __esm({
               newPdfManager.sendProgressiveData(chunk);
             }
             cachedChunks = null;
-            resolve7(newPdfManager);
+            resolve13(newPdfManager);
             cancelXHRs = null;
           }).catch((reason) => {
             reject(reason);
@@ -87718,7 +89561,7 @@ var init_pdf_worker = __esm({
               pdfManagerArgs.source = arrayBuffersToBytes(cachedChunks);
               cachedChunks = null;
               newPdfManager = new LocalPdfManager(pdfManagerArgs);
-              resolve7(newPdfManager);
+              resolve13(newPdfManager);
             }
             cancelXHRs = null;
           }
@@ -88039,7 +89882,7 @@ var init_pdf_worker = __esm({
           filename
         }) {
           const globalPromises = [pdfManager.requestLoadedStream(), pdfManager.ensureCatalog("acroForm"), pdfManager.ensureCatalog("acroFormRef"), pdfManager.ensureDoc("startXRef"), pdfManager.ensureDoc("xref"), pdfManager.ensureCatalog("structTreeRoot")];
-          const changes = new RefMap();
+          const changes2 = new RefMap();
           const promises = [];
           const newAnnotationsByPage = !isPureXfa ? getNewAnnotationsMap(annotationStorage) : null;
           const [stream, acroForm, acroFormRef, startXRef, xref, _structTreeRoot] = await Promise.all(globalPromises);
@@ -88066,7 +89909,7 @@ var init_pdf_worker = __esm({
               newAnnotationPromises.push(pdfManager.getPage(pageIndex).then((page) => {
                 const task = new WorkerTask(`Save (editor): page ${pageIndex}`);
                 startWorkerTask(task);
-                return page.saveNewAnnotations(handler, task, annotations, imagePromises, changes).finally(() => {
+                return page.saveNewAnnotations(handler, task, annotations, imagePromises, changes2).finally(() => {
                   finishWorkerTask(task);
                 });
               }));
@@ -88077,13 +89920,13 @@ var init_pdf_worker = __esm({
                 xref,
                 catalogRef,
                 pdfManager,
-                changes
+                changes: changes2
               })));
             } else if (structTreeRoot) {
               promises.push(Promise.all(newAnnotationPromises).then(() => structTreeRoot.updateStructureTree({
                 newAnnotationsByPage,
                 pdfManager,
-                changes
+                changes: changes2
               })));
             }
           }
@@ -88094,7 +89937,7 @@ var init_pdf_worker = __esm({
               promises.push(pdfManager.getPage(pageIndex).then(function(page) {
                 const task = new WorkerTask(`Save: page ${pageIndex}`);
                 startWorkerTask(task);
-                return page.save(handler, task, annotationStorage, changes).finally(() => {
+                return page.save(handler, task, annotationStorage, changes2).finally(() => {
                   finishWorkerTask(task);
                 });
               }));
@@ -88107,10 +89950,10 @@ var init_pdf_worker = __esm({
             if (!xfaData) {
               return stream.bytes;
             }
-          } else if (changes.size === 0) {
+          } else if (changes2.size === 0) {
             return stream.bytes;
           }
-          const needAppearances = acroFormRef && acroForm instanceof Dict && changes.values().some((ref) => ref.needAppearances);
+          const needAppearances = acroFormRef && acroForm instanceof Dict && changes2.values().some((ref) => ref.needAppearances);
           const xfa = acroForm instanceof Dict && acroForm.get("XFA") || null;
           let xfaDatasetsRef = null;
           let hasXfaDatasetsEntry = false;
@@ -88152,7 +89995,7 @@ var init_pdf_worker = __esm({
           return incrementalUpdate({
             originalData: stream.bytes,
             xrefInfo: newXrefInfo,
-            changes,
+            changes: changes2,
             xref,
             hasXfa: !!xfa,
             xfaDatasetsRef,
@@ -88427,19 +90270,19 @@ function createValidAbsoluteUrl2(url, baseUrl = null, options = null) {
   const absoluteUrl = baseUrl ? URL.parse(url, baseUrl) : URL.parse(url);
   return _isValidProtocol2(absoluteUrl) ? absoluteUrl : null;
 }
-function updateUrlHash(url, hash, allowRel = false) {
+function updateUrlHash(url, hash2, allowRel = false) {
   const res = URL.parse(url);
   if (res) {
-    res.hash = hash;
+    res.hash = hash2;
     return res.href;
   }
   if (allowRel && createValidAbsoluteUrl2(url, "http://example.com")) {
-    return url.split("#", 1)[0] + `${hash ? `#${hash}` : ""}`;
+    return url.split("#", 1)[0] + `${hash2 ? `#${hash2}` : ""}`;
   }
   return "";
 }
-function stripPath2(str2) {
-  return str2.substring(str2.lastIndexOf("/") + 1);
+function stripPath2(str5) {
+  return str5.substring(str5.lastIndexOf("/") + 1);
 }
 function util_shadow2(obj, prop, value, nonSerializable2 = false) {
   Object.defineProperty(obj, prop, {
@@ -88467,26 +90310,26 @@ function bytesToString2(bytes2) {
   }
   return strBuf.join("");
 }
-function stringToBytes2(str2) {
-  if (typeof str2 !== "string") {
+function stringToBytes2(str5) {
+  if (typeof str5 !== "string") {
     unreachable2("Invalid argument for stringToBytes");
   }
-  const length = str2.length;
+  const length = str5.length;
   const bytes2 = new Uint8Array(length);
   for (let i = 0; i < length; ++i) {
-    bytes2[i] = str2.charCodeAt(i) & 255;
+    bytes2[i] = str5.charCodeAt(i) & 255;
   }
   return bytes2;
 }
-function stringToUTF8String2(str2) {
-  return decodeURIComponent(escape(str2));
+function stringToUTF8String2(str5) {
+  return decodeURIComponent(escape(str5));
 }
-function normalizeUnicode2(str2) {
+function normalizeUnicode2(str5) {
   if (!NormalizeRegex2) {
     NormalizeRegex2 = /([\u00a0\u00b5\u037e\u0eb3\u2000-\u200a\u202f\u2126\ufb00-\ufb04\ufb06\ufb20-\ufb36\ufb38-\ufb3c\ufb3e\ufb40\ufb41\ufb43\ufb44\ufb46-\ufba1\ufba4-\ufba9\ufbae-\ufbb1\ufbd3-\ufbdc\ufbde-\ufbe7\ufbea-\ufbf8\ufbfc\ufbfd\ufc00-\ufc5d\ufc64-\ufcf1\ufcf5-\ufd3d\ufd88\ufdf4\ufdfa\ufdfb\ufe71\ufe77\ufe79\ufe7b\ufe7d]+)|(\ufb05+)/gu;
     NormalizationMap2 = /* @__PURE__ */ new Map([["\uFB05", "\u017Ft"]]);
   }
-  return str2.replaceAll(NormalizeRegex2, (_, p1, p2) => p1 ? p1.normalize("NFKC") : NormalizationMap2.get(p2));
+  return str5.replaceAll(NormalizeRegex2, (_, p1, p2) => p1 ? p1.normalize("NFKC") : NormalizationMap2.get(p2));
 }
 function getUuid() {
   if (typeof crypto.randomUUID === "function") {
@@ -88764,7 +90607,7 @@ async function fetchData(url, type = "text") {
     }
     return response.text();
   }
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve13, reject) => {
     const request = new XMLHttpRequest();
     request.open("GET", url, true);
     request.responseType = type === "bytes" ? "arraybuffer" : type;
@@ -88775,14 +90618,14 @@ async function fetchData(url, type = "text") {
       if (request.status === 200 || request.status === 0) {
         switch (type) {
           case "bytes":
-            resolve7(new Uint8Array(request.response));
+            resolve13(new Uint8Array(request.response));
             return;
           case "blob":
           case "json":
-            resolve7(request.response);
+            resolve13(request.response);
             return;
         }
-        resolve7(request.responseText);
+        resolve13(request.responseText);
         return;
       }
       reject(new Error(request.statusText));
@@ -88864,21 +90707,21 @@ function getPdfFilenameFromUrl(url, defaultFilename = "document.pdf") {
   }
   if (newURL.hash) {
     const {
-      hash
+      hash: hash2
     } = newURL;
     let extensionStart = -1;
     for (const {
       index
-    } of hash.matchAll(/\.pdf\b/gi)) {
+    } of hash2.matchAll(/\.pdf\b/gi)) {
       extensionStart = index;
     }
     if (extensionStart > 0) {
       let filenameStart = extensionStart;
-      while (filenameStart > 0 && !"/?#=".includes(hash[filenameStart - 1])) {
+      while (filenameStart > 0 && !"/?#=".includes(hash2[filenameStart - 1])) {
         filenameStart--;
       }
       if (filenameStart < extensionStart) {
-        return decode(hash.slice(filenameStart, extensionStart + 4));
+        return decode(hash2.slice(filenameStart, extensionStart + 4));
       }
     }
   }
@@ -89510,19 +91353,19 @@ function getImageSmoothingEnabled(transform, interpolate2, pixelRatio) {
 function blend(fg, bg, alpha) {
   return Math.round(alpha * fg + (1 - alpha) * bg);
 }
-function isCSSString2(str2) {
-  const quote = str2[0];
-  if (str2.length < 2 || quote !== `"` && quote !== `'` || str2.at(-1) !== quote) {
+function isCSSString2(str5) {
+  const quote = str5[0];
+  if (str5.length < 2 || quote !== `"` && quote !== `'` || str5.at(-1) !== quote) {
     return false;
   }
-  const end = str2.length - 1;
+  const end = str5.length - 1;
   for (let i = 1; i < end; i++) {
-    const char = str2[i];
+    const char = str5[i];
     if (char === quote || CONTROL_CHAR_REGEXP2.test(char)) {
       return false;
     }
     if (char === "\\") {
-      if (++i >= end || CONTROL_CHAR_REGEXP2.test(str2[i])) {
+      if (++i >= end || CONTROL_CHAR_REGEXP2.test(str5[i])) {
         return false;
       }
     }
@@ -89649,16 +91492,16 @@ function getFilenameFromContentDispositionHeader(contentDisposition) {
     if (!value.startsWith("=?") || /[\x00-\x19\x80-\xff]/.test(value)) {
       return value;
     }
-    return value.replaceAll(/=\?([\w-]*)\?([QB])\?((?:[^?]|\?(?!=))*)\?=/gi, function(matches, charset, encoding, text2) {
+    return value.replaceAll(/=\?([\w-]*)\?([QB])\?((?:[^?]|\?(?!=))*)\?=/gi, function(matches, charset, encoding, text3) {
       if (encoding === "q" || encoding === "Q") {
-        text2 = text2.replaceAll("_", " ").replaceAll(/=([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-        return textdecode(charset, text2);
+        text3 = text3.replaceAll("_", " ").replaceAll(/=([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        return textdecode(charset, text3);
       }
       try {
-        text2 = atob(text2);
+        text3 = atob(text3);
       } catch {
       }
-      return textdecode(charset, text2);
+      return textdecode(charset, text3);
     });
   }
   return "";
@@ -89676,12 +91519,12 @@ function createHeaders(isHttp, httpHeaders) {
   }
   return headers;
 }
-function trimHeadersEnd(str2) {
-  let end = str2.length;
-  while (end > 0 && str2[end - 1] !== " " && /\s/.test(str2[end - 1])) {
+function trimHeadersEnd(str5) {
+  let end = str5.length;
+  while (end > 0 && str5[end - 1] !== " " && /\s/.test(str5[end - 1])) {
     end--;
   }
-  return str2.slice(0, end);
+  return str5.slice(0, end);
 }
 function getResponseOrigin(url) {
   return URL.parse(url)?.origin ?? null;
@@ -90408,20 +92251,20 @@ var init_pdf2 = __esm({
       };
     });
     an_object_or_undefined_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var $String = String;
       var $TypeError = TypeError;
       module.exports = function(argument) {
-        if (argument === void 0 || isObject2(argument)) return argument;
+        if (argument === void 0 || isObject4(argument)) return argument;
         throw new $TypeError($String(argument) + " is not an object or undefined");
       };
     });
     an_object_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var $String = String;
       var $TypeError = TypeError;
       module.exports = function(argument) {
-        if (isObject2(argument)) return argument;
+        if (isObject4(argument)) return argument;
         throw new $TypeError($String(argument) + " is not an object");
       };
     });
@@ -90475,7 +92318,7 @@ var init_pdf2 = __esm({
       var DESCRIPTORS = descriptors_namespaceFn2();
       var globalThis2 = global_this_namespaceFn2();
       var isCallable = is_callable_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var hasOwn = has_own_property_namespaceFn2();
       var classof = classof_namespaceFn2();
       var tryToString = try_to_string_namespaceFn2();
@@ -90520,18 +92363,18 @@ var init_pdf2 = __esm({
         BigUint64Array: 8
       };
       var isView = function isView2(it) {
-        if (!isObject2(it)) return false;
+        if (!isObject4(it)) return false;
         var klass = classof(it);
         return klass === "DataView" || hasOwn(TypedArrayConstructorsList, klass) || hasOwn(BigIntArrayConstructorsList, klass);
       };
       var getTypedArrayConstructor = function(it) {
         var proto = getPrototypeOf(it);
-        if (!isObject2(proto)) return;
+        if (!isObject4(proto)) return;
         var state = getInternalState(proto);
         return state && hasOwn(state, TYPED_ARRAY_CONSTRUCTOR) ? state[TYPED_ARRAY_CONSTRUCTOR] : getTypedArrayConstructor(proto);
       };
       var isTypedArray = function(it) {
-        if (!isObject2(it)) return false;
+        if (!isObject4(it)) return false;
         var klass = classof(it);
         return hasOwn(TypedArrayConstructorsList, klass) || hasOwn(BigIntArrayConstructorsList, klass);
       };
@@ -90618,7 +92461,7 @@ var init_pdf2 = __esm({
         defineBuiltInAccessor(TypedArrayPrototype, TO_STRING_TAG, {
           configurable: true,
           get: function() {
-            return isObject2(this) ? this[TYPED_ARRAY_TAG] : void 0;
+            return isObject4(this) ? this[TYPED_ARRAY_TAG] : void 0;
           }
         });
         for (NAME in TypedArrayConstructorsList) if (globalThis2[NAME]) {
@@ -90641,11 +92484,11 @@ var init_pdf2 = __esm({
     });
     array_from_constructor_and_list_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var lengthOfArrayLike = length_of_array_like_namespaceFn2();
-      module.exports = function(Constructor, list2, $length) {
+      module.exports = function(Constructor, list5, $length) {
         var index = 0;
-        var length = arguments.length > 2 ? $length : lengthOfArrayLike(list2);
+        var length = arguments.length > 2 ? $length : lengthOfArrayLike(list5);
         var result = new Constructor(length);
-        while (length > index) result[index] = list2[index++];
+        while (length > index) result[index] = list5[index++];
         return result;
       };
     });
@@ -90875,9 +92718,9 @@ var init_pdf2 = __esm({
     });
     document_create_element_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var globalThis2 = global_this_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var document2 = globalThis2.document;
-      var EXISTS = isObject2(document2) && isObject2(document2.createElement);
+      var EXISTS = isObject4(document2) && isObject4(document2.createElement);
       module.exports = function(it) {
         return EXISTS ? document2.createElement(it) : {};
       };
@@ -91214,14 +93057,14 @@ var init_pdf2 = __esm({
     });
     inherit_if_required_namespaceFn = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var isCallable = is_callable_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var setPrototypeOf = object_set_prototype_of_namespaceFn2();
       module.exports = function($this, dummy, Wrapper) {
         var NewTarget, NewTargetPrototype;
         if (
           // it can work only with native `setPrototypeOf`
           setPrototypeOf && // we haven't completely correct pre-ES6 way for getting `new.target`, so use this
-          isCallable(NewTarget = dummy.constructor) && NewTarget !== Wrapper && isObject2(NewTargetPrototype = NewTarget.prototype) && NewTargetPrototype !== Wrapper.prototype
+          isCallable(NewTarget = dummy.constructor) && NewTarget !== Wrapper && isObject4(NewTargetPrototype = NewTarget.prototype) && NewTargetPrototype !== Wrapper.prototype
         ) setPrototypeOf($this, NewTargetPrototype);
         return $this;
       };
@@ -91241,7 +93084,7 @@ var init_pdf2 = __esm({
     internal_state_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var NATIVE_WEAK_MAP = weak_map_basic_detection_namespaceFn2();
       var globalThis2 = global_this_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var createNonEnumerableProperty = create_non_enumerable_property_namespaceFn2();
       var hasOwn = has_own_property_namespaceFn2();
       var shared = shared_store_namespaceFn2();
@@ -91257,7 +93100,7 @@ var init_pdf2 = __esm({
       var getterFor = function(TYPE) {
         return function(it) {
           var state;
-          if (!isObject2(it) || (state = get(it)).type !== TYPE) {
+          if (!isObject4(it) || (state = get(it)).type !== TYPE) {
             throw new TypeError2("Incompatible receiver, " + TYPE + " required");
           }
           return state;
@@ -91360,19 +93203,19 @@ var init_pdf2 = __esm({
       };
     });
     is_possible_prototype_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       module.exports = function(argument) {
-        return isObject2(argument) || argument === null;
+        return isObject4(argument) || argument === null;
       };
     });
     is_pure_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       module.exports = false;
     });
     is_raw_json_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var getInternalState = internal_state_namespaceFn2().get;
       module.exports = function isRawJSON(O) {
-        if (!isObject2(O)) return false;
+        if (!isObject4(O)) return false;
         var state = getInternalState(O);
         return !!state && state.type === "RawJSON";
       };
@@ -91626,7 +93469,7 @@ var init_pdf2 = __esm({
     iterators_core_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var fails = fails_namespaceFn2();
       var isCallable = is_callable_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var create = object_create_namespaceFn2();
       var getPrototypeOf = object_get_prototype_of_namespaceFn2();
       var defineBuiltIn = define_built_in_namespaceFn2();
@@ -91643,7 +93486,7 @@ var init_pdf2 = __esm({
           if (PrototypeOfArrayIteratorPrototype !== Object.prototype) IteratorPrototype = PrototypeOfArrayIteratorPrototype;
         }
       }
-      var NEW_ITERATOR_PROTOTYPE = !isObject2(IteratorPrototype) || fails(function() {
+      var NEW_ITERATOR_PROTOTYPE = !isObject4(IteratorPrototype) || fails(function() {
         var test = {};
         return IteratorPrototype[ITERATOR].call(test) !== test;
       });
@@ -91684,7 +93527,7 @@ var init_pdf2 = __esm({
       var defineProperty = Object.defineProperty;
       var stringSlice = uncurryThis("".slice);
       var replace = uncurryThis("".replace);
-      var join9 = uncurryThis([].join);
+      var join18 = uncurryThis([].join);
       var CONFIGURABLE_LENGTH = DESCRIPTORS && !fails(function() {
         return defineProperty(function() {
         }, "length", { value: 8 }).length !== 8;
@@ -91711,7 +93554,7 @@ var init_pdf2 = __esm({
         }
         var state = enforceInternalState(value);
         if (!hasOwn(state, "source")) {
-          state.source = join9(TEMPLATE, typeof name == "string" ? name : "");
+          state.source = join18(TEMPLATE, typeof name == "string" ? name : "");
         }
         return value;
       };
@@ -91744,13 +93587,13 @@ var init_pdf2 = __esm({
       var aCallable = a_callable_namespaceFn2();
       var $TypeError = TypeError;
       var PromiseCapability = function(C) {
-        var resolve7, reject;
+        var resolve13, reject;
         this.promise = new C(function($$resolve, $$reject) {
-          if (resolve7 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
-          resolve7 = $$resolve;
+          if (resolve13 !== void 0 || reject !== void 0) throw new $TypeError("Bad Promise constructor");
+          resolve13 = $$resolve;
           reject = $$reject;
         });
-        this.resolve = aCallable(resolve7);
+        this.resolve = aCallable(resolve13);
         this.reject = aCallable(reject);
       };
       module.exports.f = function(C) {
@@ -91977,7 +93820,7 @@ var init_pdf2 = __esm({
     });
     object_set_prototype_of_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var uncurryThisAccessor = function_uncurry_this_accessor_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var requireObjectCoercible = require_object_coercible_namespaceFn2();
       var aPossiblePrototype = a_possible_prototype_namespaceFn2();
       module.exports = Object.setPrototypeOf || ("__proto__" in {} ? (function() {
@@ -91993,7 +93836,7 @@ var init_pdf2 = __esm({
         return function setPrototypeOf(O, proto) {
           requireObjectCoercible(O);
           aPossiblePrototype(proto);
-          if (!isObject2(O)) return O;
+          if (!isObject4(O)) return O;
           if (CORRECT_SETTER) setter(O, proto);
           else O.__proto__ = proto;
           return O;
@@ -92003,13 +93846,13 @@ var init_pdf2 = __esm({
     ordinary_to_primitive_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var call = function_call_namespaceFn2();
       var isCallable = is_callable_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var $TypeError = TypeError;
       module.exports = function(input2, pref) {
         var fn, val;
-        if (pref === "string" && isCallable(fn = input2.toString) && !isObject2(val = call(fn, input2))) return val;
-        if (isCallable(fn = input2.valueOf) && !isObject2(val = call(fn, input2))) return val;
-        if (pref !== "string" && isCallable(fn = input2.toString) && !isObject2(val = call(fn, input2))) return val;
+        if (pref === "string" && isCallable(fn = input2.toString) && !isObject4(val = call(fn, input2))) return val;
+        if (isCallable(fn = input2.valueOf) && !isObject4(val = call(fn, input2))) return val;
+        if (pref !== "string" && isCallable(fn = input2.toString) && !isObject4(val = call(fn, input2))) return val;
         throw new $TypeError("Can't convert object to primitive value");
       };
     });
@@ -92083,14 +93926,14 @@ var init_pdf2 = __esm({
     };
     promise_resolve_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var anObject = an_object_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var newPromiseCapability = new_promise_capability_namespaceFn2();
       module.exports = function(C, x) {
         anObject(C);
-        if (isObject2(x) && x.constructor === C) return x;
+        if (isObject4(x) && x.constructor === C) return x;
         var promiseCapability = newPromiseCapability.f(C);
-        var resolve7 = promiseCapability.resolve;
-        resolve7(x);
+        var resolve13 = promiseCapability.resolve;
+        resolve13(x);
         return promiseCapability.promise;
       };
     });
@@ -92414,7 +94257,7 @@ var init_pdf2 = __esm({
     };
     to_primitive_namespaceFn2 = /* @__PURE__ */ __webpack_require__2.cw((module) => {
       var call = function_call_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var isSymbol = is_symbol_namespaceFn2();
       var getMethod = get_method_namespaceFn2();
       var ordinaryToPrimitive = ordinary_to_primitive_namespaceFn2();
@@ -92422,13 +94265,13 @@ var init_pdf2 = __esm({
       var $TypeError = TypeError;
       var TO_PRIMITIVE = wellKnownSymbol("toPrimitive");
       module.exports = function(input2, pref) {
-        if (!isObject2(input2) || isSymbol(input2)) return input2;
+        if (!isObject4(input2) || isSymbol(input2)) return input2;
         var exoticToPrim = getMethod(input2, TO_PRIMITIVE);
         var result;
         if (exoticToPrim) {
           if (pref === void 0) pref = "default";
           result = call(exoticToPrim, input2, pref);
-          if (!isObject2(result) || isSymbol(result)) return result;
+          if (!isObject4(result) || isSymbol(result)) return result;
           throw new $TypeError("Can't convert object to primitive value");
         }
         if (pref === void 0) pref = "number";
@@ -93208,7 +95051,7 @@ var init_pdf2 = __esm({
       var uncurryThis = function_uncurry_this_namespaceFn2();
       var call = function_call_namespaceFn2();
       var isCallable = is_callable_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var isArray = is_array_namespaceFn2();
       var hasOwn = has_own_property_namespaceFn2();
       var toString = to_string_namespaceFn2();
@@ -93249,7 +95092,7 @@ var init_pdf2 = __esm({
         var unmodified = node && val === node.value;
         var context = unmodified && typeof node.source == "string" ? { source: node.source } : {};
         var elementRecordsLen, keys, len, i, P;
-        if (isObject2(val)) {
+        if (isObject4(val)) {
           var nodeIsArray = isArray(val);
           var nodes = unmodified ? node.nodes : nodeIsArray ? [] : {};
           if (nodeIsArray) {
@@ -93440,8 +95283,8 @@ var init_pdf2 = __esm({
         return 1 / nativeParse("-0 	") !== -Infinity;
       });
       $({ target: "JSON", stat: true, forced: NO_SOURCE_SUPPORT }, {
-        parse: function parse(text2, reviver) {
-          return PROPER_BASE_PARSE && !isCallable(reviver) ? nativeParse(text2) : $parse(text2, reviver);
+        parse: function parse2(text3, reviver) {
+          return PROPER_BASE_PARSE && !isCallable(reviver) ? nativeParse(text3) : $parse(text3, reviver);
         }
       });
     });
@@ -93453,7 +95296,7 @@ var init_pdf2 = __esm({
       var fails = fails_namespaceFn2();
       var isArray = is_array_namespaceFn2();
       var isCallable = is_callable_namespaceFn2();
-      var isObject2 = is_object_namespaceFn2();
+      var isObject4 = is_object_namespaceFn2();
       var create = object_create_namespaceFn2();
       var isRawJSON = is_raw_json_namespaceFn2();
       var isSymbol = is_symbol_namespaceFn2();
@@ -93543,7 +95386,7 @@ var init_pdf2 = __esm({
         return kind === "Number" && hasInternalSlot(thisNumberValue, it) || kind === "String" && hasInternalSlot(stringValueOf, it) || kind === "Boolean" && hasInternalSlot(booleanValueOf, it) || !!bigIntValueOf && kind === "BigInt" && hasInternalSlot(bigIntValueOf, it);
       };
       var isSerializedAsObject = function(it) {
-        if (!isObject2(it) || isCallable(it) || isArray(it)) return false;
+        if (!isObject4(it) || isCallable(it) || isArray(it)) return false;
         try {
           return !isBoxedPrimitive(it);
         } catch (error) {
@@ -93554,7 +95397,7 @@ var init_pdf2 = __esm({
         return {
           toJSON: function() {
             var element = holder[key];
-            if (isObject2(element) || typeof element == "bigint") {
+            if (isObject4(element) || typeof element == "bigint") {
               var elementToJSON = element.toJSON;
               if (isCallable(elementToJSON)) element = call(elementToJSON, element, key);
             }
@@ -93578,7 +95421,7 @@ var init_pdf2 = __esm({
         return ordered2;
       };
       if ($stringify) $({ target: "JSON", stat: true, arity: 3, forced: WRONG_SYMBOLS_CONVERSION || ILL_FORMED_UNICODE || !NATIVE_RAW_JSON }, {
-        stringify: function stringify(text2, replacer, space) {
+        stringify: function stringify(text3, replacer, space) {
           var replacerFunction = isCallable(replacer) ? replacer : void 0;
           var propertyList = replacerFunction ? void 0 : getPropertyList(replacer);
           var keyPrefix = propertyList && getKeyPrefix(propertyList);
@@ -93588,7 +95431,7 @@ var init_pdf2 = __esm({
           var currentOrdered;
           var marked = false;
           var root = true;
-          var json = stringifyWithProperSymbolsConversion(text2, function(key, value) {
+          var json = stringifyWithProperSymbolsConversion(text3, function(key, value) {
             key = $String(key);
             if (propertyList) {
               if (key === END_MARK) {
@@ -94092,7 +95935,7 @@ var init_pdf2 = __esm({
       var charAt = uncurryThis("".charAt);
       var Uint8Array2 = globalThis2.Uint8Array;
       var $Array = globalThis2.Array;
-      var join9 = uncurryThis([].join);
+      var join18 = uncurryThis([].join);
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toBase64 || !(function() {
         try {
           var target2 = new Uint8Array2();
@@ -94138,7 +95981,7 @@ var init_pdf2 = __esm({
               result[written++] = "=";
             }
           }
-          return join9(result, "");
+          return join18(result, "");
         }
       });
     });
@@ -94149,7 +95992,7 @@ var init_pdf2 = __esm({
       var anUint8Array = an_uint8_array_namespaceFn2();
       var notDetached = array_buffer_not_detached_namespaceFn2();
       var numberToString = uncurryThis(1.1.toString);
-      var join9 = uncurryThis([].join);
+      var join18 = uncurryThis([].join);
       var $Array = Array;
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toHex || !(function() {
@@ -94169,7 +96012,7 @@ var init_pdf2 = __esm({
             var hex = numberToString(this[i], 16);
             result[i] = hex.length === 1 ? "0" + hex : hex;
           }
-          return join9(result, "");
+          return join18(result, "");
         }
       });
     });
@@ -94281,7 +96124,7 @@ var init_pdf2 = __esm({
       var USE_NATIVE_URL = url_constructor_detection_namespaceFn2();
       var URL2 = getBuiltIn("URL");
       $({ target: "URL", stat: true, forced: !USE_NATIVE_URL }, {
-        parse: function parse(url) {
+        parse: function parse2(url) {
           var length = validateArgumentsLength(arguments.length, 1);
           var urlString = toString(url);
           var base = length < 2 || arguments[1] === void 0 ? void 0 : toString(arguments[1]);
@@ -95016,34 +96859,34 @@ var init_pdf2 = __esm({
           items,
           styles: /* @__PURE__ */ Object.create(null)
         };
-        function walk(node) {
+        function walk2(node) {
           if (!node) {
             return;
           }
-          let str2 = null;
+          let str5 = null;
           const name = node.name;
           if (name === "#text") {
-            str2 = node.value;
+            str5 = node.value;
           } else if (!_XfaText.shouldBuildText(name)) {
             return;
           } else if (node?.attributes?.textContent) {
-            str2 = node.attributes.textContent;
+            str5 = node.attributes.textContent;
           } else if (node.value) {
-            str2 = node.value;
+            str5 = node.value;
           }
-          if (str2 !== null) {
+          if (str5 !== null) {
             items.push({
-              str: str2
+              str: str5
             });
           }
           if (!node.children) {
             return;
           }
           for (const child of node.children) {
-            walk(child);
+            walk2(child);
           }
         }
-        walk(xfa);
+        walk2(xfa);
         return output;
       }
       static shouldBuildText(name) {
@@ -95541,35 +97384,35 @@ var init_pdf2 = __esm({
             break;
         }
       }
-      async addButton(name, tool) {
+      async addButton(name, tool2) {
         switch (name) {
           case "colorPicker":
-            if (tool) {
-              this.addColorPicker(tool);
+            if (tool2) {
+              this.addColorPicker(tool2);
             }
             break;
           case "altText":
-            if (tool) {
-              await this.addAltText(tool);
+            if (tool2) {
+              await this.addAltText(tool2);
             }
             break;
           case "editSignature":
-            if (tool) {
-              await this.addEditSignatureButton(tool);
+            if (tool2) {
+              await this.addEditSignatureButton(tool2);
             }
             break;
           case "delete":
             this.addDeleteButton();
             break;
           case "comment":
-            if (tool) {
-              this.addComment(tool);
+            if (tool2) {
+              this.addComment(tool2);
             }
             break;
         }
       }
-      async addButtonBefore(name, tool, beforeSelector) {
-        if (!tool && name === "comment") {
+      async addButtonBefore(name, tool2, beforeSelector) {
+        if (!tool2 && name === "comment") {
           return;
         }
         const beforeElement = this.#buttons.querySelector(beforeSelector);
@@ -95577,7 +97420,7 @@ var init_pdf2 = __esm({
           return;
         }
         if (name === "comment") {
-          this.addComment(tool, beforeElement);
+          this.addComment(tool2, beforeElement);
         }
       }
       updateEditSignatureButton(description) {
@@ -95785,11 +97628,11 @@ var init_pdf2 = __esm({
             const mustRemoveAspectRatioPromise = _ImageManager._isSVGFittingCanvas;
             const fileReader = new FileReader();
             const imageElement = new Image();
-            const imagePromise = new Promise((resolve7, reject) => {
+            const imagePromise = new Promise((resolve13, reject) => {
               imageElement.onload = () => {
                 data.bitmap = imageElement;
                 data.isSvg = true;
-                resolve7();
+                resolve13();
               };
               fileReader.onload = async () => {
                 const url = data.svgUrl = fileReader.result;
@@ -95826,8 +97669,8 @@ var init_pdf2 = __esm({
         return this.#get(url, url);
       }
       async getFromBlob(id, blobPromise) {
-        const blob = await blobPromise;
-        return this.#get(id, blob);
+        const blob2 = await blobPromise;
+        return this.#get(id, blob2);
       }
       async getFromId(id) {
         this.#cache ||= /* @__PURE__ */ new Map();
@@ -96467,13 +98310,13 @@ var init_pdf2 = __esm({
           return;
         }
         const {
-          resolve: resolve7,
+          resolve: resolve13,
           promise
         } = Promise.withResolvers();
         const onEditorsRendered = (evt) => {
           if (evt.pageNumber === pageNumber) {
             this._eventBus.off("editorsrendered", onEditorsRendered);
-            resolve7();
+            resolve13();
           }
         };
         this._eventBus.on("editorsrendered", onEditorsRendered, internalOpt);
@@ -96602,7 +98445,7 @@ var init_pdf2 = __esm({
           focusNode,
           focusOffset
         } = selection;
-        const text2 = selection.toString();
+        const text3 = selection.toString();
         const anchorElement = this.#getAnchorElementForSelection(selection);
         const textLayer = anchorElement.closest(".textLayer");
         const boxes = this.getSelectionBoxes(textLayer);
@@ -96623,7 +98466,7 @@ var init_pdf2 = __esm({
             anchorOffset,
             focusNode,
             focusOffset,
-            text: text2
+            text: text3
           });
           if (isNoneMode) {
             this.showAllEditors("highlight", true, true);
@@ -98329,32 +100172,32 @@ var init_pdf2 = __esm({
           deleted: this.isDeleted()
         };
       }
-      set data(text2) {
-        if (text2 !== this.#text) {
+      set data(text3) {
+        if (text3 !== this.#text) {
           this.#richText = null;
         }
-        if (text2 === null) {
+        if (text3 === null) {
           this.#text = "";
           this.#deleted = true;
           return;
         }
-        this.#text = text2;
+        this.#text = text3;
         this.#date = /* @__PURE__ */ new Date();
         this.#deleted = false;
       }
       restoreData({
-        text: text2,
+        text: text3,
         richText,
         date
       }) {
-        this.#text = text2;
+        this.#text = text3;
         this.#richText = richText;
         this.#date = date;
         this.#deleted = false;
       }
-      setInitialText(text2, richText = null) {
-        this.#initialText = text2;
-        this.data = text2;
+      setInitialText(text3, richText = null) {
+        this.#initialText = text3;
+        this.data = text3;
         this.#date = null;
         this.#richText = richText;
       }
@@ -99370,8 +101213,8 @@ var init_pdf2 = __esm({
           toolbarButtons
         } = this;
         if (toolbarButtons) {
-          for (const [name, tool] of toolbarButtons) {
-            await this._editToolbar.addButton(name, tool);
+          for (const [name, tool2] of toolbarButtons) {
+            await this._editToolbar.addButton(name, tool2);
           }
         }
         if (!this.hasComment) {
@@ -99425,8 +101268,8 @@ var init_pdf2 = __esm({
       get guessedAltText() {
         return this.#altText?.guessedText;
       }
-      async setGuessedAltText(text2) {
-        await this.#altText?.setGuessedText(text2);
+      async setGuessedAltText(text3) {
+        await this.#altText?.setGuessedText(text3);
       }
       serializeAltText(isForCopying) {
         return this.#altText?.serialize(isForCopying);
@@ -99473,13 +101316,13 @@ var init_pdf2 = __esm({
         const {
           data: {
             richText,
-            text: text2,
+            text: text3,
             date,
             deleted
           }
         } = this.#comment;
         return {
-          text: text2,
+          text: text3,
           richText,
           date,
           deleted,
@@ -99821,7 +101664,7 @@ var init_pdf2 = __esm({
       getData() {
         const {
           comment: {
-            text: str2,
+            text: str5,
             color,
             date,
             opacity,
@@ -99839,7 +101682,7 @@ var init_pdf2 = __esm({
           rect: this.getPDFRect(),
           richText,
           contentsObj: {
-            str: str2
+            str: str5
           },
           creationDate,
           modificationDate: date || modificationDate,
@@ -100527,7 +102370,7 @@ var init_pdf2 = __esm({
         if (this.#storage.size === 0) {
           return SerializableEmpty;
         }
-        const map = /* @__PURE__ */ new Map(), hash = new MurmurHash3_642(), transfer = [];
+        const map = /* @__PURE__ */ new Map(), hash2 = new MurmurHash3_642(), transfer = [];
         const context = /* @__PURE__ */ Object.create(null);
         let hasBitmap = false;
         for (const [key, val] of this.#storage) {
@@ -100538,7 +102381,7 @@ var init_pdf2 = __esm({
           }
           if (serialized) {
             map.set(key, serialized);
-            hash.update(`${key}:${JSON.stringify(serialized)}`);
+            hash2.update(`${key}:${JSON.stringify(serialized)}`);
             hasBitmap ||= !!serialized.bitmap;
           }
         }
@@ -100551,7 +102394,7 @@ var init_pdf2 = __esm({
         }
         return map.size > 0 ? {
           map,
-          hash: hash.hexdigest(),
+          hash: hash2.hexdigest(),
           transfer
         } : SerializableEmpty;
       }
@@ -100636,15 +102479,15 @@ var init_pdf2 = __esm({
             ids.push(value.annotationElementId);
           }
         }
-        let hash = "";
+        let hash2 = "";
         if (ids.length) {
           const h = new MurmurHash3_642();
           h.update(ids.join(","));
-          hash = h.hexdigest();
+          hash2 = h.hexdigest();
         }
         return this.#modifiedIds = {
           ids: new Set(ids),
-          hash
+          hash: hash2
         };
       }
       [Symbol.iterator]() {
@@ -100663,7 +102506,7 @@ var init_pdf2 = __esm({
         }
         const {
           map,
-          hash,
+          hash: hash2,
           transfer
         } = serializable;
         const clone = structuredClone(map, transfer ? {
@@ -100671,7 +102514,7 @@ var init_pdf2 = __esm({
         } : null);
         this.#serializable = {
           map: clone,
-          hash,
+          hash: hash2,
           transfer: []
         };
       }
@@ -105827,11 +107670,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } = this;
         const {
           promise,
-          resolve: resolve7
+          resolve: resolve13
         } = Promise.withResolvers();
         const request = {
           done: false,
-          resolve: resolve7
+          resolve: resolve13
         };
         loadingRequests.push(request);
         this._loadTestFont ??= atob("T1RUTwALAIAAAwAwQ0ZGIDHtZg4AAAOYAAAAgUZGVE1lkzZwAAAEHAAAABxHREVGABQAFQAABDgAAAAeT1MvMlYNYwkAAAEgAAAAYGNtYXABDQLUAAACNAAAAUJoZWFk/xVFDQAAALwAAAA2aGhlYQdkA+oAAAD0AAAAJGhtdHgD6AAAAAAEWAAAAAZtYXhwAAJQAAAAARgAAAAGbmFtZVjmdH4AAAGAAAAAsXBvc3T/hgAzAAADeAAAACAAAQAAAAEAALZRFsRfDzz1AAsD6AAAAADOBOTLAAAAAM4KHDwAAAAAA+gDIQAAAAgAAgAAAAAAAAABAAADIQAAAFoD6AAAAAAD6AABAAAAAAAAAAAAAAAAAAAAAQAAUAAAAgAAAAQD6AH0AAUAAAKKArwAAACMAooCvAAAAeAAMQECAAACAAYJAAAAAAAAAAAAAQAAAAAAAAAAAAAAAFBmRWQAwAAuAC4DIP84AFoDIQAAAAAAAQAAAAAAAAAAACAAIAABAAAADgCuAAEAAAAAAAAAAQAAAAEAAAAAAAEAAQAAAAEAAAAAAAIAAQAAAAEAAAAAAAMAAQAAAAEAAAAAAAQAAQAAAAEAAAAAAAUAAQAAAAEAAAAAAAYAAQAAAAMAAQQJAAAAAgABAAMAAQQJAAEAAgABAAMAAQQJAAIAAgABAAMAAQQJAAMAAgABAAMAAQQJAAQAAgABAAMAAQQJAAUAAgABAAMAAQQJAAYAAgABWABYAAAAAAAAAwAAAAMAAAAcAAEAAAAAADwAAwABAAAAHAAEACAAAAAEAAQAAQAAAC7//wAAAC7////TAAEAAAAAAAABBgAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAD/gwAyAAAAAQAAAAAAAAAAAAAAAAAAAAABAAQEAAEBAQJYAAEBASH4DwD4GwHEAvgcA/gXBIwMAYuL+nz5tQXkD5j3CBLnEQACAQEBIVhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYAAABAQAADwACAQEEE/t3Dov6fAH6fAT+fPp8+nwHDosMCvm1Cvm1DAz6fBQAAAAAAAABAAAAAMmJbzEAAAAAzgTjFQAAAADOBOQpAAEAAAAAAAAADAAUAAQAAAABAAAAAgABAAAAAAAAAAAD6AAAAAAAAA==");
@@ -107604,11 +109447,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         if (this.#cachedGetHash !== null) {
           return this.#cachedGetHash;
         }
-        const hash = new MurmurHash3_642();
+        const hash2 = new MurmurHash3_642();
         for (const [id, group] of this.#groups) {
-          hash.update(`${id}:${group.visible}`);
+          hash2.update(`${id}:${group.visible}`);
         }
-        return this.#cachedGetHash = hash.hexdigest();
+        return this.#cachedGetHash = hash2.hexdigest();
       }
       [Symbol.iterator]() {
         return this.#groups.entries();
@@ -108285,11 +110128,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         }
         const {
           promise,
-          resolve: resolve7,
+          resolve: resolve13,
           reject
         } = Promise.withResolvers();
         this.#pendingRequests.add(reject);
-        handler.sendWithPromise(action, data).then(resolve7, reject);
+        handler.sendWithPromise(action, data).then(resolve13, reject);
         return promise.finally(() => {
           this.#pendingRequests.delete(reject);
         });
@@ -111012,13 +112855,13 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } = this;
         return this.annotationStorage.getRawValue(`${AnnotationEditorPrefix2}${data.id}`)?.popup?.contents || data.contentsObj?.str || "";
       }
-      set commentText(text2) {
+      set commentText(text3) {
         const {
           data
         } = this;
         const popup = {
-          deleted: !text2,
-          contents: text2 || ""
+          deleted: !text3,
+          contents: text3 || ""
         };
         if (!this.annotationStorage.updateEditor(data.id, {
           popup
@@ -111032,7 +112875,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
             modificationDate: /* @__PURE__ */ new Date()
           });
         }
-        if (!text2) {
+        if (!text3) {
           this.removePopup();
         }
       }
@@ -111576,9 +113419,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
       get commentText() {
         return this.editor.comment.text;
       }
-      set commentText(text2) {
-        this.editor.comment = text2;
-        if (!text2) {
+      set commentText(text3) {
+        this.editor.comment = text3;
+        if (!text3) {
           this.removePopup();
         }
       }
@@ -113049,11 +114892,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         this.#commentText ||= this.#firstElement.commentText;
         return this.#commentText;
       }
-      set comment(text2) {
-        if (text2 === this.comment) {
+      set comment(text3) {
+        if (text3 === this.comment) {
           return;
         }
-        this.#firstElement.commentText = this.#commentText = text2;
+        this.#firstElement.commentText = this.#commentText = text3;
       }
       focus() {
         this.#firstElement.container?.focus();
@@ -113170,10 +115013,10 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
       get #fontColor() {
         return this.#html?.attributes?.style?.color || null;
       }
-      #makePopupContent(text2) {
+      #makePopupContent(text3) {
         const popupLines = [];
         const popupContent = {
-          str: text2,
+          str: text3,
           html: {
             name: "div",
             attributes: {
@@ -113191,7 +115034,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
             fontSize: this.#fontSize ? `calc(${this.#fontSize}px * var(--total-scale-factor))` : ""
           }
         };
-        for (const line of text2.split("\n")) {
+        for (const line of text3.split("\n")) {
           popupLines.push({
             name: "span",
             value: line,
@@ -113978,15 +115821,15 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         const {
           signal
         } = this.#abortController;
-        const blob = new Blob([content], {
+        const blob2 = new Blob([content], {
           type: contentType
         });
-        if (!/^(?:video|audio)\//.test(blob.type)) {
+        if (!/^(?:video|audio)\//.test(blob2.type)) {
           return;
         }
-        const url = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(blob2);
         this.#contentUrl = url;
-        const isAudio = blob.type.startsWith("audio/");
+        const isAudio = blob2.type.startsWith("audio/");
         const media = document.createElement(isAudio ? "audio" : "video");
         this.#media = media;
         media.className = "mediaContent";
@@ -114708,9 +116551,9 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         if (savedText === newText) {
           return;
         }
-        const setText = (text2) => {
-          this.#content = text2;
-          if (!text2) {
+        const setText = (text3) => {
+          this.#content = text3;
+          if (!text3) {
             this.remove();
             return;
           }
@@ -118605,7 +120448,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         const uint8Buf = this.#toUint8(grayImage);
         return [uint8Buf, newWidth, newHeight];
       }
-      static extractContoursFromText(text2, {
+      static extractContoursFromText(text3, {
         fontFamily,
         fontStyle,
         fontWeight
@@ -118624,7 +120467,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
           fontBoundingBoxAscent,
           fontBoundingBoxDescent,
           width
-        } = ctx.measureText(text2);
+        } = ctx.measureText(text3);
         const SCALE = 1.5;
         const canvasWidth = Math.ceil(Math.max(Math.abs(actualBoundingBoxLeft) + Math.abs(actualBoundingBoxRight) || 0, width) * SCALE);
         const canvasHeight = Math.ceil(Math.max(Math.abs(actualBoundingBoxAscent) + Math.abs(actualBoundingBoxDescent) || fontSize, Math.abs(fontBoundingBoxAscent) + Math.abs(fontBoundingBoxDescent) || fontSize) * SCALE);
@@ -118638,7 +120481,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         ctx.fillStyle = "white";
         ctx.fillRect(0, 0, canvasWidth, canvasHeight);
         ctx.fillStyle = "black";
-        ctx.fillText(text2, canvasWidth * (SCALE - 1) / 2, canvasHeight * (3 - SCALE) / 2);
+        ctx.fillText(text3, canvasWidth * (SCALE - 1) / 2, canvasHeight * (3 - SCALE) / 2);
         const uint8Buf = this.#toUint8(ctx.getImageData(0, 0, canvasWidth, canvasHeight).data);
         const histogram = this.#getHistogram(uint8Buf);
         const threshold = this.#guessThreshold(histogram);
@@ -119149,7 +120992,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         } = this.parent.viewport;
         return SignatureExtractor.process(bitmap, pageWidth, pageHeight, rotation, _SignatureEditor._INNER_MARGIN);
       }
-      getFromText(text2, fontInfo) {
+      getFromText(text3, fontInfo) {
         const {
           rawDims: {
             pageWidth,
@@ -119157,7 +121000,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
           },
           rotation
         } = this.parent.viewport;
-        return SignatureExtractor.extractContoursFromText(text2, fontInfo, pageWidth, pageHeight, rotation, _SignatureEditor._INNER_MARGIN);
+        return SignatureExtractor.extractContoursFromText(text3, fontInfo, pageWidth, pageHeight, rotation, _SignatureEditor._INNER_MARGIN);
       }
       getDrawnSignature(curves) {
         const {
@@ -119413,7 +121256,7 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         input2.type = "file";
         input2.accept = SupportedImageMimeTypes.keys().join(",");
         const signal = this._uiManager._signal;
-        this.#bitmapPromise = new Promise((resolve7) => {
+        this.#bitmapPromise = new Promise((resolve13) => {
           input2.addEventListener("change", async () => {
             if (!input2.files || input2.files.length === 0) {
               this.remove();
@@ -119428,13 +121271,13 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
               });
               this.#getBitmapFetched(data);
             }
-            resolve7();
+            resolve13();
           }, {
             signal
           });
           input2.addEventListener("cancel", () => {
             this.remove();
-            resolve7();
+            resolve13();
           }, {
             signal
           });
@@ -119867,11 +121710,11 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
           };
         }
         if (this.annotationElementId) {
-          const changes = this.#hasElementChanged(serialized);
-          if (changes.isSame) {
+          const changes2 = this.#hasElementChanged(serialized);
+          if (changes2.isSame) {
             return null;
           }
-          if (changes.isSameAltText) {
+          if (changes2.isSameAltText) {
             delete serialized.accessibilityData;
           } else {
             const structParent = this._initialData.structParent ?? -1;
@@ -121356,8 +123199,8 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
 });
 
 // ../packages/cli/src/pdf.ts
-import { readFileSync as readFileSync6 } from "node:fs";
-import { relative as relative5 } from "node:path";
+import { readFileSync as readFileSync7 } from "node:fs";
+import { relative as relative6 } from "node:path";
 function loadPdfjs() {
   pdfjsPromise ??= (async () => {
     const warn3 = console.warn;
@@ -121377,7 +123220,7 @@ function loadPdfjs() {
   return pdfjsPromise;
 }
 async function readPdfFacts(path, opts = {}) {
-  const data = new Uint8Array(readFileSync6(path));
+  const data = new Uint8Array(readFileSync7(path));
   const facts = await extractPdfFacts(data, await loadPdfjs());
   const pdffonts = which("pdffonts");
   const docker = pdffonts ? void 0 : opts.docker && which("docker");
@@ -121385,7 +123228,7 @@ async function readPdfFacts(path, opts = {}) {
     const r = await run(pdffonts, [path], { timeoutMs: 3e4 });
     if (r.code === 0) facts.fonts = parsePdffonts(r.stdout);
   } else if (opts.docker && docker) {
-    const rel2 = `./${relative5(opts.docker.root, path).split("\\").join("/")}`;
+    const rel2 = `./${relative6(opts.docker.root, path).split("\\").join("/")}`;
     const r = await run(
       docker,
       dockerToolArgs(opts.docker.image, opts.docker.root, "pdffonts", [rel2]),
@@ -121407,7 +123250,7 @@ var init_pdf3 = __esm({
 });
 
 // ../packages/cli/src/verapdf.ts
-import { relative as relative6 } from "node:path";
+import { relative as relative7 } from "node:path";
 function verapdfFlavour(pdfuaPart) {
   return pdfuaPart === 1 ? "ua1" : "ua2";
 }
@@ -121433,7 +123276,7 @@ async function runVeraPdf(pdf, env, opts = {}) {
       });
     } else {
       const { image, root } = opts.docker;
-      const rel2 = `./${relative6(root, pdf).split("\\").join("/")}`;
+      const rel2 = `./${relative7(root, pdf).split("\\").join("/")}`;
       r = await run(
         which("docker", env) ?? "docker",
         dockerToolArgs(image, root, "verapdf", [...args, rel2]),
@@ -121466,8 +123309,8 @@ var init_verapdf2 = __esm({
 });
 
 // ../packages/cli/src/check.ts
-import { existsSync as existsSync5, readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
-import { join as join7, posix, relative as relative7, resolve as resolve4 } from "node:path";
+import { existsSync as existsSync7, readFileSync as readFileSync8, statSync as statSync3 } from "node:fs";
+import { join as join8, posix, relative as relative8, resolve as resolve5 } from "node:path";
 function sourcesOf(inp) {
   if (!inp.sources) {
     const { files, truncated } = listProjectFiles(inp.root);
@@ -121481,7 +123324,7 @@ function missingInputError(what, given, config) {
   let hint = "";
   if (what !== "bib") {
     const dir = what === "pdf" ? config.build.outDir : config.build.auxDir;
-    const expected = join7(dir, `${config.jobname}.${what}`).split("\\").join("/");
+    const expected = join8(dir, `${config.jobname}.${what}`).split("\\").join("/");
     hint = ` The jobname is "${config.jobname}" (from ${config.jobnameSource}), so the build writes ${expected}. Check the path and the jobname (\`jobname:\` in overfull.yml, \`$jobname\` in .latexmkrc), or build the document before this step.`;
   } else hint = " Check the path (relative to the project directory).";
   return new UsageError(`${label} not found: ${given} (given as \`${what}\`).${hint}`);
@@ -121506,14 +123349,14 @@ async function gather(opts, config, needPdf) {
   const root = config.root;
   const out = config.build.outDir;
   const aux = config.build.auxDir;
-  const logAbs = opts.log ? insideRoot(root, opts.log, "Log file") : insideRoot(root, join7(aux, `${config.jobname}.log`), "Log file");
-  const pdfAbs = opts.pdf ? insideRoot(root, opts.pdf, "PDF") : insideRoot(root, join7(out, `${config.jobname}.pdf`), "PDF");
-  if (opts.pdf && needPdf && !existsSync5(pdfAbs)) throw missingInputError("pdf", opts.pdf, config);
-  if (opts.log && !existsSync5(logAbs)) throw missingInputError("log", opts.log, config);
-  if (opts.aux && !existsSync5(insideRoot(root, opts.aux, "Aux file")))
+  const logAbs = opts.log ? insideRoot(root, opts.log, "Log file") : insideRoot(root, join8(aux, `${config.jobname}.log`), "Log file");
+  const pdfAbs = opts.pdf ? insideRoot(root, opts.pdf, "PDF") : insideRoot(root, join8(out, `${config.jobname}.pdf`), "PDF");
+  if (opts.pdf && needPdf && !existsSync7(pdfAbs)) throw missingInputError("pdf", opts.pdf, config);
+  if (opts.log && !existsSync7(logAbs)) throw missingInputError("log", opts.log, config);
+  if (opts.aux && !existsSync7(insideRoot(root, opts.aux, "Aux file")))
     throw missingInputError("aux", opts.aux, config);
   for (const b of opts.bib ?? []) {
-    if (!existsSync5(insideRoot(root, b, "Bibliography file")))
+    if (!existsSync7(insideRoot(root, b, "Bibliography file")))
       throw missingInputError("bib", b, config);
   }
   const inputs = {
@@ -121527,10 +123370,10 @@ async function gather(opts, config, needPdf) {
   if (log !== void 0) inputs.log = log;
   const auxText = opts.aux ? readIfExists(insideRoot(root, opts.aux, "Aux file")) : readAux(root, config.jobname, aux);
   if (auxText !== void 0) inputs.aux = auxText;
-  const bcf = readIfExists(insideRoot(root, join7(aux, `${config.jobname}.bcf`), "Bcf file"));
+  const bcf = readIfExists(insideRoot(root, join8(aux, `${config.jobname}.bcf`), "Bcf file"));
   if (bcf !== void 0) inputs.bcf = bcf;
-  if (needPdf && existsSync5(pdfAbs)) requireRegularFile(pdfAbs);
-  if (needPdf && existsSync5(pdfAbs)) {
+  if (needPdf && existsSync7(pdfAbs)) requireRegularFile(pdfAbs);
+  if (needPdf && existsSync7(pdfAbs)) {
     if (opts.verapdf !== false && (opts.checks ?? config.checks).includes("accessibility"))
       inputs.docker = await dockerTools(opts, config);
     try {
@@ -121552,7 +123395,7 @@ function missingPdfReason(inp) {
 }
 function bibliographyAttribution(config, bib = config.bib, texFiles) {
   const root = config.root;
-  const bblRel = join7(config.build.auxDir, `${config.jobname}.bbl`).split("\\").join("/");
+  const bblRel = join8(config.build.auxDir, `${config.jobname}.bbl`).split("\\").join("/");
   const bblAbs = insideRootOrUndefined(root, bblRel);
   let bblText;
   try {
@@ -121565,8 +123408,8 @@ function bibliographyAttribution(config, bib = config.bib, texFiles) {
   for (const file of bib) {
     const abs = insideRootOrUndefined(root, file);
     try {
-      const text2 = abs ? readIfExists(abs) : void 0;
-      if (text2 !== void 0) bibs.push({ file, text: text2 });
+      const text3 = abs ? readIfExists(abs) : void 0;
+      if (text3 !== void 0) bibs.push({ file, text: text3 });
     } catch {
     }
   }
@@ -121615,26 +123458,26 @@ function noContactNote(env, opts, contacts, entries) {
 }
 async function references(inp, opts) {
   const { config, root } = inp;
-  const bibFiles2 = opts.bib ?? config.bib;
-  if (bibFiles2.length === 0)
+  const bibFiles3 = opts.bib ?? config.bib;
+  if (bibFiles3.length === 0)
     return skipped2("references", "No .bib file found (set `bib:` in overfull.yml)");
   const entries = [];
   const parseProblems = [];
   const missingFiles = [];
   const discovered = !opts.bib && config.bibDiscovered;
   const outside = [];
-  for (const file of bibFiles2) {
+  for (const file of bibFiles3) {
     const abs = discovered ? insideRootOrUndefined(root, file) : insideRoot(root, file, "Bibliography file");
     if (abs === void 0) {
       outside.push(file);
       continue;
     }
-    const text2 = readIfExists(abs);
-    if (text2 === void 0) {
+    const text3 = readIfExists(abs);
+    if (text3 === void 0) {
       missingFiles.push(file);
       continue;
     }
-    const { entries: es, issues } = parseBibWithIssues(text2);
+    const { entries: es, issues } = parseBibWithIssues(text3);
     for (const e of es) entries.push({ ...e, file });
     for (const i of issues) {
       parseProblems.push({
@@ -121655,7 +123498,7 @@ async function references(inp, opts) {
     fix: "Pass it explicitly with `--bib` from a directory that contains it, or move it into the project.",
     data: { file: f }
   }));
-  if (missingFiles.length + outside.length === bibFiles2.length) {
+  if (missingFiles.length + outside.length === bibFiles3.length) {
     if (!outside.length)
       return skipped2("references", `Bibliography not found: ${missingFiles.join(", ")}`);
     return {
@@ -121701,7 +123544,7 @@ async function references(inp, opts) {
     const link = project ? symlinkOnPath(root, path) : void 0;
     if (project && isCI(env)) {
       cache2 = new MemoryCache();
-      if (existsSync5(path) || link) {
+      if (existsSync7(path) || link) {
         extra.push({
           rule: "refs-cache-ignored",
           check: "references",
@@ -121796,7 +123639,7 @@ async function accessibility(inp, opts, results) {
   if (!inp.facts) return skipped2("accessibility", missingPdfReason(inp));
   let verapdf;
   if (opts.verapdf !== false)
-    verapdf = await runVeraPdf(join7(inp.root, inp.pdfPath), opts.env, {
+    verapdf = await runVeraPdf(join8(inp.root, inp.pdfPath), opts.env, {
       ...inp.facts.pdfua !== void 0 ? { pdfuaPart: inp.facts.pdfua } : {},
       ...inp.docker ? { docker: inp.docker } : {}
     });
@@ -121814,8 +123657,8 @@ function arxivBbl(config, files) {
   if (!files.includes(path)) return {};
   const abs = insideRootOrUndefined(config.root, path);
   try {
-    const text2 = abs ? readIfExists(abs) : void 0;
-    return text2 === void 0 ? {} : { bbl: { path, text: text2 } };
+    const text3 = abs ? readIfExists(abs) : void 0;
+    return text3 === void 0 ? {} : { bbl: { path, text: text3 } };
   } catch {
     return {};
   }
@@ -121828,8 +123671,8 @@ function reviewRounds(config, files, always = false) {
     const abs = insideRootOrUndefined(config.root, path);
     try {
       if (!abs || statSync3(abs).size > MAX_ROUND_BYTES) continue;
-      const text2 = readIfExists(abs);
-      if (text2 !== void 0) rounds.push({ path, text: text2 });
+      const text3 = readIfExists(abs);
+      if (text3 !== void 0) rounds.push({ path, text: text3 });
     } catch {
     }
   }
@@ -121842,7 +123685,7 @@ function reviewRoundsFor(inp) {
 }
 function venue(inp) {
   const { config } = inp;
-  if (!inp.facts && !existsSync5(join7(config.root, config.main)))
+  if (!inp.facts && !existsSync7(join8(config.root, config.main)))
     return skipped2("venue", missingPdfReason(inp));
   const { files, truncated, texFiles, skipped: skippedFiles } = sourcesOf(inp);
   const result = venueCheck(config.profile, {
@@ -121893,7 +123736,7 @@ async function locateSources(inp, results, opts, cwd) {
   if (!asked.length) return;
   const pdfDir = posix.dirname(inp.pdfPath);
   const jobname = posix.basename(inp.pdfPath).replace(/\.pdf$/i, "");
-  const synctexRel = opts.synctex ? relative7(inp.root, resolve4(cwd, opts.synctex)).split("\\").join("/") : posix.join(pdfDir, `${jobname}.synctex.gz`);
+  const synctexRel = opts.synctex ? relative8(inp.root, resolve5(cwd, opts.synctex)).split("\\").join("/") : posix.join(pdfDir, `${jobname}.synctex.gz`);
   const note = (missing, why) => {
     const host = results.find((r) => r.check === "output") ?? results.find((r) => r.problems.includes(asked[0]));
     host?.problems.push({
@@ -121906,7 +123749,7 @@ async function locateSources(inp, results, opts, cwd) {
     });
   };
   const synctexAbs = insideRootOrUndefined(inp.root, synctexRel);
-  if (!synctexAbs || !existsSync5(synctexAbs)) {
+  if (!synctexAbs || !existsSync7(synctexAbs)) {
     note(
       `no SyncTeX file (${synctexRel})`,
       "Build with `overfull build` (it passes `-synctex=1`), or pass `--synctex <file>`."
@@ -121914,8 +123757,8 @@ async function locateSources(inp, results, opts, cwd) {
     return;
   }
   try {
-    const pdf = new Uint8Array(readFileSync7(join7(inp.root, inp.pdfPath)));
-    const synctex = new Uint8Array(readFileSync7(synctexAbs));
+    const pdf = new Uint8Array(readFileSync8(join8(inp.root, inp.pdfPath)));
+    const synctex = new Uint8Array(readFileSync8(synctexAbs));
     const sources = Object.fromEntries(sourcesOf(inp).texFiles.map((f) => [f.path, f.content]));
     const make = opts.locator ?? (async (p, s, src) => {
       const pb = await loadProofback();
@@ -121972,7 +123815,7 @@ async function runCheck(opts = {}) {
   mergeDuplicateFindings(results);
   await locateSources(inp, results, opts, cwd);
   for (const r of results) r.problems = sortProblems(r.problems);
-  const target2 = existsSync5(join7(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
+  const target2 = existsSync7(join8(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
   return {
     tool: "overfull",
     version: VERSION,
@@ -121994,7 +123837,7 @@ async function runCheck(opts = {}) {
 function sarifFallbackFile(cwd, env, configPath, main2) {
   try {
     const cfg = loadConfig(cwd, configPath, env, main2 ? { main: main2 } : {});
-    return existsSync5(join7(cfg.root, cfg.main)) ? cfg.main : void 0;
+    return existsSync7(join8(cfg.root, cfg.main)) ? cfg.main : void 0;
   } catch {
     return void 0;
   }
@@ -122029,16 +123872,891 @@ var init_check3 = __esm({
       problems: [],
       skippedReason: reason
     });
-    rel = (root, abs) => relative7(root, abs).split("\\").join("/") || ".";
+    rel = (root, abs) => relative8(root, abs).split("\\").join("/") || ".";
     memoKey = (e) => JSON.stringify([e.file ?? "", e.raw]);
     keepable = (r) => r.reason !== "offline" && r.status !== "error" && (r.status !== "unverifiable" || r.reason === "skipped by author");
   }
 });
 
+// ../packages/cli/src/args.ts
+import { parseArgs } from "node:util";
+function parse(args, options, command) {
+  try {
+    const { values, positionals } = parseArgs({
+      args,
+      options: { help: { type: "boolean", short: "h" }, ...options },
+      allowPositionals: true,
+      strict: true
+    });
+    return { values, positionals };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message.replace(/\. To specify.*$/s, "") : String(err);
+    throw new UsageError(`${msg}
+Run \`overfull ${command} --help\` for usage.`);
+  }
+}
+function str2(v) {
+  return typeof v === "string" ? v : void 0;
+}
+function list2(v) {
+  const s = str2(v);
+  if (s === void 0) return void 0;
+  return s.split(",").map((x) => x.trim()).filter(Boolean);
+}
+function int(v, name) {
+  const s = str2(v);
+  if (s === void 0) return void 0;
+  const n = Number(s);
+  if (!Number.isInteger(n) || n <= 0)
+    throw new UsageError(`--${name} must be a positive integer, got "${s}"`);
+  return n;
+}
+var init_args = __esm({
+  "../packages/cli/src/args.ts"() {
+    "use strict";
+    init_io();
+  }
+});
+
+// ../packages/cli/src/commands/init.ts
+var init_exports = {};
+__export(init_exports, {
+  adoptCommand: () => adoptCommand,
+  askYesNo: () => askYesNo,
+  initCommand: () => initCommand,
+  offerMailto: () => offerMailto,
+  withMailto: () => withMailto
+});
+import { existsSync as existsSync8, readdirSync as readdirSync5, readFileSync as readFileSync9, writeFileSync as writeFileSync5 } from "node:fs";
+import { dirname as dirname9, isAbsolute as isAbsolute6, join as join9, relative as relative9, resolve as resolve6 } from "node:path";
+async function initGit(target2, template, env) {
+  if (!which("git", env)) return void 0;
+  const opts = { cwd: target2, env, timeoutMs: 2e4 };
+  const inside = await run("git", ["rev-parse", "--is-inside-work-tree"], opts);
+  if (inside.code === 0) return void 0;
+  const init = await run("git", ["init", "-q", "-b", "main"], opts);
+  if (init.code !== 0) return void 0;
+  const name = await run("git", ["config", "user.name"], opts);
+  const email = await run("git", ["config", "user.email"], opts);
+  const commitCmd = `git add -A && git commit -m "Start from the overfull ${template} template"`;
+  if (name.code !== 0 || !name.stdout.trim() || email.code !== 0 || !email.stdout.trim()) {
+    return `Initialized a git repository (branch main). Set user.name/user.email, then commit:
+    ${commitCmd}`;
+  }
+  const add = await run("git", ["add", "-A"], opts);
+  const commit = add.code === 0 ? await run(
+    "git",
+    ["commit", "-q", "-m", `Start from the overfull ${template} template`],
+    opts
+  ) : add;
+  return commit.code === 0 ? "Initialized a git repository (branch main) with an initial commit." : `Initialized a git repository (branch main). Commit with:
+    ${commitCmd}`;
+}
+function withMailto(config, email) {
+  if (!MAILTO_LINE.test(config)) return void 0;
+  return config.replace(MAILTO_LINE, (_m, indent) => `${indent}mailto: ${email}`);
+}
+async function offerMailto(configPath, io, ask = io.ask ?? askYesNo) {
+  let config;
+  try {
+    config = readFileSync9(configPath, "utf8");
+  } catch {
+    return void 0;
+  }
+  if (!MAILTO_LINE.test(config)) return void 0;
+  if (!canAsk(io)) return MAILTO_HINT;
+  const email = await gitEmail(dirname9(configPath), io.env);
+  if (!email) return MAILTO_HINT;
+  const yes = await ask(
+    `Set references.mailto to ${email} (your git user.email)? CrossRef and OpenAlex receive it with each lookup and answer faster.`
+  );
+  if (!yes) return MAILTO_HINT;
+  writeFileSync5(configPath, withMailto(config, email));
+  return `Set references.mailto: ${email} in overfull.yml.`;
+}
+async function gitEmail(cwd, env) {
+  if (!which("git", env)) return void 0;
+  const res = await run("git", ["config", "user.email"], { cwd, env, timeoutMs: 5e3 });
+  const email = res.code === 0 ? res.stdout.trim() : "";
+  return PLAIN_EMAIL.test(email) ? email : void 0;
+}
+async function initCommand(args, ioIn) {
+  const { values, positionals } = parse(
+    args,
+    {
+      force: { type: "boolean" },
+      "no-git": { type: "boolean" },
+      json: { type: "boolean" },
+      here: { type: "boolean" },
+      main: { type: "string" },
+      agents: { type: "boolean" },
+      ci: { type: "boolean" },
+      make: { type: "boolean" },
+      hooks: { type: "boolean" },
+      vscode: { type: "boolean" },
+      all: { type: "boolean" },
+      "dry-run": { type: "boolean" },
+      yes: { type: "boolean", short: "y" }
+    },
+    "init"
+  );
+  const io = values.yes === true ? { ...ioIn, stdinIsTTY: false } : ioIn;
+  if (values.help) {
+    io.stdout(initHelp);
+    return 0;
+  }
+  if (values.here === true) return adoptHere(values, positionals, io);
+  for (const flag2 of ["main", "agents", "ci", "make", "hooks", "vscode", "all", "dry-run"])
+    if (values[flag2] !== void 0)
+      throw new UsageError(
+        `--${flag2} works only with --here (adding Overfull to the current folder).`
+      );
+  if (positionals.length > 2)
+    throw new UsageError(
+      `Too many arguments: ${positionals.join(" ")}. Use \`overfull init [thesis|paper] [dir]\`.`
+    );
+  let [name, dir] = positionals;
+  const removed = name ? REMOVED_TEMPLATES[name] : void 0;
+  if (removed)
+    throw new UsageError(
+      `The ${name} template was removed in 3.3. The last version is at ${removed}.`
+    );
+  if (name && !TEMPLATE_NAMES.includes(name) && dir === void 0) {
+    const near = closeTemplate(name);
+    if (near)
+      throw new UsageError(
+        `Unknown template "${name}". Did you mean \`${near}\`? To create a thesis in a folder named ${name}, run \`overfull init thesis ${name}\`.`
+      );
+    dir = name;
+    name = void 0;
+  }
+  const template = name ?? "thesis";
+  if (!TEMPLATE_NAMES.includes(template)) {
+    const near = closeTemplate(template);
+    throw new UsageError(
+      `Unknown template "${template}".${near ? ` Did you mean \`${near}\`?` : ""} Choose ${TEMPLATE_NAMES.join(", ")}.`
+    );
+  }
+  const embedded = hasEmbeddedTemplate(template);
+  const root = embedded ? void 0 : templatesDir();
+  const src = root ? join9(root, template) : void 0;
+  if (!embedded && (!src || !existsSync8(src)))
+    throw new UsageError(`Template "${template}" is not bundled with this overfull install.`);
+  const target2 = resolve6(io.cwd, dir ?? template);
+  const rel2 = relative9(io.cwd, target2);
+  if (rel2 === "" || !rel2.startsWith("..") && !isAbsolute6(rel2))
+    insideRootForWrite(io.cwd, target2, "Target directory");
+  else if (isDanglingSymlink(target2))
+    throw new UsageError(`Target directory "${dir}" is a dangling symlink.`);
+  if (existsSync8(target2) && readdirSync5(target2).length > 0 && values.force !== true) {
+    throw new UsageError(
+      `${relative9(io.cwd, target2) || "."} is not empty. Choose another directory or pass --force.`
+    );
+  }
+  if (embedded) writeEmbeddedTemplate(template, target2);
+  else copyTemplate(src, target2);
+  const gitNote = values["no-git"] === true ? void 0 : await initGit(target2, template, io.env);
+  const shown = relative9(io.cwd, target2) || ".";
+  if (values.json) {
+    io.stdout(jsonOut({ template, dir: shown, git: gitNote ?? null }));
+    return 0;
+  }
+  const mailtoNote = await offerMailto(join9(target2, "overfull.yml"), io);
+  const cd = shown === "." ? "" : `  cd ${shown}
+`;
+  io.stdout(
+    `Created a ${template} project in ${shown}/
+
+` + (gitNote ? `${gitNote}
+
+` : "") + (mailtoNote ? `${mailtoNote}
+
+` : "") + "Next steps\n" + cd + "  With an AI agent: open the folder in your agent (Claude Code, Codex, Cursor, Copilot)\n    and describe what you want; AGENTS.md tells it how to build, cite and check.\n  By hand: edit metadata.tex and main.tex, then run `make build` and `make check`\n    (or `overfull build` and `overfull check`). Needs Docker or TeX Live.\n  `overfull doctor` shows which tools are available.\n"
+  );
+  return 0;
+}
+function closeTemplate(word) {
+  const scored = TEMPLATE_NAMES.map((t) => ({ t, d: editDistance2(word.toLowerCase(), t) }));
+  const best = scored.sort((a, b) => a.d - b.d)[0];
+  return best && best.d <= 2 ? best.t : void 0;
+}
+async function askYesNo(question, input2 = process.stdin, output = process.stdout) {
+  if (stdinEnded && input2 === process.stdin) return false;
+  const { createInterface } = await import("node:readline/promises");
+  const rl = createInterface({ input: input2, output });
+  let answered = false;
+  const ended = new Promise(
+    (done) => rl.once("close", () => {
+      if (!answered && input2 === process.stdin) stdinEnded = true;
+      done(void 0);
+    })
+  );
+  try {
+    const answer = await Promise.race([rl.question(`${question} [y/N] `), ended]);
+    answered = true;
+    if (answer === void 0) {
+      output.write("no\n");
+      return false;
+    }
+    return /^y(es)?$/i.test(answer.trim());
+  } finally {
+    answered = true;
+    rl.close();
+  }
+}
+async function adoptHere(values, positionals, io) {
+  if (positionals.length > 0)
+    throw new UsageError(
+      "--here works in the current folder and takes no template or directory. Change into the project folder first."
+    );
+  const root = io.cwd;
+  const main2 = str2(values.main);
+  const detected = detectProject(root, main2 !== void 0 ? { main: main2 } : {});
+  const all = values.all === true;
+  const flagged = all || values.agents === true || values.ci === true || values.make === true || values.hooks === true || values.vscode === true;
+  const parts = {
+    agents: all || values.agents === true,
+    ci: all || values.ci === true,
+    make: all || values.make === true,
+    hooks: all || values.hooks === true,
+    vscode: values.vscode === true
+  };
+  const asking = !flagged && canAsk(io) && values.json !== true;
+  if (asking) {
+    const ask = io.ask ?? askYesNo;
+    io.stdout(
+      `Found ${detected.main} (${detected.engine}, ${detected.backend === "none" ? "no bibliography" : detected.backend}). overfull.yml will be written.
+`
+    );
+    parts.agents = await ask("Add AGENTS.md and skills for AI agents?");
+    parts.ci = await ask("Add a GitHub Actions workflow (.github/workflows/preflight.yml)?");
+    parts.make = await ask("Add a Makefile with build and check targets?");
+  }
+  const dryRun = values["dry-run"] === true;
+  const plan2 = planAdopt(detected, parts, root);
+  const result = applyPlan(root, plan2, detected, { force: values.force === true, dryRun });
+  const gitHook = parts.hooks ? installGitHook(root, dryRun) : void 0;
+  if (gitHook?.status === "written" || gitHook?.status === "would-write")
+    result.written.push({
+      path: relative9(root, gitHook.path).split("\\").join("/"),
+      note: "git pre-commit hook: blocks hand-written .bib entries"
+    });
+  if (values.json) {
+    io.stdout(
+      jsonOut({
+        detected,
+        written: result.written,
+        skipped: result.skipped,
+        dryRun,
+        ...result.makefileLines ? { makefileLines: result.makefileLines } : {},
+        ...gitHook ? { gitHook } : {}
+      })
+    );
+    return 0;
+  }
+  const lines = [];
+  lines.push(
+    "Detected",
+    `  main file      ${detected.main} (${detected.mainHow})`,
+    `  job name       ${detected.jobname} (${detected.jobnameHow})`,
+    `  engine         ${detected.engine} (${detected.engineHow})`,
+    `  bibliography   ${detected.bib.length ? detected.bib.join(", ") : "none"} (${detected.bibHow})`,
+    `  backend        ${detected.backend} (${detected.backendHow})`,
+    `  document class ${detected.documentClass ?? "not found"}`,
+    `  profile        ${detected.profile} (${detected.profileHow})`,
+    ""
+  );
+  const verb = dryRun ? "Would write" : "Wrote";
+  if (result.written.length > 0) {
+    lines.push(`${verb}:`);
+    for (const w of result.written) lines.push(`  ${w.path}  (${w.note})`);
+  } else {
+    lines.push("Nothing was written: every file is already there.");
+  }
+  if (result.skipped.length > 0) {
+    lines.push("", "Skipped:");
+    for (const s of result.skipped) lines.push(`  ${s.path}  (${s.reason})`);
+  }
+  if (detected.endLabel)
+    lines.push(
+      "",
+      `The ${detected.profile} page limit counts only the main text. Put this line right after its last paragraph (before the references and appendix):`,
+      "",
+      `  \\label{${detected.endLabel}}`
+    );
+  if (result.makefileLines) {
+    lines.push("", "Your Makefile was not changed. To add the check, put these lines in it:", "");
+    for (const l of result.makefileLines.trimEnd().split("\n")) lines.push(`  ${l}`);
+  }
+  if (gitHook?.status === "no-git")
+    lines.push("", "No git repository here, so no pre-commit hook was installed.");
+  else if (gitHook?.line)
+    lines.push(
+      "",
+      gitHook.status === "exists" ? "A pre-commit hook already exists and was not changed. To block hand-written .bib entries, add this line to it:" : "The git hooks directory is outside this repository, so no pre-commit hook was installed. Add this line to your pre-commit hook:",
+      "",
+      `  ${gitHook.line}`
+    );
+  if (!dryRun && result.written.some((w) => w.path === "overfull.yml")) {
+    const mailtoNote = await offerMailto(join9(root, "overfull.yml"), io);
+    if (mailtoNote) lines.push("", mailtoNote);
+  }
+  if (!flagged && !asking)
+    lines.push(
+      "",
+      `Asked nothing (${values.yes === true ? "--yes" : "not an interactive terminal"}): AGENTS.md, the CI workflow and the Makefile were not added. Add them with --agents, --ci, --make or --all.`
+    );
+  lines.push("", ".tex and .bib files were not touched.");
+  if (!dryRun && result.written.length > 0)
+    lines.push("Next: `overfull build` (or `latexmk`), then `overfull check`.");
+  io.stdout(`${lines.join("\n")}
+`);
+  return 0;
+}
+async function adoptCommand(args, io) {
+  if (args.includes("--help") || args.includes("-h")) {
+    io.stdout(adoptHelp);
+    return 0;
+  }
+  return initCommand(["--here", ...args], io);
+}
+var MAILTO_LINE, PLAIN_EMAIL, MAILTO_HINT, initHelp, adoptHelp, stdinEnded;
+var init_init = __esm({
+  "../packages/cli/src/commands/init.ts"() {
+    "use strict";
+    init_adopt();
+    init_args();
+    init_config();
+    init_settings();
+    init_io();
+    init_safety();
+    init_templates();
+    init_tools();
+    MAILTO_LINE = /^([ \t]*)#[ \t]*mailto:.*$/m;
+    PLAIN_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+    MAILTO_HINT = 'Tip: set references.mailto in overfull.yml to your e-mail: CrossRef then answers from its faster "polite pool" (see the References guide).';
+    initHelp = `Usage: overfull init [thesis|paper] [dir] [options]
+       overfull init --here [options]          (alias: overfull adopt)
+
+Create a new project from a template: accessible LaTeX (LuaLaTeX, tagged PDF),
+overfull.yml, Makefile, CI workflow, and AGENTS.md + skills for AI agents.
+
+With --here, add Overfull to the LaTeX project in the current folder instead.
+It detects the main file, engine, bibliography and venue style files, writes
+overfull.yml, and never creates or changes a .tex or .bib file.
+
+Arguments:
+  template        thesis (default) or paper
+  dir             Target directory (default: ./<template>)
+
+Options:
+  --force         Copy into a non-empty directory (existing files are overwritten)
+  --yes, -y       Ask nothing and take the defaults (also when not on a terminal)
+  --json          Print {template, dir, git} as JSON (with --here: {detected, written, skipped})
+  --no-git        Do not run \`git init\` (by default a new project outside a git
+                  repository gets \`git init -b main\` and, when user.name and
+                  user.email are set, an initial commit)
+  -h, --help      Show this help
+
+Options for --here (existing project, current folder):
+  --here          Adopt the project in the current folder
+  --main <file>   The main .tex file (needed when several files have \\documentclass)
+  --agents        Also write AGENTS.md, the pointer files (CLAUDE.md, GEMINI.md,
+                  .github/copilot-instructions.md, .cursor/rules/overfull.mdc),
+                  .agents/skills/ and the .claude/skills link
+  --ci            Also write .github/workflows/preflight.yml
+  --make          Also write a Makefile; an existing Makefile is not touched and
+                  the lines to add are printed
+  --hooks         Also install a git pre-commit hook that blocks hand-written .bib
+                  entries (\`overfull guard --staged\`), only if .git/hooks/pre-commit
+                  does not exist; otherwise the line to add is printed. With --agents
+                  the hook settings for Claude Code and Gemini CLI are written too
+                  (merged into an existing .claude/settings.json or .gemini/settings.json).
+  --vscode        Also write .vscode/tasks.json: an "overfull check" task whose
+                  problems show in VS Code's Problems panel (\`check --gcc\`); an
+                  existing tasks.json is not touched. Not part of --all.
+  --all           --agents --ci --make --hooks
+  --force         Overwrite files that exist and differ (never a Makefile)
+  --dry-run       Write nothing; print what would be written
+On a terminal (stdin and stdout), with none of --agents/--ci/--make/--hooks/--vscode/--all
+and no --yes, agents, ci and make are asked about (default no); anywhere else
+only overfull.yml is written, and the output says what was done.
+Existing files are never overwritten without --force. Safe to run again.
+`;
+    adoptHelp = `Usage: overfull adopt [options]
+
+Add Overfull to the LaTeX project in the current folder. Same as
+\`overfull init --here\`; see \`overfull init --help\` for the options.
+`;
+    stdinEnded = false;
+  }
+});
+
+// ../packages/cli/src/commands/build.ts
+var build_exports = {};
+__export(build_exports, {
+  buildCommand: () => buildCommand,
+  buildHelp: () => buildHelp,
+  historicRepositories: () => historicRepositories,
+  imageInstallsOnDemand: () => imageInstallsOnDemand,
+  installMissing: () => installMissing,
+  latexmkArgs: () => latexmkArgs,
+  missingTexFiles: () => missingTexFiles,
+  needsSelfUpdate: () => needsSelfUpdate,
+  packagesProviding: () => packagesProviding,
+  remoteTlmgr: () => remoteTlmgr,
+  resolveEngine: () => resolveEngine,
+  rolloverYear: () => rolloverYear,
+  upToDate: () => upToDate
+});
+import { existsSync as existsSync9, readFileSync as readFileSync10, statSync as statSync4 } from "node:fs";
+import { basename as basename4, isAbsolute as isAbsolute7, join as join10, relative as relative10 } from "node:path";
+function latexmkArgs(config, main2) {
+  const rc = existsSync9(join10(config.root, ".latexmkrc")) || existsSync9(join10(config.root, "latexmkrc"));
+  const { outDir, auxDir, outDirFromConfig } = config.build;
+  const dirs = outDirFromConfig || !rc ? [
+    `-outdir=${safeRelPath(outDir, "build.outDir")}`,
+    `-auxdir=${safeRelPath(auxDir, "build.outDir")}`
+  ] : [];
+  return [
+    ...rc ? [] : ["-lualatex"],
+    "-interaction=nonstopmode",
+    "-file-line-error",
+    // <jobname>.synctex.gz: `overfull check` maps PDF findings to source lines with it.
+    "-synctex=1",
+    `-jobname=${safeJobname(config.jobname)}`,
+    ...dirs,
+    safeRelPath(main2)
+  ];
+}
+async function resolveEngine(engine, env, platform = process.platform) {
+  const local = Boolean(which("latexmk", env, { platform }));
+  const batch = local ? void 0 : batchOnly("latexmk", env, platform);
+  const batchMessage = `${batch} found, but Overfull cannot run a .bat/.cmd wrapper safely. Install latexmk.exe (MiKTeX or TeX Live provide one), or use \`--engine docker\`.`;
+  if (engine === "local") {
+    if (batch) throw new UsageError(batchMessage);
+    if (!local)
+      throw new UsageError(
+        "latexmk not found on PATH. Install TeX Live, or use `--engine docker`."
+      );
+    return "local";
+  }
+  if (engine === "docker" || !local) {
+    if (!await dockerAvailable(env)) {
+      throw new UsageError(
+        engine === "docker" ? "Docker is not running. Start Docker, or use `--engine local` with TeX Live installed." : batch ? batchMessage : "Neither latexmk nor Docker is available. Install Docker (https://docs.docker.com/get-docker/) or TeX Live, then retry. `overfull doctor` shows what is missing."
+      );
+    }
+    return "docker";
+  }
+  return "local";
+}
+function upToDate(config, main2) {
+  const root = config.root;
+  const pdf = join10(root, config.build.outDir, `${config.jobname}.pdf`);
+  const fls = [config.build.auxDir, config.build.outDir].map((d) => join10(root, d, `${config.jobname}.fls`)).find((p) => existsSync9(p));
+  const logPath = join10(root, config.build.auxDir, `${config.jobname}.log`);
+  if (!fls || !existsSync9(pdf) || !existsSync9(logPath)) return false;
+  let pdfTime;
+  let flsText;
+  let log;
+  try {
+    pdfTime = statSync4(pdf).mtimeMs;
+    flsText = readFileSync10(fls, "utf8");
+    log = readFileSync10(logPath, "utf8");
+  } catch {
+    return false;
+  }
+  if (/^! |^\S+:\d+: |Rerun to get|Please \(re\)run|Please rerun|may have changed|rerun LaTeX/m.test(
+    log
+  ))
+    return false;
+  const pwd = /^PWD (.+)$/m.exec(flsText)?.[1]?.trim();
+  const inputs = /* @__PURE__ */ new Set([main2, ...config.bib, ".latexmkrc", "latexmkrc"]);
+  if (config.file) inputs.add(relative10(root, config.file));
+  for (const m of flsText.matchAll(/^INPUT (.+)$/gm)) {
+    let p = m[1].trim();
+    if (isAbsolute7(p) || /^[A-Za-z]:[\\/]/.test(p)) {
+      if (!pwd || !p.startsWith(`${pwd}/`)) continue;
+      p = p.slice(pwd.length + 1);
+    }
+    if (!GENERATED2.test(p)) inputs.add(p);
+  }
+  for (const p of inputs) {
+    const abs = join10(root, p);
+    if (abs === pdf) continue;
+    try {
+      if (statSync4(abs).mtimeMs > pdfTime) return false;
+    } catch {
+      if (p === main2) return false;
+    }
+  }
+  return true;
+}
+function progress(io, verbose) {
+  return (line) => {
+    if (verbose) {
+      io.stderr(`${line}
+`);
+      return;
+    }
+    const m = /Run number (\d+) of rule '([^']+)'/.exec(line) ?? /Running '?(biber|bibtex|makeindex|makeglossaries)\b/.exec(line);
+    if (!m) return;
+    const rule = (m[2] ?? m[1] ?? "").replace(
+      /^(pdf|lua|xe)?latex.*$/,
+      (s) => s.split(/\s/)[0] ?? s
+    );
+    io.stderr(m[2] ? `  ${rule} (run ${m[1]})
+` : `  ${rule}
+`);
+  };
+}
+function missingTexFiles(problems) {
+  const files = problems.flatMap((p) => {
+    if (p.rule === "missing-package" || p.rule === "missing-file")
+      return [String(p.data?.file ?? "")];
+    const style = /Style '([\w-]+)' not found/.exec(p.message);
+    return p.rule === "biblatex-error" && style ? [`${style[1]}.bbx`] : [];
+  });
+  return [...new Set(files.filter((f) => INSTALLABLE.test(f) && /^[\w.-]+$/.test(f)))];
+}
+function packagesProviding(tlmgrOutput, file) {
+  const out = [];
+  let current;
+  for (const line of tlmgrOutput.split("\n")) {
+    const pkg = /^([\w.+-]+):\s*$/.exec(line);
+    if (pkg && !line.startsWith("tlmgr")) {
+      current = pkg[1];
+      continue;
+    }
+    if (current && /^\s/.test(line) && line.trim().endsWith(`/${file}`) && !out.includes(current))
+      out.push(current);
+  }
+  return out;
+}
+function needsSelfUpdate(tlmgrOutput) {
+  return /tlmgr itself needs to be updated/i.test(tlmgrOutput);
+}
+function rolloverYear(tlmgrOutput) {
+  return /Local TeX Live \((\d{4})\) is older than remote repository/i.exec(tlmgrOutput)?.[1];
+}
+function historicRepositories(year) {
+  return [
+    `https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/${year}/tlnet-final`,
+    `https://ftp.tu-chemnitz.de/pub/tug/historic/systems/texlive/${year}/tlnet-final`
+  ];
+}
+function remoteTlmgr(exec, note) {
+  let repository;
+  let historic;
+  let selfUpdated = false;
+  const call = (args) => exec(repository ? ["--repository", repository, ...args] : args);
+  return async (args) => {
+    let out = await call(args);
+    let failures = 0;
+    while (out.code !== 0) {
+      const text3 = `${out.stdout}
+${out.stderr}`;
+      const year = rolloverYear(text3);
+      if (year && historic === void 0) historic = historicRepositories(year);
+      if (needsSelfUpdate(text3)) {
+        if (selfUpdated) break;
+        selfUpdated = true;
+        note("tlmgr needs to update itself first: running `tlmgr update --self`\u2026\n");
+        const updated = await call(["update", "--self"]);
+        if (updated.code !== 0) return updated;
+      } else if (year || repository && historic?.length) {
+        const next = historic?.shift();
+        if (!next) break;
+        repository = next;
+        note(
+          `This TeX Live release is no longer current; using its frozen repository ${repository}\u2026
+`
+        );
+      } else if (++failures >= TLMGR_TRIES) {
+        break;
+      }
+      out = await call(args);
+    }
+    return out;
+  };
+}
+async function installMissing(opts) {
+  let result = opts.result;
+  const tried = /* @__PURE__ */ new Set();
+  for (let round = 0; round < INSTALL_ROUNDS && result.code !== 0; round++) {
+    const log = opts.readLog();
+    if (log === void 0) break;
+    const files = missingTexFiles(analyzeLog(log, { root: opts.root }).build.problems).filter(
+      (f) => !tried.has(f)
+    );
+    if (!files.length) break;
+    const packages = [];
+    for (const file of files) {
+      tried.add(file);
+      const found = await opts.tlmgr(["search", "--global", "--file", `/${file}`]);
+      packages.push(...packagesProviding(found.stdout, file).filter((x) => !packages.includes(x)));
+    }
+    if (!packages.length) break;
+    opts.stderr(`Installing ${packages.join(", ")} from CTAN (not in this image)\u2026
+`);
+    const installed = await opts.tlmgr(["install", ...packages]);
+    if (installed.code !== 0) {
+      const text3 = `${installed.stdout}
+${installed.stderr}`;
+      opts.stderr(
+        `${(installed.stderr || installed.stdout).trim().split("\n").slice(-5).join("\n")}
+`
+      );
+      if (/not writable|permission denied|cannot write/i.test(text3))
+        opts.stderr(
+          "The TeX Live tree is not writable for this user, so the package cannot be installed. Run as root, use a current slim image (its tree is writable for every user), or install the package yourself.\n"
+        );
+      break;
+    }
+    result = await opts.rebuild();
+  }
+  return result;
+}
+async function imageInstallsOnDemand(image) {
+  const r = await run("docker", ["image", "inspect", "--format", "{{json .Config.Env}}", image], {
+    timeoutMs: 2e4
+  });
+  if (r.code !== 0) return false;
+  try {
+    const env = JSON.parse(r.stdout);
+    return Array.isArray(env) && env.includes("OVERFULL_TEX_INSTALL=1");
+  } catch {
+    return false;
+  }
+}
+function mainNotFound(config, main2, given) {
+  if (given) return new UsageError(`${main2} not found in ${config.root}.`);
+  if (config.mainSource === "overfull.yml")
+    return new UsageError(
+      `${main2} (\`main:\` in ${basename4(config.file ?? "overfull.yml")}) not found in ${config.root}. Fix \`main:\`, or pass the main file: \`overfull build <file>.tex\`.`
+    );
+  return new UsageError(
+    `No ${main2} in ${config.root} and no other LaTeX document found. Run in the project folder, or pass the main file: \`overfull build <file>.tex\`.`
+  );
+}
+async function buildCommand(args, io) {
+  const { values, positionals } = parse(
+    args,
+    {
+      engine: { type: "string" },
+      image: { type: "string" },
+      verbose: { type: "boolean", short: "v" },
+      json: { type: "boolean" },
+      force: { type: "boolean" },
+      config: { type: "string" }
+    },
+    "build"
+  );
+  if (values.help) {
+    io.stdout(buildHelp);
+    return 0;
+  }
+  if (positionals.length > 1)
+    throw new UsageError(
+      `Build one main file at a time; got ${positionals.join(" ")}.
+Run \`overfull build --help\` for usage.`
+    );
+  const location2 = locateProject(io.cwd, str2(values.config));
+  noteProject(io, location2);
+  const config = loadConfig(location2.root, str2(values.config), io.env);
+  const given = positionals[0] === void 0 ? void 0 : location2.rebase(positionals[0]);
+  if (given === void 0) requireMain(config);
+  const main2 = given ?? config.main;
+  safeRelPath(main2);
+  if (given) {
+    config.main = main2;
+    if (!config.jobnameFromConfig)
+      config.jobname = safeJobname(main2.replace(/^.*\//, "").replace(/\.tex$/i, ""));
+  }
+  insideRoot(config.root, main2, "Main file");
+  if (!existsSync9(join10(config.root, main2))) throw mainNotFound(config, main2, given !== void 0);
+  const engineArg = str2(values.engine) ?? config.build.engine;
+  if (!["auto", "local", "docker"].includes(engineArg))
+    throw new UsageError("--engine must be auto, local or docker");
+  const imageArg = str2(values.image);
+  const image = imageArg ? safeImage(imageArg, "--image") : config.build.image;
+  const verbose = values.verbose === true;
+  const force = values.force === true;
+  let result;
+  if (!force && upToDate(config, main2)) {
+    io.stderr(
+      `${main2} is up to date (no source changed since the last build; --force rebuilds).
+`
+    );
+    result = { code: 0, stdout: "", stderr: "" };
+  } else {
+    const engine = await resolveEngine(engineArg, io.env);
+    const lmk = [...force ? ["-g"] : [], ...latexmkArgs(config, main2)];
+    result = await runLatexmk(engine, lmk);
+    if (result.code !== 0) result = await installOnDemand(engine, result);
+  }
+  async function installOnDemand(engine, first3) {
+    const readLog = () => readIfExists(join10(config.root, config.build.auxDir, `${config.jobname}.log`));
+    const rebuildArgs = ["-g", ...latexmkArgs(config, main2)];
+    const common = { result: first3, readLog, root: config.root, stderr: io.stderr };
+    if (engine === "local") {
+      if (io.env.OVERFULL_TEX_INSTALL !== "1" || !which("tlmgr", io.env)) return first3;
+      return installMissing({
+        ...common,
+        tlmgr: remoteTlmgr((args2) => run("tlmgr", args2), io.stderr),
+        rebuild: () => runLatexmk(engine, rebuildArgs)
+      });
+    }
+    const log = readLog();
+    if (log === void 0 || !missingTexFiles(analyzeLog(log, { root: config.root }).build.problems).length)
+      return first3;
+    if (io.env.OVERFULL_TEX_INSTALL !== "1" && !await imageInstallsOnDemand(image)) return first3;
+    const started = await run("docker", [
+      "run",
+      "-d",
+      ...dockerRunArgs(image, config.root, ["sleep", "infinity"]).slice(1)
+    ]);
+    const id = started.stdout.trim();
+    if (started.code !== 0 || !/^[0-9a-f]{12,64}$/.test(id)) {
+      io.stderr(`${started.stderr.trim()}
+`);
+      return first3;
+    }
+    try {
+      return await installMissing({
+        ...common,
+        tlmgr: remoteTlmgr((args2) => run("docker", ["exec", id, "tlmgr", ...args2]), io.stderr),
+        rebuild: () => {
+          io.stderr(`Building ${main2} again with latexmk in ${image}\u2026
+`);
+          return run("docker", ["exec", id, "latexmk", ...rebuildArgs], {
+            cwd: config.root,
+            onLine: progress(io, verbose)
+          });
+        }
+      });
+    } finally {
+      await run("docker", ["rm", "-f", id], { timeoutMs: 3e4 });
+    }
+  }
+  async function runLatexmk(engine, lmk) {
+    let result2;
+    if (engine === "local") {
+      io.stderr(`Building ${main2} with latexmk\u2026
+`);
+      result2 = await run("latexmk", lmk, { cwd: config.root, onLine: progress(io, verbose) });
+    } else {
+      const present = await dockerImagePresent(image);
+      io.stderr(
+        `Building ${main2} with latexmk in ${image}${present ? "" : " (pulling the image first; this takes a few minutes once)"}\u2026
+`
+      );
+      result2 = await run("docker", dockerRunArgs(image, config.root, ["latexmk", ...lmk]), {
+        cwd: config.root,
+        onLine: progress(io, verbose)
+      });
+      if (result2.code === 125) {
+        io.stderr(`${result2.stderr.trim()}
+`);
+        throw new UsageError(
+          imageUnavailable(result2.stderr) ? imageUnavailableMessage(image) : `Docker could not start ${image}. Check the image name (--image, OVERFULL_IMAGE or build.image in overfull.yml).`
+        );
+      }
+    }
+    return result2;
+  }
+  const auxDir = join10(config.root, config.build.auxDir);
+  const outDir = join10(config.root, config.build.outDir);
+  const logText = readIfExists(join10(auxDir, `${config.jobname}.log`));
+  if (logText === void 0) {
+    io.stderr(`${(result.stderr || result.stdout).trim().split("\n").slice(-15).join("\n")}
+`);
+    const message = `Build failed before LaTeX wrote ${config.jobname}.log (latexmk exit code ${result.code}).`;
+    if (values.json)
+      io.stdout(jsonOut({ error: { code: "build-failed", message, exitCode: result.code } }));
+    else io.stderr(`${message}
+`);
+    return 1;
+  }
+  const analyzed = analyzeLog(logText, { root: config.root });
+  const attribute = bibliographyAttribution(config);
+  const build2 = { ...analyzed.build, problems: attribute(analyzed.build.problems) };
+  const output = { ...analyzed.output, problems: attribute(analyzed.output.problems) };
+  const checks = [build2, output];
+  const pdfPath = join10(outDir, `${config.jobname}.pdf`);
+  const pdfRel = join10(config.build.outDir, `${config.jobname}.pdf`).split("\\").join("/");
+  if (existsSync9(pdfPath)) {
+    try {
+      checks[1] = mergeOutput(output, pdfOutputProblems(await readPdfFacts(pdfPath)));
+    } catch {
+    }
+  }
+  for (const c of checks) c.problems = sortProblems(c.problems);
+  const failed = result.code !== 0 || build2.status === "fail" || !existsSync9(pdfPath);
+  const report = {
+    tool: "overfull",
+    version: VERSION,
+    target: existsSync9(pdfPath) ? pdfRel : main2,
+    status: failed ? "fail" : reportStatus(checks),
+    checks
+  };
+  if (values.json) io.stdout(formatJson(report));
+  else io.stdout(formatHuman(report, { color: useColor(io), verbose }));
+  if (failed && build2.status !== "fail") {
+    io.stderr(
+      `latexmk exited with code ${result.code}. Run \`overfull build --verbose\` to see its output.
+`
+    );
+  }
+  return failed ? 1 : 0;
+}
+var buildHelp, GENERATED2, INSTALLABLE, INSTALL_ROUNDS, TLMGR_TRIES;
+var init_build = __esm({
+  "../packages/cli/src/commands/build.ts"() {
+    "use strict";
+    init_src();
+    init_args();
+    init_check3();
+    init_config();
+    init_io();
+    init_pdf3();
+    init_project();
+    init_safety();
+    init_tools();
+    init_version();
+    buildHelp = `Usage: overfull build [main.tex] [options]
+
+Compile the document with latexmk, then check the build log and PDF output.
+Uses a local latexmk if installed, otherwise the Overfull Docker image.
+
+Options:
+  --engine e      auto (default), local or docker
+  --image name    Docker image. Precedence: --image, then $OVERFULL_IMAGE, then
+                  build.image in overfull.yml, then ghcr.io/amet13/overfull:4-slim
+  --verbose, -v   Show latexmk output and fixes for each problem
+  --force         Rebuild even when nothing changed since the last build
+  --json          Print the report as JSON (same shape as \`overfull check --json\`)
+  --config file   Config file (default overfull.yml)
+  -h, --help      Show this help
+
+Uses -lualatex unless the project has a .latexmkrc (then latexmk follows it).
+Output goes to build.outDir from overfull.yml (passed as -outdir/-auxdir), else
+the $out_dir of a .latexmkrc, else the project directory.
+Only build projects you trust: a .latexmkrc is Perl code that latexmk runs.
+Exit codes: 0 built, 1 build failed, 2 usage error, 70 internal error.
+`;
+    GENERATED2 = /\.(aux|bbl|bcf|blg|fdb_latexmk|fls|lof|lot|lol|log|out|toc|nav|snm|vrb|xmpi|run\.xml|synctex\.gz|xdv|glo|gls|glg|idx|ind|ilg|ist)$|-luamml-mathml\.html$/i;
+    INSTALLABLE = /\.(?:sty|cls|bst|cfg|def|clo|fd|ldf|lbx|bbx|cbx|dbx|otf|ttf|pfb|tfm|map|enc)$/i;
+    INSTALL_ROUNDS = 3;
+    TLMGR_TRIES = 3;
+  }
+});
+
 // ../packages/cli/src/report.ts
-function renderReport(report, format, opts) {
+function renderReport(report, format2, opts) {
   const root = opts.root ? { root: opts.root } : {};
-  switch (format) {
+  switch (format2) {
     case "json":
       return formatJson(report);
     case "markdown":
@@ -122061,12 +124779,3745 @@ function renderReport(report, format, opts) {
     }
   }
 }
+var REPORT_FORMATS;
 var init_report2 = __esm({
   "../packages/cli/src/report.ts"() {
     "use strict";
     init_src();
     init_check3();
     init_gcc();
+    REPORT_FORMATS = ["json", "markdown", "annotations", "sarif", "html", "gcc"];
+  }
+});
+
+// ../packages/cli/src/rules.ts
+function everyRule() {
+  const core = allRules();
+  return [...core, ...cliRules.filter((r) => !core.some((c) => c.id === r.id))];
+}
+function findRule(id) {
+  return getRule(id) ?? cliRules.find((r) => r.id === id);
+}
+var cliRules;
+var init_rules5 = __esm({
+  "../packages/cli/src/rules.ts"() {
+    "use strict";
+    init_src();
+    cliRules = [];
+  }
+});
+
+// ../packages/cli/src/commands/fix.ts
+var fix_exports = {};
+__export(fix_exports, {
+  fixCommand: () => fixCommand,
+  proposeFor: () => proposeFor
+});
+import {
+  closeSync as closeSync6,
+  constants as constants5,
+  existsSync as existsSync10,
+  fstatSync as fstatSync5,
+  openSync as openSync6,
+  readFileSync as readFileSync11,
+  writeFileSync as writeFileSync6
+} from "node:fs";
+function readSource(root, file) {
+  let fd;
+  try {
+    const abs = insideRoot(root, file, "File");
+    fd = openSync6(abs, constants5.O_RDONLY | (constants5.O_NOFOLLOW ?? 0));
+    return fstatSync5(fd).isFile() ? readFileSync11(fd, "utf8") : void 0;
+  } catch {
+    return void 0;
+  } finally {
+    if (fd !== void 0) closeSync6(fd);
+  }
+}
+function proposeFor(root, problems) {
+  return proposeFixes(problems, (f) => readSource(root, f));
+}
+async function guardFiles(root, files, io) {
+  const top = await run("git", ["rev-parse", "--is-inside-work-tree"], { cwd: root, env: io.env });
+  if (top.code !== 0 || top.stdout.trim() !== "true") return "no-git";
+  const dirty = [];
+  for (const file of files) {
+    const r = await run("git", ["status", "--porcelain", "--", file], { cwd: root, env: io.env });
+    if (r.code === 0 && r.stdout.trim()) dirty.push(file);
+  }
+  if (dirty.length)
+    throw new UsageError(
+      `${dirty.join(", ")} ${dirty.length === 1 ? "has" : "have"} uncommitted changes. Commit or stash them so \`git checkout\` can undo this, or use --force.`
+    );
+  return "git";
+}
+function writeEdits(root, edits, keepCopy) {
+  const byFile = /* @__PURE__ */ new Map();
+  for (const e of edits) byFile.set(e.file, [...byFile.get(e.file) ?? [], e]);
+  const plan2 = [];
+  for (const [file, list5] of byFile) {
+    const was = readSource(root, file);
+    const text3 = was === void 0 ? void 0 : applyEdits(was, list5);
+    if (was === void 0 || text3 === void 0)
+      throw new UsageError(`${file} changed since the build log was written; build again.`);
+    if (keepCopy && existsSync10(insideRoot(root, `${file}.orig`, "File")))
+      throw new UsageError(`${file}.orig exists; move it away or put the project under git.`);
+    plan2.push({ abs: insideRoot(root, file, "File"), text: text3, was, file });
+  }
+  for (const p of plan2) {
+    if (keepCopy) writeFileSync6(insideRoot(root, `${p.file}.orig`, "File"), p.was);
+    writeFileSync6(p.abs, p.text);
+  }
+  return plan2.map((p) => p.file);
+}
+async function fixCommand(args, io) {
+  const { values, positionals } = parse(
+    args,
+    {
+      apply: { type: "boolean" },
+      force: { type: "boolean" },
+      rule: { type: "string", multiple: true },
+      json: { type: "boolean" },
+      html: { type: "boolean" },
+      main: { type: "string" },
+      log: { type: "string" },
+      config: { type: "string" }
+    },
+    "fix"
+  );
+  if (values.help) {
+    io.stdout(fixHelp);
+    return 0;
+  }
+  if (positionals.length)
+    throw new UsageError(`fix takes no files (got "${positionals[0]}"). Use --main to pick one.`);
+  if (values.force && !values.apply) throw new UsageError("--force goes with --apply");
+  const only = (values.rule ?? []).flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+  const location2 = locateProject(io.cwd, str2(values.config));
+  const root = location2.root;
+  noteProject(io, location2);
+  const main2 = str2(values.main);
+  const log = str2(values.log);
+  const report = await runCheck({
+    cwd: root,
+    env: io.env,
+    checks: ["build"],
+    offline: true,
+    verapdf: false,
+    ...str2(values.config) ? { config: str2(values.config) } : {},
+    ...main2 ? { main: location2.rebase(main2) } : {},
+    ...log ? { log: location2.rebase(log) } : {}
+  });
+  const problems = report.checks.flatMap((c) => c.problems).filter((p) => only.length === 0 || only.includes(p.rule));
+  const { patches, skipped: skipped3, fixed } = proposeFor(root, problems);
+  const remaining = problems.filter((p) => p.severity === "error" && !fixed.includes(p)).length;
+  let applied = false;
+  if (values.apply && patches.length) {
+    const files = [...new Set(patches.map((p) => p.file))];
+    const mode = values.force ? "no-git" : await guardFiles(root, files, io);
+    const copies = values.force ? false : mode === "no-git";
+    writeEdits(
+      root,
+      patches.flatMap((p) => p.edits),
+      copies
+    );
+    applied = true;
+  }
+  if (values.json && values.html)
+    throw new UsageError("Choose one output format, not --json and --html");
+  if (values.html) {
+    io.stdout(renderReport(report, "html", { cwd: root, env: io.env, fixes: patches }));
+  } else if (values.json) {
+    io.stdout(
+      jsonOut({
+        patches: patches.map(({ rule, file, line, diff }) => ({ rule, file, line, diff, applied })),
+        skipped: skipped3,
+        applied,
+        remaining
+      })
+    );
+  } else {
+    io.stdout(human(patches, skipped3, applied, remaining));
+  }
+  return remaining === 0 && (patches.length > 0 || problems.length === 0) ? 0 : 1;
+}
+function human(patches, skipped3, applied, remaining) {
+  const out = [];
+  for (const p of patches) out.push(`${p.rule}: ${p.file}:${p.line}
+${p.diff}`);
+  if (!patches.length) out.push("Nothing to fix by machine.\n");
+  else if (applied)
+    out.push(
+      `Changed ${new Set(patches.map((p) => p.file)).size} file(s). Build again, then run \`overfull check\`.
+`
+    );
+  else
+    out.push(
+      `${patches.length} change(s) proposed. Nothing was written; run with --apply to write them.
+`
+    );
+  for (const s of skipped3) out.push(`Not fixed: ${s.count} \xD7 ${s.rule}: ${s.reason}
+`);
+  if (remaining)
+    out.push(`${remaining} error(s) have no mechanical fix. \`overfull check\` lists them.
+`);
+  return out.join("\n");
+}
+var fixHelp;
+var init_fix2 = __esm({
+  "../packages/cli/src/commands/fix.ts"() {
+    "use strict";
+    init_src();
+    init_args();
+    init_check3();
+    init_config();
+    init_io();
+    init_report2();
+    init_safety();
+    init_tools();
+    fixHelp = `Usage: overfull fix [options]
+
+Shows the changes that fix what the build log reports, as a diff, and writes
+nothing. With --apply it writes them. Only mechanical edits of .tex files are
+made (today: an unescaped & or _ in running text); a .bib file is never touched.
+Build first, so the log is current, and check again after --apply.
+
+Options:
+  --apply         Write the changes. Refuses a file with uncommitted changes in git
+                  (unless --force); outside git, saves each file as <file>.orig first
+  --force         With --apply: write even over uncommitted changes
+  --rule id       Only fix the problems of this rule (repeat it or use commas)
+  --html          Print the report as an HTML page with a "Proposed fixes" section
+  --json          Print {patches, skipped, applied, remaining} (or {error}) as JSON
+  --main file     Main .tex file (default from overfull.yml, else detected)
+  --log file      Build log (default <jobname>.log)
+  --config file   Config file (default overfull.yml)
+  -h, --help      Show this help
+
+Exit codes: 0 no error is left once the changes are made, 1 errors are left
+(or nothing could be fixed), 2 usage error, 70 internal error.
+`;
+  }
+});
+
+// ../packages/cli/src/commands/check.ts
+var check_exports = {};
+__export(check_exports, {
+  changes: () => changes,
+  checkCommand: () => checkCommand,
+  fullReportOf: () => fullReportOf,
+  watchedState: () => watchedState
+});
+import { readdirSync as readdirSync6, statSync as statSync5 } from "node:fs";
+import { join as join11, relative as relative11 } from "node:path";
+function classifyFiles(positionals, values, rebase = (p) => p) {
+  const out = {
+    bib: (list2(values.bib) ?? []).map(rebase),
+    onlyBib: false
+  };
+  for (const k of ["main", "pdf", "log", "aux"]) {
+    const v = str2(values[k]);
+    if (v) out[k] = rebase(v);
+  }
+  const positionalBib = [];
+  let others = 0;
+  for (const typed of positionals) {
+    const p = rebase(typed);
+    const ext = /\.([A-Za-z0-9]+)$/.exec(p)?.[1]?.toLowerCase();
+    if (ext === "bib") {
+      positionalBib.push(p);
+      continue;
+    }
+    const key = ext === "tex" ? "main" : ext === "pdf" || ext === "log" || ext === "aux" ? ext : void 0;
+    if (!key)
+      throw new UsageError(
+        `Cannot check "${typed}": expected a .tex, .bib, .log, .pdf or .aux file.
+Run \`overfull check --help\` for usage.`
+      );
+    if (out[key])
+      throw new UsageError(
+        `Two ${key === "main" ? "main .tex" : `.${key}`} files given (${out[key]} and ${p}). Check one at a time.`
+      );
+    out[key] = p;
+    others++;
+  }
+  out.bib.push(...positionalBib);
+  out.onlyBib = positionalBib.length > 0 && others === 0 && !values.main && !values.pdf && !values.log && !values.aux;
+  return out;
+}
+function writeTargets(value, cwd, rebase = (p) => p) {
+  const items = Array.isArray(value) ? value : [];
+  return items.map((item) => {
+    const at = item.indexOf("=");
+    const format2 = item.slice(0, at);
+    const file = item.slice(at + 1);
+    if (at < 1 || !file || !REPORT_FORMATS.includes(format2)) {
+      throw new UsageError(
+        `--write takes format=file with format one of ${REPORT_FORMATS.join(", ")}; got "${item}"`
+      );
+    }
+    return { format: format2, target: reportTarget(cwd, rebase(file), "--write file") };
+  });
+}
+function fullReportOf(writes2, cwd) {
+  const full = ["html", "json", "sarif"].map((f) => writes2.find((w) => w.format === f)).find((w) => w !== void 0);
+  if (!full) return void 0;
+  const path = full.target.inProject ? relative11(cwd, full.target.path) : full.target.path;
+  return `Every item is in \`${path.replace(/`/g, "'")}\`.`;
+}
+function rulesOf(value) {
+  const values = Array.isArray(value) ? value.map(String) : typeof value === "string" ? [value] : [];
+  if (!values.length) return void 0;
+  const ids = values.flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean);
+  const known2 = everyRule().map((r) => r.id);
+  for (const id of ids) {
+    if (known2.includes(id)) continue;
+    const hint = closest2(id, known2);
+    throw new UsageError(
+      `Unknown rule "${id}"${hint ? `; did you mean "${hint}"?` : ""}. \`overfull explain\` lists them`
+    );
+  }
+  return ids;
+}
+function maxProblemsOf(value) {
+  if (value === void 0) return void 0;
+  if (!/^[1-9]\d{0,5}$/.test(value))
+    throw new UsageError(`--max-problems takes a whole number of at least 1, got "${value}"`);
+  return Number(value);
+}
+async function checkCommand(args, io) {
+  const { values, positionals } = parse(
+    args,
+    {
+      checks: { type: "string" },
+      profile: { type: "string" },
+      offline: { type: "boolean" },
+      refresh: { type: "boolean" },
+      "project-cache": { type: "boolean" },
+      "fail-on": { type: "string" },
+      "max-problems": { type: "string" },
+      rule: { type: "string", multiple: true },
+      json: { type: "boolean" },
+      markdown: { type: "boolean" },
+      annotations: { type: "boolean" },
+      sarif: { type: "boolean" },
+      html: { type: "boolean" },
+      "with-fixes": { type: "boolean" },
+      gcc: { type: "boolean" },
+      write: { type: "string", multiple: true },
+      verbose: { type: "boolean", short: "v" },
+      watch: { type: "boolean" },
+      main: { type: "string" },
+      pdf: { type: "string" },
+      log: { type: "string" },
+      aux: { type: "string" },
+      synctex: { type: "string" },
+      bib: { type: "string" },
+      mailto: { type: "string" },
+      "no-verapdf": { type: "boolean" },
+      engine: { type: "string" },
+      image: { type: "string" },
+      config: { type: "string" }
+    },
+    "check"
+  );
+  if (values.help) {
+    io.stdout(checkHelp);
+    return 0;
+  }
+  const failOn = str2(values["fail-on"]) ?? "error";
+  if (!["error", "warning", "never"].includes(failOn)) {
+    throw new UsageError(`--fail-on must be error, warning or never, got "${failOn}"`);
+  }
+  const maxProblems = maxProblemsOf(str2(values["max-problems"]));
+  const onlyRuleIds = rulesOf(values.rule);
+  const formats = REPORT_FORMATS.filter((f) => values[f]);
+  if (formats.length > 1)
+    throw new UsageError(
+      `Choose one output format, not ${formats.map((f) => `--${f}`).join(" and ")}`
+    );
+  const engine = str2(values.engine) ?? "auto";
+  if (!["auto", "local", "docker"].includes(engine))
+    throw new UsageError(`--engine must be auto, local or docker, got "${engine}"`);
+  const location2 = locateProject(io.cwd, str2(values.config));
+  const cwd = location2.root;
+  const files = classifyFiles(positionals, values, location2.rebase);
+  const checksArg = list2(values.checks) ?? (files.onlyBib ? ["references"] : void 0);
+  const machine = formats.length > 0;
+  if (values["with-fixes"] && values.html !== true && !(Array.isArray(values.write) && values.write.length))
+    throw new UsageError("--with-fixes goes with --html or --write html=file");
+  const writes2 = writeTargets(values.write, cwd, location2.rebase);
+  noteProject(io, location2);
+  if (values.watch && machine)
+    throw new UsageError(
+      "--watch prints the human report; leave out --json, --markdown, --annotations, --sarif, --html and --gcc"
+    );
+  const progress2 = machine || isCI(io.env) ? void 0 : progressLine(io, "references");
+  const refsMemo = values.watch ? /* @__PURE__ */ new Map() : void 0;
+  const runOnce = async (offline2) => {
+    const report = await runCheck({
+      ...refsMemo ? { refsMemo } : {},
+      cwd,
+      env: io.env,
+      ...io.fetch ? { fetch: io.fetch } : {},
+      ...str2(values.config) ? { config: str2(values.config) } : {},
+      ...checksArg ? { checks: parseChecks(checksArg, "--checks", "--checks") } : {},
+      ...str2(values.profile) ? { profile: str2(values.profile) } : {},
+      ...files.main ? { main: files.main } : {},
+      ...files.pdf ? { pdf: files.pdf } : {},
+      ...files.log ? { log: files.log } : {},
+      ...files.aux ? { aux: files.aux } : {},
+      ...str2(values.synctex) ? { synctex: location2.rebase(str2(values.synctex)) } : {},
+      ...files.bib.length ? { bib: files.bib } : {},
+      ...str2(values.mailto) ? { mailto: str2(values.mailto) } : {},
+      offline: offline2,
+      ...values.refresh ? { refresh: true } : {},
+      ...values["project-cache"] ? { projectCache: true } : {},
+      ...progress2 ? { progress: progress2 } : {},
+      verapdf: values["no-verapdf"] !== true,
+      engine,
+      ...str2(values.image) ? { image: str2(values.image) } : {}
+    });
+    if (!machine && report.assumed?.mainSource === "default" && report.status === "skipped") {
+      io.stderr(
+        `No ${report.assumed.main} here and no other LaTeX document found. Run in the project folder, or name the main file: \`overfull check paper.tex\`.
+`
+      );
+    } else if (!machine && report.assumed) {
+      const a = report.assumed;
+      io.stderr(
+        `No overfull.yml: assuming main ${a.main}${a.mainSource === "detected" ? " (the only document here)" : ""}, profile ${a.profile}${a.profileHow ? ` (${a.profileHow})` : ""}. Run \`overfull init --here\` to save these settings.
+`
+      );
+    }
+    const configPath = str2(values.config);
+    const view = onlyRuleIds ? onlyRules(report, onlyRuleIds) : report;
+    const shown = maxProblems ? limitProblems(view, maxProblems) : view;
+    const fullReport = fullReportOf(writes2, cwd);
+    const fixes = values["with-fixes"] ? (await Promise.resolve().then(() => (init_fix2(), fix_exports))).proposeFor(
+      cwd,
+      report.checks.flatMap((c) => c.problems)
+    ).patches : void 0;
+    const render = (format2) => renderReport(shown, format2, {
+      cwd,
+      env: io.env,
+      ...configPath ? { configPath } : {},
+      ...files.main ? { main: files.main } : {},
+      ...fullReport ? { fullReport } : {},
+      ...fixes ? { fixes } : {}
+    });
+    for (const w of writes2) writeReport(w.target, render(w.format));
+    const stdoutFormat = formats[0];
+    if (stdoutFormat) io.stdout(render(stdoutFormat));
+    else {
+      const all = maxProblems || onlyRuleIds || values.verbose === true;
+      const human2 = all ? shown : limitProblems(shown, COLLAPSE_KEEP, { above: COLLAPSE_ABOVE });
+      io.stdout(formatHuman(human2, { color: useColor(io), verbose: values.verbose === true }));
+    }
+    return exitCodeFor(report, failOn);
+  };
+  const offline = values.offline === true;
+  if (!values.watch) return runOnce(offline);
+  let dirs = [];
+  try {
+    const config = loadConfig(cwd, str2(values.config), io.env);
+    dirs = [config.build.outDir, config.build.auxDir];
+  } catch {
+  }
+  return watch(io, cwd, dirs, runOnce, offline);
+}
+function watchedState(root, dirs = []) {
+  const out = /* @__PURE__ */ new Map();
+  const walk2 = (dir, depth) => {
+    let entries;
+    try {
+      entries = readdirSync6(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.name.startsWith(".") || e.name === "node_modules") continue;
+      const p = join11(dir, e.name);
+      if (e.isDirectory()) {
+        if (depth < 3) walk2(p, depth + 1);
+      } else if (e.isFile() && WATCHED.test(e.name)) {
+        try {
+          const st = statSync5(p);
+          out.set(p, `${st.mtimeMs}:${st.size}`);
+        } catch {
+        }
+      }
+    }
+  };
+  walk2(root, 0);
+  for (const d of new Set(dirs)) {
+    if (d !== "." && d.split("/").some((part) => part.startsWith("."))) walk2(join11(root, d), 0);
+  }
+  return out;
+}
+function changes(before, after) {
+  let any = false;
+  let bib = false;
+  for (const key of /* @__PURE__ */ new Set([...before.keys(), ...after.keys()])) {
+    if (before.get(key) === after.get(key)) continue;
+    any = true;
+    if (/\.bib$/i.test(key)) bib = true;
+  }
+  return { any, bib };
+}
+async function watch(io, root, dirs, runOnce, offline) {
+  const intervalMs = Number(io.env.OVERFULL_WATCH_INTERVAL_MS) || 1e3;
+  let signal = io.signal;
+  if (!signal) {
+    const stop = new AbortController();
+    process.once("SIGINT", () => stop.abort());
+    signal = stop.signal;
+  }
+  let code3 = await runOnce(offline);
+  let state = watchedState(root, dirs);
+  io.stderr("Watching the log, PDF, .aux and .bib files. Press Ctrl-C to stop.\n");
+  while (!signal.aborted) {
+    await new Promise((done) => {
+      const onAbort = () => {
+        clearTimeout(t);
+        done();
+      };
+      const t = setTimeout(() => {
+        signal.removeEventListener("abort", onAbort);
+        done();
+      }, intervalMs);
+      signal.addEventListener("abort", onAbort, { once: true });
+    });
+    if (signal.aborted) break;
+    const next = watchedState(root, dirs);
+    const c = changes(state, next);
+    state = next;
+    if (!c.any) continue;
+    io.stderr(`
+\u2014 ${(/* @__PURE__ */ new Date()).toLocaleTimeString()} \u2014
+`);
+    code3 = await runOnce(offline || !c.bib);
+  }
+  return code3;
+}
+var checkHelp, COLLAPSE_KEEP, COLLAPSE_ABOVE, WATCHED;
+var init_check4 = __esm({
+  "../packages/cli/src/commands/check.ts"() {
+    "use strict";
+    init_src();
+    init_args();
+    init_check3();
+    init_config();
+    init_io();
+    init_report2();
+    init_rules5();
+    init_safety();
+    checkHelp = `Usage: overfull check [file...] [options]
+
+Check the built document: build log, PDF output, references, accessibility, venue rules.
+Reads <jobname>.log / .pdf / .aux and the .bib files named in overfull.yml.
+Without overfull.yml, the main file is main.tex, or the only .tex file here with
+a \\documentclass; check says what it assumed.
+
+Files (optional): a .tex file is the main file; .bib, .log, .pdf and .aux files
+are the same as --bib, --log, --pdf and --aux. Only .bib files: check references only.
+  overfull check paper.tex
+  overfull check refs.bib
+
+Options:
+  --main file         Main .tex file (default from overfull.yml, else detected)
+  --checks a,b        Only these checks (build, output, references, accessibility, venue)
+  --profile name      Venue profile: generic, thesis, paper, arxiv, double-blind, or a
+                      venue id such as neurips-2026 (an unknown name lists them all)
+  --offline           Do not look references up online
+  --refresh           Ignore cached reference answers and look everything up again
+                      (the new answers are still cached)
+  --project-cache     Cache reference answers in .overfull/cache/refs.json instead of
+                      your user cache folder (also OVERFULL_REFS_CACHE=project). Never
+                      used in CI. references.cache in overfull.yml cannot turn it on.
+  --fail-on level     error (default), warning or never
+  --json              Print the report as JSON (stable, for agents and scripts)
+  --markdown          Print a Markdown summary (GitHub job summary / PR comment)
+  --annotations       Print GitHub workflow annotations
+  --sarif             Print a SARIF 2.1.0 log (GitHub code scanning upload)
+  --html              Print a self-contained HTML page of the report (to share or attach)
+  --with-fixes        With --html (or --write html=\u2026): add the diffs that overfull fix would make
+  --gcc               Print one line per problem for editors (VS Code tasks, Vim
+                      quickfix, Emacs): file:line:col: error|warning|note: message [rule]
+  --write fmt=file    Also write the report to a file: json, markdown, annotations, sarif,
+                      html or gcc. Repeat it to get several formats from one run, e.g.
+                      --write json=report.json --write markdown=summary.md
+                      A relative file must stay inside the project and not be a symlink.
+  --max-problems N    Show at most N problems of each rule (the first ones) and how
+                      many more there are; the status and exit code still count all.
+                      For agents: --json --max-problems 20
+  --rule id           Show only the problems of this rule (repeat it or use commas for
+                      several); the status and exit code still count all. In the
+                      terminal, a rule with more than 20 problems shows its first 10
+                      unless --rule, --max-problems or --verbose is given
+  --verbose, -v       Show why and how to fix each problem
+  --watch             Check again whenever the log, PDF, .aux or a .bib file changes
+                      (references are looked up again only when a .bib changed;
+                      otherwise each entry keeps its last answer);
+                      stop with Ctrl-C. Human output only.
+  --pdf file          PDF to check (default <jobname>.pdf)
+  --log file          Build log (default <jobname>.log)
+  --aux file          .aux file (default <jobname>.aux)
+  --synctex file      SyncTeX file for source lines of PDF findings (default <jobname>.synctex.gz)
+  --bib a.bib,b.bib   Bibliography files (default from overfull.yml or main.tex)
+  --mailto address    Contact address for CrossRef's polite pool
+  --no-verapdf        Do not run veraPDF even if installed
+  --engine e          Where veraPDF/pdffonts run if not installed: auto (default: the
+                      Overfull image when Docker already has it), docker, or local
+  --image name        Image for veraPDF/pdffonts (default $OVERFULL_IMAGE, else the
+                      Overfull image). build.image in overfull.yml is not used by check:
+                      check never runs code chosen by the project.
+  --config file       Config file (default overfull.yml)
+  -h, --help          Show this help
+
+Exit codes: 0 pass (or warnings without --fail-on warning), 1 fail, 2 usage error,
+70 internal error.
+`;
+    COLLAPSE_KEEP = 10;
+    COLLAPSE_ABOVE = 20;
+    WATCHED = /\.(?:log|pdf|aux|bcf|bib)$/i;
+  }
+});
+
+// ../packages/cli/src/commands/cite.ts
+var cite_exports = {};
+__export(cite_exports, {
+  citeCommand: () => citeCommand,
+  sanitizeKey: () => sanitizeKey
+});
+import { readFileSync as readFileSync12, writeFileSync as writeFileSync7 } from "node:fs";
+import { relative as relative12 } from "node:path";
+function doiOf(e) {
+  const d = e.fields.doi && unescapeTexId(e.fields.doi);
+  return d ? parseDoi(d) ?? d.toLowerCase() : void 0;
+}
+function findExisting(entries, entry) {
+  const doi = doiOf(entry);
+  if (doi) {
+    const byDoi = entries.find((e) => doiOf(e) === doi);
+    if (byDoi) return byDoi;
+  }
+  const arxiv = entry.fields.eprint?.toLowerCase();
+  if (arxiv) {
+    const byEprint = entries.find((e) => e.fields.eprint?.toLowerCase() === arxiv);
+    if (byEprint) return byEprint;
+  }
+  const sameKey = entries.find((e) => e.key === entry.key);
+  if (sameKey && titleSimilarity(sameKey.fields.title ?? "", entry.fields.title ?? "") >= 0.9)
+    return sameKey;
+  return void 0;
+}
+function sanitizeKey(key) {
+  const clean2 = key.replace(/[^A-Za-z0-9_:.+\-/]/g, "");
+  return clean2 || "anon";
+}
+function uniqueKey(base, taken) {
+  if (!taken.has(base)) return base;
+  for (const suffix of "bcdefghijklmnopqrstuvwxyz") {
+    if (!taken.has(base + suffix)) return base + suffix;
+  }
+  return `${base}-${taken.size}`;
+}
+async function citeCommand(args, io, lookup3 = lookup) {
+  const { values, positionals } = parse(
+    args,
+    {
+      bib: { type: "string" },
+      key: { type: "string" },
+      author: { type: "string" },
+      year: { type: "string" },
+      "dry-run": { type: "boolean" },
+      json: { type: "boolean" },
+      mailto: { type: "string" },
+      config: { type: "string" }
+    },
+    "cite"
+  );
+  if (values.help) {
+    io.stdout(citeHelp);
+    return 0;
+  }
+  const query3 = positionals.join(" ").trim();
+  if (!query3)
+    throw new UsageError(
+      "Give a DOI, arXiv id, ACL Anthology id, PMID or title: `overfull cite 10.1145/359545.359563`"
+    );
+  const explicitKey = str2(values.key);
+  if (explicitKey !== void 0 && !SAFE_KEY.test(explicitKey)) {
+    throw new UsageError(
+      `Invalid --key "${explicitKey}": use only letters, digits and _ : . + - / (a BibTeX key cannot contain spaces, braces, commas or quotes).`
+    );
+  }
+  const location2 = locateProject(io.cwd, str2(values.config));
+  noteProject(io, location2);
+  const config = loadConfig(location2.root, str2(values.config), io.env);
+  const bibArg = str2(values.bib);
+  const bibInRoot = bibArg ? location2.rebase(bibArg) : config.bib[0] ?? "references.bib";
+  const bibPath = insideRootForWrite(config.root, bibInRoot, "Bibliography file");
+  const bibRel = location2.above ? relative12(io.cwd, bibPath).split("\\").join("/") : bibInRoot;
+  let text3 = "";
+  try {
+    text3 = readFileSync12(bibPath, "utf8");
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+  const entries = parseBib(text3);
+  const mailto = str2(values.mailto) ?? config.references.mailto;
+  const openalexKey = io.env.OPENALEX_API_KEY;
+  const semanticScholarKey = io.env.SEMANTIC_SCHOLAR_API_KEY;
+  const author = str2(values.author);
+  const yearText = str2(values.year);
+  const year = yearText === void 0 ? void 0 : Number(yearText);
+  if (year !== void 0 && !(Number.isInteger(year) && year > 1e3 && year < 3e3)) {
+    throw new UsageError(`--year must be a four-digit year, got \`${yearText}\``);
+  }
+  const hint = author || year !== void 0 ? { ...author ? { author } : {}, ...year !== void 0 ? { year } : {} } : void 0;
+  const tracker = new SourceTracker();
+  const baseFetch = io.fetch ?? globalThis.fetch;
+  const notFound = (message, failures) => {
+    if (values.json) {
+      io.stdout(jsonOut({ found: false, query: query3, searched: tracker.searched, failures, message }));
+    } else io.stderr(`${message}
+`);
+    return 1;
+  };
+  let found;
+  try {
+    found = await lookup3(query3, {
+      ...baseFetch ? { fetch: tracker.wrap(baseFetch) } : {},
+      ...mailto ? { mailto } : {},
+      ...openalexKey ? { openalexKey } : {},
+      ...semanticScholarKey ? { semanticScholarKey } : {},
+      ...hint ? { hint } : {},
+      onSearch: (o) => tracker.report(o),
+      ...testRefsTiming(io.env)
+    });
+  } catch (error) {
+    if (!(error instanceof AmbiguousLookupError)) {
+      const failures = tracker.failures.length ? tracker.failures : [{ source: "lookup", reason: error instanceof Error ? error.message : String(error) }];
+      return notFound(
+        `Could not reach ${list3(failures.map((f) => f.source))}: ${failures.map((f) => `${f.source}: ${f.reason}`).join("; ")}. Check your network or give a DOI/arXiv id later. Nothing was added.`,
+        failures
+      );
+    }
+    if (values.json) {
+      io.stdout(jsonOut({ ambiguous: true, message: error.message, candidates: error.candidates }));
+    } else {
+      const lines = error.candidates.map((c) => {
+        const who = c.authors.length ? `${c.authors[0]}${c.authors.length > 1 ? " et al." : ""}` : "unknown author";
+        const id = c.doi ? `doi ${c.doi}` : c.arxivId ? `arXiv:${c.arxivId}` : `${c.source}, no DOI`;
+        return `  - ${c.title} (${who}${c.year ? `, ${c.year}` : ""}${c.venue ? `, ${c.venue}` : ""}) \u2014 ${id}`;
+      });
+      io.stderr(
+        `${error.message} Nothing was added.
+${lines.join("\n")}
+Cite the right one by DOI (\`overfull cite <doi>\`), or rerun with --author/--year. If none is right, ask the author.
+`
+      );
+    }
+    return 1;
+  }
+  if (!found) {
+    const { searched, failures } = tracker;
+    if (!searched.length && failures.length) {
+      return notFound(
+        `Could not reach ${list3(failures.map((f) => f.source))}: ${failures.map((f) => `${f.source}: ${f.reason}`).join("; ")}. Check your network or give a DOI/arXiv id later. Nothing was added.`,
+        failures
+      );
+    }
+    const where2 = searched.length ? ` in ${list3(searched)}` : "";
+    const down = failures.length ? ` (${list3(failures.map((f) => f.source))} could not be reached: ${failures.map((f) => f.reason).join("; ")})` : "";
+    return notFound(
+      `No confident match for "${query3}"${where2}${down}. Nothing was added.
+Ask the author for the DOI or arXiv id (or the exact title), then run \`overfull cite\` again. Do not write the entry by hand from memory.`,
+      failures
+    );
+  }
+  const entry = { ...found.entry, fields: { ...found.entry.fields } };
+  if (explicitKey) entry.key = explicitKey;
+  else entry.key = sanitizeKey(entry.key);
+  const existing = findExisting(entries, entry);
+  const emit = (key, entryText, added, message) => {
+    if (values.json) {
+      io.stdout(
+        jsonOut({
+          key,
+          entry: entryText,
+          source: found.source,
+          confidence: found.confidence,
+          added,
+          bib: bibRel
+        })
+      );
+    } else {
+      io.stdout(`${message}
+${key}
+`);
+    }
+  };
+  if (existing) {
+    emit(
+      existing.key,
+      existing.raw,
+      false,
+      `Already in ${bibRel} as \`${existing.key}\`; nothing added.`
+    );
+    return 0;
+  }
+  const taken = new Set(entries.map((e) => e.key));
+  if (explicitKey && taken.has(explicitKey)) {
+    throw new UsageError(
+      `Key \`${explicitKey}\` is already used in ${bibRel} by a different entry. Choose another --key.`
+    );
+  }
+  entry.key = uniqueKey(entry.key, taken);
+  const eol = /\r\n/.test(text3) ? "\r\n" : "\n";
+  const formatted = formatBibEntry(markCited(entry, found.source)).replace(/\r?\n/g, eol);
+  const where = `from ${found.source} (confidence ${found.confidence.toFixed(2)})`;
+  if (values["dry-run"]) {
+    emit(
+      entry.key,
+      formatted,
+      false,
+      `${formatted}
+Dry run: not written to ${bibRel}. Match ${where}.`
+    );
+    return 0;
+  }
+  const sep6 = text3 === "" ? "" : /(\r?\n){2}$/.test(text3) ? "" : /\r?\n$/.test(text3) ? eol : eol + eol;
+  writeFileSync7(bibPath, `${text3}${sep6}${formatted}`);
+  emit(
+    entry.key,
+    formatted,
+    true,
+    `Added \`${entry.key}\` to ${bibRel} ${where}. Cite it with \\cite{${entry.key}}.`
+  );
+  return 0;
+}
+var citeHelp, SOURCE_NAMES2, SourceTracker, SOURCE_LABELS, list3, SAFE_KEY;
+var init_cite = __esm({
+  "../packages/cli/src/commands/cite.ts"() {
+    "use strict";
+    init_src();
+    init_args();
+    init_config();
+    init_io();
+    init_safety();
+    citeHelp = `Usage: overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [options]
+
+Look a reference up in CrossRef / doi.org / arXiv / dblp / ACL Anthology / Europe PMC
+(and Semantic Scholar as a title fallback) and append a clean
+BibTeX entry to your .bib file. Prints the citation key as the last line.
+Never invents an entry: without a confident match it exits 1 and writes nothing.
+
+Options:
+  --bib file      Bibliography to append to (default: first \`bib\` in overfull.yml)
+  --key key       Use this citation key instead of the generated one
+  --author name   Disambiguate a title: an author's surname
+  --year yyyy     Disambiguate a title: the publication year
+  --dry-run       Print the entry without writing it
+  --json          Print the result as JSON (shapes below)
+  --mailto addr   Contact address for CrossRef's polite pool
+  --config file   Config file (default overfull.yml)
+  -h, --help      Show this help
+
+Examples:
+  overfull cite 10.1145/359545.359563
+  overfull cite arXiv:1706.03762
+  overfull cite 2020.acl-main.1
+  overfull cite PMID:19872477
+  overfull cite "Attention is all you need"
+  overfull cite "Literate programming" --author Knuth
+
+Short or shared titles are ambiguous: cite lists the candidates with their DOIs
+and adds nothing. Pick one by DOI, or rerun with --author/--year.
+
+JSON (--json):
+  found (exit 0)    {key, entry, source, confidence, added, bib}
+                    added is false for --dry-run and when the work is already in bib
+  ambiguous (1)     {ambiguous: true, message, candidates: [{title, authors, year,
+                    venue, doi, arxivId, source}]}
+  not found (1)     {found: false, query, searched, failures: [{source, reason}], message}
+`;
+    SOURCE_NAMES2 = {
+      "api.crossref.org": "CrossRef",
+      "data.crossref.org": "CrossRef",
+      "doi.org": "doi.org",
+      "export.arxiv.org": "arXiv",
+      "dblp.org": "dblp",
+      "sparql.dblp.org": "dblp",
+      "api.openalex.org": "OpenAlex",
+      "api.semanticscholar.org": "Semantic Scholar",
+      "aclanthology.org": "ACL Anthology",
+      "www.ebi.ac.uk": "Europe PMC"
+    };
+    SourceTracker = class {
+      ok = /* @__PURE__ */ new Set();
+      failed = /* @__PURE__ */ new Map();
+      /** What core's lookup says answered: authoritative (a 202 bot wall is a failure there). */
+      outcome;
+      /** Takes core's account of the search (RefsOptions.onSearch). */
+      report(o) {
+        this.outcome = {
+          searched: o.searched.map((s) => SOURCE_LABELS[s] ?? s),
+          failures: o.failures.map((f) => ({
+            source: SOURCE_LABELS[f.source] ?? f.source,
+            reason: f.reason
+          }))
+        };
+      }
+      /** Wraps `fetch` so every request is recorded by source. */
+      wrap(base) {
+        return (async (input2, init) => {
+          const url = typeof input2 === "string" ? input2 : input2 instanceof URL ? input2.href : input2.url;
+          let host = "";
+          try {
+            host = new URL(url).hostname;
+          } catch {
+          }
+          const name = SOURCE_NAMES2[host] ?? host;
+          try {
+            const res = await base.call(globalThis, input2, init);
+            if (res.status >= 500 || res.status === 429) this.fail(name, `HTTP ${res.status}`);
+            else this.ok.add(name);
+            return res;
+          } catch (err) {
+            const cause = err instanceof Error && err.cause instanceof Error ? `: ${err.cause.message}` : "";
+            this.fail(name, `${err instanceof Error ? err.message : String(err)}${cause}`);
+            throw err;
+          }
+        });
+      }
+      fail(name, reason) {
+        if (!this.failed.has(name)) this.failed.set(name, reason);
+      }
+      /** Sources that answered at least once. */
+      get searched() {
+        if (this.outcome) return this.outcome.searched;
+        return [...this.ok];
+      }
+      /** Sources that never answered, with the first reason. */
+      get failures() {
+        if (this.outcome) return this.outcome.failures;
+        return [...this.failed].filter(([source]) => !this.ok.has(source)).map(([source, reason]) => ({ source, reason }));
+      }
+    };
+    SOURCE_LABELS = {
+      crossref: "CrossRef",
+      "doi.org": "doi.org",
+      arxiv: "arXiv",
+      dblp: "dblp",
+      openalex: "OpenAlex",
+      semanticscholar: "Semantic Scholar",
+      acl: "ACL Anthology",
+      europepmc: "Europe PMC"
+    };
+    list3 = (xs) => xs.length <= 1 ? xs[0] ?? "" : `${xs.slice(0, -1).join(", ")} or ${xs[xs.length - 1]}`;
+    SAFE_KEY = /^[A-Za-z0-9_:.+\-/]+$/;
+  }
+});
+
+// ../packages/cli/src/commands/pages.ts
+var pages_exports = {};
+__export(pages_exports, {
+  MAX_DPI: () => MAX_DPI,
+  badRender: () => badRender,
+  expectedPixels: () => expectedPixels,
+  pagesCommand: () => pagesCommand,
+  parseRange: () => parseRange,
+  pngSize: () => pngSize
+});
+import { closeSync as closeSync7, existsSync as existsSync11, mkdirSync as mkdirSync6, openSync as openSync7, readFileSync as readFileSync13, readSync } from "node:fs";
+import { join as join12, relative as relative13 } from "node:path";
+function parseRange(spec, max) {
+  const pages2 = /* @__PURE__ */ new Set();
+  for (const raw of spec.split(",")) {
+    const part = raw.trim();
+    if (!part) continue;
+    const m = /^(\d+)?\s*(-)?\s*(\d+)?$/.exec(part);
+    if (!m || !m[1] && !m[3])
+      throw new UsageError(`Bad page range "${part}". Use e.g. 3, 2-5, 1,4,7 or 8-`);
+    const start = m[1] ? Number(m[1]) : 1;
+    const end = m[2] ? m[3] ? Number(m[3]) : max ?? start : start;
+    if (start < 1 || end < start)
+      throw new UsageError(`Bad page range "${part}": pages start at 1 and ranges go up`);
+    if (max !== void 0 && end > max)
+      throw new UsageError(
+        `Page ${end} does not exist: the PDF has ${max} page${max === 1 ? "" : "s"}`
+      );
+    for (let p = start; p <= end; p++) pages2.add(p);
+  }
+  if (pages2.size === 0) throw new UsageError("No pages given. Use e.g. `overfull pages 3`");
+  return [...pages2].sort((a, b) => a - b);
+}
+function expectedPixels(view, rotate, dpi) {
+  const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = view;
+  const w = Math.abs(x1 - x0);
+  const h = Math.abs(y1 - y0);
+  const [pw, ph] = rotate % 180 === 0 ? [w, h] : [h, w];
+  return [Math.ceil(pw * dpi / 72), Math.ceil(ph * dpi / 72)];
+}
+function pngSize(file) {
+  let fd;
+  try {
+    fd = openSync7(file, "r");
+    const head = Buffer.alloc(24);
+    if (readSync(fd, head, 0, 24, 0) < 24) return void 0;
+    if (head.readUInt32BE(0) !== 2303741511 || head.subarray(12, 16).toString() !== "IHDR")
+      return void 0;
+    return [head.readUInt32BE(16), head.readUInt32BE(20)];
+  } catch {
+    return void 0;
+  } finally {
+    if (fd !== void 0) closeSync7(fd);
+  }
+}
+async function plan(pdf, spec, dpi) {
+  const pdfjs = await loadPdfjs();
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(readFileSync13(pdf)),
+    verbosity: 0,
+    isEvalSupported: false
+  });
+  const doc = await task.promise;
+  try {
+    const pages2 = parseRange(spec, doc.numPages);
+    const out = [];
+    for (const page of pages2) {
+      const p = await doc.getPage(page);
+      out.push({ page, size: expectedPixels(p.view, p.rotate ?? 0, dpi) });
+    }
+    return out;
+  } finally {
+    await (task.destroy ? task.destroy() : doc.destroy?.());
+  }
+}
+function badRender(file, expected) {
+  const size = pngSize(file);
+  if (!size) return "no PNG was written";
+  const off = (got, want) => Math.abs(got - want) > Math.max(2, want * 0.05);
+  if (off(size[0], expected[0]) || off(size[1], expected[1]))
+    return `the image is ${size[0]}\xD7${size[1]} pixels, expected about ${expected[0]}\xD7${expected[1]}`;
+  return void 0;
+}
+async function pagesCommand(args, io) {
+  const { values, positionals } = parse(
+    args,
+    {
+      pdf: { type: "string" },
+      main: { type: "string" },
+      out: { type: "string" },
+      dpi: { type: "string" },
+      json: { type: "boolean" },
+      config: { type: "string" }
+    },
+    "pages"
+  );
+  if (values.help) {
+    io.stdout(pagesHelp);
+    return 0;
+  }
+  const spec = positionals.join(",");
+  if (!spec) throw new UsageError("Give a page range: `overfull pages 3` or `overfull pages 2-5`");
+  const dpi = int(values.dpi, "dpi") ?? 110;
+  if (dpi > MAX_DPI) throw new UsageError(`--dpi must be at most ${MAX_DPI}, got ${dpi}`);
+  const location2 = locateProject(io.cwd, str2(values.config));
+  noteProject(io, location2);
+  const mainArg = str2(values.main);
+  const config = loadConfig(location2.root, str2(values.config), io.env, {
+    ...mainArg ? { main: location2.rebase(mainArg) } : {}
+  });
+  const pdfArg = str2(values.pdf);
+  if (!pdfArg) requireMain(config);
+  const pdfRel = pdfArg ? location2.rebase(pdfArg) : join12(config.build.outDir, `${config.jobname}.pdf`).split("\\").join("/");
+  const pdfAtRoot = insideRoot(config.root, pdfRel, "PDF");
+  if (!existsSync11(pdfAtRoot))
+    throw new UsageError(
+      pdfArg ? `${pdfArg} not found.` : `${pdfRel} not found. Build first (\`overfull build\`) or pass --pdf.`
+    );
+  const pages2 = await plan(pdfAtRoot, spec, dpi);
+  const outArg = str2(values.out);
+  const outDir = insideRootForWrite(
+    config.root,
+    outArg ? location2.rebase(outArg) : join12(".overfull", "pages"),
+    "Output directory"
+  );
+  mkdirSync6(outDir, { recursive: true });
+  const local = Boolean(which("pdftoppm", io.env));
+  if (!local && !await dockerAvailable(io.env)) {
+    throw new UsageError(
+      "pdftoppm not found and Docker is not running. Install poppler (`brew install poppler` / `apt install poppler-utils`) or start Docker."
+    );
+  }
+  const written = [];
+  for (const { page: p, size } of pages2) {
+    const prefix = join12(outDir, `page-${p}`);
+    let r;
+    if (local) {
+      r = await run("pdftoppm", [
+        "-png",
+        "-r",
+        String(dpi),
+        "-f",
+        String(p),
+        "-l",
+        String(p),
+        "-singlefile",
+        pdfAtRoot,
+        prefix
+      ]);
+    } else {
+      const inRoot = (abs) => relative13(config.root, abs);
+      if (inRoot(outDir).startsWith("..") || inRoot(pdfAtRoot).startsWith("..")) {
+        throw new UsageError("With Docker, the PDF must be inside the project directory.");
+      }
+      const toPosix = (s) => s.split("\\").join("/");
+      r = await run(
+        "docker",
+        dockerRunArgs(config.build.image, config.root, [
+          "pdftoppm",
+          "-png",
+          "-r",
+          String(dpi),
+          "-f",
+          String(p),
+          "-l",
+          String(p),
+          "-singlefile",
+          toPosix(inRoot(pdfAtRoot)),
+          toPosix(inRoot(prefix))
+        ])
+      );
+    }
+    const bad = r.code === 0 ? badRender(`${prefix}.png`, size) : void 0;
+    if (r.code !== 0 || bad) {
+      const message = bad ? `Could not render page ${p}: ${bad}.` : `${(r.error ?? r.stderr).trim()}
+Could not render page ${p}.`;
+      if (values.json) io.stdout(jsonOut({ error: { code: "render-failed", message, page: p } }));
+      else io.stderr(`${message}
+`);
+      return 1;
+    }
+    written.push({ page: p, file: relative13(io.cwd, `${prefix}.png`) || `${prefix}.png` });
+  }
+  io.stdout(
+    values.json ? jsonOut({ pages: written }) : `${written.map((w) => w.file).join("\n")}
+`
+  );
+  return 0;
+}
+var pagesHelp, MAX_DPI;
+var init_pages2 = __esm({
+  "../packages/cli/src/commands/pages.ts"() {
+    "use strict";
+    init_args();
+    init_config();
+    init_io();
+    init_pdf3();
+    init_safety();
+    init_tools();
+    pagesHelp = `Usage: overfull pages <range> [options]
+
+Render PDF pages to PNG so you (or an agent) can look at them.
+Range: "3", "2-5", "1,4,7", "8-" (to the end). Prints the written paths.
+
+Options:
+  --pdf file      PDF to render, inside the project (default <jobname>.pdf)
+  --main file     Main .tex file, to find <jobname>.pdf (default from overfull.yml or detected)
+  --out dir       Output directory inside the project (default .overfull/pages)
+  --dpi n         Resolution, at most 600 (default 110)
+  --json          Print {pages: [{page, file}]} (or {error}) as JSON
+  --config file   Config file (default overfull.yml)
+  -h, --help      Show this help
+`;
+    MAX_DPI = 600;
+  }
+});
+
+// ../packages/cli/src/commands/diff.ts
+var diff_exports = {};
+__export(diff_exports, {
+  defaultBase: () => defaultBase,
+  diffCommand: () => diffCommand
+});
+import { existsSync as existsSync12, mkdirSync as mkdirSync7, renameSync, rmSync } from "node:fs";
+import { basename as basename5, dirname as dirname10, join as join13, relative as relative14 } from "node:path";
+async function git(args, cwd) {
+  const r = await run("git", args, { cwd, timeoutMs: 2e4 });
+  return r.code === 0 ? r.stdout.trim() : void 0;
+}
+async function defaultBase(cwd) {
+  const mb = await git(["merge-base", "HEAD", "origin/main"], cwd);
+  const head = await git(["rev-parse", "HEAD"], cwd);
+  if (mb && mb !== head) return { ref: mb };
+  const prev = await git(["rev-parse", "--verify", "--quiet", "HEAD~1"], cwd);
+  if (!prev) {
+    const dirty = head ? await git(["status", "--porcelain", "--untracked-files=no"], cwd) : "";
+    if (!head || !dirty) return void 0;
+    return {
+      ref: head,
+      note: "This repository has one commit; comparing your uncommitted changes with HEAD."
+    };
+  }
+  return {
+    ref: prev,
+    ...mb ? { note: "HEAD is already on origin/main; comparing with HEAD~1 instead." } : {}
+  };
+}
+async function diffCommand(args, io) {
+  const { values } = parse(
+    args,
+    {
+      base: { type: "string" },
+      main: { type: "string" },
+      out: { type: "string" },
+      engine: { type: "string" },
+      json: { type: "boolean" },
+      config: { type: "string" }
+    },
+    "diff"
+  );
+  if (values.help) {
+    io.stdout(diffHelp);
+    return 0;
+  }
+  const engineArg = str2(values.engine);
+  if (engineArg !== void 0 && !["auto", "local", "docker"].includes(engineArg))
+    throw new UsageError(`--engine must be auto, local or docker, got "${engineArg}"`);
+  const location2 = locateProject(io.cwd, str2(values.config));
+  noteProject(io, location2);
+  const config = loadConfig(location2.root, str2(values.config), io.env);
+  const mainArg = str2(values.main);
+  if (!mainArg) requireMain(config);
+  const main2 = safeRelPath(mainArg ? location2.rebase(mainArg) : config.main);
+  insideRoot(config.root, main2, "Main file");
+  if (!existsSync12(join13(config.root, main2))) throw new UsageError(`${main2} not found. Pass --main.`);
+  const top = await git(["rev-parse", "--show-toplevel"], config.root);
+  if (!top)
+    throw new UsageError("Not a git repository: `overfull diff` compares against a git revision.");
+  const explicitBase = str2(values.base);
+  if (explicitBase?.startsWith("-")) throw new UsageError(`Invalid revision "${explicitBase}".`);
+  const auto = explicitBase ? void 0 : await defaultBase(config.root);
+  const baseRef = explicitBase ?? auto?.ref;
+  if (!baseRef) {
+    const head = await git(["rev-parse", "--verify", "--quiet", "HEAD"], config.root);
+    throw new UsageError(
+      head ? "No earlier revision to compare with: this repository has one commit and no uncommitted changes. Change the document and run `overfull diff --base HEAD` to see the changes, or pass `--base <ref>`." : "No commit to compare with yet. Commit the document, change it, then run `overfull diff --base HEAD`."
+    );
+  }
+  if (auto?.note) io.stderr(`${auto.note}
+`);
+  const sha = await git(["rev-parse", "--short", `${baseRef}^{commit}`], config.root);
+  if (!sha)
+    throw new UsageError(`Unknown revision "${baseRef}". Try \`git log --oneline\` to pick one.`);
+  const engine = await resolveEngine(
+    engineArg ?? config.build.engine,
+    io.env
+  );
+  const localDiff = engine === "local" && Boolean(which("latexdiff-vc", io.env));
+  if (engine === "local" && !localDiff && !await dockerAvailable(io.env)) {
+    throw new UsageError(
+      "latexdiff-vc not found and Docker is not running. Install latexdiff (part of TeX Live) or start Docker."
+    );
+  }
+  const useDocker = !localDiff;
+  const sub = relative14(top, config.root) || ".";
+  const exec = (cmd) => useDocker ? run(
+    "docker",
+    dockerRunArgs(config.build.image, top, cmd, {
+      subdir: sub,
+      // Only the mounted repository is trusted, never '*'.
+      env: {
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: "safe.directory",
+        GIT_CONFIG_VALUE_0: "/work"
+      }
+    })
+  ) : run(cmd[0], cmd.slice(1), { cwd: config.root });
+  const stem2 = basename5(main2).replace(/\.tex$/i, "");
+  const diffTex = join13(dirname10(main2), `${stem2}-diff${sha}.tex`).split("\\").join("/");
+  const outArg = str2(values.out);
+  const outPdf = outArg ? location2.rebase(outArg) : "overfull-diff.pdf";
+  const outAbs = insideRootForWrite(config.root, outPdf, "Output PDF");
+  const jobname = "overfull-diff";
+  const diffDir = DIFF_DIR.split("\\").join("/");
+  const dockerFailed = (r) => {
+    if (!useDocker || r.code !== 125) return;
+    io.stderr(`${r.stderr.trim()}
+`);
+    throw new UsageError(
+      imageUnavailable(r.stderr) ? imageUnavailableMessage(config.build.image) : `Docker could not start ${config.build.image}. Check --image, OVERFULL_IMAGE or build.image in overfull.yml.`
+    );
+  };
+  const cleanup = () => rmSync(join13(config.root, diffTex), { force: true });
+  const runAttempts = async () => {
+    io.stderr(
+      `Comparing ${main2} with ${baseRef === sha || /^[0-9a-f]{40}$/.test(baseRef) ? sha : `${baseRef} (${sha})`}${useDocker ? ` in ${config.build.image}` : ""}\u2026
+`
+    );
+    let lastError = "";
+    for (const extra of ATTEMPTS) {
+      const ld = await exec([
+        "latexdiff-vc",
+        "--git",
+        "--flatten",
+        "--force",
+        ...extra,
+        "-r",
+        sha,
+        main2
+      ]);
+      dockerFailed(ld);
+      if (ld.code !== 0 || !existsSync12(join13(config.root, diffTex))) {
+        lastError = (ld.error ?? ld.stderr).trim().split("\n").slice(-8).join("\n");
+        continue;
+      }
+      mkdirSync7(join13(config.root, DIFF_DIR), { recursive: true });
+      const produced = join13(config.root, DIFF_DIR, `${jobname}.pdf`);
+      rmSync(produced, { force: true });
+      const rc = existsSync12(join13(config.root, ".latexmkrc"));
+      const lmk = await exec([
+        "latexmk",
+        ...rc ? [] : ["-lualatex"],
+        "-interaction=nonstopmode",
+        `-jobname=${jobname}`,
+        `-outdir=${diffDir}`,
+        `-auxdir=${diffDir}`,
+        safeRelPath(diffTex)
+      ]);
+      dockerFailed(lmk);
+      if (existsSync12(produced) && (lmk.code === 0 || extra === ATTEMPTS[ATTEMPTS.length - 1])) {
+        mkdirSync7(dirname10(outAbs), { recursive: true });
+        renameSync(produced, outAbs);
+        if (lmk.code !== 0)
+          io.stderr("The diff document had LaTeX errors; the PDF may be incomplete.\n");
+        const shown = relative14(io.cwd, outAbs) || outPdf;
+        io.stdout(
+          values.json ? jsonOut({ pdf: shown, base: baseRef, sha, complete: lmk.code === 0 }) : `${shown}
+`
+        );
+        return lmk.code !== 0 ? 1 : 0;
+      }
+      lastError = `latexmk failed on ${diffTex} (see ${diffDir}/${jobname}.log)`;
+      if (extra.length < 2)
+        io.stderr(
+          `latexdiff markup did not compile; retrying with ${ATTEMPTS[ATTEMPTS.indexOf(extra) + 1]?.join(" ")}\u2026
+`
+        );
+    }
+    const message = `${lastError}
+Could not build a diff PDF. Try an older --base, or compare a smaller change.`;
+    if (values.json) io.stdout(jsonOut({ error: { code: "diff-failed", message } }));
+    else io.stderr(`${message}
+`);
+    return 1;
+  };
+  try {
+    return await runAttempts();
+  } finally {
+    cleanup();
+  }
+}
+var diffHelp, ATTEMPTS, DIFF_DIR;
+var init_diff = __esm({
+  "../packages/cli/src/commands/diff.ts"() {
+    "use strict";
+    init_args();
+    init_config();
+    init_io();
+    init_safety();
+    init_tools();
+    init_build();
+    diffHelp = `Usage: overfull diff [options]
+
+Build a PDF that marks what changed since a git revision (latexdiff), so a
+supervisor or co-author can review changes. Prints the path of the PDF.
+
+Options:
+  --base ref      Revision to compare with (default: merge-base with origin/main;
+                  HEAD~1 when that is HEAD itself or there is no origin/main; HEAD
+                  when there is only one commit and uncommitted changes)
+  --main file     Main .tex file (default from overfull.yml, else detected)
+  --out file      Output PDF (default overfull-diff.pdf)
+  --engine e      auto (default), local or docker
+  --json          Print {pdf, base, sha, complete} (or {error}) as JSON. complete is
+                  false when the diff document had LaTeX errors (the PDF may be
+                  incomplete); diff then exits 1, with or without --json
+  --config file   Config file (default overfull.yml)
+  -h, --help      Show this help
+`;
+    ATTEMPTS = [[], ["--math-markup=0"], ["--math-markup=0", "--type=CFONT"]];
+    DIFF_DIR = join13(".overfull", "diff");
+  }
+});
+
+// ../packages/cli/src/commands/pack-verify.ts
+import { existsSync as existsSync13, mkdtempSync, rmSync as rmSync2 } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as join14 } from "node:path";
+async function verifyArchive(archive, main2, env, timeoutMs = 3e5, afterBuild) {
+  const command = `pdflatex ${main2}`;
+  const dir = mkdtempSync(join14(tmpdir(), "overfull-verify-"));
+  try {
+    const x = await run("tar", ["-xzf", archive, "-C", dir], { cwd: dir });
+    if (x.code !== 0)
+      return { ok: false, command, passes: 0, tail: (x.error ?? x.stderr).trim().slice(-800) };
+    const pdf = main2.replace(/\.tex$/i, ".pdf");
+    let last = "";
+    for (let pass = 1; pass <= PASSES; pass++) {
+      const r = await run(
+        "pdflatex",
+        ["-interaction=nonstopmode", "-halt-on-error", "-file-line-error", main2],
+        { cwd: dir, env, timeoutMs }
+      );
+      last = r.error ?? `${r.stdout}
+${r.stderr}`;
+      if (r.code !== 0 || r.error) return { ok: false, command, passes: pass, tail: tailOf(last) };
+    }
+    if (!existsSync13(join14(dir, pdf)))
+      return { ok: false, command, passes: PASSES, tail: `${pdf} was not produced` };
+    const check2 = afterBuild ? await afterBuild(dir, main2) : void 0;
+    return { ok: true, command, passes: PASSES, ...check2 ? { check: check2 } : {} };
+  } finally {
+    rmSync2(dir, { recursive: true, force: true });
+  }
+}
+function tailOf(text3) {
+  const lines = text3.split(/\r?\n/).map((l) => l.trimEnd()).filter(Boolean);
+  const bang = lines.findIndex((l) => /^!|:\d+: /.test(l));
+  const from = bang >= 0 ? bang : Math.max(0, lines.length - 8);
+  return lines.slice(from, from + 8).join("\n");
+}
+var PASSES;
+var init_pack_verify = __esm({
+  "../packages/cli/src/commands/pack-verify.ts"() {
+    "use strict";
+    init_tools();
+    PASSES = 2;
+  }
+});
+
+// ../packages/cli/src/commands/pack.ts
+var pack_exports = {};
+__export(pack_exports, {
+  packCommand: () => packCommand
+});
+import {
+  copyFileSync,
+  existsSync as existsSync14,
+  lstatSync as lstatSync4,
+  mkdirSync as mkdirSync8,
+  mkdtempSync as mkdtempSync2,
+  readdirSync as readdirSync7,
+  readFileSync as readFileSync14,
+  rmSync as rmSync3,
+  writeFileSync as writeFileSync8
+} from "node:fs";
+import { tmpdir as tmpdir2 } from "node:os";
+import { dirname as dirname11, join as join15, relative as relative15 } from "node:path";
+async function checkArchive(dir, main2) {
+  try {
+    const report = await runCheck({
+      cwd: dir,
+      main: main2,
+      profile: "arxiv",
+      checks: ["output", "venue"],
+      offline: true,
+      verapdf: false,
+      locator: null
+    });
+    const problems = report.checks.flatMap(
+      (c) => c.problems.map((p) => ({
+        check: c.check,
+        severity: p.severity,
+        rule: p.rule,
+        message: p.message
+      }))
+    );
+    return { profile: "arxiv", status: report.status, problems };
+  } catch (err) {
+    return {
+      profile: "arxiv",
+      status: "skipped",
+      problems: [],
+      error: err instanceof Error ? err.message : String(err)
+    };
+  }
+}
+function walk(root, dir = "", out = []) {
+  for (const e of readdirSync7(join15(root, dir), { withFileTypes: true })) {
+    const rel2 = dir ? `${dir}/${e.name}` : e.name;
+    if (PRUNE.has(e.name)) continue;
+    if (e.isDirectory()) walk(root, rel2, out);
+    else if (e.isFile()) out.push({ path: rel2, size: lstatSync4(join15(root, rel2)).size });
+  }
+  return out;
+}
+async function packCommand(args, io) {
+  const { values } = parse(
+    args,
+    {
+      out: { type: "string" },
+      "strip-comments": { type: "boolean" },
+      list: { type: "boolean" },
+      verify: { type: "boolean" },
+      main: { type: "string" },
+      json: { type: "boolean" },
+      config: { type: "string" }
+    },
+    "pack"
+  );
+  if (values.help) {
+    io.stdout(packHelp);
+    return 0;
+  }
+  const location2 = locateProject(io.cwd, str2(values.config));
+  noteProject(io, location2);
+  const config = loadConfig(location2.root, str2(values.config), io.env);
+  const mainArg = str2(values.main);
+  if (!mainArg) requireMain(config);
+  const main2 = safeRelPath(mainArg ? location2.rebase(mainArg) : config.main);
+  insideRoot(config.root, main2, "Main file");
+  if (!existsSync14(join15(config.root, main2))) throw new UsageError(`${main2} not found. Pass --main.`);
+  const dirs = [config.build.auxDir, config.build.outDir];
+  const fls = dirs.map((d) => join15(config.root, d, `${config.jobname}.fls`)).find(existsSync14);
+  if (!fls)
+    throw new UsageError(
+      `No ${config.jobname}.fls recorder file found. Run \`overfull build\` first: the archive holds the files that build read.`
+    );
+  const inputs = parseFls(readFileSync14(fls, "utf8"));
+  const bblAbs = dirs.map((d) => join15(config.root, d, `${config.jobname}.bbl`)).find(existsSync14);
+  const bbl = bblAbs ? relative15(config.root, bblAbs).split("\\").join("/") : void 0;
+  const files = walk(config.root);
+  if (bbl && !files.some((f) => f.path === bbl))
+    files.push({ path: bbl, size: lstatSync4(bblAbs).size });
+  const plan2 = planPack({ main: main2, read: inputs.files, files, ...bbl ? { bbl } : {} });
+  for (const p of inputs.outside)
+    plan2.exclude.push({
+      path: p,
+      reason: "outside-project",
+      detail: "arXiv has no ../; move it into the project"
+    });
+  const warnings = packWarnings({
+    main: main2,
+    mainText: readFileSync14(join15(config.root, main2), "utf8"),
+    read: inputs.files,
+    files
+  });
+  const strip = Boolean(values["strip-comments"]);
+  const outArg = str2(values.out) ? location2.rebase(str2(values.out)) : "overfull-pack.tar.gz";
+  const archive = values.list ? void 0 : insideRootForWrite(config.root, outArg, "Archive");
+  let stripped = 0;
+  if (archive) {
+    const stage = mkdtempSync2(join15(tmpdir2(), "overfull-pack-"));
+    try {
+      for (const f of plan2.include) {
+        const src = join15(config.root, f.from ?? f.path);
+        const dst = join15(stage, f.path);
+        mkdirSync8(dirname11(dst), { recursive: true });
+        if (strip && /\.(tex|sty|cls)$/i.test(f.path)) {
+          const text3 = readFileSync14(src, "utf8");
+          const next = stripComments2(text3);
+          if (next !== text3) stripped++;
+          writeFileSync8(dst, next);
+        } else copyFileSync(src, dst);
+      }
+      mkdirSync8(dirname11(archive), { recursive: true });
+      rmSync3(archive, { force: true });
+      const r = await run("tar", ["-czf", archive, "-C", stage, "."], { cwd: stage });
+      if (r.code !== 0) throw new Error(`tar failed: ${(r.error ?? r.stderr).trim()}`);
+    } finally {
+      rmSync3(stage, { recursive: true, force: true });
+    }
+  }
+  if (values.verify && !archive) throw new UsageError("--verify needs an archive: drop --list.");
+  const verify = archive && values.verify ? await verifyArchive(archive, main2, io.env, void 0, checkArchive) : void 0;
+  const shown = archive ? relative15(io.cwd, archive) || outArg : void 0;
+  if (values.json) {
+    io.stdout(
+      jsonOut({
+        archive: shown ?? null,
+        files: plan2.include.map((f) => f.path),
+        excluded: plan2.exclude.filter((e) => e.reason !== "build-product"),
+        strippedComments: stripped,
+        warnings,
+        verify: verify ?? null
+      })
+    );
+    return verify && (!verify.ok || verify.check?.status === "fail") ? 1 : 0;
+  }
+  const lines = plan2.include.map((f) => `  + ${f.path}`);
+  const left = plan2.exclude.filter(
+    (e) => e.reason !== "build-product" && e.reason !== "version-control"
+  );
+  for (const e of left)
+    lines.push(`  - ${e.path}  (${e.reason}${e.detail ? `: ${e.detail}` : ""})`);
+  lines.push(...warnings.map((w) => `  ! ${w.rule}: ${w.message}`));
+  io.stderr(`${lines.join("\n")}
+`);
+  if (shown) io.stdout(`${shown}
+`);
+  if (verify) {
+    io.stderr(
+      verify.ok ? `Verified: ${verify.command} built from the archive alone (${verify.passes} passes).
+` : `Verification failed (${verify.command}, pass ${verify.passes}):
+${verify.tail ?? ""}
+`
+    );
+    if (!verify.ok) return 1;
+    const c = verify.check;
+    if (c) {
+      if (c.error)
+        io.stderr(`check --profile ${c.profile} could not run on the archive: ${c.error}
+`);
+      else {
+        io.stderr(`check --profile ${c.profile} on the archive: ${c.status}
+`);
+        for (const p of c.problems)
+          io.stderr(`  ${p.severity}  ${p.rule}  ${p.message.split("\n")[0]}
+`);
+      }
+      if (c.status === "fail") return 1;
+    }
+  }
+  return 0;
+}
+var packHelp, PRUNE;
+var init_pack2 = __esm({
+  "../packages/cli/src/commands/pack.ts"() {
+    "use strict";
+    init_src();
+    init_args();
+    init_check3();
+    init_config();
+    init_io();
+    init_safety();
+    init_tools();
+    init_pack_verify();
+    packHelp = `Usage: overfull pack [options]
+
+Write a source archive for arXiv or camera-ready upload: only the files the last
+build read (from its .fls file), the generated .bbl as <main>.bbl, no build products,
+no .git, no file over 10 MB. Lists what was left out and why. Never changes the
+working tree. Build first (\`overfull build\`).
+
+Options:
+  --out file         Archive to write (default overfull-pack.tar.gz)
+  --strip-comments   Remove LaTeX comments from .tex files (they are public on arXiv)
+  --list             Print the plan and write nothing
+  --verify           Unpack the archive into a clean temp directory and compile it with
+                     pdflatex twice, as arXiv does, then run check --profile arxiv on the
+                     result; exit 1 when the build or that check fails
+  --main file        Main .tex file (default from overfull.yml, else detected)
+  --json             Print {archive, files, excluded, strippedComments, verify} (or {error}) as JSON
+  --config file      Config file (default overfull.yml)
+  -h, --help         Show this help
+`;
+    PRUNE = /* @__PURE__ */ new Set([".git", ".hg", ".svn", ".overfull", "node_modules", "__MACOSX"]);
+  }
+});
+
+// ../packages/cli/src/commands/explain.ts
+var explain_exports = {};
+__export(explain_exports, {
+  explainCommand: () => explainCommand
+});
+function format(rule, color) {
+  const b = (s) => color ? `\x1B[1m${s}\x1B[22m` : s;
+  const d = (s) => color ? `\x1B[2m${s}\x1B[22m` : s;
+  return [
+    `${b(rule.id)}  ${d(`${rule.check} \xB7 ${rule.severity}`)}`,
+    rule.title,
+    "",
+    rule.summary,
+    "",
+    `${b("Fix:")} ${rule.fix}`,
+    ...rule.corpus ? ["", d(`Example: corpus/${rule.corpus}`)] : [],
+    ""
+  ].join("\n");
+}
+async function explainCommand(args, io) {
+  const { values, positionals } = parse(
+    args,
+    { json: { type: "boolean" }, list: { type: "boolean" } },
+    "explain"
+  );
+  if (values.help) {
+    io.stdout(explainHelp);
+    return 0;
+  }
+  if (values.list) {
+    const rules = everyRule();
+    if (values.json) io.stdout(`${JSON.stringify(rules, null, 2)}
+`);
+    else {
+      const w = Math.max(...rules.map((r) => r.id.length)) + 2;
+      io.stdout(
+        `${rules.map((r) => `${r.id.padEnd(w)}${r.check.padEnd(14)}${r.title}`).join("\n")}
+`
+      );
+    }
+    return 0;
+  }
+  const id = positionals[0]?.trim();
+  if (!id)
+    throw new UsageError(
+      "Give a rule id, e.g. `overfull explain undefined-control-sequence` (or --list)."
+    );
+  const rule = findRule(id);
+  if (!rule) {
+    const ids = everyRule().map((r) => r.id);
+    const near = /* @__PURE__ */ new Set();
+    const best = closest2(id, ids);
+    if (best) near.add(best);
+    for (const r of ids) if (r.includes(id) || id.includes(r)) near.add(r);
+    const list5 = [...near].slice(0, 8);
+    throw new UsageError(
+      `Unknown rule "${id}".${list5.length ? ` Did you mean:
+${list5.map((r) => `  ${r}`).join("\n")}` : ""}
+Run \`overfull explain --list\` to see all rules.`
+    );
+  }
+  io.stdout(values.json ? jsonOut(rule) : format(rule, useColor(io)));
+  return 0;
+}
+var explainHelp;
+var init_explain2 = __esm({
+  "../packages/cli/src/commands/explain.ts"() {
+    "use strict";
+    init_args();
+    init_config();
+    init_io();
+    init_rules5();
+    explainHelp = `Usage: overfull explain <rule> [--json]
+
+Explain a rule: what it means and how to fix it. Rule ids appear in every
+problem Overfull reports. \`overfull explain --list\` lists all rules.
+
+Options:
+  --list          List every rule id with its title
+  --json          Print the rule (or the list) as JSON; an unknown rule prints {error}
+  -h, --help      Show this help
+`;
+  }
+});
+
+// ../packages/cli/src/commands/doctor.ts
+var doctor_exports = {};
+__export(doctor_exports, {
+  MIN_NODE_MAJOR: () => MIN_NODE_MAJOR,
+  doctorCommand: () => doctorCommand
+});
+import { relative as relative16 } from "node:path";
+async function versionOf(cmd, args, pattern) {
+  const r = await run(cmd, args, { timeoutMs: 15e3 });
+  const text3 = `${r.stdout}
+${r.stderr}`;
+  return pattern.exec(text3)?.[1] ?? (text3.trim().split("\n")[0] ?? "").slice(0, 60);
+}
+async function tool(name, cmd, args, pattern, needFor, env) {
+  const path = which(cmd, env);
+  if (!path) return { name, ok: false, detail: "not found", needFor };
+  return { name, ok: true, detail: await versionOf(cmd, args, pattern) };
+}
+async function reachable(url, f) {
+  try {
+    const res = await f(url, { method: "GET", signal: AbortSignal.timeout(2e3) });
+    await res.body?.cancel().catch(() => {
+    });
+    return {
+      name: "api.crossref.org",
+      ok: res.status < 500,
+      detail: res.status < 500 ? "reachable" : `reachable, but it answered HTTP ${res.status}`,
+      status: res.status
+    };
+  } catch (err) {
+    const reason = err instanceof Error && err.name === "TimeoutError" ? "timed out after 2s" : "unreachable";
+    return {
+      name: "api.crossref.org",
+      ok: false,
+      detail: reason,
+      needFor: "reference checks (use --offline without network)"
+    };
+  }
+}
+async function doctorCommand(args, io) {
+  const { values } = parse(
+    args,
+    { json: { type: "boolean" }, config: { type: "string" } },
+    "doctor"
+  );
+  if (values.help) {
+    io.stdout(doctorHelp);
+    return 0;
+  }
+  const env = io.env;
+  const items = [];
+  const major = Number(process.versions.node.split(".")[0]);
+  const nodeOk = major >= MIN_NODE_MAJOR;
+  items.push({
+    name: "node",
+    ok: nodeOk,
+    detail: `v${process.versions.node}${nodeOk ? "" : ` (need ${MIN_NODE_MAJOR} or newer)`}`
+  });
+  items.push({ name: "overfull", ok: true, detail: VERSION });
+  let image = DEFAULT_IMAGE;
+  let configItem;
+  try {
+    const location2 = locateProject(io.cwd, str2(values.config));
+    const config = loadConfig(location2.root, str2(values.config), env);
+    image = config.build.image;
+    const shown = config.file ? relative16(io.cwd, config.file).split("\\").join("/") : "";
+    configItem = {
+      name: "overfull.yml",
+      ok: true,
+      detail: config.file ? `valid${shown === "overfull.yml" ? "" : ` (${shown})`} (main ${config.main}, profile ${config.profile.id})` : `none, using defaults (main ${config.main})`
+    };
+  } catch (err) {
+    configItem = {
+      name: "overfull.yml",
+      ok: false,
+      error: true,
+      detail: err instanceof Error ? err.message : String(err)
+    };
+  }
+  const checks = await Promise.all([
+    tool(
+      "latexmk",
+      "latexmk",
+      ["-v"],
+      /Version\s+(\S+)/,
+      "local builds (otherwise Docker is used)",
+      env
+    ),
+    tool(
+      "lualatex",
+      "lualatex",
+      ["--version"],
+      /(LuaH?B?TeX[^\n]*?)(?:\s*\(|$)/m,
+      "local builds",
+      env
+    ),
+    tool(
+      "biber",
+      "biber",
+      ["--version"],
+      /version:?\s*(\S+)/i,
+      "biblatex bibliographies in local builds",
+      env
+    ),
+    tool(
+      "pdftoppm",
+      "pdftoppm",
+      ["-v"],
+      /version\s+(\S+)/i,
+      "`overfull pages` without Docker",
+      env
+    ),
+    tool("pdffonts", "pdffonts", ["-v"], /version\s+(\S+)/i, "font-embedding checks", env),
+    tool("verapdf", "verapdf", ["--version"], /veraPDF\s+(\S+)/, "full PDF/UA validation", env),
+    tool(
+      "latexdiff",
+      "latexdiff-vc",
+      ["--version"],
+      /(\d+\.\d+(?:\.\d+)?)/,
+      "`overfull diff` without Docker",
+      env
+    ),
+    tool("git", "git", ["--version"], /version\s+(\S+)/, "`overfull diff`", env)
+  ]);
+  items.push(...checks);
+  const docker = await dockerAvailable(env);
+  items.push(
+    dockerDisabled(env) ? {
+      name: "docker",
+      ok: false,
+      detail: "not used (OVERFULL_NO_DOCKER=1)",
+      needFor: "builds without TeX Live"
+    } : which("docker", env) ? {
+      name: "docker",
+      ok: docker,
+      detail: docker ? "running" : "installed but not running",
+      needFor: "builds without TeX Live"
+    } : { name: "docker", ok: false, detail: "not found", needFor: "builds without TeX Live" }
+  );
+  let imageOk = false;
+  if (docker) {
+    const status = await dockerImageStatus(image);
+    imageOk = status === "local" || status === "remote";
+    items.push({
+      name: "image",
+      ok: imageOk,
+      detail: status === "local" ? image : status === "remote" ? `${image} not pulled yet (first build pulls it)` : status === "unavailable" ? imageUnavailableMessage(image) : `${image} not present locally, and the registry did not answer`,
+      needFor: "Docker builds"
+    });
+  }
+  items.push(await reachable("https://api.crossref.org/works?rows=0", io.fetch ?? fetch));
+  items.push(configItem);
+  const localBuild = items.some((i) => i.name === "latexmk" && i.ok);
+  const canBuild = localBuild || docker && imageOk;
+  const configOk = configItem.ok;
+  const configVerdict = configOk ? "" : " The config file has an error (see overfull.yml below); commands that read it stop until it is fixed.";
+  const verdict = `${canBuild ? "Ready to build." : docker ? `Cannot build: no local TeX Live, and the Docker image is not available. ${imageUnavailableMessage(image)}` : "Cannot build: neither TeX Live (latexmk) nor Docker is available. Install Docker (recommended) or TeX Live."}${configVerdict}`;
+  const code3 = canBuild && configOk ? 0 : 1;
+  if (values.json) {
+    io.stdout(jsonOut({ canBuild, configValid: configOk, message: verdict, items }));
+    return code3;
+  }
+  const w = Math.max(...items.map((i) => i.name.length)) + 2;
+  const indent = (t, n) => t.split("\n").map((l, k) => k === 0 || !l ? l : `${" ".repeat(n)}${l}`).join("\n");
+  const lines = items.map(
+    (i) => `  ${i.ok ? "\u2713" : i.error ? "\u2715" : "\u2013"} ${i.name.padEnd(w)}${indent(i.detail, w + 4)}${!i.ok && i.needFor ? ` (needed for ${i.needFor})` : ""}`
+  );
+  io.stdout(
+    code3 === 0 ? `${lines.join("\n")}
+
+${verdict}
+` : `${verdict}
+
+${lines.join("\n")}
+`
+  );
+  return code3;
+}
+var doctorHelp, MIN_NODE_MAJOR;
+var init_doctor = __esm({
+  "../packages/cli/src/commands/doctor.ts"() {
+    "use strict";
+    init_args();
+    init_config();
+    init_io();
+    init_tools();
+    init_version();
+    doctorHelp = `Usage: overfull doctor [--json]
+
+Show which tools Overfull can use on this machine and whether the project
+config is valid. Exits 1 when nothing can build the document (no local
+TeX Live and no usable Docker image), or when the config file is invalid or the
+--config file is missing; other missing tools only limit what can run.
+
+Options:
+  --json          Print the results as JSON
+  --config file   Config file (default overfull.yml)
+  -h, --help      Show this help
+`;
+    MIN_NODE_MAJOR = 22;
+  }
+});
+
+// ../packages/cli/src/guard/entries.ts
+function canonicalEntry(e) {
+  const ws = (s) => s.replace(/\s+/g, " ").trim();
+  const fields = Object.entries(e.fields).map(([k, v]) => `${k}=${ws(v)}`).sort();
+  return `${e.type.toLowerCase()}\0${e.key}\0${fields.join("")}`;
+}
+function onlyRemovesEntries(before, after) {
+  const b = parseBibWithIssues(before);
+  const a = parseBibWithIssues(after);
+  if (a.issues.length > b.issues.length) return false;
+  const left = /* @__PURE__ */ new Map();
+  for (const e of b.entries) {
+    const k = canonicalEntry(e);
+    left.set(k, (left.get(k) ?? 0) + 1);
+  }
+  for (const e of a.entries) {
+    const k = canonicalEntry(e);
+    const n = left.get(k) ?? 0;
+    if (n === 0) return false;
+    left.set(k, n - 1);
+  }
+  return true;
+}
+var init_entries = __esm({
+  "../packages/cli/src/guard/entries.ts"() {
+    "use strict";
+    init_src();
+  }
+});
+
+// ../packages/cli/src/guard/hook.ts
+import { closeSync as closeSync8, fstatSync as fstatSync6, openSync as openSync8, readFileSync as readFileSync15 } from "node:fs";
+import { dirname as dirname12, extname, isAbsolute as isAbsolute8, resolve as resolve7 } from "node:path";
+function applyEdits2(before, edits) {
+  let text3 = before;
+  for (const e of edits) {
+    if (typeof e.old !== "string" || typeof e.new !== "string") return void 0;
+    if (e.old === "") {
+      if (text3 !== void 0 && text3 !== "") return void 0;
+      text3 = e.new;
+      continue;
+    }
+    if (text3 === void 0 || !text3.includes(e.old)) return void 0;
+    text3 = e.all ? text3.split(e.old).join(e.new) : text3.replace(e.old, () => e.new);
+  }
+  return text3;
+}
+function parsePatch(patch) {
+  const ops = [];
+  let op;
+  for (const raw of patch.split("\n")) {
+    const line = raw.trim();
+    const marker = PATCH_OPS.find(([m]) => line.startsWith(m));
+    if (marker) {
+      op = { kind: marker[1], path: line.slice(marker[0].length).trim(), lines: [] };
+      ops.push(op);
+    } else if (line.startsWith("*** Move to:")) {
+      if (op) op.moveTo = line.slice("*** Move to:".length).trim();
+    } else if (line === "*** Begin Patch" || line === "*** End Patch") {
+      op = void 0;
+    } else if (op && line !== "*** End of File") {
+      op.lines.push(raw.replace(/\r$/, ""));
+    }
+  }
+  return ops;
+}
+function seek(lines, seq, from) {
+  for (const norm of [(s) => s, (s) => s.trimEnd(), (s) => s.trim()]) {
+    for (let i = from; i + seq.length <= lines.length; i++) {
+      if (seq.every((s, j) => norm(lines[i + j]) === norm(s))) return i;
+    }
+  }
+  return -1;
+}
+function applyHunks(before, body) {
+  if (before === void 0) return void 0;
+  const hunks = [];
+  for (const line of body) {
+    if (line.trim().startsWith("@@")) {
+      const header = line.trim().slice(2).trim();
+      hunks.push({ ...header ? { header } : {}, old: [], new: [] });
+      continue;
+    }
+    if (hunks.length === 0) hunks.push({ old: [], new: [] });
+    const h = hunks[hunks.length - 1];
+    const tag2 = line[0];
+    const text3 = line.slice(1);
+    if (line === "" || tag2 === " ") {
+      h.old.push(text3);
+      h.new.push(text3);
+    } else if (tag2 === "-") h.old.push(text3);
+    else if (tag2 === "+") h.new.push(text3);
+    else return void 0;
+  }
+  const file = before.split("\n");
+  let cursor = 0;
+  for (const h of hunks) {
+    if (h.header) {
+      const at2 = seek(file, [h.header], cursor);
+      if (at2 < 0) return void 0;
+      cursor = at2 + 1;
+    }
+    if (h.old.length === 0) {
+      const end = file[file.length - 1] === "" ? file.length - 1 : file.length;
+      file.splice(end, 0, ...h.new);
+      continue;
+    }
+    const at = seek(file, h.old, cursor);
+    if (at < 0) return void 0;
+    file.splice(at, h.old.length, ...h.new);
+    cursor = at + h.new.length;
+  }
+  return file.join("\n");
+}
+function patchTargets(patch) {
+  const out = [];
+  for (const op of parsePatch(patch)) {
+    if (op.kind === "delete") out.push({ path: op.path, after: () => "" });
+    else if (op.kind === "add") {
+      const text3 = op.lines.map((l) => l.startsWith("+") ? l.slice(1) : l).join("\n");
+      out.push({ path: op.path, after: () => `${text3}
+` });
+    } else if (op.moveTo !== void 0) {
+      out.push({ path: op.path, after: () => void 0 });
+      out.push({ path: op.moveTo, after: () => void 0 });
+    } else out.push({ path: op.path, after: (before) => applyHunks(before, op.lines) });
+  }
+  return out;
+}
+function detectHarness(payload) {
+  if (!isRecord(payload)) return void 0;
+  if (payload.hook_event_name === "BeforeTool") return "gemini";
+  if (payload.tool_name === "apply_patch" || typeof payload.turn_id === "string") return "codex";
+  if (payload.hook_event_name === "PreToolUse") return "claude";
+  const tool2 = payload.tool_name;
+  if (typeof tool2 === "string") {
+    if (ADAPTERS.gemini.writeTools.includes(tool2)) return "gemini";
+    if (ADAPTERS.claude.writeTools.includes(tool2)) return "claude";
+  }
+  return void 0;
+}
+function isBibPath(path) {
+  return extname(path).toLowerCase() === ".bib";
+}
+function decide(payload, harness, cwd, fs = nodeHookFs) {
+  const allow = { allow: true };
+  const deny = { allow: false, reason: DENY_REASON };
+  const kind = harness ?? detectHarness(payload);
+  if (!kind || !isRecord(payload)) return allow;
+  const adapter = ADAPTERS[kind];
+  const tool2 = payload.tool_name;
+  if (typeof tool2 !== "string" || !adapter.writeTools.includes(tool2)) return allow;
+  const input2 = payload.tool_input;
+  if (!isRecord(input2)) return allow;
+  const base = typeof payload.cwd === "string" && isAbsolute8(payload.cwd) ? payload.cwd : cwd;
+  for (const target2 of adapter.targets(tool2, input2)) {
+    const path = target2.path;
+    if (typeof path !== "string" || path === "" || path.includes("\0")) continue;
+    const abs = isAbsolute8(path) ? path : resolve7(base, path);
+    if (!isBibPath(abs)) continue;
+    if (!fs.inProject(dirname12(abs))) continue;
+    let before;
+    try {
+      before = fs.read(abs);
+    } catch {
+      return deny;
+    }
+    const after = target2.after(before);
+    if (after === void 0 || !onlyRemovesEntries(before ?? "", after)) return deny;
+  }
+  return allow;
+}
+function hookOutput(decision, harness) {
+  if (decision.allow) return "";
+  return `${JSON.stringify(ADAPTERS[harness].deny(decision.reason))}
+`;
+}
+function parsePayload(text3) {
+  if (Buffer.byteLength(text3, "utf8") > MAX_PAYLOAD_BYTES) return void 0;
+  try {
+    return JSON.parse(text3);
+  } catch {
+    return void 0;
+  }
+}
+function runHook(stdinText, harness, cwd, fs = nodeHookFs) {
+  const payload = parsePayload(stdinText);
+  const kind = harness ?? detectHarness(payload);
+  const decision = decide(payload, kind, cwd, fs);
+  return { output: kind ? hookOutput(decision, kind) : "", harness: kind, decision };
+}
+var HOOK_HARNESSES, MAX_PAYLOAD_BYTES, MAX_BIB_BYTES, DENY_REASON, preToolUseDeny, contentOf, ADAPTERS, PATCH_OPS, isRecord, nodeHookFs;
+var init_hook = __esm({
+  "../packages/cli/src/guard/hook.ts"() {
+    "use strict";
+    init_config();
+    init_entries();
+    HOOK_HARNESSES = ["claude", "gemini", "codex"];
+    MAX_PAYLOAD_BYTES = 1024 * 1024;
+    MAX_BIB_BYTES = 32 * 1024 * 1024;
+    DENY_REASON = 'Adding or changing entries in .bib files directly is blocked in this project, because a hand-written reference can be wrong or invented. Add a reference with `overfull cite <doi | arXiv:id | "title">`, which looks it up and writes a verified entry. Removing whole entries is allowed. If the author wants an entry the indexes do not know, they add it by hand outside the agent.';
+    preToolUseDeny = (reason) => ({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: reason
+      }
+    });
+    contentOf = (input2) => () => typeof input2.content === "string" ? input2.content : void 0;
+    ADAPTERS = {
+      claude: {
+        writeTools: ["Write", "Edit", "MultiEdit", "NotebookEdit"],
+        targets(tool2, input2) {
+          if (tool2 === "NotebookEdit") return [{ path: input2.notebook_path, after: () => void 0 }];
+          if (tool2 === "Write") return [{ path: input2.file_path, after: contentOf(input2) }];
+          const raw = tool2 === "MultiEdit" ? input2.edits : [input2];
+          const edits = Array.isArray(raw) ? raw.map(
+            (e) => isRecord(e) ? { old: e.old_string, new: e.new_string, all: e.replace_all === true } : { old: void 0, new: void 0, all: false }
+          ) : void 0;
+          return [
+            {
+              path: input2.file_path,
+              after: (before) => edits?.length ? applyEdits2(before, edits) : void 0
+            }
+          ];
+        },
+        deny: preToolUseDeny
+      },
+      gemini: {
+        writeTools: ["write_file", "replace"],
+        targets(tool2, input2) {
+          if (tool2 === "write_file") return [{ path: input2.file_path, after: contentOf(input2) }];
+          const n = input2.expected_replacements;
+          const all = typeof n === "number" && n > 1;
+          return [
+            {
+              path: input2.file_path,
+              after: (before) => applyEdits2(before, [{ old: input2.old_string, new: input2.new_string, all }])
+            }
+          ];
+        },
+        deny: (reason) => ({ decision: "deny", reason })
+      },
+      codex: {
+        writeTools: ["apply_patch"],
+        targets: (_tool, input2) => typeof input2.command === "string" ? patchTargets(input2.command) : [],
+        deny: preToolUseDeny
+      }
+    };
+    PATCH_OPS = [
+      ["*** Add File:", "add"],
+      ["*** Delete File:", "delete"],
+      ["*** Update File:", "update"]
+    ];
+    isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+    nodeHookFs = {
+      read(path) {
+        let fd;
+        try {
+          fd = openSync8(path, "r");
+        } catch (err) {
+          if (err.code === "ENOENT") return void 0;
+          throw err;
+        }
+        try {
+          if (fstatSync6(fd).size > MAX_BIB_BYTES) throw new Error("too large");
+          return readFileSync15(fd, "utf8");
+        } finally {
+          closeSync8(fd);
+        }
+      },
+      inProject: (dir) => findConfigFile(dir) !== void 0
+    };
+  }
+});
+
+// ../packages/cli/src/guard/staged.ts
+import { execFile } from "node:child_process";
+function git2(cwd, args, env) {
+  return new Promise((resolveP, reject) => {
+    execFile(
+      "git",
+      ["-c", "core.quotepath=off", ...args],
+      { cwd, encoding: "utf8", maxBuffer: MAX_BLOB_BYTES, ...env ? { env } : {} },
+      (err, stdout) => err ? reject(err) : resolveP(stdout)
+    );
+  });
+}
+async function blob(cwd, spec) {
+  try {
+    return await git2(cwd, ["cat-file", "blob", spec]);
+  } catch {
+    return "";
+  }
+}
+async function stagedBibChanges(cwd) {
+  const out = await git2(cwd, [
+    "diff",
+    "--cached",
+    "-M",
+    "--name-status",
+    "--diff-filter=ACMR",
+    "-z"
+  ]);
+  const tok = out.split("\0");
+  const changes2 = [];
+  for (let i = 0; i < tok.length; ) {
+    const status = tok[i++] ?? "";
+    if (!status) continue;
+    const kind = status[0];
+    if (kind === "R" || kind === "C") {
+      const from = tok[i++] ?? "";
+      const to = tok[i++] ?? "";
+      if (isBib(to)) changes2.push({ path: to, oldPath: kind === "R" ? from : "" });
+    } else {
+      const p = tok[i++] ?? "";
+      if (isBib(p)) changes2.push({ path: p, oldPath: kind === "M" ? p : "" });
+    }
+  }
+  return changes2;
+}
+function citeCommandFor(entry, result) {
+  const title = entry.fields.title?.replace(/[`$\\!]/g, " ");
+  const safe = { ...entry, fields: { ...entry.fields, ...title ? { title } : {} } };
+  return citeHint(result, safe);
+}
+async function guardStaged(opts) {
+  const root = (await git2(opts.cwd, ["rev-parse", "--show-toplevel"])).trim();
+  const changes2 = await stagedBibChanges(root);
+  const report = {
+    status: "pass",
+    files: changes2.map((c) => c.path),
+    checked: 0,
+    passed: [],
+    blocked: []
+  };
+  const known2 = /* @__PURE__ */ new Set();
+  for (const c of changes2) {
+    if (!c.oldPath) continue;
+    for (const e of parseBib(await blob(root, `HEAD:${c.oldPath}`))) known2.add(canonicalEntry(e));
+  }
+  const pending = [];
+  for (const c of changes2) {
+    for (const e of parseBib(await blob(root, `:${c.path}`))) {
+      if (known2.has(canonicalEntry(e))) continue;
+      const entry = { ...e, file: c.path };
+      const f = entry.fields;
+      const note = `${f.note ?? ""} ${f.annote ?? ""}`;
+      let via;
+      if (hasValidProvenance(entry)) via = "provenance";
+      else if (isAuthorProvided(entry)) via = "author-provided";
+      else if (/overfull\s*:\s*skip/i.test(note)) via = "skip";
+      report.checked++;
+      if (via) report.passed.push({ file: c.path, key: e.key, line: e.line, via });
+      else pending.push({ entry, file: c.path });
+    }
+  }
+  let results = [];
+  if (pending.length > 0 && !opts.offline) {
+    results = await verifyEntries(
+      pending.map((p) => p.entry),
+      { ...opts.refs, requireProvenance: false }
+    );
+  }
+  pending.forEach((p, i) => {
+    const r = results[i];
+    if (r?.status === "verified") {
+      report.passed.push({ file: p.file, key: p.entry.key, line: p.entry.line, via: "verified" });
+      return;
+    }
+    const why = opts.offline ? "not added by `overfull cite`, and --offline skips the lookup" : r?.status === "error" || r?.status === "unverifiable" ? `not added by \`overfull cite\`, and the indexes could not be asked${r.reason ? ` (${r.reason})` : ""}` : "not added by `overfull cite`, and no index confirms it";
+    const result = r ?? { key: p.entry.key, status: "unverifiable" };
+    report.blocked.push({
+      file: p.file,
+      key: p.entry.key,
+      line: p.entry.line,
+      reason: why,
+      cite: citeCommandFor(p.entry, result),
+      authorProvided: AUTHOR_PROVIDED_LINE
+    });
+  });
+  if (report.blocked.length > 0) report.status = "blocked";
+  return report;
+}
+var AUTHOR_PROVIDED_LINE, MAX_BLOB_BYTES, isBib;
+var init_staged = __esm({
+  "../packages/cli/src/guard/staged.ts"() {
+    "use strict";
+    init_src();
+    init_entries();
+    AUTHOR_PROVIDED_LINE = "note = {overfull: author-provided}";
+    MAX_BLOB_BYTES = 32 * 1024 * 1024;
+    isBib = (p) => /\.bib$/i.test(p);
+  }
+});
+
+// ../packages/cli/src/guard/watch.ts
+import { createHash as createHash2 } from "node:crypto";
+import {
+  closeSync as closeSync9,
+  constants as constants6,
+  fstatSync as fstatSync7,
+  mkdirSync as mkdirSync9,
+  openSync as openSync9,
+  readdirSync as readdirSync8,
+  readFileSync as readFileSync16,
+  renameSync as renameSync2,
+  writeFileSync as writeFileSync9
+} from "node:fs";
+import { dirname as dirname13, isAbsolute as isAbsolute9, join as join16, relative as relative17, resolve as resolve8 } from "node:path";
+function snapshotPath(root, env) {
+  const key = createHash2("sha256").update(resolve8(root)).digest("hex").slice(0, 16);
+  return join16(userCacheDir(env), key, "guard-bib.json");
+}
+function bibFiles2(root) {
+  const files = /* @__PURE__ */ new Set();
+  try {
+    for (const b of loadConfig(root).bib) files.add(b.replace(/\\/g, "/"));
+  } catch {
+  }
+  try {
+    for (const e of readdirSync8(root, { withFileTypes: true }))
+      if (e.isFile() && /\.bib$/i.test(e.name)) files.add(e.name);
+  } catch {
+  }
+  return [...files].filter(
+    (f) => !isAbsolute9(f) && !relative17(root, resolve8(root, f)).startsWith("..")
+  );
+}
+function readBib(path) {
+  let fd;
+  try {
+    fd = openSync9(path, constants6.O_RDONLY | (constants6.O_NOFOLLOW ?? 0));
+  } catch {
+    return void 0;
+  }
+  try {
+    const st = fstatSync7(fd);
+    if (!st.isFile()) return void 0;
+    return {
+      size: st.size,
+      mtimeMs: st.mtimeMs,
+      ...st.size <= MAX_BIB_BYTES2 ? { text: readFileSync16(fd, "utf8") } : {}
+    };
+  } finally {
+    closeSync9(fd);
+  }
+}
+function bibChanges(root, previous) {
+  const snapshot = { version: 1, files: {} };
+  const added = [];
+  for (const file of bibFiles2(root)) {
+    const read = readBib(join16(root, file));
+    if (!read) continue;
+    const before = previous?.files[file];
+    if (before && before.size === read.size && before.mtimeMs === read.mtimeMs) {
+      snapshot.files[file] = before;
+      continue;
+    }
+    const entries = read.text === void 0 ? [] : parseBib(read.text);
+    snapshot.files[file] = { size: read.size, mtimeMs: read.mtimeMs, entries: entries.map(hash) };
+    if (!previous) continue;
+    const known2 = new Set(before?.entries ?? []);
+    for (const e of entries) {
+      if (known2.has(hash(e)) || hasValidProvenance(e)) continue;
+      added.push({ file, key: e.key, line: e.line });
+    }
+  }
+  return { snapshot, added };
+}
+function readSnapshot(path) {
+  try {
+    const data = JSON.parse(readFileSync16(path, "utf8"));
+    return data?.version === 1 && typeof data.files === "object" ? data : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function writeSnapshot(path, snapshot) {
+  mkdirSync9(dirname13(path), { recursive: true });
+  const tmp = `${path}.${process.pid}.tmp`;
+  writeFileSync9(tmp, JSON.stringify(snapshot));
+  renameSync2(tmp, path);
+}
+function shownName(text3) {
+  const safe = oneLine(text3).replace(/[^\p{L}\p{N}_.:/+-]/gu, "?");
+  return safe.length > 80 ? `${safe.slice(0, 79)}\u2026` : safe;
+}
+function addedMessage(added) {
+  const listed = added.slice(0, MAX_LISTED).map((a) => `${shownName(a.file)}:${a.line} ${shownName(a.key)}`).join(", ");
+  const more = added.length > MAX_LISTED ? `, and ${added.length - MAX_LISTED} more` : "";
+  return `New .bib entries appeared that were not added by \`overfull cite\`: ${listed}${more}. A hand-written reference can be wrong or invented. If you wrote them (with a shell command, a script or a download), remove them and add each reference with \`overfull cite <doi | arXiv:id | "title">\`. If the author added them, leave them and tell the author they are not verified.`;
+}
+function afterHarness(payload) {
+  const p = typeof payload === "object" && payload !== null ? payload : {};
+  if (p.hook_event_name === "AfterTool") return "gemini";
+  if (typeof p.turn_id === "string") return "codex";
+  return "claude";
+}
+function runAfterHook(harness, payloadText, cwd, env) {
+  try {
+    let dir = cwd;
+    let payload;
+    try {
+      payload = JSON.parse(payloadText);
+      const named = payload?.cwd;
+      if (typeof named === "string" && isAbsolute9(named)) dir = named;
+    } catch {
+    }
+    const config = findConfigFile(dir);
+    if (!config) return "";
+    const root = dirname13(config);
+    const path = snapshotPath(root, env);
+    const { snapshot, added } = bibChanges(root, readSnapshot(path));
+    writeSnapshot(path, snapshot);
+    if (!added.length) return "";
+    const output = AFTER_OUTPUT[harness ?? afterHarness(payload)](addedMessage(added));
+    return `${JSON.stringify(output)}
+`;
+  } catch {
+    return "";
+  }
+}
+var MAX_BIB_BYTES2, MAX_LISTED, hash, AFTER_OUTPUT;
+var init_watch = __esm({
+  "../packages/cli/src/guard/watch.ts"() {
+    "use strict";
+    init_src();
+    init_cache2();
+    init_config();
+    init_entries();
+    MAX_BIB_BYTES2 = 32 * 1024 * 1024;
+    MAX_LISTED = 10;
+    hash = (e) => createHash2("sha256").update(canonicalEntry(e)).digest("hex");
+    AFTER_OUTPUT = {
+      claude: (reason) => ({ decision: "block", reason }),
+      gemini: (additionalContext) => ({
+        hookSpecificOutput: { hookEventName: "AfterTool", additionalContext }
+      }),
+      codex: (additionalContext) => ({
+        hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext }
+      })
+    };
+  }
+});
+
+// ../packages/cli/src/commands/guard.ts
+var guard_exports = {};
+__export(guard_exports, {
+  guardCommand: () => guardCommand
+});
+async function readProcessStdin() {
+  if (process.stdin.isTTY) return "";
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of process.stdin) {
+    const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
+    size += b.length;
+    if (size > MAX_PAYLOAD_BYTES) return " ".repeat(MAX_PAYLOAD_BYTES + 1);
+    chunks.push(b);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+async function guardCommand(args, io, readStdin = readProcessStdin) {
+  const hookAt = args.indexOf("--hook");
+  const afterAt = args.indexOf("--after");
+  const flagAt = hookAt >= 0 ? hookAt : afterAt;
+  const flag2 = hookAt >= 0 ? "--hook" : "--after";
+  let harness;
+  let rest = args;
+  if (flagAt >= 0) {
+    const next = args[flagAt + 1];
+    rest = args.filter((_, i) => i !== flagAt);
+    if (next !== void 0 && !next.startsWith("-")) {
+      if (!HOOK_HARNESSES.includes(next))
+        throw new UsageError(
+          `Unknown harness "${oneLine(next)}" for ${flag2}. Choose ${HOOK_HARNESSES.join(" or ")}.`
+        );
+      harness = next;
+      rest = rest.filter((_, i) => i !== flagAt);
+    }
+  }
+  const { values } = parse(
+    rest,
+    { staged: { type: "boolean" }, offline: { type: "boolean" }, json: { type: "boolean" } },
+    "guard"
+  );
+  if (values.help) {
+    io.stdout(guardHelp);
+    return 0;
+  }
+  const hook = hookAt >= 0;
+  const after = afterAt >= 0;
+  const staged = values.staged === true;
+  if ([hook, after, staged].filter(Boolean).length !== 1)
+    throw new UsageError("Choose one of --staged, --hook or --after.");
+  if (after) {
+    try {
+      const output = runAfterHook(harness, await readStdin(), io.cwd, io.env);
+      if (output) io.stdout(output);
+    } catch {
+    }
+    return 0;
+  }
+  if (hook) {
+    try {
+      const { output } = runHook(await readStdin(), harness, io.cwd);
+      if (output) io.stdout(output);
+    } catch {
+    }
+    return 0;
+  }
+  const refs = {
+    ...io.fetch ? { fetch: io.fetch } : {},
+    ...testRefsTiming(io.env)
+  };
+  let report;
+  try {
+    report = await guardStaged({ cwd: io.cwd, offline: values.offline === true, refs });
+  } catch (err) {
+    const code3 = err.code;
+    throw new UsageError(
+      code3 === "ENOENT" ? "git was not found on PATH." : `could not read the staged changes (is this a git repository?): ${err instanceof Error ? oneLine(err.message) : String(err)}`
+    );
+  }
+  if (values.json) {
+    io.stdout(jsonOut(report));
+    return report.status === "pass" ? 0 : 1;
+  }
+  const vouched = vouchedLines(report);
+  if (report.status === "pass") {
+    io.stdout(
+      report.checked === 0 ? "overfull guard: no new or changed .bib entries.\n" : `overfull guard: ${report.checked} new or changed .bib ${report.checked === 1 ? "entry" : "entries"} checked, all fine.
+${vouched.map((l) => `${l}
+`).join("")}`
+    );
+    return 0;
+  }
+  const lines = [
+    `overfull guard: commit refused. ${report.blocked.length} .bib ${report.blocked.length === 1 ? "entry was" : "entries were"} written by hand and not verified.`,
+    ""
+  ];
+  for (const b of report.blocked) {
+    lines.push(
+      `${oneLine(b.file)}:${b.line}  ${oneLine(b.key)}`,
+      `  ${b.reason}`,
+      `  add it properly:  ${oneLine(b.cite)}`,
+      `  or, if you wrote it yourself, add to the entry:  ${b.authorProvided}`,
+      ""
+    );
+  }
+  if (vouched.length) lines.push(...vouched, "");
+  lines.push("Then stage the file again and commit.");
+  io.stderr(`${lines.join("\n")}
+`);
+  return 1;
+}
+function vouchedLines(report) {
+  const vouched = report.passed.filter((p) => p.via === "author-provided");
+  if (!vouched.length) return [];
+  const list5 = vouched.map((v) => `${oneLine(v.key)} (${oneLine(v.file)}:${v.line})`).join(", ");
+  return [
+    `Vouched for by the author, not verified (${vouched.length}): ${list5}.`,
+    "  Commit these only if you wrote them yourself; an agent adds references with `overfull cite`."
+  ];
+}
+var guardHelp;
+var init_guard = __esm({
+  "../packages/cli/src/commands/guard.ts"() {
+    "use strict";
+    init_src();
+    init_args();
+    init_hook();
+    init_staged();
+    init_watch();
+    init_io();
+    guardHelp = `Usage: overfull guard --staged [--offline] [--json]
+       overfull guard --hook [claude|gemini|codex]
+       overfull guard --after [claude|gemini|codex]
+
+Blocks hand-written bibliography entries at the moment they happen.
+
+--staged   For a git pre-commit hook. Looks at the staged changes to .bib files and
+           checks every entry that was added or changed. An entry passes when it:
+             - was added by \`overfull cite\` (valid x-overfull marker), or
+             - carries note = {overfull: author-provided} or overfull: skip, or
+             - is found in the indexes (doi.org, CrossRef, dblp, arXiv, ...).
+           Removed entries and whitespace or order changes pass. Otherwise the commit
+           is refused and, per entry, the \`overfull cite\` command to use is printed.
+           Works before the first commit.
+--hook     For an AI agent's pre-tool-use hook. Reads the hook payload (JSON) from
+           stdin and denies writes and edits by the agent's file tools that add or
+           change entries in a .bib file, with a reason that points to \`overfull cite\`.
+           Removing whole entries is allowed, and so is every write outside an
+           Overfull project (no overfull.yml in the file's folder or above).
+           Everything else is allowed. A payload that is not recognised is allowed
+           (exit 0, no output).
+           Supported: claude (Claude Code), gemini (Gemini CLI), codex (Codex CLI). Without a name the
+           harness is detected from the payload. A shell command that writes a .bib
+           file is not seen by this hook; --after catches it.
+--after    For an AI agent's post-tool-use hook, on every tool. Compares the project's
+           .bib files with a snapshot taken after the previous tool call (kept in the
+           user cache directory) and tells the agent about new entries that
+           \`overfull cite\` did not add, such as ones a shell command wrote. Each
+           change is reported once; the first run only takes the snapshot. Prints
+           nothing outside an Overfull project or when nothing is new.
+
+Options:
+  --offline   With --staged: do not ask the indexes; an entry needs provenance or a note
+  --json      With --staged: print the result as JSON
+  -h, --help  Show this help
+
+Exit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error (--hook and --after always exit 0).
+Setup: see docs/guide/with-an-agent.md ("Guard"). \`overfull init --here --agents\` writes
+the hook settings, \`--hooks\` installs a git pre-commit hook.
+`;
+  }
+});
+
+// ../packages/cli/src/mcp/paging.ts
+function encodeCursor(c) {
+  return Buffer.from(`${c.rule}:${c.skip}`, "utf8").toString("base64url");
+}
+function decodeCursor(s) {
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(s)) return void 0;
+  const m = /^([a-z0-9-]{1,64}):(\d{1,7})$/.exec(Buffer.from(s, "base64url").toString("utf8"));
+  if (!m || !RULE_ID.test(m[1])) return void 0;
+  return { rule: m[1], skip: Number(m[2]) };
+}
+function withCursors(report) {
+  return {
+    ...report,
+    checks: list4(report.checks).map((c) => {
+      const o = asObject(c);
+      if (!o || !Array.isArray(o.omitted)) return c;
+      const problems = list4(o.problems);
+      return {
+        ...o,
+        omitted: o.omitted.map((x) => {
+          const e = asObject(x);
+          if (!e || typeof e.rule !== "string" || !RULE_ID.test(e.rule)) return x;
+          const shown = problems.filter((p) => ruleOf(p) === e.rule).length;
+          return { ...e, cursor: encodeCursor({ rule: e.rule, skip: shown }) };
+        })
+      };
+    })
+  };
+}
+function pageOf(report, cursor, max) {
+  const total = list4(report.checks).flatMap((c) => list4(asObject(c)?.problems)).filter((p) => ruleOf(p) === cursor.rule).length;
+  const end = max > 0 ? cursor.skip + max : total;
+  const next = end < total ? encodeCursor({ rule: cursor.rule, skip: end }) : void 0;
+  let seen = 0;
+  const checks = list4(report.checks).map((c) => {
+    const o = asObject(c);
+    if (!o) return c;
+    const kept = [];
+    let left = 0;
+    let severity2;
+    for (const p of list4(o.problems)) {
+      if (ruleOf(p) !== cursor.rule) {
+        kept.push(p);
+        continue;
+      }
+      const i = seen++;
+      if (i >= cursor.skip && i < end) kept.push(p);
+      else {
+        left++;
+        severity2 = asObject(p)?.severity;
+      }
+    }
+    const others = list4(o.omitted).map((x) => {
+      const e = asObject(x);
+      return e && typeof e.rule === "string" && RULE_ID.test(e.rule) ? { ...e, cursor: encodeCursor({ rule: e.rule, skip: 0 }) } : x;
+    });
+    const mine = left ? [{ rule: cursor.rule, severity: severity2, count: left, ...next ? { cursor: next } : {} }] : [];
+    const omitted = [...others, ...mine];
+    const { omitted: _omitted, ...rest } = o;
+    return { ...rest, problems: kept, ...omitted.length ? { omitted } : {} };
+  });
+  return {
+    ...report,
+    checks,
+    page: {
+      rule: cursor.rule,
+      from: cursor.skip + 1,
+      to: Math.min(end, total),
+      of: total,
+      ...next ? { next } : {}
+    }
+  };
+}
+var RULE_ID, asObject, list4, ruleOf, str3, int2, severity, PROBLEM, REPORT_OUTPUT_SCHEMA;
+var init_paging = __esm({
+  "../packages/cli/src/mcp/paging.ts"() {
+    "use strict";
+    init_src();
+    RULE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+    asObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v) ? v : void 0;
+    list4 = (v) => Array.isArray(v) ? v : [];
+    ruleOf = (p) => asObject(p)?.rule;
+    str3 = { type: "string" };
+    int2 = { type: "integer" };
+    severity = { type: "string", enum: ["error", "warning", "info"] };
+    PROBLEM = {
+      type: "object",
+      properties: {
+        rule: str3,
+        check: { type: "string", enum: [...CHECK_IDS] },
+        severity,
+        message: str3,
+        location: {
+          type: "object",
+          properties: { file: str3, line: int2, column: int2, end_line: int2, end_column: int2, page: int2 }
+        },
+        detail: str3,
+        fix: str3,
+        related: int2,
+        data: { type: "object" }
+      },
+      required: ["rule", "check", "severity", "message"]
+    };
+    REPORT_OUTPUT_SCHEMA = {
+      type: "object",
+      properties: {
+        tool: { type: "string", enum: ["overfull"] },
+        version: str3,
+        schema_version: int2,
+        target: str3,
+        assumed: {
+          type: "object",
+          properties: {
+            main: str3,
+            mainSource: str3,
+            jobname: str3,
+            profile: str3,
+            profileHow: str3,
+            bib: { type: "array", items: str3 }
+          },
+          required: ["main", "mainSource", "jobname", "profile", "bib"]
+        },
+        status: { type: "string", enum: ["pass", "warn", "fail", "skipped", "incomplete"] },
+        checks: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              check: { type: "string", enum: [...CHECK_IDS] },
+              status: { type: "string", enum: ["pass", "warn", "fail", "skipped"] },
+              summary: str3,
+              skippedReason: str3,
+              stats: { type: "object", additionalProperties: { type: "number" } },
+              problems: { type: "array", items: PROBLEM },
+              omitted: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    rule: str3,
+                    severity,
+                    count: int2,
+                    cursor: {
+                      type: "string",
+                      description: "Pass it to check, with the same other arguments, for the next problems of this rule."
+                    }
+                  },
+                  required: ["rule", "severity", "count"]
+                }
+              }
+            },
+            required: ["check", "status", "problems"]
+          }
+        },
+        page: {
+          type: "object",
+          description: "Present when check was called with a cursor: the problems of `rule` numbered `from` to `to` of `of`; `next` is the cursor of the next page.",
+          properties: { rule: str3, from: int2, to: int2, of: int2, next: str3 },
+          required: ["rule", "from", "to", "of"]
+        }
+      },
+      required: ["tool", "version", "schema_version", "status", "checks"]
+    };
+  }
+});
+
+// ../packages/cli/src/mcp/tools.ts
+import { closeSync as closeSync10, constants as constants7, openSync as openSync10, readSync as readSync2 } from "node:fs";
+import { basename as basename6, resolve as resolve9 } from "node:path";
+function toolList(tools) {
+  return tools.map(({ run: _run, ...def }) => ({ ...def }));
+}
+function validateArgs(schema, args) {
+  const props = schema.properties;
+  for (const key of Object.keys(args)) {
+    if (!Object.hasOwn(props, key)) return `unknown argument "${key.slice(0, 50)}"`;
+  }
+  for (const key of schema.required ?? []) {
+    if (args[key] === void 0) return `"${key}" is required`;
+  }
+  for (const [key, spec] of Object.entries(props)) {
+    const v = args[key];
+    if (v === void 0) continue;
+    const bad = (why) => `"${key}" ${why}`;
+    switch (spec.type) {
+      case "string": {
+        if (typeof v !== "string") return bad("must be a string");
+        if (v.length < (spec.minLength ?? 0)) return bad("is too short");
+        if (v.length > spec.maxLength) return bad("is too long");
+        if (spec.pattern !== void 0 && !new RegExp(spec.pattern).test(v))
+          return bad(`has characters that are not allowed (pattern ${spec.pattern})`);
+        break;
+      }
+      case "boolean":
+        if (typeof v !== "boolean") return bad("must be true or false");
+        break;
+      case "integer":
+        if (typeof v !== "number" || !Number.isInteger(v)) return bad("must be an integer");
+        if (v < spec.minimum || v > spec.maximum)
+          return bad(`must be between ${spec.minimum} and ${spec.maximum}`);
+        break;
+      case "array": {
+        if (!Array.isArray(v)) return bad("must be an array");
+        if (v.length > spec.maxItems) return bad("has too many items");
+        const allowed = spec.items.enum;
+        for (const item of v) {
+          if (typeof item !== "string" || !allowed.includes(item))
+            return bad(`items must be one of: ${allowed.join(", ")}`);
+        }
+        break;
+      }
+    }
+  }
+  return void 0;
+}
+async function cli(ctx, argv) {
+  const out = [];
+  const err = [];
+  const io = {
+    cwd: ctx.cwd,
+    env: { ...ctx.env, NO_COLOR: "1" },
+    isTTY: false,
+    stdout: (s) => out.push(s),
+    stderr: (s) => err.push(s),
+    ...ctx.fetch ? { fetch: ctx.fetch } : {}
+  };
+  const code3 = await ctx.run(argv, io);
+  const o = out.join("");
+  let json;
+  try {
+    json = JSON.parse(o);
+  } catch {
+    json = void 0;
+  }
+  return { code: code3, out: o, err: err.join(""), json };
+}
+function forClient(message, allowBuild = false) {
+  const build2 = allowBuild ? "call the build tool first" : "a person must build the document first (this server cannot build)";
+  return message.replace(/run `overfull build` first/g, build2).replace(/Build first \(`overfull build`\) or pass --pdf\./g, `Not built yet: ${build2}.`).replace(/`overfull check --main ([^`]+)`/g, "the `main` argument ($1)").replace(/then run `overfull cite` again/g, "then call cite again").replace(/\nRun `overfull [a-z]+ --help` for usage\./g, "");
+}
+function cliMessage(r, what, allowBuild = false) {
+  const j = asObject2(r.json);
+  const e = asObject2(j?.error);
+  let m;
+  if (typeof e?.message === "string") m = e.message;
+  else if (typeof j?.message === "string") m = j.message;
+  else m = r.err.trim() || `overfull ${what} failed (exit code ${r.code}).`;
+  return forClient(m, allowBuild);
+}
+function reportForClient(report, allowBuild) {
+  const checks = Array.isArray(report.checks) ? report.checks : void 0;
+  if (!checks) return report;
+  return {
+    ...report,
+    checks: checks.map((c) => {
+      const o = asObject2(c);
+      if (!o) return c;
+      const problems = Array.isArray(o.problems) ? o.problems.map((p) => {
+        const { evidence: _evidence, ...rest } = asObject2(p) ?? {};
+        return rest;
+      }) : o.problems;
+      return {
+        ...o,
+        problems,
+        ...typeof o.skippedReason === "string" ? { skippedReason: forClient(o.skippedReason, allowBuild) } : {}
+      };
+    })
+  };
+}
+function candidatesText(j) {
+  const list5 = Array.isArray(j.candidates) ? j.candidates : [];
+  return list5.slice(0, 10).map((c) => {
+    const o = asObject2(c) ?? {};
+    const id = o.doi ? `doi ${o.doi}` : o.arxivId ? `arXiv:${o.arxivId}` : `${o.source}, no DOI`;
+    return `  - ${o.title} (${Array.isArray(o.authors) ? o.authors[0] : "unknown author"}${o.year ? `, ${o.year}` : ""}) \u2014 ${id}`;
+  }).join("\n");
+}
+function jsonResult(value, wrap) {
+  const body = JSON.stringify(value);
+  const structured = wrap ? { [wrap]: value } : asObject2(value);
+  return { content: [text2(body)], ...structured ? { structuredContent: structured } : {} };
+}
+function readPng(cwd, file, limit) {
+  try {
+    if (!/^page-\d+\.png$/.test(basename6(file))) return void 0;
+    const abs = insideRoot(cwd, resolve9(cwd, file), "page image");
+    const fd = openSync10(abs, constants7.O_RDONLY | (constants7.O_NOFOLLOW ?? 0));
+    try {
+      const buf = Buffer.alloc(limit + 1);
+      let n = 0;
+      for (; ; ) {
+        const r = readSync2(fd, buf, n, buf.length - n, null);
+        if (r === 0) break;
+        n += r;
+        if (n > limit) return void 0;
+      }
+      return buf.subarray(0, n);
+    } finally {
+      closeSync10(fd);
+    }
+  } catch {
+    return void 0;
+  }
+}
+function createTools(ctx) {
+  const allowBuild = ctx.allowBuild === true;
+  const message = (r, what) => cliMessage(r, what, allowBuild);
+  const check2 = {
+    name: "check",
+    title: "Check the document",
+    description: "Checks the built LaTeX document (log, PDF, references, accessibility, venue rules) and returns the same report as `overfull check --json`, with at most maxProblems problems of each rule: the `cursor` of an `omitted` entry pages through the rest. " + (allowBuild ? "It does not build: call build first after changing the sources." : "It does not build, and this server cannot: a person must build the document first, or start the server with --allow-build. Without a build, only references are checked."),
+    inputSchema: {
+      type: "object",
+      properties: {
+        checks: {
+          type: "array",
+          items: { type: "string", enum: [...CHECK_IDS] },
+          maxItems: CHECK_IDS.length,
+          description: "Only run these checks. Default: all of them."
+        },
+        profile: {
+          type: "string",
+          maxLength: 64,
+          pattern: "^[A-Za-z0-9._-]+$",
+          description: "Venue profile, for example generic, thesis, paper, arxiv or double-blind."
+        },
+        offline: {
+          type: "boolean",
+          description: "Do not look references up online (default false)."
+        },
+        main: {
+          type: "string",
+          maxLength: 260,
+          description: "Main .tex file, relative to the project. Default: from overfull.yml or detected."
+        },
+        maxProblems: {
+          type: "integer",
+          minimum: 0,
+          maximum: 1e5,
+          description: `At most this many problems of each rule (the first ones); each check's \`omitted\` counts the rest, and the status still counts all. Default ${MCP_MAX_PROBLEMS}; 0 returns every problem.`
+        },
+        cursor: {
+          type: "string",
+          maxLength: 200,
+          pattern: "^[A-Za-z0-9_-]+$",
+          description: "The `cursor` of an `omitted` entry, or `page.next`: returns the next problems of that rule (maxProblems of them) and counts the others. Pass the same other arguments."
+        }
+      },
+      additionalProperties: false
+    },
+    outputSchema: REPORT_OUTPUT_SCHEMA,
+    annotations: {
+      title: "Check the document",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
+    async run(args) {
+      const argv = ["check", "--json"];
+      const checks = args.checks;
+      if (checks?.length) argv.push(`--checks=${checks.join(",")}`);
+      if (str4(args.profile)) argv.push(`--profile=${args.profile}`);
+      if (args.offline === true) argv.push("--offline");
+      const main2 = str4(args.main);
+      if (main2 !== void 0) {
+        try {
+          insideRoot(ctx.cwd, safeRelPath(main2), "Main file");
+        } catch (e) {
+          if (e instanceof UsageError) return failure(e.message);
+          throw e;
+        }
+        argv.push(`--main=${main2}`);
+      }
+      const max = typeof args.maxProblems === "number" ? args.maxProblems : MCP_MAX_PROBLEMS;
+      const cursor = str4(args.cursor) === void 0 ? void 0 : decodeCursor(str4(args.cursor) ?? "");
+      if (str4(args.cursor) !== void 0 && !cursor)
+        return failure(
+          '"cursor" is not one this server gave: pass an `omitted` entry\'s `cursor` or `page.next` unchanged.'
+        );
+      if (cursor) argv.push(`--rule=${cursor.rule}`);
+      else if (max > 0) argv.push(`--max-problems=${max}`);
+      const r = await cli(ctx, argv);
+      const report = asObject2(r.json);
+      if ((r.code === 0 || r.code === 1) && report) {
+        const client = reportForClient(report, allowBuild);
+        return jsonResult(cursor ? pageOf(client, cursor, max) : withCursors(client));
+      }
+      return failure(message(r, "check"));
+    }
+  };
+  const cite = {
+    name: "cite",
+    title: "Add a verified reference",
+    description: "Looks a DOI, arXiv id or title up in the reference indexes and appends a verified BibTeX entry to the project bibliography, or writes nothing with dryRun.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          minLength: 1,
+          maxLength: 500,
+          description: "A DOI, an arXiv id (arXiv:1706.03762) or a title."
+        },
+        key: {
+          type: "string",
+          maxLength: 100,
+          pattern: "^[A-Za-z0-9_:.+/-]+$",
+          description: "Citation key to use instead of the generated one."
+        },
+        author: {
+          type: "string",
+          maxLength: 100,
+          description: "Disambiguates a title: an author surname."
+        },
+        year: {
+          type: "integer",
+          minimum: 1e3,
+          maximum: 2999,
+          description: "Disambiguates a title: the publication year."
+        },
+        dryRun: {
+          type: "boolean",
+          description: "Show the entry without writing it (default false)."
+        }
+      },
+      required: ["query"],
+      additionalProperties: false
+    },
+    annotations: {
+      title: "Add a verified reference",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
+    async run(args) {
+      const argv = ["cite", "--json"];
+      if (str4(args.key)) argv.push(`--key=${args.key}`);
+      if (str4(args.author)) argv.push(`--author=${args.author}`);
+      if (typeof args.year === "number") argv.push(`--year=${args.year}`);
+      if (args.dryRun === true) argv.push("--dry-run");
+      argv.push("--", args.query);
+      const r = await cli(ctx, argv);
+      const j = asObject2(r.json);
+      if (r.code === 0 && j) return jsonResult(j);
+      if (j?.ambiguous === true) {
+        return failure(
+          `${message(r, "cite")} Nothing was added.
+${candidatesText(j)}
+Cite the right one by DOI, or call cite again with author/year. If none is right, ask the author.`
+        );
+      }
+      return failure(message(r, "cite"));
+    }
+  };
+  const fixPreview = {
+    name: "fix_preview",
+    title: "Preview mechanical fixes",
+    description: "Shows, as unified diffs, the mechanical fixes that `overfull fix` would make for the errors in the build log (today an unescaped & or _ in running text), and what has no mechanical fix. It writes nothing and this server cannot apply them: a person runs `overfull fix --apply`. It reads the last build log, so build first.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        main: {
+          type: "string",
+          maxLength: 260,
+          description: "Main .tex file, relative to the project. Default: from overfull.yml or detected."
+        },
+        rule: {
+          type: "string",
+          maxLength: 100,
+          pattern: "^[a-z0-9-]+$",
+          description: "Only the problems of this rule id."
+        }
+      },
+      additionalProperties: false
+    },
+    annotations: {
+      title: "Preview mechanical fixes",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
+    async run(args) {
+      const argv = ["fix", "--json"];
+      const main2 = str4(args.main);
+      if (main2 !== void 0) {
+        try {
+          insideRoot(ctx.cwd, safeRelPath(main2), "Main file");
+        } catch (e) {
+          if (e instanceof UsageError) return failure(e.message);
+          throw e;
+        }
+        argv.push(`--main=${main2}`);
+      }
+      if (str4(args.rule)) argv.push(`--rule=${args.rule}`);
+      const r = await cli(ctx, argv);
+      const out = asObject2(r.json);
+      if ((r.code === 0 || r.code === 1) && out && !out.error) return jsonResult(out);
+      return failure(message(r, "fix_preview"));
+    }
+  };
+  const pack = {
+    name: "pack",
+    title: "Plan or write the source archive",
+    description: "Plans, or writes, the source archive for an arXiv or camera-ready upload: only the files the last build read, plus the generated .bbl, none of the build products, .git or files over 10 MB. Returns the result of `overfull pack --json`: the files, what was left out and why, and warnings. It writes only overfull-pack.tar.gz in the project (nothing with listOnly) and never changes the sources. It needs a build first, and does not compile the archive: a person runs `overfull pack --verify`.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        main: {
+          type: "string",
+          maxLength: 260,
+          description: "Main .tex file, relative to the project. Default: from overfull.yml or detected."
+        },
+        stripComments: {
+          type: "boolean",
+          description: "Remove LaTeX comments from the archived .tex files (default false)."
+        },
+        listOnly: {
+          type: "boolean",
+          description: "Only show the plan and write no archive (default false)."
+        }
+      },
+      additionalProperties: false
+    },
+    annotations: {
+      title: "Plan or write the source archive",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
+    async run(args) {
+      const argv = ["pack", "--json"];
+      if (args.stripComments === true) argv.push("--strip-comments");
+      if (args.listOnly === true) argv.push("--list");
+      const main2 = str4(args.main);
+      if (main2 !== void 0) {
+        try {
+          insideRoot(ctx.cwd, safeRelPath(main2), "Main file");
+        } catch (e) {
+          if (e instanceof UsageError) return failure(e.message);
+          throw e;
+        }
+        argv.push(`--main=${main2}`);
+      }
+      const r = await cli(ctx, argv);
+      const out = asObject2(r.json);
+      if (r.code === 0 && out && !out.error) return jsonResult(out);
+      return failure(message(r, "pack"));
+    }
+  };
+  const explain = {
+    name: "explain",
+    title: "Explain a rule",
+    description: "Explains what a rule id means and how to fix it, or lists every rule id when no rule is given.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        rule: {
+          type: "string",
+          maxLength: 100,
+          description: "A rule id from a check report. Omit it to list all rules."
+        }
+      },
+      additionalProperties: false
+    },
+    annotations: {
+      title: "Explain a rule",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
+    async run(args) {
+      const rule = str4(args.rule)?.trim();
+      const r = await cli(
+        ctx,
+        rule ? ["explain", "--json", "--", rule] : ["explain", "--list", "--json"]
+      );
+      if (r.code !== 0 || r.json === void 0) return failure(message(r, "explain"));
+      return rule ? jsonResult(r.json) : jsonResult(r.json, "rules");
+    }
+  };
+  const pages2 = {
+    name: "pages",
+    title: "Render PDF pages",
+    description: "Renders pages of the built PDF to PNG files inside the project and returns their paths, with the images themselves for up to five small pages.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        range: {
+          type: "string",
+          minLength: 1,
+          maxLength: 100,
+          description: `Pages to render: "3", "2-5", "1,4,7" or "8-" (at most ${PAGES_MAX} pages).`
+        }
+      },
+      required: ["range"],
+      additionalProperties: false
+    },
+    annotations: {
+      title: "Render PDF pages",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    },
+    async run(args) {
+      const range = args.range.trim();
+      try {
+        const wanted = parseRange(range);
+        if (wanted.length > PAGES_MAX)
+          return failure(`Too many pages: ask for at most ${PAGES_MAX} at a time.`);
+      } catch (e) {
+        if (e instanceof UsageError) return failure(e.message);
+        throw e;
+      }
+      const r = await cli(ctx, ["pages", "--json", "--", range]);
+      const j = asObject2(r.json);
+      const list5 = Array.isArray(j?.pages) ? j.pages : void 0;
+      if (r.code !== 0 || !list5) return failure(message(r, "pages"));
+      const images = [];
+      let total = 0;
+      const files = list5.map((p) => {
+        const file = String(p.file);
+        const entry = { page: p.page, file, absolutePath: resolve9(ctx.cwd, file) };
+        if (images.length >= IMAGE_MAX_COUNT) {
+          entry.image = "not included (at most 5 images per call)";
+          return entry;
+        }
+        const png = readPng(ctx.cwd, file, Math.min(IMAGE_MAX_BYTES, IMAGE_TOTAL_BYTES - total));
+        if (!png) {
+          entry.image = "not included (too large to send); open the file instead";
+          return entry;
+        }
+        total += png.length;
+        images.push({ type: "image", data: png.toString("base64"), mimeType: "image/png" });
+        entry.image = "included";
+        return entry;
+      });
+      const body = { pages: files };
+      return {
+        content: [text2(JSON.stringify(body)), ...images],
+        structuredContent: body
+      };
+    }
+  };
+  const doctor = {
+    name: "doctor",
+    title: "Check the tools",
+    description: "Shows which tools Overfull can use on this machine (TeX, Docker, poppler, network) and whether overfull.yml is valid.",
+    inputSchema: noArgs,
+    annotations: {
+      title: "Check the tools",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
+    async run() {
+      const r = await cli(ctx, ["doctor", "--json"]);
+      if ((r.code === 0 || r.code === 1) && asObject2(r.json)) return jsonResult(r.json);
+      return failure(message(r, "doctor"));
+    }
+  };
+  const build2 = {
+    name: "build",
+    title: "Build the document",
+    description: "Compiles the document with latexmk (local TeX Live, or the Overfull Docker image) and returns the build report, the same as `overfull build --json`. Unchanged sources are not rebuilt unless force is true.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        main: {
+          type: "string",
+          maxLength: 260,
+          description: "Main .tex file, relative to the project. Default: from overfull.yml or detected."
+        },
+        force: {
+          type: "boolean",
+          description: "Build even when no source changed (default false)."
+        }
+      },
+      additionalProperties: false
+    },
+    annotations: {
+      title: "Build the document",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    },
+    async run(args) {
+      const argv = ["build", "--json"];
+      if (args.force === true) argv.push("--force");
+      const main2 = str4(args.main);
+      if (main2 !== void 0) {
+        try {
+          insideRoot(ctx.cwd, safeRelPath(main2), "Main file");
+        } catch (e) {
+          if (e instanceof UsageError) return failure(e.message);
+          throw e;
+        }
+        argv.push("--", main2);
+      }
+      const r = await cli(ctx, argv);
+      const report = asObject2(r.json);
+      if ((r.code === 0 || r.code === 1) && report && !report.error) return jsonResult(report);
+      return failure(message(r, "build"));
+    }
+  };
+  return allowBuild ? [build2, check2, cite, fixPreview, pack, explain, pages2, doctor] : [check2, cite, fixPreview, pack, explain, pages2, doctor];
+}
+var text2, failure, asObject2, MCP_MAX_PROBLEMS, str4, IMAGE_MAX_COUNT, IMAGE_MAX_BYTES, IMAGE_TOTAL_BYTES, PAGES_MAX, noArgs;
+var init_tools2 = __esm({
+  "../packages/cli/src/mcp/tools.ts"() {
+    "use strict";
+    init_src();
+    init_pages2();
+    init_io();
+    init_safety();
+    init_paging();
+    text2 = (t) => ({ type: "text", text: t });
+    failure = (message) => ({ content: [text2(message)], isError: true });
+    asObject2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v) ? v : void 0;
+    MCP_MAX_PROBLEMS = 20;
+    str4 = (v) => typeof v === "string" ? v : void 0;
+    IMAGE_MAX_COUNT = 5;
+    IMAGE_MAX_BYTES = 6e5;
+    IMAGE_TOTAL_BYTES = 18e5;
+    PAGES_MAX = 20;
+    noArgs = { type: "object", properties: {}, additionalProperties: false };
+  }
+});
+
+// ../packages/cli/src/mcp/protocol.ts
+function mcpInstructions(allowBuild = false) {
+  const build2 = allowBuild ? "Call `build` after changing the sources, then `check` and fix what it reports" : "This server cannot build the document: a person must build it first (for example with overfull build or their editor), or start the server with --allow-build. Then run `check` and fix what it reports; if check says the log or PDF is missing, ask the person to build";
+  return `Overfull checks a LaTeX project before it is submitted. ${build2}. Add references only with \`cite\` (never write BibTeX by hand), look at pages with \`pages\`, and use \`explain\` for what a rule id means. Tools work on the project folder the server was started in.`;
+}
+function createMcpServer(options) {
+  const log = options.log ?? (() => {
+  });
+  const instructions = options.instructions ?? mcpInstructions();
+  const serverInfo = { name: "overfull", title: "Overfull", version: options.version };
+  let legacyReady = false;
+  let queue = Promise.resolve();
+  const serial = (fn) => {
+    const next = queue.then(fn, fn);
+    queue = next.catch(() => {
+    });
+    return next;
+  };
+  const reply = (id, result) => JSON.stringify({ jsonrpc: "2.0", id, result });
+  const fail = (id, code3, message, data) => JSON.stringify({
+    jsonrpc: "2.0",
+    id,
+    error: { code: code3, message, ...data === void 0 ? {} : { data } }
+  });
+  async function dispatch(id, method, params, modern) {
+    const done = (result) => reply(
+      id,
+      modern ? { resultType: "complete", ...result, _meta: { [META_SERVER_INFO]: serverInfo } } : result
+    );
+    switch (method) {
+      case "ping":
+        return done({});
+      case "tools/list":
+        return done({ tools: toolList(options.tools) });
+      case "tools/call": {
+        const name = params.name;
+        if (typeof name !== "string")
+          return fail(id, ERR.invalidParams, "tools/call needs a tool name");
+        const tool2 = options.tools.find((t) => t.name === name);
+        if (!tool2) return fail(id, ERR.invalidParams, `Unknown tool: ${name.slice(0, 100)}`);
+        const args = params.arguments ?? {};
+        if (!isObject3(args)) return fail(id, ERR.invalidParams, "Tool arguments must be an object");
+        const problem3 = validateArgs(tool2.inputSchema, args);
+        if (problem3) {
+          return done({
+            content: [{ type: "text", text: `Invalid arguments: ${problem3}` }],
+            isError: true
+          });
+        }
+        const out = await serial(() => tool2.run(args));
+        return done({ ...out });
+      }
+      default:
+        return fail(id, ERR.methodNotFound, `Method not found: ${method.slice(0, 100)}`);
+    }
+  }
+  async function handle(line) {
+    let msg;
+    try {
+      msg = JSON.parse(line);
+    } catch {
+      return fail(null, ERR.parse, "Parse error: the message is not valid JSON");
+    }
+    if (!isObject3(msg) || msg.jsonrpc !== "2.0") {
+      return fail(null, ERR.invalidRequest, "Invalid request: expected a JSON-RPC 2.0 object");
+    }
+    const hasId = "id" in msg;
+    const method = msg.method;
+    if (typeof method !== "string") {
+      if (hasId && ("result" in msg || "error" in msg)) return void 0;
+      return fail(null, ERR.invalidRequest, 'Invalid request: "method" must be a string');
+    }
+    if (!hasId) {
+      if (method === "notifications/initialized") legacyReady = true;
+      return void 0;
+    }
+    const id = msg.id;
+    if (typeof id !== "string" && typeof id !== "number") {
+      return fail(null, ERR.invalidRequest, 'Invalid request: "id" must be a string or a number');
+    }
+    const rawParams = msg.params;
+    if (rawParams !== void 0 && !isObject3(rawParams)) {
+      return fail(id, ERR.invalidParams, "Invalid params: expected an object");
+    }
+    const params = rawParams ?? {};
+    const meta = isObject3(params._meta) ? params._meta : void 0;
+    const requested = meta?.[META_VERSION];
+    try {
+      if (method === "initialize") {
+        const v = params.protocolVersion;
+        if (typeof v !== "string") {
+          return fail(id, ERR.invalidParams, "initialize needs params.protocolVersion (a string)");
+        }
+        legacyReady = true;
+        const version = LEGACY_VERSIONS.includes(v) ? v : LEGACY_LATEST;
+        return reply(id, {
+          protocolVersion: version,
+          capabilities: { tools: {} },
+          serverInfo,
+          instructions
+        });
+      }
+      if (requested !== void 0 || method === "server/discover") {
+        if (requested !== void 0) {
+          if (typeof requested !== "string" || !MODERN_VERSIONS.includes(requested)) {
+            return fail(id, ERR.unsupportedVersion, "Unsupported protocol version", {
+              supported: [...MODERN_VERSIONS],
+              requested
+            });
+          }
+          if (!isObject3(meta?.[META_CAPABILITIES])) {
+            return fail(id, ERR.invalidParams, `_meta["${META_CAPABILITIES}"] is required`);
+          }
+        }
+        if (method === "server/discover") {
+          return reply(id, {
+            resultType: "complete",
+            supportedVersions: [...MODERN_VERSIONS],
+            capabilities: { tools: {} },
+            instructions,
+            _meta: { [META_SERVER_INFO]: serverInfo }
+          });
+        }
+        return await dispatch(id, method, params, true);
+      }
+      if (method === "ping") return reply(id, {});
+      if (!legacyReady) {
+        return fail(
+          id,
+          ERR.invalidParams,
+          `Not initialized: send "initialize" first, or put _meta["${META_VERSION}"] (and "${META_CAPABILITIES}") on the request.`
+        );
+      }
+      return await dispatch(id, method, params, false);
+    } catch (err) {
+      log(
+        `internal error in ${method}: ${err instanceof Error ? err.stack ?? err.message : String(err)}`
+      );
+      return fail(id, ERR.internal, "Internal error");
+    }
+  }
+  return { handle };
+}
+var MODERN_VERSIONS, LEGACY_VERSIONS, LEGACY_LATEST, META_VERSION, META_CAPABILITIES, META_SERVER_INFO, ERR, isObject3;
+var init_protocol = __esm({
+  "../packages/cli/src/mcp/protocol.ts"() {
+    "use strict";
+    init_tools2();
+    MODERN_VERSIONS = ["2026-07-28"];
+    LEGACY_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+    LEGACY_LATEST = LEGACY_VERSIONS[0];
+    META_VERSION = "io.modelcontextprotocol/protocolVersion";
+    META_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities";
+    META_SERVER_INFO = "io.modelcontextprotocol/serverInfo";
+    ERR = {
+      parse: -32700,
+      invalidRequest: -32600,
+      methodNotFound: -32601,
+      invalidParams: -32602,
+      internal: -32603,
+      unsupportedVersion: -32022
+    };
+    isObject3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  }
+});
+
+// ../packages/cli/src/mcp/stdio.ts
+function serveStream(input2, write, handle) {
+  return new Promise((resolve13) => {
+    const splitter = new LineSplitter();
+    const pending = /* @__PURE__ */ new Set();
+    const run4 = (ev) => {
+      const p = ("tooLarge" in ev ? Promise.resolve(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: ERR.invalidRequest,
+            message: `Message too large: the limit is ${MAX_MESSAGE_BYTES} bytes`
+          }
+        })
+      ) : handle(ev.line)).then((reply) => {
+        if (reply !== void 0) write(reply);
+      }).catch(() => {
+      }).finally(() => pending.delete(p));
+      pending.add(p);
+    };
+    input2.on("data", (chunk) => {
+      for (const ev of splitter.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk))
+        run4(ev);
+    });
+    const finish = () => {
+      for (const ev of splitter.end()) run4(ev);
+      Promise.allSettled([...pending]).then(() => resolve13());
+    };
+    input2.on("end", finish);
+    input2.on("close", finish);
+    input2.on("error", finish);
+  });
+}
+var MAX_MESSAGE_BYTES, LineSplitter;
+var init_stdio = __esm({
+  "../packages/cli/src/mcp/stdio.ts"() {
+    "use strict";
+    init_protocol();
+    MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
+    LineSplitter = class {
+      constructor(limit = MAX_MESSAGE_BYTES) {
+        this.limit = limit;
+      }
+      limit;
+      chunks = [];
+      size = 0;
+      skipping = false;
+      push(chunk) {
+        const events = [];
+        let start = 0;
+        for (; ; ) {
+          const nl = chunk.indexOf(10, start);
+          const end = nl === -1 ? chunk.length : nl;
+          const piece = chunk.subarray(start, end);
+          if (!this.skipping) {
+            this.size += piece.length;
+            if (this.size > this.limit) {
+              this.skipping = true;
+              this.chunks = [];
+              events.push({ tooLarge: true });
+            } else this.chunks.push(piece);
+          }
+          if (nl === -1) break;
+          if (!this.skipping) {
+            const line = Buffer.concat(this.chunks).toString("utf8").replace(/\r$/, "");
+            if (line.trim() !== "") events.push({ line });
+          }
+          this.chunks = [];
+          this.size = 0;
+          this.skipping = false;
+          start = nl + 1;
+        }
+        return events;
+      }
+      /** The last line when the stream ends without a trailing newline. */
+      end() {
+        if (this.skipping || this.size === 0) return [];
+        const line = Buffer.concat(this.chunks).toString("utf8").replace(/\r$/, "");
+        this.chunks = [];
+        this.size = 0;
+        return line.trim() === "" ? [] : [{ line }];
+      }
+    };
+  }
+});
+
+// ../packages/cli/src/commands/mcp.ts
+var mcp_exports = {};
+__export(mcp_exports, {
+  mcpCommand: () => mcpCommand
+});
+import { statSync as statSync6 } from "node:fs";
+import { resolve as resolve10 } from "node:path";
+async function mcpCommand(args, io, run4, input2 = process.stdin) {
+  const { values, positionals } = parse(
+    args,
+    { cwd: { type: "string" }, "allow-build": { type: "boolean" } },
+    "mcp"
+  );
+  if (values.help) {
+    io.stdout(mcpHelp);
+    return 0;
+  }
+  if (positionals.length) {
+    throw new UsageError(`Unexpected argument "${positionals[0]}". Run \`overfull mcp --help\`.`);
+  }
+  const dir = resolve10(io.cwd, str2(values.cwd) ?? ".");
+  if (!statSync6(dir, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new UsageError(`--cwd "${str2(values.cwd)}" is not a directory.`);
+  }
+  const { root: cwd, above } = locateProject(dir);
+  if (above) io.stderr(`overfull mcp: using ${above}
+`);
+  const allowBuild = values["allow-build"] === true;
+  const server = createMcpServer({
+    version: VERSION,
+    instructions: mcpInstructions(allowBuild),
+    tools: createTools({
+      cwd,
+      env: io.env,
+      ...io.fetch ? { fetch: io.fetch } : {},
+      run: run4,
+      allowBuild
+    }),
+    log: (m) => io.stderr(`overfull mcp: ${m.replace(/\r?\n/g, " ")}
+`)
+  });
+  if (input2.isTTY) {
+    io.stderr(
+      "overfull mcp: speaks MCP over stdin/stdout and is started by an MCP client. Press Ctrl-D to stop; see `overfull mcp --help`.\n"
+    );
+  }
+  await serveStream(input2, (line) => io.stdout(`${line}
+`), server.handle);
+  return 0;
+}
+var mcpHelp;
+var init_mcp = __esm({
+  "../packages/cli/src/commands/mcp.ts"() {
+    "use strict";
+    init_args();
+    init_config();
+    init_io();
+    init_protocol();
+    init_stdio();
+    init_tools2();
+    init_version();
+    mcpHelp = `Usage: overfull mcp [--cwd dir] [--allow-build]
+
+Run Overfull as a Model Context Protocol (MCP) server on stdin/stdout, for AI
+tools that have no shell (desktop apps, cloud editors). An MCP client starts it;
+you do not run it by hand.
+
+Tools: check, cite, explain, pages, doctor (and build with --allow-build). They
+work on the project in the folder the server was started in (or --cwd, or the
+nearest folder above with overfull.yml), and write only inside it (\`cite\`
+appends to the bibliography; \`pages\` writes PNGs to .overfull/pages). The
+client cannot choose another folder or an output path.
+
+Without --allow-build the server cannot build: a person builds the document
+(\`overfull build\` or the editor) before the client calls check.
+
+Options:
+  --cwd dir       Project folder (default: the current directory)
+  --allow-build   Add a build tool that runs \`overfull build\`. Only for projects
+                  you trust: latexmk runs the project's .latexmkrc (Perl code),
+                  and build.image in overfull.yml chooses the Docker image.
+  -h, --help      Show this help
+
+Configure an MCP client (the usual JSON form; the file name differs per client):
+
+  {
+    "mcpServers": {
+      "overfull": {
+        "command": "overfull",
+        "args": ["mcp"]
+      }
+    }
+  }
+
+To pin the project, add "--cwd", "/path/to/project" to args. Clients that start
+servers from another folder (most desktop apps) need --cwd.
+
+Protocol: MCP 2026-07-28, and the 2025-11-25 and earlier initialize handshake.
+Messages are newline-delimited JSON-RPC; logs go to stderr, never stdout.
+`;
   }
 });
 
@@ -122077,6 +128528,7 @@ init_config();
 init_io();
 
 // ../packages/cli/src/main.ts
+init_shared();
 init_io();
 init_safety();
 init_version();
@@ -122102,6 +128554,91 @@ Commands:
 
 Run \`overfull <command> --help\` for options. Docs: https://amet13.github.io/overfull/
 `;
+var COMMANDS = {
+  init: async (a, io) => (await Promise.resolve().then(() => (init_init(), init_exports))).initCommand(a, io),
+  adopt: async (a, io) => (await Promise.resolve().then(() => (init_init(), init_exports))).adoptCommand(a, io),
+  build: async (a, io) => (await Promise.resolve().then(() => (init_build(), build_exports))).buildCommand(a, io),
+  check: async (a, io) => (await Promise.resolve().then(() => (init_check4(), check_exports))).checkCommand(a, io),
+  fix: async (a, io) => (await Promise.resolve().then(() => (init_fix2(), fix_exports))).fixCommand(a, io),
+  cite: async (a, io) => (await Promise.resolve().then(() => (init_cite(), cite_exports))).citeCommand(a, io),
+  pages: async (a, io) => (await Promise.resolve().then(() => (init_pages2(), pages_exports))).pagesCommand(a, io),
+  diff: async (a, io) => (await Promise.resolve().then(() => (init_diff(), diff_exports))).diffCommand(a, io),
+  pack: async (a, io) => (await Promise.resolve().then(() => (init_pack2(), pack_exports))).packCommand(a, io),
+  explain: async (a, io) => (await Promise.resolve().then(() => (init_explain2(), explain_exports))).explainCommand(a, io),
+  doctor: async (a, io) => (await Promise.resolve().then(() => (init_doctor(), doctor_exports))).doctorCommand(a, io),
+  guard: async (a, io) => (await Promise.resolve().then(() => (init_guard(), guard_exports))).guardCommand(a, io),
+  mcp: async (a, io) => (await Promise.resolve().then(() => (init_mcp(), mcp_exports))).mcpCommand(a, io, main)
+};
+async function main(argv, ioIn) {
+  if (!inGitHubActions(ioIn.env)) return run2(argv, ioIn);
+  const annotations = argv[0] === "check" && argv.includes("--annotations");
+  const io = {
+    ...ioIn,
+    stdout: annotations ? ioIn.stdout : neutralizingWriter(ioIn.stdout),
+    stderr: neutralizingWriter(ioIn.stderr)
+  };
+  if (annotations) return run2(argv, io);
+  const guard = stopCommands();
+  ioIn.stderr(guard.start);
+  try {
+    return await run2(argv, io);
+  } finally {
+    ioIn.stderr(guard.end);
+  }
+}
+var safeMessage = (s) => safeLines(s).join("\n");
+async function run2(argv, io) {
+  const [cmd, ...rest] = argv;
+  if (!cmd || cmd === "--help" || cmd === "-h" || cmd === "help") {
+    if (cmd === "help" && rest[0] && COMMANDS[rest[0]]) return run2([rest[0], "--help"], io);
+    io.stdout(mainHelp);
+    return 0;
+  }
+  if (cmd === "--version" || cmd === "-V" || cmd === "version") {
+    io.stdout(`${VERSION}
+`);
+    return 0;
+  }
+  const command = COMMANDS[cmd];
+  if (!command) {
+    const { closest: closest3 } = await Promise.resolve().then(() => (init_config(), config_exports));
+    const hint = closest3(cmd, Object.keys(COMMANDS));
+    io.stderr(
+      `Unknown command "${oneLine(cmd)}".${hint ? ` Did you mean \`overfull ${hint}\`?` : ""}
+Run \`overfull --help\` for the list of commands.
+`
+    );
+    return 2;
+  }
+  if (rest.includes("--version") || rest.includes("-V")) {
+    io.stdout(`${VERSION}
+`);
+    return 0;
+  }
+  const json = rest.includes("--json");
+  const jsonError = (code3, message) => io.stdout(jsonOut({ error: { code: code3, message } }));
+  try {
+    return await command(rest, io);
+  } catch (err) {
+    if (json) {
+      const usage = err instanceof UsageError;
+      jsonError(usage ? "usage" : "internal", err instanceof Error ? err.message : String(err));
+      return usage ? 2 : EXIT_INTERNAL;
+    }
+    if (err instanceof UsageError) {
+      io.stderr(`overfull ${cmd}: ${safeMessage(err.message)}
+`);
+      return 2;
+    }
+    const msg = err instanceof Error ? io.env.OVERFULL_DEBUG ? err.stack ?? err.message : err.message : String(err);
+    io.stderr(
+      `overfull ${cmd}: internal error: ${safeMessage(msg)}
+Set OVERFULL_DEBUG=1 for a stack trace and report it at https://github.com/amet13/overfull/issues
+`
+    );
+    return EXIT_INTERNAL;
+  }
+}
 
 // ../packages/cli/src/index.ts
 init_pdf3();
@@ -122110,12 +128647,12 @@ init_safety();
 init_version();
 
 // src/main.ts
-import { appendFileSync, mkdtempSync, writeFileSync as writeFileSync4 } from "node:fs";
-import { tmpdir } from "node:os";
-import { join as join8, relative as relative8, resolve as resolve6 } from "node:path";
+import { appendFileSync, mkdtempSync as mkdtempSync3, writeFileSync as writeFileSync10 } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { join as join17, relative as relative18, resolve as resolve12 } from "node:path";
 
 // src/inputs.ts
-import { isAbsolute as isAbsolute6, resolve as resolve5 } from "node:path";
+import { isAbsolute as isAbsolute10, resolve as resolve11 } from "node:path";
 function input(env, name) {
   const v = env[`INPUT_${name.replace(/ /g, "_").toUpperCase()}`];
   const t = v?.trim();
@@ -122139,7 +128676,7 @@ function readInputs(env, workspace) {
   const bib = splitList(input(env, "bib"));
   const opt = (name) => input(env, name);
   const check2 = {
-    cwd: isAbsolute6(workingDirectory) ? workingDirectory : resolve5(workspace, workingDirectory),
+    cwd: isAbsolute10(workingDirectory) ? workingDirectory : resolve11(workspace, workingDirectory),
     env,
     // The Action only checks existing outputs; it never starts containers.
     engine: "local",
@@ -122159,6 +128696,8 @@ function readInputs(env, workspace) {
     annotations: boolInput(env, "annotations", true),
     summary: boolInput(env, "summary", true),
     sarif: input(env, "sarif"),
+    pack: input(env, "pack"),
+    packStripComments: boolInput(env, "pack-strip-comments", false),
     check: check2
   };
 }
@@ -122175,7 +128714,7 @@ ${delimiter2}
 }
 
 // src/main.ts
-async function run2(env, write) {
+async function run3(env, write) {
   const setOutput = (name, value) => {
     const file = env.GITHUB_OUTPUT;
     if (file) appendFileSync(file, outputRecord(name, value));
@@ -122194,13 +128733,13 @@ async function run2(env, write) {
   write(
     `${guard.start}${neutralizeWorkflowCommands(formatHuman(report, { color: true, verbose: true }))}${guard.end}`
   );
-  const cwd = resolve6(inputs.check.cwd ?? workspace);
-  const render = { cwd, env, root: relative8(workspace, cwd) || "." };
+  const cwd = resolve12(inputs.check.cwd ?? workspace);
+  const render = { cwd, env, root: relative18(workspace, cwd) || "." };
   if (inputs.annotations)
     write(renderReport(report, "annotations", { ...render, annotationLimit: 50 }));
-  const reportDir = env.RUNNER_TEMP ?? mkdtempSync(join8(tmpdir(), "overfull-"));
-  const reportPath = join8(reportDir, "overfull-report.json");
-  writeFileSync4(reportPath, renderReport(report, "json", render));
+  const reportDir = env.RUNNER_TEMP ?? mkdtempSync3(join17(tmpdir3(), "overfull-"));
+  const reportPath = join17(reportDir, "overfull-report.json");
+  writeFileSync10(reportPath, renderReport(report, "json", render));
   if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
     const fullReport = "Every item is in the JSON report named by this step's `report` output; upload it with `actions/upload-artifact` to keep it.";
     appendFileSync(
@@ -122214,13 +128753,34 @@ async function run2(env, write) {
     writeReport(target2, renderReport(report, "sarif", render));
     setOutput("sarif", target2.path);
   }
+  let packFailed = false;
+  if (inputs.pack) {
+    const out = [];
+    const err = [];
+    const argv = ["pack", `--out=${inputs.pack}`];
+    if (inputs.packStripComments) argv.push("--strip-comments");
+    const code3 = await main(argv, {
+      cwd,
+      env,
+      isTTY: false,
+      stdout: (s) => out.push(s),
+      stderr: (s) => err.push(s)
+    });
+    write(`${guard.start}${neutralizeWorkflowCommands(err.join(""))}${guard.end}`);
+    if (code3 === 0 || code3 === 1) setOutput("pack", resolve12(cwd, inputs.pack));
+    packFailed = code3 !== 0;
+    if (packFailed)
+      write(`::error::overfull pack failed (exit code ${code3}); see the log above.
+`);
+  }
   setOutput("status", report.status);
   setOutput("report", reportPath);
-  return exitCodeFor(report, inputs.failOn);
+  const checkCode = exitCodeFor(report, inputs.failOn);
+  return checkCode === 0 && packFailed ? 1 : checkCode;
 }
 
 // src/index.ts
-run2(process.env, (text2) => process.stdout.write(text2)).then(
+run3(process.env, (text3) => process.stdout.write(text3)).then(
   (code3) => {
     process.exitCode = code3;
   },

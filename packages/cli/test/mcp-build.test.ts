@@ -81,6 +81,7 @@ describe('MCP with --allow-build', () => {
       'check',
       'cite',
       'fix_preview',
+      'pack',
       'explain',
       'pages',
       'doctor',
