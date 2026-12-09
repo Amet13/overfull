@@ -3088,19 +3088,19 @@ function missingGlyphs(list2) {
 function pdfStringTokens(list2) {
   const first3 = list2[0];
   if (!first3) return [];
-  const tokens = [...new Set(list2.map((w) => String(w.data.token)))];
+  const tokens2 = [...new Set(list2.map((w) => String(w.data.token)))];
   return [
     compact({
       rule: "pdf-string-token",
       check: "output",
       severity: "info",
-      message: `Math or commands in a heading were dropped from the PDF bookmarks (${tokens.map(code2).join(", ")})`,
+      message: `Math or commands in a heading were dropped from the PDF bookmarks (${tokens2.map(code2).join(", ")})`,
       location: location(first3.file, first3.line, first3.page),
       detail: "hyperref turns headings into PDF bookmarks, which are plain text; it removed what it could not convert.",
       fix: "Give a plain-text alternative: `\\section{\\texorpdfstring{$\\alpha < 1$}{alpha < 1}}`.",
       related: list2.length > 1 ? list2.length - 1 : void 0,
       evidence: evidence(list2.slice(0, 4).map((w) => w.raw)),
-      data: { tokens }
+      data: { tokens: tokens2 }
     })
   ];
 }
@@ -4647,12 +4647,12 @@ function parsePdffonts(text2) {
   const fonts = [];
   for (const line of lines.slice(sepIndex + 1)) {
     if (!line.trim()) continue;
-    const tokens = line.trim().split(/\s+/);
-    const n = tokens.length;
+    const tokens2 = line.trim().split(/\s+/);
+    const n = tokens2.length;
     if (n < 6) continue;
-    const flag2 = (i) => tokens[n - i] === "yes";
+    const flag2 = (i) => tokens2[n - i] === "yes";
     const overflow = line.length > typeStart && line[typeStart - 1] !== " ";
-    const name = overflow ? tokens[0] ?? "" : line.slice(0, typeStart).trim();
+    const name = overflow ? tokens2[0] ?? "" : line.slice(0, typeStart).trim();
     const type = overflow ? "" : line.slice(typeStart, encStart).trim();
     fonts.push({ name, type, embedded: flag2(5), subset: flag2(4), unicode: flag2(3) });
   }
@@ -9617,6 +9617,29 @@ var init_disclosure = __esm({
   }
 });
 
+// ../packages/core/src/venue/leftover-allow.ts
+function tokens(match) {
+  const out = /* @__PURE__ */ new Set();
+  for (const m of match.matchAll(/\\[A-Za-z@]+|[A-Za-z]+/g)) {
+    out.add(m[0]);
+    if (m[0].startsWith("\\")) for (const w of m[0].matchAll(/[A-Za-z]+/g)) out.add(w[0]);
+  }
+  return out;
+}
+function isAllowed(match, allow) {
+  if (!allow?.length) return false;
+  const have = tokens(match);
+  return allow.some((entry) => have.has(entry));
+}
+function dropAllowed(hits, allow) {
+  return allow?.length ? hits.filter((h) => !isAllowed(h.match, allow)) : hits;
+}
+var init_leftover_allow = __esm({
+  "../packages/core/src/venue/leftover-allow.ts"() {
+    "use strict";
+  }
+});
+
 // ../packages/core/src/venue/draft-leftovers.ts
 function usesPackage(ctx, names) {
   const files = ctx.texFiles ?? [];
@@ -9626,6 +9649,7 @@ function usesPackage(ctx, names) {
 }
 function draftLeftoverProblems(profile, ctx) {
   const files = ctx.texFiles ?? [];
+  const allow = profile.leftoversAllow;
   const out = [];
   const add = (hit, message, fix) => out.push({
     rule: "draft-leftovers",
@@ -9641,9 +9665,9 @@ function draftLeftoverProblems(profile, ctx) {
     "Remove the watermark package and its `\\SetWatermark\u2026` settings before submitting"
   );
   for (const hit of usesPackage(ctx, WATERMARK_PACKAGES)) markWatermark(hit);
-  for (const hit of grepTex(files, WATERMARK_COMMANDS)) markWatermark(hit);
+  for (const hit of dropAllowed(grepTex(files, WATERMARK_COMMANDS), allow)) markWatermark(hit);
   if (profile.arxiv) {
-    const lineno = [...usesPackage(ctx, ["lineno"]), ...grepTex(files, LINENO)];
+    const lineno = [...usesPackage(ctx, ["lineno"]), ...dropAllowed(grepTex(files, LINENO), allow)];
     for (const hit of lineno) {
       add(
         hit,
@@ -9658,6 +9682,7 @@ var WATERMARK_PACKAGES, WATERMARK_COMMANDS, LINENO;
 var init_draft_leftovers = __esm({
   "../packages/core/src/venue/draft-leftovers.ts"() {
     "use strict";
+    init_leftover_allow();
     init_tex2();
     WATERMARK_PACKAGES = ["draftwatermark", "watermark", "wallpaper"];
     WATERMARK_COMMANDS = /\\(?:SetWatermark(?:Text|Scale|Color|AngleOffset)|DraftwatermarkText)(?![A-Za-z@])/;
@@ -9848,11 +9873,11 @@ var init_layout = __esm({
 });
 
 // ../packages/core/src/venue/leftover-color.ts
-function leftoverColorProblems(ctx) {
+function leftoverColorProblems(ctx, allow) {
   const files = ctx.texFiles ?? [];
   const out = [];
   for (const { re, what, fix } of KINDS) {
-    for (const hit of grepTex(files, re)) {
+    for (const hit of dropAllowed(grepTex(files, re), allow)) {
       out.push({
         rule: "leftover-color",
         check: "venue",
@@ -9869,6 +9894,7 @@ var COLORS, COLOR_TEXT, SOUL, CHANGES, KINDS;
 var init_leftover_color = __esm({
   "../packages/core/src/venue/leftover-color.ts"() {
     "use strict";
+    init_leftover_allow();
     init_tex2();
     COLORS = "red|blue|green|cyan|magenta|orange|purple|violet|brown|pink|yellow";
     COLOR_TEXT = new RegExp(
@@ -10334,12 +10360,13 @@ var init_pages = __esm({
 });
 
 // ../packages/core/src/venue/placeholder-text.ts
-function placeholderTextProblems(ctx) {
+function placeholderTextProblems(ctx, allow) {
   const files = ctx.texFiles ?? [];
   const out = [];
   for (const { re, what, fix } of KINDS2) {
-    const hits = grepTex(files, re);
-    if (!hits.length) out.push(...pdfPageProblems(ctx, re, what, fix));
+    const all = grepTex(files, re);
+    const hits = dropAllowed(all, allow);
+    if (!all.length) out.push(...pdfPageProblems(ctx, re, what, fix, allow));
     for (const hit of hits) {
       out.push({
         rule: "placeholder-text",
@@ -10353,11 +10380,12 @@ function placeholderTextProblems(ctx) {
   }
   return out;
 }
-function pdfPageProblems(ctx, re, what, fix) {
+function pdfPageProblems(ctx, re, what, fix, allow) {
   if (re === LIPSUM || re === TODO_NOTE) return [];
   const out = [];
   for (const page of ctx.facts?.pages ?? []) {
-    if (!re.test(page.text)) continue;
+    const m = re.exec(page.text);
+    if (!m || isAllowed(m[0], allow)) continue;
     out.push({
       rule: "placeholder-text",
       check: "venue",
@@ -10373,6 +10401,7 @@ var LOREM, LIPSUM, TODO_NOTE, TODO_WORD, KINDS2;
 var init_placeholder_text = __esm({
   "../packages/core/src/venue/placeholder-text.ts"() {
     "use strict";
+    init_leftover_allow();
     init_tex2();
     LOREM = /\blorem\s+ipsum\b/i;
     LIPSUM = /\\lipsum(?![A-Za-z@])/;
@@ -10581,8 +10610,8 @@ function venueCheck(profile, ctx) {
     ...disclosureProblems(profile.disclosure, ctx),
     ...profile.arxiv ? arxivProblems(ctx) : [],
     ...reviewRecordProblems(profile, ctx),
-    ...placeholderTextProblems(ctx),
-    ...leftoverColorProblems(ctx),
+    ...placeholderTextProblems(ctx, profile.leftoversAllow),
+    ...leftoverColorProblems(ctx, profile.leftoversAllow),
     ...draftLeftoverProblems(profile, ctx),
     ...staleProfileProblems(profile, now)
   ];
@@ -15441,7 +15470,7 @@ ${pointer}
 var require_resolve_props = __commonJS({
   "../node_modules/.pnpm/yaml@2.9.1/node_modules/yaml/dist/compose/resolve-props.js"(exports) {
     "use strict";
-    function resolveProps(tokens, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
+    function resolveProps(tokens2, { flow, indicator, next, offset, onError, parentIndent, startOnNewline }) {
       let spaceBefore = false;
       let atNewline = startOnNewline;
       let hasSpace = startOnNewline;
@@ -15456,7 +15485,7 @@ var require_resolve_props = __commonJS({
       let comma = null;
       let found = null;
       let start = null;
-      for (const token of tokens) {
+      for (const token of tokens2) {
         if (reqSpace) {
           if (token.type !== "space" && token.type !== "newline" && token.type !== "comma")
             onError(token.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space");
@@ -15547,7 +15576,7 @@ var require_resolve_props = __commonJS({
             hasSpace = false;
         }
       }
-      const last = tokens[tokens.length - 1];
+      const last = tokens2[tokens2.length - 1];
       const end = last ? last.offset + last.source.length : offset;
       if (reqSpace && next && next.type !== "space" && next.type !== "newline" && next.type !== "comma" && (next.type !== "scalar" || next.source !== "")) {
         onError(next.offset, "MISSING_CHAR", "Tags and anchors must be separated from the next token by white space");
@@ -16887,8 +16916,8 @@ ${cb}` : comment;
        * @param forceDoc - If the stream contains no document, still emit a final document including any comments and directives that would be applied to a subsequent document.
        * @param endOffset - Should be set if `forceDoc` is also set, to set the document range end and to indicate errors correctly.
        */
-      *compose(tokens, forceDoc = false, endOffset = -1) {
-        for (const token of tokens)
+      *compose(tokens2, forceDoc = false, endOffset = -1) {
+        for (const token of tokens2)
           yield* this.next(token);
         yield* this.end(forceDoc, endOffset);
       }
@@ -19547,6 +19576,15 @@ function validateVenue(v, file) {
       throw new ConfigError(file, "`venue.reviewRecords` must be ignore or check");
     out.reviewRecords = v.reviewRecords;
   }
+  if (v.leftoversAllow !== void 0) {
+    const a = v.leftoversAllow;
+    if (!Array.isArray(a) || a.length > 100 || !a.every((x) => typeof x === "string" && /^\\?[A-Za-z@]{1,60}$/.test(x)))
+      throw new ConfigError(
+        file,
+        "`venue.leftoversAllow` must be a list of macros (`\\todo`) and words (`XXX`)"
+      );
+    out.leftoversAllow = a;
+  }
   for (const k of ["name", "description", "extends"]) {
     if (v[k] !== void 0) out[k] = String(v[k]);
   }
@@ -19750,6 +19788,7 @@ var init_config = __esm({
       "accessibility",
       "arxiv",
       "reviewRecords",
+      "leftoversAllow",
       "checks",
       "name",
       "description",

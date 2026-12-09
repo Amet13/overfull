@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - `draft-leftovers` (venue, warning): a draft watermark (`draftwatermark`, `\SetWatermarkText`) in
   the sources under every profile, and `lineno` line numbers under the `arxiv` profile. Fourth
   slice of the leftover-marks idea.
+- `venue.leftoversAllow` in `overfull.yml`: macros (`\todo`, `\hl`) and words (`XXX`, `red`) kept on
+  purpose, so `placeholder-text`, `leftover-color` and `draft-leftovers` skip them. Sixth slice of
+  the leftover-marks idea.
 
 ## [v4.2.0] - 2026-12-07
 

@@ -5,6 +5,7 @@
  * ignored. Every profile runs the watermark part, as a warning: nothing is rewritten.
  */
 import type { Problem } from '../types.js';
+import { dropAllowed } from './leftover-allow.js';
 import { findCommands, grepTex } from './tex.js';
 import type { VenueContext, VenueProfile } from './types.js';
 
@@ -27,6 +28,7 @@ function usesPackage(ctx: VenueContext, names: string[]): { file: string; line: 
 
 export function draftLeftoverProblems(profile: VenueProfile, ctx: VenueContext): Problem[] {
   const files = ctx.texFiles ?? [];
+  const allow = profile.leftoversAllow;
   const out: Problem[] = [];
   const add = (hit: { file: string; line: number }, message: string, fix: string) =>
     out.push({
@@ -44,9 +46,9 @@ export function draftLeftoverProblems(profile: VenueProfile, ctx: VenueContext):
       'Remove the watermark package and its `\\SetWatermark…` settings before submitting',
     );
   for (const hit of usesPackage(ctx, WATERMARK_PACKAGES)) markWatermark(hit);
-  for (const hit of grepTex(files, WATERMARK_COMMANDS)) markWatermark(hit);
+  for (const hit of dropAllowed(grepTex(files, WATERMARK_COMMANDS), allow)) markWatermark(hit);
   if (profile.arxiv) {
-    const lineno = [...usesPackage(ctx, ['lineno']), ...grepTex(files, LINENO)];
+    const lineno = [...usesPackage(ctx, ['lineno']), ...dropAllowed(grepTex(files, LINENO), allow)];
     for (const hit of lineno) {
       add(
         hit,

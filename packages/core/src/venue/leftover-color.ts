@@ -6,6 +6,7 @@
  * nothing is rewritten and no text of the paper is printed.
  */
 import type { Problem } from '../types.js';
+import { dropAllowed } from './leftover-allow.js';
 import { grepTex } from './tex.js';
 import type { VenueContext } from './types.js';
 
@@ -35,11 +36,11 @@ const KINDS: { re: RegExp; what: string; fix: string }[] = [
   },
 ];
 
-export function leftoverColorProblems(ctx: VenueContext): Problem[] {
+export function leftoverColorProblems(ctx: VenueContext, allow?: readonly string[]): Problem[] {
   const files = ctx.texFiles ?? [];
   const out: Problem[] = [];
   for (const { re, what, fix } of KINDS) {
-    for (const hit of grepTex(files, re)) {
+    for (const hit of dropAllowed(grepTex(files, re), allow)) {
       out.push({
         rule: 'leftover-color',
         check: 'venue',
