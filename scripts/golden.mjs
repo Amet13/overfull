@@ -95,5 +95,21 @@ if (mode === '--capture') {
     bad++;
   }
 }
+// The PDF rules and veraPDF clause table (crates/overfull-pdf/tests/rules.rs).
+const { pdfRules, veraPdfClauses } = await import('../packages/core/src/pdf/rules.ts');
+const pdfRulesFile = join(ROOT, 'tests/golden/rules/pdf.json');
+const pdfRulesText = `${JSON.stringify({ rules: pdfRules, clauses: veraPdfClauses }, null, 2)}\n`;
+if (mode === '--capture') {
+  writeFileSync(pdfRulesFile, pdfRulesText);
+} else {
+  let want = null;
+  try {
+    want = readFileSync(pdfRulesFile, 'utf8');
+  } catch {}
+  if (want !== pdfRulesText) {
+    console.error('golden differs: rules/pdf.json');
+    bad++;
+  }
+}
 if (bad) process.exit(1);
 console.log(`${mode === '--capture' ? 'wrote' : 'verified'} ${cases.length} golden files`);
