@@ -24,6 +24,12 @@ const flag = (name) => {
 const check = args.includes('--check');
 const dir = resolve(flag('--dir') ?? join(root, 'venues'));
 const out = resolve(flag('--out') ?? join(root, 'packages/core/src/venue/venues.generated.ts'));
+// The Rust crate `overfull-venue` embeds the same validated data as JSON. Only the default run
+// (no --dir, no --out) writes and checks it, so the tests that use other folders leave it alone.
+const jsonOut =
+  flag('--dir') === undefined && flag('--out') === undefined
+    ? join(root, 'crates/overfull-venue/data/venues.json')
+    : undefined;
 
 const BUILTIN = ['generic', 'thesis', 'paper', 'arxiv', 'double-blind'];
 const LEVELS = ['required', 'recommended', 'off'];
@@ -337,6 +343,19 @@ export const venueProfileData: Record<string, VenueProfileData> = ${body};
 `;
 }
 
+/** The profiles as the JSON the Rust crate embeds: ids sorted, fields in the generated order. */
+export function generateJson(profiles) {
+  const sorted = Object.fromEntries(
+    Object.keys(profiles)
+      .sort()
+      .map((id) => [
+        id,
+        Object.fromEntries(ORDER.filter((k) => k in profiles[id]).map((k) => [k, profiles[id][k]])),
+      ]),
+  );
+  return `${JSON.stringify(sorted, null, 2)}\n`;
+}
+
 function main() {
   const { profiles, errors } = loadProfiles(dir);
   if (args.includes('--print')) {
@@ -355,12 +374,20 @@ function main() {
       console.error(`venues: ${out} is stale. Run: node scripts/build-venues.mjs`);
       process.exit(1);
     }
+    if (jsonOut) {
+      const json = existsSync(jsonOut) ? readFileSync(jsonOut, 'utf8') : '';
+      if (json !== generateJson(profiles)) {
+        console.error(`venues: ${jsonOut} is stale. Run: node scripts/build-venues.mjs`);
+        process.exit(1);
+      }
+    }
     console.log(
       `venues: ${count} profile${count === 1 ? '' : 's'}, generated module is up to date`,
     );
     return;
   }
   writeFileSync(out, text);
+  if (jsonOut) writeFileSync(jsonOut, generateJson(profiles));
   console.log(`venues: wrote ${out} (${count} profile${count === 1 ? '' : 's'})`);
 }
 

@@ -148,8 +148,14 @@ reports (entity and CDATA tricks, JSON value swaps) and runs in the `rust-fuzz` 
 clauses under `pdf-not-tagged`, source-scan problems taken as precomputed input until the
 LaTeX layer is ported) reproduces `tests/golden/accessibility/cases.json`, and
 `scripts/accessibility-fuzz.mjs` compares random facts and veraPDF results (4,000 cases agree)
-in the `rust-fuzz` job. Left: fact extraction (after the `pdf.js` versus `lopdf` spike), the
-LaTeX source scan and `overfull-venue`.
+in the `rust-fuzz` job. Fourth slice: the crate `overfull-venue` holds the profile types, the
+built-in profiles, `resolve_profile`, `profiles_for_style_file`, `guess_venue` and
+`document_class_name`. The venue data is generated from the YAML: `scripts/build-venues.mjs`
+also writes `crates/overfull-venue/data/venues.json` (checked by `--check`), which the crate
+embeds. `tests/golden/venue/*.json` and `scripts/venue-fuzz.mjs` (in the `rust-fuzz` job)
+compare it with the TypeScript. Left: the venue checks themselves (they need the LaTeX layer:
+`findCommands`, `stripComments`), fact extraction (after the `pdf.js` versus `lopdf` spike) and
+the LaTeX source scan.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
