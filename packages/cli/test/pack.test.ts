@@ -110,6 +110,24 @@ describe('overfull pack --verify', () => {
     },
   );
 
+  it.skipIf(process.platform === 'win32')(
+    'then runs check --profile arxiv on the rebuilt archive',
+    async () => {
+      const dir = project();
+      const bin = withEngine(
+        'test -f main.bbl || exit 3\n: > main.pdf\nprintf "This is pdfTeX\\n" > main.log',
+      );
+      const io = memIo(dir, env(bin));
+      const code = await main(['pack', '--verify', '--json'], io);
+      const out = JSON.parse(io.stdoutText());
+      expect(out.verify.ok).toBe(true);
+      expect(out.verify.check.profile).toBe('arxiv');
+      expect(typeof out.verify.check.status).toBe('string');
+      expect(Array.isArray(out.verify.check.problems)).toBe(true);
+      expect(code).toBe(out.verify.check.status === 'fail' ? 1 : 0);
+    },
+  );
+
   it('is a failed verification, not a crash, when pdflatex is missing', async () => {
     const dir = project();
     const io = memIo(dir, { PATH: tempDir() });
