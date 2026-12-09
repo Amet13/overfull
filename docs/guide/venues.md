@@ -226,6 +226,7 @@ profiles that set a page limit or name a style file, never for `generic` or
 With `anonymous: true` (or the `double-blind` profile), Overfull checks:
 
 - the PDF's Author metadata field (`anonymity-pdf-author`, error);
+- a home-directory path with a user name in the PDF metadata or text (`anonymity-pdf-path`, warning);
 - the content of `\author` (`anonymity-author-named`, error). Simple macros
   defined in the project (`\newcommand\PaperAuthors{...}`, `\def`) are expanded
   first, so `\author{\PaperAuthors}` is checked too. Many venue classes print

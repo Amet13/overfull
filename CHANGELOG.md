@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `anonymity-pdf-path` (warning, double-blind profiles): reports a home-directory path with a user name
+  (`/home/jsmith/`, `/Users/jsmith/`, `C:\Users\jsmith\`) in the PDF's title, subject, keywords, creator,
+  producer or page text. First slice of #192.
 - A JSON Schema for the `check --json` report, `docs/schema/report.schema.json` (draft-07), for editors,
   CI validators and agents. A test validates every CLI golden report and a built one against it, so
   the schema and the output cannot drift apart.

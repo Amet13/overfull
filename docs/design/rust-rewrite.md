@@ -241,6 +241,8 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   `packages/core/test/placeholder-text.test.ts`): Lorem ipsum, `\lipsum`, `todonotes`
   and `TODO`/`FIXME`/`XXX` markers, plus a PDF page scan (`facts.pages`) for text the
   sources do not explain.
+- `anonymity-pdf-path` (`pdfPathProblems` in `packages/core/src/venue/anonymity.ts`, test
+  `packages/core/test/anonymity-pdf-path.test.ts`): home-directory user names in PDF metadata and text.
 - `leftover-color` (`packages/core/src/venue/leftover-color.ts`, test
   `packages/core/test/leftover-color.test.ts`): primary-color text, `soul` and `changes` markup.
 - `draft-leftovers` (`packages/core/src/venue/draft-leftovers.ts`, test

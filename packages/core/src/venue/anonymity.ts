@@ -195,6 +195,53 @@ export function authorNames(files: TexFile[]): string[] {
   return names;
 }
 
+/** A home-directory path that carries a user name: `/home/jsmith/`, `/Users/jsmith/`, `C:\Users\jsmith\`. */
+const HOME_PATH =
+  /(?:\/(?:home|Users)\/(?!Shared\b|runner\b|root\b)[A-Za-z0-9._-]{2,}\/|[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b|Default\b)[A-Za-z0-9._ -]{2,}[\\/])/;
+
+/**
+ * `anonymity-pdf-path`: a home-directory path in the PDF's metadata (title, subject, keywords,
+ * creator, producer) or page text. It names the person who built the file. The user name
+ * is reported, not the whole path.
+ */
+export function pdfPathProblems(ctx: VenueContext): Problem[] {
+  const facts = ctx.facts;
+  if (!facts) return [];
+  const fields: [string, string | undefined, number?][] = [
+    ['Title', facts.info.title],
+    ['Subject', facts.info.subject],
+    ['Keywords', facts.info.keywords],
+    ['Creator', facts.info.creator],
+    ['Producer', facts.info.producer],
+    ...facts.pages.map((p): [string, string, number] => [
+      `page ${p.number} text`,
+      p.text,
+      p.number,
+    ]),
+  ];
+  const problems: Problem[] = [];
+  for (const [field, value, page] of fields) {
+    const m = value ? HOME_PATH.exec(value) : null;
+    if (!m) continue;
+    const user =
+      m[0]
+        .split(/[\\/]+/)
+        .filter(Boolean)
+        .at(-1) ?? '';
+    problems.push({
+      rule: 'anonymity-pdf-path',
+      check: 'venue',
+      severity: 'warning',
+      message: `PDF ${field} contains a home-directory path of "${user}"`,
+      ...(page ? { location: { page } } : {}),
+      fix: 'Rebuild from a neutral folder (e.g. a CI container or `/tmp/paper`), and remove the path from the metadata or text',
+      data: { field, user },
+    });
+    if (problems.length >= 10) break;
+  }
+  return problems;
+}
+
 function authorFix(profile: VenueProfile | undefined, cls: ClassAnonymity | undefined): string {
   const rule = profile?.anonymizedByClass;
   if (rule && cls?.reason) {
@@ -235,6 +282,7 @@ export function anonymityProblems(ctx: VenueContext, profile?: VenueProfile): Pr
       fix: authorFix(profile, cls),
     });
   }
+  problems.push(...pdfPathProblems(ctx));
   problems.push(...acknowledgmentProblems(ctx));
   const self =
     /\b(?:our|my)\s+(?:previous|prior|earlier|own|recent)\s+(?:work|paper|papers|study|studies|publication|results?)\b/gi;
