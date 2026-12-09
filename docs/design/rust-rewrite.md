@@ -164,9 +164,10 @@ small venue checks `leftover-color`, `placeholder-text` (with the PDF page scan)
 `rust-fuzz` job. Seventh slice: the page limit (`page_limit_problems`, `page_limit_text`, floats
 past the end label), the paper size and the text block check (`margin_problems`) in
 `overfull-venue`, added to the same golden file and `scripts/checks-fuzz.mjs` (60,000 cases
-agree, including fractional limits, odd `.aux` labels and missing PDFs). Left: the other venue
-checks (anonymity, arXiv, layout, links, disclosure, sections, `draft-leftovers`, review
-records, stale), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
+agree, including fractional limits, odd `.aux` labels and missing PDFs). Eighth slice:
+`draft_leftover_problems` and `disclosure_problems` (`VenueContext` now carries the TeX files),
+in the same golden file and fuzz script (650 golden cases; 35,000 fuzz cases agree). Left: the
+other venue checks (anonymity, arXiv, layout, links, sections, review records, stale), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.

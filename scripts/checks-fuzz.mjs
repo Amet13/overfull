@@ -41,12 +41,14 @@ const { pageLimitProblems, pageLimitText, paperSizeProblems } = await import(
   '../packages/core/src/venue/pages.ts'
 );
 const { marginProblems } = await import('../packages/core/src/venue/margins.ts');
+const { draftLeftoverProblems } = await import('../packages/core/src/venue/draft-leftovers.ts');
+const { disclosureProblems } = await import('../packages/core/src/venue/disclosure.ts');
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i === -1 ? fallback : Number(process.argv[i + 1]);
 };
-const rounds = arg('--rounds', 500);
+const rounds = arg('--rounds', 700);
 const capture = process.argv.includes('--capture');
 let state = arg('--seed', 1) >>> 0;
 const random = () => {
@@ -319,6 +321,166 @@ const withEnd = (a) =>
     ? `${a}\n\\newlabel{${pick(['overfull:main-end', 'end'])}}{{1}{${pick(PAGES)}}{}{}{}}`
     : a;
 
+const DRAFT_TEX = [
+  '\\usepackage{draftwatermark}',
+  '\\usepackage[final]{watermark}',
+  '\\usepackage{wallpaper, graphicx}',
+  '\\RequirePackage{lineno}',
+  '\\usepackage{ lineno }',
+  '\\usepackage{xcolor,lineno}',
+  '\\usepackage{linenox}',
+  '\\usepackage{watermarks}',
+  '\\usepackage[a]{lineno}',
+  '\\usepackage*{wallpaper}',
+  '\\SetWatermarkText{DRAFT}',
+  '\\SetWatermarkScale{1}',
+  '\\SetWatermarkColor[gray]{0.8}',
+  '\\SetWatermarkAngleOffset{3}',
+  '\\SetWatermarkTextual',
+  '\\DraftwatermarkText',
+  '\\linenumbers',
+  '\\modulolinenumbers[5]',
+  '\\pagewiselinenumbers',
+  '\\linenumbersx',
+  '\\nolinenumbers',
+  '% \\linenumbers',
+  '% \\usepackage{lineno}',
+  '\\%\\linenumbers',
+  'text',
+  '\n',
+  ' ',
+  '{',
+  '}',
+];
+const draftFiles = () =>
+  Array.from({ length: int(4) }, (_, i) => ({
+    path: `d${i}.tex`,
+    content: Array.from(
+      { length: int(8) },
+      () => pick(DRAFT_TEX) + pick(['', '\n', ' ', '\r\n']),
+    ).join(''),
+  }));
+const DRAFT_ALLOW = [
+  [],
+  [],
+  ['\\SetWatermarkText'],
+  ['linenumbers'],
+  ['\\linenumbers', 'DRAFT'],
+  ['SetWatermark'],
+];
+const draftProfile = () => ({
+  id: 'x',
+  name: 'T',
+  description: '',
+  ...(chance(0.6) ? { arxiv: chance(0.8) } : {}),
+  ...(chance(0.5) ? { leftoversAllow: pick(DRAFT_ALLOW) } : {}),
+});
+
+const DISC_TITLES = [
+  'Use of Generative AI',
+  'AI Use Disclosure',
+  'Statement on LLM usage',
+  'Large Language Model tools',
+  'Large\u00a0Language Models used',
+  'Generative models',
+  'AI',
+  'Use of tools',
+  'Declaration of ChatGPT assistance',
+  'GenAI statement',
+  'Artificial Intelligence disclosure',
+  'artificial\nintelligence usage',
+  'LLMs assistance',
+  'LLMx used',
+  'Detailed AI',
+  'Introduction',
+  'Results and discussion',
+  'Related Work',
+  'Assistants',
+  'Background \\emph{AI} use',
+  'Fair use of AIs',
+  'AI tools',
+];
+const DISC_BODY = [
+  'We used a large language model to polish the English of Section 2. The authors checked all text.',
+  'TODO',
+  'TBD: fill this in later, and then some more words to be long enough.',
+  'Placeholder',
+  'We did not use any AI tools in the preparation of this manuscript at all.',
+  'Short.',
+  '',
+  '[Describe your use of AI tools here, and be honest about how much was used.]',
+  '[write here',
+  'xx',
+  'xxx and a very long filler sentence follows this text to go past forty characters.',
+  'Please fill  in this section.',
+  'Please fill\tin this section.',
+  'LOREM IPSUM dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.',
+  'Lorem\u00a0ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.',
+  'A statement that is perfectly fine and long enough to pass the length test of forty.',
+  'This statement is long, with \\textbf{markup}, {braces}, ~tildes and \\label{x} labels inside it, plus more text to exceed the one hundred and twenty character cut so an ellipsis is added at the end of it.',
+  'Text \\emph{only} with \\ref{a}.',
+  'We used tools \\\\ and more tools, all of which were checked by every author of the paper in full.',
+  '% commented out placeholder\nReal text that is fine and long enough for the length test to pass.',
+  'Text with \u00e9\u65e5\u672c characters that is long enough to pass the minimal length test here.',
+  'todo',
+  'Filled in.',
+];
+const discSection = () => {
+  const cmd = pick([
+    'section',
+    'section*',
+    'subsection',
+    'paragraph',
+    'chapter',
+    'addsec',
+    'subsubsection',
+    'sectionx',
+  ]);
+  const head = `\\${cmd}${pick(['', ' ', '[short]'])}{${pick(DISC_TITLES)}}`;
+  const label = chance(0.3)
+    ? pick(['\\label{overfull:disclosure}', '\\label {overfull:disclosure}', '\\label{other}'])
+    : '';
+  const stop = chance(0.4)
+    ? pick([
+        '\n\\section{Next}',
+        '\n\\bibliography{x}',
+        '\n\\end{document}',
+        '\n\\appendix',
+        '\n\\sectionx more',
+        '\n\\printbibliography',
+      ])
+    : '';
+  return `${head}${pick(['', '\n', ' '])}${label}${pick(['', '\n'])}${pick(DISC_BODY)}${stop}\n`;
+};
+const discFiles = () =>
+  Array.from({ length: chance(0.15) ? 0 : 1 + int(2) }, (_, i) => ({
+    path: `s${i}.tex`,
+    content: Array.from({ length: int(4) }, () =>
+      chance(0.6)
+        ? discSection()
+        : pick([
+            '\\section{Intro}\nHello.\n',
+            '% \\section{AI use}\n',
+            '\\label{overfull:disclosure}\n',
+            'text\n',
+          ]),
+    ).join(''),
+  }));
+const discFacts = () => {
+  if (chance(0.4)) return undefined;
+  return {
+    pageCount: 2,
+    pages: Array.from({ length: int(3) }, (_, i) => ({
+      number: i + 1,
+      text: Array.from({ length: int(4) }, () =>
+        pick([pick(DISC_TITLES), 'Body text', 'x'.repeat(90) + ' AI use', '']),
+      ).join('\n'),
+      widthMm: 210,
+      heightMm: 297,
+    })),
+  };
+};
+
 function makeCase() {
   if (chance(0.5)) {
     const profile = profileFor();
@@ -328,6 +490,16 @@ function makeCase() {
       facts: factsOrNone(),
       ...(chance(0.9) ? { aux: withEnd(auxLabels()) } : {}),
     };
+  }
+  if (chance(0.3)) {
+    return chance(0.5)
+      ? { op: 'draft', profile: draftProfile(), files: draftFiles() }
+      : {
+          op: 'disclosure',
+          level: pick(['required', 'recommended', 'off', 'required', 'recommended', undefined]),
+          files: discFiles(),
+          facts: discFacts(),
+        };
   }
   switch (int(5)) {
     case 0:
@@ -359,6 +531,10 @@ function typescript(c) {
       return paperSizeProblems(c.profile, ctxOf(c));
     case 'margins':
       return marginProblems(c.profile, ctxOf(c));
+    case 'draft':
+      return draftLeftoverProblems(c.profile, { texFiles: c.files });
+    case 'disclosure':
+      return disclosureProblems(c.level, { texFiles: c.files, facts: c.facts });
     default:
       return inferMainTextEnd({ facts: { pages: c.pages }, aux: c.aux });
   }
@@ -373,12 +549,12 @@ if (capture) {
   writeFileSync(
     file,
     `${JSON.stringify(
-      cases.slice(0, 450).map((input, i) => ({ input, output: expected[i] })),
+      cases.slice(0, 650).map((input, i) => ({ input, output: expected[i] })),
       null,
       1,
     )}\n`,
   );
-  console.log(`checks-fuzz: wrote 450 cases to ${file}`);
+  console.log(`checks-fuzz: wrote 650 cases to ${file}`);
   process.exit(0);
 }
 
