@@ -49,6 +49,12 @@ maximum down. `packages/core` must not use Node APIs; its typecheck enforces it.
   (`rerun-failed-jobs`).
 - Don't push several commits in a row; batch them, each push starts a full run.
 
+## Code scanning alerts
+
+Agents cannot read the code-scanning alerts API (the token gets 403). The `code-scanning-issue`
+workflow mirrors every open alert into one issue titled "Open code-scanning alerts". Security
+routines read that issue each run and fix every alert listed in code, never by dismissing it.
+
 ## Keeping PRs conflict-free
 
 Many scheduled agents work in parallel, so PRs collide on a few shared files. Before
