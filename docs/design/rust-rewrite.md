@@ -137,6 +137,13 @@ text (workflow commands, Markdown and HTML metacharacters, non-ASCII) and compar
 outputs with the TypeScript; 3,500 generated reports agree. Left: golden output files, and
 `fix` preview wiring once the CLI crate exists.
 
+Status of phase 3 (first slice): the crate `overfull-pdf` holds the PDF fact types, the
+`pdffonts` parser, the unresolved reference and citation check (`pdf_output_problems`) and the
+PDF rule registry with the veraPDF clause table (`tests/golden/rules/pdf.json`).
+`scripts/pdf-fuzz.mjs` compares the TypeScript and Rust on generated page texts and `pdffonts`
+tables (look-around patterns use `fancy-regex`). Left: fact extraction (after the `pdf.js`
+versus `lopdf` spike), the accessibility check, the veraPDF report parser and `overfull-venue`.
+
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
 
