@@ -64,7 +64,7 @@ describe('placeholder-text', () => {
       }).problems.filter((p) => p.rule === 'placeholder-text');
 
     it('names the PDF page where filler shows when the sources do not have it', () => {
-      const p = withPdf(['Intro text', 'Lorem ipsum dolor', 'TODO: cite'], '\section{A}\n');
+      const p = withPdf(['Intro text', 'Lorem ipsum dolor', 'TODO: cite'], 'section{A}\n');
       expect(p.map((h) => h.location)).toEqual([{ page: 2 }, { page: 3 }]);
       expect(p[0]?.message).toContain('page 2');
     });

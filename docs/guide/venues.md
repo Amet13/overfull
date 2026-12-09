@@ -289,6 +289,28 @@ venue's policy. The
 happened in the repository. You must read, correct and approve it. See
 [Responsible use](./responsible-use.md).
 
+## Required sections and checklists
+
+Some venues reject a paper that lacks a section or checklist: ACL Rolling Review
+and EMNLP want a Limitations section, NeurIPS a paper checklist. Profiles list
+them in `requiredSections` (a `title` and a case-insensitive `match` regular
+expression tested against heading text) and `checklist`:
+
+```yaml
+requiredSections:
+  - title: Limitations
+    match: '^limitations?$'
+checklist:
+  title: NeurIPS Paper Checklist
+  match: 'paper checklist'
+```
+
+`required-section-missing` and `checklist-missing` (errors) say the heading is
+absent; the check reads the `.tex` sources, or short lines of the PDF when there
+are none. `checklist-unfinished` reports the template's own markers left in the
+sources: `\answerTODO`, `\justificationTODO` and the "Delete this instruction
+block" text. Overfull never judges what an answer says.
+
 ## arXiv
 
 `overfull check --profile arxiv` adds rules for arXiv's build system:

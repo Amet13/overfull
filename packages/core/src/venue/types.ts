@@ -17,6 +17,10 @@ export interface VenueProfile {
   disclosure?: Level;
   accessibility?: Level;
   arxiv?: boolean;
+  /** Sections the venue's author instructions require (`required-section-missing`). */
+  requiredSections?: RequiredSection[];
+  /** A paper checklist the venue requires (`checklist-missing`, `checklist-unfinished`). */
+  checklist?: ChecklistSpec;
   /** `ignore` turns off `review-records-in-source` (overfull.yml: `venue.reviewRecords`). */
   reviewRecords?: 'check' | 'ignore';
   /**
@@ -58,6 +62,25 @@ export interface VenueProfile {
   anonymizedByClass?: AnonymizedByClass;
   /** Free-text notes shown in the docs. */
   notes?: string;
+}
+
+export interface RequiredSection {
+  /** Name shown in messages, e.g. `Limitations`. */
+  title: string;
+  /** Case-insensitive regular expression tested against the heading text (markup removed). */
+  match: string;
+  /** `recommended` reports a warning; the default is an error. */
+  level?: 'required' | 'recommended';
+  /** What the venue says about it, shown under the problem. */
+  note?: string;
+}
+
+export interface ChecklistSpec {
+  /** Name shown in messages, e.g. `NeurIPS Paper Checklist`. */
+  title: string;
+  /** Case-insensitive regular expression for the checklist heading. */
+  match: string;
+  note?: string;
 }
 
 /**

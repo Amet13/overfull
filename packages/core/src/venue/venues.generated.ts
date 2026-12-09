@@ -66,6 +66,13 @@ export const venueProfileData: Record<string, VenueProfileData> = {
     },
     anonymous: true,
     disclosure: "recommended",
+    requiredSections: [
+      {
+        title: "Limitations",
+        match: "^limitations?$",
+        note: "A paper without a Limitations section can be desk-rejected (ARR call for papers).",
+      },
+    ],
     anonymizedByClass: {
       package: "acl",
       withOptions: [
@@ -260,6 +267,13 @@ export const venueProfileData: Record<string, VenueProfileData> = {
     },
     anonymous: true,
     disclosure: "recommended",
+    requiredSections: [
+      {
+        title: "Limitations",
+        match: "^limitations?$",
+        note: "A paper without a Limitations section can be desk-rejected (ARR call for papers).",
+      },
+    ],
     anonymizedByClass: {
       package: "acl",
       withOptions: [
@@ -444,6 +458,11 @@ export const venueProfileData: Record<string, VenueProfileData> = {
     },
     anonymous: true,
     disclosure: "recommended",
+    checklist: {
+      title: "NeurIPS Paper Checklist",
+      match: "paper checklist",
+      note: "The checklist is mandatory, must follow the references or appendix, and its questions must not be changed (NeurIPS handbook and kit template).",
+    },
     styleFiles: [
       {
         name: "neurips_2026.sty",

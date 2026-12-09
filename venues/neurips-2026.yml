@@ -15,6 +15,10 @@ pageLimit:
   counts: Main text including all figures and tables
   excludes: [References, Optional technical appendices, Mandatory paper checklist]
 anonymous: true
+checklist:
+  title: NeurIPS Paper Checklist
+  match: 'paper checklist'
+  note: The checklist is mandatory, must follow the references or appendix, and its questions must not be changed (NeurIPS handbook and kit template).
 disclosure: recommended
 styleFiles:
   - name: neurips_2026.sty
