@@ -16,6 +16,7 @@
 
 mod allow;
 mod anonymity;
+mod arxiv;
 mod aux_labels;
 mod context;
 mod disclosure;
@@ -37,8 +38,12 @@ pub use allow::is_allowed;
 pub use anonymity::{
     ClassAnonymity, anonymity_problems, author_names, class_anonymity, simple_macros,
 };
+pub use arxiv::{
+    ARXIV_CHECKED_ON, ARXIV_DEFAULT_YEAR, ARXIV_SOURCE, ARXIV_VERSIONS, ArxivTexLive, Engine,
+    arxiv_problems, bbl_format_version, detect_engine,
+};
 pub use aux_labels::{AuxLabel, parse_aux_labels};
-pub use context::{ReviewRound, VenueContext};
+pub use context::{Bbl, ReviewRound, VenueContext};
 pub use disclosure::disclosure_problems;
 pub use draft::draft_leftover_problems;
 pub use leftover::{leftover_color_problems, placeholder_text_problems};
