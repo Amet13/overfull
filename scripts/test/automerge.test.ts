@@ -133,7 +133,8 @@ describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
       'pages.yml',
     ]);
     expect(started(automerge({ files: ['docs/guide/cli.md', 'docker/Dockerfile'] }).calls)).toEqual(
-      ['ci.yml', 'codeql.yml', 'regenerate.yml', 'image.yml', 'pages.yml'],
+      // codeql.yml has path filters on push now, and none of these files matches them.
+      ['ci.yml', 'regenerate.yml', 'image.yml', 'pages.yml'],
     );
   });
 
