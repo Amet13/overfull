@@ -31,7 +31,10 @@ function repo(): { dir: string; base: string; commit: (files: string[]) => strin
   return { dir, base: git('rev-parse', 'HEAD'), commit };
 }
 
-function groups(event: string, files: string[]): Record<string, boolean> {
+const FOUR = ['code', 'tex', 'corpus', 'site'];
+
+/** The four original groups (or every group with `all`). */
+function groups(event: string, files: string[], all = false): Record<string, boolean> {
   const r = repo();
   const head = r.commit(files);
   const out = execFileSync('bash', [script, event, r.base, head], {
@@ -44,7 +47,8 @@ function groups(event: string, files: string[]): Record<string, boolean> {
       .trim()
       .split('\n')
       .map((l) => l.split('='))
-      .map(([k, v]) => [k, v === 'true']),
+      .map(([k, v]) => [k, v === 'true'])
+      .filter(([k]) => all || FOUR.includes(k as string)),
   );
 }
 
@@ -102,8 +106,24 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       });
-    expect(run('0'.repeat(40))).toBe('code=true\ntex=true\ncorpus=true\nsite=true\n');
-    expect(run('f'.repeat(40))).toBe('code=true\ntex=true\ncorpus=true\nsite=true\n');
+    const everything =
+      'code=true\ntex=true\ncorpus=true\nsite=true\nrust=true\nwindows=true\narm64=true\n';
+    expect(run('0'.repeat(40))).toBe(everything);
+    expect(run('f'.repeat(40))).toBe(everything);
+  });
+
+  it('the Rust, Windows and arm64 groups follow their own paths', () => {
+    const only = (files: string[], key: string) =>
+      Object.entries(groups('pull_request', files, true))
+        .filter(([, v]) => v)
+        .map(([k]) => k)
+        .includes(key);
+    expect(only(['crates/overfull-log/src/lib.rs'], 'rust')).toBe(true);
+    expect(only(['README.md'], 'rust')).toBe(false);
+    expect(only(['install.ps1'], 'windows')).toBe(true);
+    expect(only(['packages/cli/src/check.ts'], 'windows')).toBe(false);
+    expect(only(['docker/Dockerfile'], 'arm64')).toBe(true);
+    expect(only(['packages/cli/src/check.ts'], 'arm64')).toBe(false);
   });
 
   it('ci.yml uses the groups, and macOS runs only on the schedule', () => {
@@ -113,5 +133,6 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
     expect(ci).toContain(
       `fromJSON('["macos-26", "windows-2025"]') || fromJSON('["windows-2025"]')`,
     );
+    expect(ci).toContain("needs.changes.outputs.rust == 'true'");
   });
 });
