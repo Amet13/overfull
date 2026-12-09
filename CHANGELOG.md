@@ -16,7 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   that needs a file the archive left out exits 1 with the engine's error. Slice 3: after a good
   rebuild, `--verify` runs `check --profile arxiv` (output and venue checks, offline) on the rebuilt
   archive and prints the findings (`verify.check` in `--json`); a failing check exits 1, so what you
-  upload is what was tested.
+  upload is what was tested. Slice 4: the plan also warns (`warnings` in `--json`, `!` lines on stderr) about `\pdfoutput=1`
+  outside the first five lines of the main file, files read under a different letter case than on disk, and
+  names that differ only in case.
 - Required sections and checklists (Refs #194): profile fields `requiredSections` and
   `checklist`, and rules `required-section-missing`, `checklist-missing` and
   `checklist-unfinished` (leftover `\answerTODO`, `\justificationTODO` or instruction block).
