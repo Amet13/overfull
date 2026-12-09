@@ -11,7 +11,13 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { type PackCandidate, parseFls, planPack, stripComments } from '@overfull/core';
+import {
+  type PackCandidate,
+  packWarnings,
+  parseFls,
+  planPack,
+  stripComments,
+} from '@overfull/core';
 import { parse, str } from '../args.js';
 import { runCheck } from '../check.js';
 import { loadConfig, locateProject, requireMain } from '../config.js';
@@ -129,6 +135,12 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
       reason: 'outside-project',
       detail: 'arXiv has no ../; move it into the project',
     });
+  const warnings = packWarnings({
+    main,
+    mainText: readFileSync(join(config.root, main), 'utf8'),
+    read: inputs.files,
+    files,
+  });
   const strip = Boolean(values['strip-comments']);
 
   const outArg = str(values.out)
@@ -171,6 +183,7 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
         files: plan.include.map((f) => f.path),
         excluded: plan.exclude.filter((e) => e.reason !== 'build-product'),
         strippedComments: stripped,
+        warnings,
         verify: verify ?? null,
       }),
     );
@@ -182,6 +195,7 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
   );
   for (const e of left)
     lines.push(`  - ${e.path}  (${e.reason}${e.detail ? `: ${e.detail}` : ''})`);
+  lines.push(...warnings.map((w) => `  ! ${w.rule}: ${w.message}`));
   io.stderr(`${lines.join('\n')}\n`);
   if (shown) io.stdout(`${shown}\n`);
   if (verify) {

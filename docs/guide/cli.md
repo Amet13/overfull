@@ -363,7 +363,7 @@ files the last build read (from its `.fls` recorder file), the generated `.bbl` 
 the name arXiv expects (`<main>.bbl`), and nothing else. Build products, `.git`,
 files the build never read and files over 10 MB are left out, and the `.bib` is left
 out because the `.bbl` replaces it. Files outside the project (`../x.sty`) are reported
-because arXiv has no `../`. The list of what was left out and why goes to stderr. The
+because arXiv has no `../`. Warnings follow the list: `\pdfoutput=1` outside the first five lines of the main file (arXiv ignores it there), a file read under a different letter case than on disk (fine on macOS and Windows, a missing file on arXiv's Linux), and two files whose names differ only in case. The list of what was left out and why goes to stderr. The
 working tree is never changed.
 
 | Flag | Effect |
@@ -529,7 +529,7 @@ which overfull shares with proofback.
 | `cite` | `{key, entry, source, confidence, added, bib}`. Ambiguous title: `{ambiguous: true, message, candidates}`. No match or no network: `{found: false, query, searched, failures, message}`. Both exit with 1. |
 | `pages` | `{pages: [{page, file}]}`. |
 | `diff` | `{pdf, base, sha, complete}`. |
-| `pack` | `{archive, files, excluded: [{path, reason, detail?}], strippedComments}`. |
+| `pack` | `{archive, files, excluded: [{path, reason, detail?}], strippedComments, warnings: [{rule, path, message}]}`. |
 | `fix` | `{patches, skipped, applied, remaining}`. |
 | `explain <rule>` | `{id, check, severity, title, summary, fix, corpus?}`. With `--list`, an array of these. |
 | `doctor` | `{canBuild, configValid, message, items: [{name, ok, detail, needFor?, status?, error?}]}`. `status` is the HTTP status of the CrossRef probe; `error: true` marks an invalid or missing config file. |
