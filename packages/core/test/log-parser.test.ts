@@ -559,7 +559,11 @@ describe('undefined citations and references without a page number', () => {
       ),
     );
     const [cite, ref] = parsed.warnings;
-    expect(cite).toMatchObject({ kind: 'undefined-citation', data: { key: 'smith2020' }, line: 12 });
+    expect(cite).toMatchObject({
+      kind: 'undefined-citation',
+      data: { key: 'smith2020' },
+      line: 12,
+    });
     expect(ref).toMatchObject({ kind: 'undefined-reference', data: { label: 'sec:a' }, line: 14 });
   });
 
