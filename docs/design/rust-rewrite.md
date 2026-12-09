@@ -144,9 +144,12 @@ PDF rule registry with the veraPDF clause table (`tests/golden/rules/pdf.json`).
 tables (look-around patterns use `fancy-regex`). Second slice: the veraPDF
 report parser (`parse_vera_pdf_report`, XML and JSON, merge by clause, pages from contexts)
 reproduces `tests/golden/verapdf/*.json`; `scripts/verapdf-fuzz.mjs` compares 10,500 mutated
-reports (entity and CDATA tricks, JSON value swaps) and runs in the `rust-fuzz` job. Left: fact
-extraction (after the `pdf.js` versus `lopdf` spike), the accessibility check and
-`overfull-venue`.
+reports (entity and CDATA tricks, JSON value swaps) and runs in the `rust-fuzz` job. Third slice: the accessibility check (`accessibility_check`, root-cause grouping of veraPDF
+clauses under `pdf-not-tagged`, source-scan problems taken as precomputed input until the
+LaTeX layer is ported) reproduces `tests/golden/accessibility/cases.json`, and
+`scripts/accessibility-fuzz.mjs` compares random facts and veraPDF results (4,000 cases agree)
+in the `rust-fuzz` job. Left: fact extraction (after the `pdf.js` versus `lopdf` spike), the
+LaTeX source scan and `overfull-venue`.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
