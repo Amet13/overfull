@@ -11,8 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - `overfull pack` (Refs #191): writes `overfull-pack.tar.gz` for an arXiv or camera-ready upload from
   the files the last build read (the `.fls` file), plus the generated `.bbl` as `<main>.bbl`. Build
   products, `.git`, unread files and files over 10 MB stay out, each with a reason; `--strip-comments`
-  removes LaTeX comments; `--list` writes nothing. First slice: the clean-temp build and
-  `check --profile arxiv` on the result come next.
+  removes LaTeX comments; `--list` writes nothing. `--verify` (slice 2) unpacks the archive into a clean temp directory and compiles it with
+  `pdflatex` twice, as arXiv does, with no `.git`, no build products and no network; a build
+  that needs a file the archive left out exits 1 with the engine's error. `check --profile arxiv`
+  on the result comes next.
 - Required sections and checklists (Refs #194): profile fields `requiredSections` and
   `checklist`, and rules `required-section-missing`, `checklist-missing` and
   `checklist-unfinished` (leftover `\answerTODO`, `\justificationTODO` or instruction block).
