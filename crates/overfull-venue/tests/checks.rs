@@ -5,12 +5,12 @@ use overfull_model::Problem;
 use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
     Bbl, ChecklistSpec, RequiredSection, ReviewRound, TexFile, VenueContext, VenueProfile,
-    anonymity_problems, arxiv_problems, checklist_problems, disclosure_problems,
-    draft_leftover_problems, infer_main_text_end, is_review_round_file, layout_problems,
-    leftover_color_problems, margin_problems, page_limit_problems, page_limit_text,
-    paper_size_problems, parse_aux_labels, past_edition_limits, placeholder_text_problems,
-    required_section_problems, review_record_paths, review_record_problems, round_names_reviewers,
-    stale_profile_problems,
+    anonymity_link_problems, anonymity_problems, arxiv_problems, checklist_problems,
+    disclosure_problems, draft_leftover_problems, infer_main_text_end, is_review_round_file,
+    layout_problems, leftover_color_problems, margin_problems, page_limit_problems,
+    page_limit_text, paper_size_problems, parse_aux_labels, past_edition_limits,
+    placeholder_text_problems, required_section_problems, review_record_paths,
+    review_record_problems, round_names_reviewers, stale_profile_problems,
 };
 use serde_json::{Value, json};
 use std::fs;
@@ -133,6 +133,25 @@ fn run(case: &Value) -> Value {
                 ..VenueContext::default()
             };
             json!(arxiv_problems(&ctx))
+        }
+        Some("links") => {
+            let files = files(case);
+            let facts = facts(case);
+            let owners: Vec<String> =
+                serde_json::from_value(case["owners"].clone()).unwrap_or_default();
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                tex_files: case
+                    .get("files")
+                    .filter(|f| !f.is_null())
+                    .map(|_| files.as_slice()),
+                repo_owners: case
+                    .get("owners")
+                    .filter(|f| !f.is_null())
+                    .map(|_| owners.as_slice()),
+                ..VenueContext::default()
+            };
+            json!(anonymity_link_problems(&ctx))
         }
         Some("layout") => {
             let files = files(case);

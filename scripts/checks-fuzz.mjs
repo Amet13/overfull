@@ -51,6 +51,7 @@ const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewReco
 
 const { arxivProblems } = await import('../packages/core/src/venue/arxiv.ts');
 const { layoutProblems } = await import('../packages/core/src/venue/layout.ts');
+const { anonymityLinkProblems } = await import('../packages/core/src/venue/links.ts');
 const { anonymityProblems } = await import('../packages/core/src/venue/anonymity.ts');
 
 const { staleProfileProblems, pastEditionLimits } = await import(
@@ -1113,7 +1114,127 @@ const layCase = () => ({
   ...(chance(0.8) ? { main: pick(['main.tex', 'paper/main.tex', 'a.tex']) } : {}),
 });
 
+const LINK_URLS = [
+  'https://github.com/janedoe/repo',
+  'https://github.com/JaneDoe/repo.',
+  'http://www.github.com/jdoe',
+  'https://github.com/',
+  'https://github.com',
+  'https://gitlab.com/some-org/lib/-/issues',
+  'https://bitbucket.org/Doe_Jane/x',
+  'https://github.com/pytorch/pytorch)',
+  'https://github.com/J%C3%B6ns/x',
+  'https://anonymous.4open.science/r/abc-1234',
+  'https://x.anonymous.4open.science/r/abc',
+  'https://osf.io/abcde/?view_only=1234',
+  'https://osf.io/abcde/?x=1&view%5Fonly=1',
+  'https://osf.io/abcde/',
+  'https://janedoe.github.io/paper',
+  'https://jdoe.gitlab.io',
+  'https://a.b.github.io/x',
+  'https://sites.google.com/site/janedoe/home',
+  'https://sites.google.com/view/doe-lab',
+  'https://sites.google.com/a/x.org/y',
+  'https://www.cs.example.edu/~jdoe/page.html',
+  'https://example.org/~smithson/',
+  'https://cs.ox.ac.uk/people',
+  'https://www.u-tokyo.ac.jp/en',
+  'https://x.edu.au/a',
+  'https://edu/x',
+  'https://myedu.com',
+  'https://example.com/a',
+  'HTTPS://GitHub.COM/Doe/x',
+  'https://exämple.edu/x',
+  'https://münchen.github.io/x',
+  'https://[::1]/x',
+  'https://github.com:443/user/x',
+  'https://user:pw@github.com/jane/x',
+  'https://github.com//jane/x',
+  'https://github.com/./jane/x',
+  'https://github.com/a b/x',
+  'https://127.0.0.1/~x',
+  'http://',
+  'https://.',
+  'https://github.com/jane/x;',
+  'https://github.com/jane/x:]',
+  'https://github.com/jane/x?q=1#frag',
+  'https://github.com/jane/é',
+  'https://github.com/jane/😀',
+];
+const LINK_TEXT = [
+  'Our code is at',
+  'we release the code at',
+  'Code is available at',
+  'code will be publicly released',
+  'See our implementation:',
+  'We make all the data available',
+  'We make available',
+  'We make the new models freely available',
+  'my homepage',
+  'our  Project   Page',
+  'we open-source',
+  'we opensource',
+  'I share',
+  'we provideX',
+  'ourcode',
+  'Using the library of',
+  'baseline from',
+  'xwe release',
+  'our repo',
+  'our datasets',
+  'we make é available',
+  '% our code',
+  '',
+];
+const linkFiles = () =>
+  Array.from({ length: int(4) }, (_, i) => ({
+    path: pick([`m${i}.tex`, `m${i}.tex`, `M${i}.TEX`, `m${i}.sty`, `m${i}.cls`]),
+    content: Array.from({ length: int(6) }, () => {
+      const r = int(5);
+      if (r === 0)
+        return `\\author{${pick(['Jane Q. Doe', 'Jöns-Jakob Müller', 'Anonymous', 'Smithson', 'Li Wu', 'A. B. Cde', 'Doe'])}}`;
+      if (r === 1) return `${pick(LINK_TEXT)} \\url{${pick(LINK_URLS)}}`;
+      if (r === 2) return `${pick(LINK_TEXT)}\n${pick(LINK_URLS)} ${pick(LINK_URLS)}`;
+      if (r === 3) return `${pick(['', 'text ', '% '])}${pick(LINK_URLS)}`;
+      return pick(['text', '%c', '\\href{' + pick(LINK_URLS) + '}{x}']);
+    }).join(pick(['\n', ' ', '\n\n'])),
+  }));
+const linkCase = () => ({
+  op: 'links',
+  ...(chance(0.95) ? { files: linkFiles() } : {}),
+  facts: chance(0.5)
+    ? {
+        pageCount: 1,
+        pages: [],
+        info: chance(0.6)
+          ? {
+              author: pick([
+                '',
+                'Jane Doe',
+                'Anonymous',
+                'Doe, Jane and Smithson',
+                'Li Wu & Ann Lee; Bo Brandt',
+                'Brand AND Wu',
+                'x',
+              ]),
+            }
+          : {},
+        xmp: chance(0.5)
+          ? { creators: pick([[], ['Jane Doe'], ['Anonymous'], ['Wu Li', 'Smithson']]) }
+          : {},
+      }
+    : undefined,
+  ...(chance(0.5)
+    ? {
+        owners: Array.from({ length: int(3) }, () =>
+          pick(['janedoe', 'JaneDoe', 'some-org', 'x', 'MÜLLER', 'pytorch']),
+        ),
+      }
+    : {}),
+});
+
 function makeCase() {
+  if (chance(0.12)) return linkCase();
   if (chance(0.15)) return arxCase();
   if (chance(0.12)) return layCase();
   if (chance(0.12)) {
@@ -1225,6 +1346,8 @@ function typescript(c) {
         log: c.log,
         bbl: c.bbl,
       });
+    case 'links':
+      return anonymityLinkProblems({ texFiles: c.files, facts: c.facts, repoOwners: c.owners });
     case 'layout':
       return layoutProblems(c.profile, { texFiles: c.files, main: c.main });
     case 'anonymity':

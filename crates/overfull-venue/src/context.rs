@@ -35,4 +35,6 @@ pub struct VenueContext<'a> {
     /// Build log text, used to detect the engine.
     pub log: Option<&'a str>,
     pub bbl: Option<Bbl<'a>>,
+    /// Owners of the project's git remotes.
+    pub repo_owners: Option<&'a [String]>,
 }
