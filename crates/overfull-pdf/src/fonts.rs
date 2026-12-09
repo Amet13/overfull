@@ -101,6 +101,6 @@ mod tests {
 
     #[test]
     fn returns_nothing_for_unrelated_text() {
-        assert!(parse_pdffonts("Syntax Error: something").is_empty());
+        assert_eq!(parse_pdffonts("Syntax Error: something").len(), 0);
     }
 }
