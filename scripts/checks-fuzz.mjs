@@ -52,6 +52,7 @@ const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewReco
 const { arxivProblems } = await import('../packages/core/src/venue/arxiv.ts');
 const { layoutProblems } = await import('../packages/core/src/venue/layout.ts');
 const { anonymityLinkProblems } = await import('../packages/core/src/venue/links.ts');
+const { figureAltSourceProblems } = await import('../packages/core/src/pdf/accessibility.ts');
 const { anonymityProblems } = await import('../packages/core/src/venue/anonymity.ts');
 
 const { staleProfileProblems, pastEditionLimits } = await import(
@@ -1233,7 +1234,47 @@ const linkCase = () => ({
     : {}),
 });
 
+const FIG_PIECES = [
+  '\\includegraphics{a.png}',
+  '\\includegraphics[width=3cm]{ b.pdf }',
+  '\\includegraphics[alt={A chart}]{c.png}',
+  '\\includegraphics[width=1cm, alt = {x}]{d}',
+  '\\includegraphics[artifact]{e}',
+  '\\includegraphics[artifacts]{e}',
+  '\\includegraphics[width=1cm,artifact]{é😀.png}',
+  '\\includegraphics*[scale=1]{f}',
+  '\\includegraphics\n[height=2cm]\n{g}',
+  '\\includegraphics[alt]{h}',
+  '\\includegraphics[xalt=1]{h}',
+  '\\includegraphicsx{h}',
+  '\\begin{tikzpicture}',
+  '\\begin {tikzpicture}[alt={Graph}]',
+  '\\begin{tikzpicture}[scale=2]',
+  '\\begin{tikzpicture}\n[artifact]',
+  '\\begin{tikzpicture}[artifactx]',
+  '\\begin{tikzpicture}\n  [alt = {x}]',
+  '\\begin\n{tikzpicture}',
+  'é\\begin{tikzpicture}[a=b]',
+  '😀 \\begin{tikzpicture}[ x ]',
+  '\\begin{tikzpicture}[',
+  '\\end{tikzpicture}',
+  '% \\includegraphics{c.png}',
+  '\\includegraphics{a} % \\begin{tikzpicture}',
+  '\\begin{figure}',
+  'text',
+  '\u00a0\\begin\u00a0{tikzpicture}',
+];
+const figCase = () => ({
+  op: 'figalt',
+  severity: pick(['warning', 'error', 'info']),
+  files: Array.from({ length: int(4) }, (_, i) => ({
+    path: pick([`f${i}.tex`, `d/f${i}.tex`, `é${i}.tex`]),
+    content: Array.from({ length: int(7) }, () => pick(FIG_PIECES)).join(pick(['\n', ' ', '\n\n'])),
+  })),
+});
+
 function makeCase() {
+  if (chance(0.1)) return figCase();
   if (chance(0.12)) return linkCase();
   if (chance(0.15)) return arxCase();
   if (chance(0.12)) return layCase();
@@ -1346,6 +1387,8 @@ function typescript(c) {
         log: c.log,
         bbl: c.bbl,
       });
+    case 'figalt':
+      return figureAltSourceProblems(c.files, c.severity);
     case 'links':
       return anonymityLinkProblems({ texFiles: c.files, facts: c.facts, repoOwners: c.owners });
     case 'layout':

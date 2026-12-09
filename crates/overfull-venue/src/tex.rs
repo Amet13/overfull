@@ -99,14 +99,14 @@ pub fn read_group(s: &str, open: usize) -> Option<(&str, usize)> {
 }
 
 /// Line numbers for increasing offsets in one string, counted incrementally.
-struct LineCounter<'a> {
+pub(crate) struct LineCounter<'a> {
     bytes: &'a [u8],
     pos: usize,
     line: usize,
 }
 
 impl<'a> LineCounter<'a> {
-    fn new(s: &'a str) -> Self {
+    pub(crate) fn new(s: &'a str) -> Self {
         Self {
             bytes: s.as_bytes(),
             pos: 0,
@@ -114,7 +114,7 @@ impl<'a> LineCounter<'a> {
         }
     }
 
-    fn at(&mut self, index: usize) -> usize {
+    pub(crate) fn at(&mut self, index: usize) -> usize {
         if index < self.pos {
             self.pos = 0;
             self.line = 1;
@@ -164,7 +164,7 @@ fn window_end(s: &str, start: usize) -> usize {
 }
 
 /// Position of `needle` (an ASCII byte) within the window at `start`, as an absolute index.
-fn find_in_window(s: &str, start: usize, needle: u8) -> Option<usize> {
+pub(crate) fn find_in_window(s: &str, start: usize, needle: u8) -> Option<usize> {
     let end = window_end(s, start);
     s.as_bytes()[start..end]
         .iter()
@@ -172,7 +172,7 @@ fn find_in_window(s: &str, start: usize, needle: u8) -> Option<usize> {
         .map(|p| start + p)
 }
 
-fn skip_blanks(b: &[u8], mut i: usize) -> usize {
+pub(crate) fn skip_blanks(b: &[u8], mut i: usize) -> usize {
     while i < b.len() && (b[i] == b' ' || b[i] == b'\n') {
         i += 1;
     }
