@@ -33,3 +33,27 @@ describe('leftoversAllow', () => {
     expect(run('\\textcolor{red}{x}\n\\textcolor{blue}{y}\n', ['red'])).toHaveLength(1);
   });
 });
+
+describe('venue.leftovers severity', () => {
+  const sev = (profile: Parameters<typeof resolveProfile>[0]) =>
+    venueCheck(resolveProfile(profile), {
+      texFiles: [{ path: 'main.tex', content: SRC }],
+    })
+      .problems.filter((p) =>
+        ['placeholder-text', 'leftover-color', 'draft-leftovers'].includes(p.rule),
+      )
+      .map((p) => p.severity);
+
+  it('warns by default and is an error for arXiv profiles', () => {
+    expect(new Set(sev({ extends: 'generic' }))).toEqual(new Set(['warning']));
+    expect(new Set(sev({ extends: 'generic', arxiv: true }))).toEqual(new Set(['error']));
+  });
+
+  it('follows an explicit setting', () => {
+    expect(new Set(sev({ extends: 'generic', leftovers: 'error' }))).toEqual(new Set(['error']));
+    expect(new Set(sev({ extends: 'generic', arxiv: true, leftovers: 'warn' }))).toEqual(
+      new Set(['warning']),
+    );
+    expect(sev({ extends: 'generic', leftovers: 'off' })).toEqual([]);
+  });
+});

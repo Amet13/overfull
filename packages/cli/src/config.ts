@@ -101,6 +101,7 @@ const VENUE_KEYS = [
   'arxiv',
   'reviewRecords',
   'leftoversAllow',
+  'leftovers',
   'checks',
   'name',
   'description',
@@ -203,6 +204,11 @@ function validateVenue(v: unknown, file: string): InlineProfile {
     if (!['ignore', 'check'].includes(String(v.reviewRecords)))
       throw new ConfigError(file, '`venue.reviewRecords` must be ignore or check');
     out.reviewRecords = v.reviewRecords as 'ignore' | 'check';
+  }
+  if (v.leftovers !== undefined) {
+    if (!['warn', 'error', 'off'].includes(String(v.leftovers)))
+      throw new ConfigError(file, '`venue.leftovers` must be warn, error or off');
+    out.leftovers = v.leftovers as 'warn' | 'error' | 'off';
   }
   if (v.leftoversAllow !== undefined) {
     const a = v.leftoversAllow;

@@ -24,6 +24,11 @@ export interface VenueProfile {
    * and `draft-leftovers` do not report them (overfull.yml: `venue.leftoversAllow`).
    */
   leftoversAllow?: string[];
+  /**
+   * Severity of `placeholder-text`, `leftover-color` and `draft-leftovers`: `warn`, `error` or
+   * `off`. Default: `error` for arXiv profiles, `warn` for the rest (overfull.yml: `venue.leftovers`).
+   */
+  leftovers?: 'warn' | 'error' | 'off';
   /** Checks this profile runs by default. */
   checks?: CheckId[];
   /** Venue year, or `rolling` for venues without a yearly call. Set by profiles from `venues/`. */

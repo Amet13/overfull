@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `venue.leftovers: warn | error | off` sets the severity of the leftover rules (`placeholder-text`,
+  `leftover-color`, `draft-leftovers`). They are errors under arXiv profiles and warnings
+  elsewhere by default (Refs #190).
 - Venues: an `icml-2027` profile (8 pages, references, impact statement and appendices
   excluded, AI disclosure required, full-paper deadline 2027-01-22), read from the official
   call and `icml2027.sty`.
