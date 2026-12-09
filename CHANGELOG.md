@@ -57,6 +57,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   purpose, so `placeholder-text`, `leftover-color` and `draft-leftovers` skip them. Sixth slice of
   the leftover-marks idea.
 
+### Fixed
+
+- `layout-tampering` no longer reports the `10pt` or `11pt` class option the CVPR and ACL kits load
+  themselves; only sizes below 10pt are reported.
+- `anonymity-link` ignores GitHub and GitLab accounts made for the submission (`anonymous-cvpr`, `anon-2027`).
+- `placeholder-text` and `leftover-color` skip the bodies of `verbatim`, `lstlisting`, `minted` and
+  `comment` environments (a `# TODO` in a code listing is not a note).
+
 ## [v4.2.0] - 2026-12-07
 
 Changes merged since v4.1.0, each after the full test suite and the template

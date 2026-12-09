@@ -1,0 +1,4 @@
+{
+  "profile": "neurips-2026",
+  "problems": ["disclosure-missing", "page-limit-unchecked"]
+}

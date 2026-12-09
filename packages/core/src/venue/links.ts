@@ -32,6 +32,8 @@ function target(url: URL): Target | undefined {
   const tilde = /\/~([^/]+)/.exec(url.pathname)?.[1];
   if (USER_HOSTS.includes(host)) {
     const user = url.pathname.split('/').filter(Boolean)[0];
+    // An account made for the submission ("anonymous-cvpr", "anon-2027") names nobody.
+    if (user && /^anon(?:ymous|ymized)?(?:[-_.\d]|$)/i.test(user)) return undefined;
     return user ? { what: `a ${host} page of "${user}"`, owner: user } : undefined;
   }
   const pages = /^([^.]+)\.(?:github|gitlab)\.io$/.exec(host);

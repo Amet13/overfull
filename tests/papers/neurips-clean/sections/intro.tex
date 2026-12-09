@@ -1,0 +1,26 @@
+\section{Introduction}
+Sparse mixture-of-experts (MoE) models~\citep{shazeer2017outrageously,fedus2022switch}
+scale parameters without scaling per-token compute. Routing is the weak point:
+load-balancing losses trade quality for utilisation~\citep{lepikhin2021gshard}.
+We build on the routing analysis of \citet{zhou2022expert}, and our work differs
+in three ways. First, the budget is learned (Section~\ref{sec:method}). Second, the
+router is differentiable end to end. Third, we match dense perplexity at
+$0.4\times$ the FLOPs. Earlier versions of this idea~\citep{fedus2022switch} did not
+consider budgets; see Appendix~\ref{app:ablation} for why the list of open
+questions is short.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=14mm, >=Stealth,
+    box/.style={draw, rounded corners, minimum width=18mm, minimum height=7mm, font=\small}]
+  \node[box] (tok) {token};
+  \node[box, right=of tok, fill=ours!15] (router) {router};
+  \node[box, above right=3mm and 12mm of router] (e1) {expert 1};
+  \node[box, below right=3mm and 12mm of router] (e2) {expert 2};
+  \draw[->] (tok) -- (router);
+  \draw[->] (router) -- node[above, sloped, font=\scriptsize] {top-$k$} (e1);
+  \draw[->, dashed, draw=base] (router) -- (e2);
+\end{tikzpicture}
+\caption{Overview of \method. The red-orange dashed edge is dropped when the budget is exhausted.}
+\label{fig:overview}
+\end{figure}

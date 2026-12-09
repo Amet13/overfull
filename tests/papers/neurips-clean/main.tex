@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{neurips_2026}
+% \usepackage[final]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage[numbers,sort&compress]{natbib}
+\definecolor{ours}{HTML}{1B7F5A}
+\definecolor{base}{HTML}{B5472A}
+\newcommand{\method}{\textsc{SparseMix}}
+\title{\method: Sparse Mixture Routing with Learned Budgets}
+\author{Anonymous Author(s)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study routing in sparse mixture-of-experts layers and show that a learned
+per-token compute budget closes most of the gap to dense models. Code is
+available at \url{https://anonymous.4open.science/r/sparsemix-3F2A}.
+\end{abstract}
+\input{sections/intro}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/limitations}
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+\label{overfull:main-end}
+\appendix
+\input{appendix}
+\input{checklist}
+\end{document}

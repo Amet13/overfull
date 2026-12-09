@@ -1,0 +1,11 @@
+{
+  "profile": "arxiv",
+  "problems": [
+    "arxiv-absolute-path main.tex:14",
+    "arxiv-eps-pdflatex main.tex:13",
+    "arxiv-filename-space figures/my fig.pdf",
+    "arxiv-shell-escape main.tex:3",
+    "draft-leftovers main.tex:10",
+    "draft-leftovers main.tex:4"
+  ]
+}

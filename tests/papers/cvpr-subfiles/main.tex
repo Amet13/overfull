@@ -1,0 +1,32 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[review]{cvpr}
+\usepackage{times,epsfig,graphicx,amsmath,amssymb}
+\usepackage{subfiles}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{refs.bib}
+\usepackage[pagebackref,breaklinks,colorlinks]{hyperref}
+\usepackage{lineno}
+\usepackage{draftwatermark}
+\SetWatermarkText{DRAFT}
+\def\cvprPaperID{*****}
+\def\confName{CVPR}
+\def\confYear{2027}
+\begin{document}
+\title{Zero-shot Depth from Monocular Video}
+\author{Anonymous CVPR submission\\
+Paper ID \cvprPaperID}
+\maketitle
+\linenumbers
+\begin{abstract}
+We estimate depth without labels.
+\end{abstract}
+\subfile{sections/intro}
+\subfile{sections/related}
+\subfile{sections/method}
+{\small
+\printbibliography
+}
+\clearpage
+\appendix
+\subfile{supp/extra}
+\end{document}
