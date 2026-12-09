@@ -49,6 +49,8 @@ const { requiredSectionProblems, checklistProblems } = await import(
 const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewRecordPaths } =
   await import('../packages/core/src/venue/review-records.ts');
 
+const { anonymityProblems } = await import('../packages/core/src/venue/anonymity.ts');
+
 const { staleProfileProblems, pastEditionLimits } = await import(
   '../packages/core/src/venue/stale.ts'
 );
@@ -634,6 +636,132 @@ const reviewProfile = () => ({
   ...(chance(0.3) ? { reviewRecords: pick(['check', 'ignore']) } : {}),
 });
 
+const ANON_PIECES = [
+  '\\documentclass{article}\n',
+  '\\documentclass[review]{acmart}\n',
+  '\\documentclass[final]{ieeeconf}\n',
+  '\\documentclass[ anonymous = true , x=false ]{acmart}\n',
+  '\\documentclass[anonymous=false]{acmart}\n',
+  '\\usepackage[final,review]{neurips}\n',
+  '\\usepackage[preprint]{neurips_2025}\n',
+  '\\usepackage{neurips_2025}\n',
+  '\\RequirePackage[ review ]{neurips_2025}\n',
+  '\\usepackage[ draft = false ]{aistats}\n',
+  '\\newcommand{\\me}{Jane Doe}\n',
+  '\\newcommand*\\inst{Univ of X}\n',
+  '\\renewcommand { \\\\who } {Ann Lee and Bob Ray}\n',
+  '\\providecommand\\a[1]{arg}\n',
+  '\\def\\nm{Carl Ng}\n',
+  '\\gdef\\nm{Dee Kay}\n',
+  '\\newcommand{\\deep}{\\me and \\nm}\n',
+  '\\newcommand{\\loop}{\\loop x}\n',
+  '\\author{Jane Doe}\n',
+  '\\author{Jane Doe \\\\ Univ of X \\\\ jane@x.org}\n',
+  '\\author{Jane Doe\\thanks{Funded.} \\and Bob Ray\\footnote{x}}\n',
+  '\\author{\\me}\n',
+  '\\author{\\who \\and \\nm}\n',
+  '\\author{Anonymous Authors}\n',
+  '\\author{Anonymous submission}\n',
+  '\\author{Paper ID 12}\n',
+  '\\author{Author names hidden}\n',
+  '\\author{authorname withheld}\n',
+  '\\author[1]{Eve Moss}\n',
+  '\\author{\\IEEEauthorblockN{Fay Roe}\\IEEEauthorblockA{Dept of Y, Z}}\n',
+  '\\author{Gil Park, Hal Tan; Ivy Oh}\n',
+  '\\author{\\textbf{Jo Kim}\\\\[2pt] Lab X}\n',
+  '\\author{J}\n',
+  '\\author{12 34}\n',
+  '\\author{Zo\u00eb M\u00fcller \\and Ren\u00e9 \u00c9mile}\n',
+  '\\author{Universit\u00e4t Ulm}\n',
+  '\\author{Universit\u00c4t Ulm \\and Max Mu}\n',
+  '\\author{Ann Lee, Google Research}\n',
+  '\\author{DEEPMIND Ann Lee}\n',
+  '\\author{Very Long Name Indeed Very Long Name Indeed Very Long Name Indeed Very Long}\n',
+  '\\author{\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4 \u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4 \u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4 \u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4 \u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4 \u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4\u00c4 \u00c4\u00c4}\n',
+  '% \\author{Hidden Name}\n',
+  '\\author{',
+  '\\author',
+  '\\authors{Not One}\n',
+  '\\author*{Star Name}\n',
+  '\\section{Acknowledgments}\n',
+  '\\section*{Acknowledgements}\n',
+  '\\subsection {  ACKNOWLEDG}\n',
+  '\\begin{acknowledgments}\n',
+  '\\acknowledgments\n',
+  '\\acknowledgements\n',
+  '\\acknowledgmentsx\n',
+  '\\acknowledgement\n',
+  '\\section{Intro}\n',
+  'In our previous work we showed it.\n',
+  'Our  own\npaper shows more. My recent studies agree.\n',
+  'our priorresult is odd. OUR EARLIER RESULT.\n',
+  'my earlier results\n',
+  'Smith et al. showed.\n',
+  'text\n',
+  '%\n',
+  '\u00e9\n',
+];
+const anonFiles = () => {
+  if (chance(0.08)) return undefined;
+  return Array.from({ length: int(4) }, (_, i) => ({
+    path: pick([`m${i}.tex`, `m${i}.tex`, `M${i}.TEX`, `m${i}.sty`, `m${i}.cls`]),
+    content: Array.from({ length: int(7) }, () => pick(ANON_PIECES)).join(pick(['', ' ', '\n'])),
+  }));
+};
+const ANON_PAGE_LINES = [
+  'Acknowledgments',
+  '7 Acknowledgments',
+  'A. Acknowledgements.',
+  'ACKNOWLEDGMENT',
+  'Acknowledgements: We thank',
+  'Acknowledgments. We thank',
+  '3.1  Acknowledgment',
+  'Acknowledgments and more',
+  'acknowledgments',
+  'Thanks',
+  '  Acknowledgments  ',
+  'Body',
+  '',
+  'Acknowledgments:',
+  '1.2.3 ACKNOWLEDGEMENTS : text',
+  'Acknowledgmentsx',
+];
+const anonFacts = () => {
+  if (chance(0.3)) return undefined;
+  const authors = [undefined, undefined, '', 'Jane Doe', 'Anonymous', 'Blind Review', 'Paper ID 4'];
+  return {
+    pageCount: 2,
+    pages: Array.from({ length: int(3) }, (_, i) => ({
+      number: i + 1,
+      text: chance(0.2)
+        ? pick(['', '  ', '\u00a0'])
+        : Array.from({ length: int(4) }, () => pick(ANON_PAGE_LINES)).join('\n'),
+      widthMm: 210,
+      heightMm: 297,
+    })),
+    info: chance(0.7) ? { author: pick(authors) } : {},
+    xmp: chance(0.5)
+      ? { creators: pick([[], ['Jane Doe'], ['Anonymous'], ['A', 'B'], ['Submission']]) }
+      : {},
+  };
+};
+const anonProfile = () => {
+  if (chance(0.3)) return undefined;
+  const rule = chance(0.15)
+    ? undefined
+    : {
+        package: pick(['acmart', 'neurips_2025', 'aistats', 'ieeeconf']),
+        ...(chance(0.4)
+          ? { withOptions: pick([['review'], ['review', 'anonymous'], ['final']]) }
+          : {}),
+        ...(chance(0.4)
+          ? { unlessOptions: pick([['final'], ['preprint', 'final'], ['accepted']]) }
+          : {}),
+        ...(chance(0.3) ? { unlessCommands: pick([['me'], ['nm', 'who'], ['loop']]) } : {}),
+      };
+  return { id: 'x', name: 'X', description: '', ...(rule ? { anonymizedByClass: rule } : {}) };
+};
+
 const DATES = [
   '2025-01-31',
   '2024-12-31',
@@ -717,6 +845,9 @@ const stalePieces = () =>
   }));
 
 function makeCase() {
+  if (chance(0.12)) {
+    return { op: 'anonymity', files: anonFiles(), facts: anonFacts(), profile: anonProfile() };
+  }
   if (chance(0.1)) {
     const profile = staleProfile();
     const now = staleNow(profile);
@@ -815,6 +946,8 @@ function typescript(c) {
       return isReviewRoundFile(c.path);
     case 'reviewpaths':
       return reviewRecordPaths(c.paths);
+    case 'anonymity':
+      return anonymityProblems({ texFiles: c.files, facts: c.facts }, c.profile);
     case 'disclosure':
       return disclosureProblems(c.level, { texFiles: c.files, facts: c.facts });
     default:

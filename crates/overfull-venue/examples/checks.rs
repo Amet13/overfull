@@ -3,13 +3,13 @@
 //! `{"op":"placeholder","files":[…],"pages":[{"number":1,"text":…}],"allow":[…]}`,
 //! `{"op":"aux","aux":…}` and `{"op":"mainend","pages":[…],"aux":…}`.
 use overfull_model::Problem;
-use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
+use overfull_pdf::{PdfFacts, PdfPage};
 use overfull_venue::{
     ChecklistSpec, RequiredSection, ReviewRound, TexFile, VenueContext, VenueProfile,
-    checklist_problems, disclosure_problems, draft_leftover_problems, infer_main_text_end,
-    is_review_round_file, leftover_color_problems, margin_problems, page_limit_problems,
-    page_limit_text, paper_size_problems, parse_aux_labels, past_edition_limits,
-    placeholder_text_problems, required_section_problems, review_record_paths,
+    anonymity_problems, checklist_problems, disclosure_problems, draft_leftover_problems,
+    infer_main_text_end, is_review_round_file, leftover_color_problems, margin_problems,
+    page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
+    past_edition_limits, placeholder_text_problems, required_section_problems, review_record_paths,
     review_record_problems, round_names_reviewers, stale_profile_problems,
 };
 use serde_json::{Value, json};
@@ -46,8 +46,8 @@ fn facts(case: &Value) -> Option<PdfFacts> {
     Some(PdfFacts {
         page_count: u32::try_from(f["pageCount"].as_u64().unwrap_or(0)).unwrap_or(0),
         pages: serde_json::from_value(f["pages"].clone()).unwrap_or_default(),
-        info: PdfInfo::default(),
-        xmp: PdfXmp::default(),
+        info: serde_json::from_value(f["info"].clone()).unwrap_or_default(),
+        xmp: serde_json::from_value(f["xmp"].clone()).unwrap_or_default(),
         language: None,
         title: None,
         tagged: false,
@@ -112,6 +112,23 @@ fn run(case: &Value) -> Value {
                 let level = serde_json::from_value(case["level"].clone()).ok();
                 json!(disclosure_problems(level, &ctx))
             }
+        }
+        Some("anonymity") => {
+            let files = files(case);
+            let facts = facts(case);
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                tex_files: case
+                    .get("files")
+                    .filter(|f| !f.is_null())
+                    .map(|_| files.as_slice()),
+                ..VenueContext::default()
+            };
+            let profile: Option<VenueProfile> = case
+                .get("profile")
+                .filter(|p| !p.is_null())
+                .map(|p| serde_json::from_value(p.clone()).unwrap());
+            json!(anonymity_problems(&ctx, profile.as_ref()))
         }
         Some(op @ ("sections" | "checklist")) => {
             let files = files(case);

@@ -126,7 +126,7 @@ fn is_disclosure_title(title: &str) -> bool {
     AI.is_match(title).unwrap_or(false) && USE.is_match(title).unwrap_or(false)
 }
 
-fn utf16_len(s: &str) -> usize {
+pub(crate) fn utf16_len(s: &str) -> usize {
     s.encode_utf16().count()
 }
 
@@ -202,7 +202,7 @@ fn find_disclosure(ctx: &VenueContext) -> Option<Found> {
 const AUTHOR_FIX: &str = "The author writes the statement: which AI tools were used and for what, and that the authors checked the output. Only the author can say whether none were used.";
 
 /// First `n` UTF-16 units of `s` (a split surrogate pair is dropped).
-fn utf16_prefix(s: &str, n: usize) -> String {
+pub(crate) fn utf16_prefix(s: &str, n: usize) -> String {
     let mut out = String::new();
     let mut used = 0;
     for c in s.chars() {
