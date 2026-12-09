@@ -42,7 +42,8 @@ description: Set up a new paper or thesis from a template, with metadata, an out
    Profiles: the built-in `generic`, `thesis`, `paper`, `arxiv`,
    `double-blind`, and the venue profiles `aaai-2027`, `acl-rolling-review`,
    `acm-sigconf`, `aistats-2027`, `cvpr-2027`, `eccv-2026`, `emnlp-2026`,
-   `iclr-2027`, `icml-2026`, `ieee-conference`, `neurips-2026`,
+   `iclr-2027`, `icml-2026`, `icml-2027`, `ieee-conference`,
+   `neurips-2026`,
    `springer-lncs` (the Venues page of the Overfull docs has the current
    list). A venue profile already sets the page limit, paper size and
    anonymity from the official call; add only what the author confirms is
