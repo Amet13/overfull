@@ -13,11 +13,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { type PackCandidate, parseFls, planPack, stripComments } from '@overfull/core';
 import { parse, str } from '../args.js';
+import { runCheck } from '../check.js';
 import { loadConfig, locateProject, requireMain } from '../config.js';
 import { type Io, jsonOut, noteProject, UsageError } from '../io.js';
 import { insideRoot, insideRootForWrite, safeRelPath } from '../safety.js';
 import { run } from '../tools.js';
-import { verifyArchive } from './pack-verify.js';
+import { type ArchiveCheck, verifyArchive } from './pack-verify.js';
 
 const packHelp = `Usage: overfull pack [options]
 
@@ -31,12 +32,44 @@ Options:
   --strip-comments   Remove LaTeX comments from .tex files (they are public on arXiv)
   --list             Print the plan and write nothing
   --verify           Unpack the archive into a clean temp directory and compile it with
-                     pdflatex twice, as arXiv does; exit 1 when that build fails
+                     pdflatex twice, as arXiv does, then run check --profile arxiv on the
+                     result; exit 1 when the build or that check fails
   --main file        Main .tex file (default from overfull.yml, else detected)
   --json             Print {archive, files, excluded, strippedComments, verify} (or {error}) as JSON
   --config file      Config file (default overfull.yml)
   -h, --help         Show this help
 `;
+
+/** `check --profile arxiv` on the rebuilt archive: the PDF and log it just produced, no network. */
+async function checkArchive(dir: string, main: string): Promise<ArchiveCheck> {
+  try {
+    const report = await runCheck({
+      cwd: dir,
+      main,
+      profile: 'arxiv',
+      checks: ['output', 'venue'],
+      offline: true,
+      verapdf: false,
+      locator: null,
+    });
+    const problems = report.checks.flatMap((c) =>
+      c.problems.map((p) => ({
+        check: c.check,
+        severity: p.severity,
+        rule: p.rule,
+        message: p.message,
+      })),
+    );
+    return { profile: 'arxiv', status: report.status, problems };
+  } catch (err) {
+    return {
+      profile: 'arxiv',
+      status: 'skipped',
+      problems: [],
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
 
 const PRUNE = new Set(['.git', '.hg', '.svn', '.overfull', 'node_modules', '__MACOSX']);
 
@@ -126,7 +159,10 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
     }
   }
   if (values.verify && !archive) throw new UsageError('--verify needs an archive: drop --list.');
-  const verify = archive && values.verify ? await verifyArchive(archive, main, io.env) : undefined;
+  const verify =
+    archive && values.verify
+      ? await verifyArchive(archive, main, io.env, undefined, checkArchive)
+      : undefined;
   const shown = archive ? relative(io.cwd, archive) || outArg : undefined;
   if (values.json) {
     io.stdout(
@@ -138,7 +174,7 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
         verify: verify ?? null,
       }),
     );
-    return verify && !verify.ok ? 1 : 0;
+    return verify && (!verify.ok || verify.check?.status === 'fail') ? 1 : 0;
   }
   const lines = plan.include.map((f) => `  + ${f.path}`);
   const left = plan.exclude.filter(
@@ -155,6 +191,17 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
         : `Verification failed (${verify.command}, pass ${verify.passes}):\n${verify.tail ?? ''}\n`,
     );
     if (!verify.ok) return 1;
+    const c = verify.check;
+    if (c) {
+      if (c.error)
+        io.stderr(`check --profile ${c.profile} could not run on the archive: ${c.error}\n`);
+      else {
+        io.stderr(`check --profile ${c.profile} on the archive: ${c.status}\n`);
+        for (const p of c.problems)
+          io.stderr(`  ${p.severity}  ${p.rule}  ${p.message.split('\n')[0]}\n`);
+      }
+      if (c.status === 'fail') return 1;
+    }
   }
   return 0;
 }
