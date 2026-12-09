@@ -84,25 +84,31 @@ describe('overfull pack --verify', () => {
   }
   const env = (bin: string) => ({ PATH: `${bin}:${process.env.PATH}` });
 
-  it('compiles the unpacked archive twice and reports success', async () => {
-    const dir = project();
-    const bin = withEngine('test -f main.bbl || exit 3\n: > main.pdf');
-    const io = memIo(dir, env(bin));
-    expect(await main(['pack', '--verify', '--json'], io)).toBe(0);
-    const out = JSON.parse(io.stdoutText());
-    expect(out.verify).toMatchObject({ ok: true, command: 'pdflatex main.tex', passes: 2 });
-  });
+  it.skipIf(process.platform === 'win32')(
+    'compiles the unpacked archive twice and reports success',
+    async () => {
+      const dir = project();
+      const bin = withEngine('test -f main.bbl || exit 3\n: > main.pdf');
+      const io = memIo(dir, env(bin));
+      expect(await main(['pack', '--verify', '--json'], io)).toBe(0);
+      const out = JSON.parse(io.stdoutText());
+      expect(out.verify).toMatchObject({ ok: true, command: 'pdflatex main.tex', passes: 2 });
+    },
+  );
 
-  it('fails with the engine error when the archive does not build alone', async () => {
-    const dir = project();
-    const bin = withEngine(
-      'echo "./main.tex:4: Emergency stop."; echo "! LaTeX Error: File x.sty not found."; exit 1',
-    );
-    const io = memIo(dir, env(bin));
-    expect(await main(['pack', '--verify'], io)).toBe(1);
-    expect(io.stderrText()).toContain('Verification failed');
-    expect(io.stderrText()).toContain('x.sty');
-  });
+  it.skipIf(process.platform === 'win32')(
+    'fails with the engine error when the archive does not build alone',
+    async () => {
+      const dir = project();
+      const bin = withEngine(
+        'echo "./main.tex:4: Emergency stop."; echo "! LaTeX Error: File x.sty not found."; exit 1',
+      );
+      const io = memIo(dir, env(bin));
+      expect(await main(['pack', '--verify'], io)).toBe(1);
+      expect(io.stderrText()).toContain('Verification failed');
+      expect(io.stderrText()).toContain('x.sty');
+    },
+  );
 
   it('is a failed verification, not a crash, when pdflatex is missing', async () => {
     const dir = project();
