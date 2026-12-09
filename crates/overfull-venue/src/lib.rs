@@ -26,6 +26,7 @@ mod pages;
 mod profiles;
 mod required;
 mod review;
+mod stale;
 mod style;
 mod tex;
 mod types;
@@ -47,6 +48,10 @@ pub use required::{checklist_problems, has_required_sections, required_section_p
 pub use review::{
     MAX_ROUND_BYTES, is_review_round_file, review_record_paths, review_record_problems,
     round_names_reviewers,
+};
+pub use stale::{
+    DEADLINE_GRACE_DAYS, STALE_AFTER_MONTHS, days_past_edition, past_edition_limits,
+    stale_profile_problems,
 };
 pub use style::{
     GuessInput, VenueGuess, builtin_profiles_for_style_file, document_class_name, guess_venue,

@@ -49,6 +49,10 @@ const { requiredSectionProblems, checklistProblems } = await import(
 const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewRecordPaths } =
   await import('../packages/core/src/venue/review-records.ts');
 
+const { staleProfileProblems, pastEditionLimits } = await import(
+  '../packages/core/src/venue/stale.ts'
+);
+
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i === -1 ? fallback : Number(process.argv[i + 1]);
@@ -630,7 +634,96 @@ const reviewProfile = () => ({
   ...(chance(0.3) ? { reviewRecords: pick(['check', 'ignore']) } : {}),
 });
 
+const DATES = [
+  '2025-01-31',
+  '2024-12-31',
+  '2024-02-29',
+  '2023-02-29',
+  '2025-02-31',
+  '2025-13-45',
+  '2025-00-00',
+  '0050-06-15',
+  '0099-12-31',
+  '0100-01-01',
+  '1999-12-31',
+  '2026-12-09',
+  '2026-11-09',
+  '2026-01-01',
+  '2025-10-09',
+  '2025-10-10',
+  '2025-10-08',
+  '2025-1-1',
+  '2025-01-011',
+  ' 2025-01-01',
+  '2025-01-01\n',
+  '2025/01/01',
+  '',
+  '٢٠٢٥-٠١-٠١',
+  '9999-12-31',
+  '2026-11-08',
+  '2026-11-09',
+  '2026-11-10',
+];
+const staleProfile = () => ({
+  id: pick(['neurips', 'x', 'é']),
+  name: 'X',
+  description: '',
+  ...(chance(0.7) ? { deadline: pick(DATES) } : {}),
+  ...(chance(0.7) ? { checkedOn: pick(DATES) } : {}),
+  ...(chance(0.5) ? { year: pick([2026, 2025, 0, 1.5, 'rolling', 1e21]) } : {}),
+  ...(chance(0.5) ? { source: pick([[], ['a'], ['a', 'b'], ['https://x.org/cfp']]) } : {}),
+});
+const NOWS = [
+  Date.UTC(2026, 11, 9),
+  Date.UTC(2026, 11, 9, 23, 59, 59, 999),
+  Date.UTC(2026, 11, 8, 23, 59, 59, 999),
+  Date.UTC(2027, 0, 1),
+  Date.UTC(2025, 0, 1),
+  Date.UTC(2026, 10, 9),
+  Date.UTC(2026, 10, 10),
+  Date.UTC(2026, 3, 1),
+  Date.UTC(2026, 2, 1),
+  Date.UTC(2025, 3, 3),
+  Date.UTC(2025, 3, 4),
+  Date.UTC(2030, 5, 5),
+  Date.UTC(1960, 0, 1),
+];
+const staleNow = (profile) => {
+  const base = pick(NOWS);
+  const d =
+    profile.deadline && /^\d{4}-\d{2}-\d{2}$/.test(profile.deadline)
+      ? Date.parse(profile.deadline)
+      : NaN;
+  const c =
+    profile.checkedOn && /^\d{4}-\d{2}-\d{2}$/.test(profile.checkedOn)
+      ? Date.parse(profile.checkedOn)
+      : NaN;
+  const anchor = chance(0.5) ? d : c;
+  if (Number.isNaN(anchor) || chance(0.3)) return base;
+  const days = pick([0, 29, 30, 31, 32, 365, 424, 425, 426, 427, 428, 429, 430, 431, 432]);
+  return (
+    anchor +
+    (days + (chance(0.5) ? 0 : pick([0, 1, -1, 0.5]))) * 86_400_000 +
+    (chance(0.3) ? pick([-1, 1, 3600000]) : 0)
+  );
+};
+const stalePieces = () =>
+  Array.from({ length: int(4) }, () => ({
+    rule: pick(['page-limit-exceeded', 'page-limit-exceeded', 'paper-size-mismatch']),
+    check: 'venue',
+    severity: pick(['error', 'warning', 'error']),
+    message: pick(['Too long', 'Title', '']),
+    ...(chance(0.3) ? { data: { pages: 9 } } : {}),
+  }));
+
 function makeCase() {
+  if (chance(0.1)) {
+    const profile = staleProfile();
+    const now = staleNow(profile);
+    return chance(0.6)
+      ? { op: 'stale', profile, now }
+      : { op: 'pastedition', profile, now, problems: stalePieces() };
+  }
   if (chance(0.25)) {
     switch (int(7)) {
       case 0:
@@ -712,6 +805,10 @@ function typescript(c) {
       return checklistProblems(c.spec, { texFiles: c.files, facts: c.facts });
     case 'reviews':
       return reviewRecordProblems(c.profile, { files: c.paths, reviewRounds: c.rounds });
+    case 'stale':
+      return staleProfileProblems(c.profile, new Date(c.now));
+    case 'pastedition':
+      return pastEditionLimits(c.profile, new Date(c.now), c.problems);
     case 'roundtext':
       return roundNamesReviewers(c.text);
     case 'roundfile':

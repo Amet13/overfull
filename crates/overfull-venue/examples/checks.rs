@@ -2,13 +2,15 @@
 //! `scripts/checks-fuzz.mjs`: `{"op":"color","files":[…],"allow":[…]}`,
 //! `{"op":"placeholder","files":[…],"pages":[{"number":1,"text":…}],"allow":[…]}`,
 //! `{"op":"aux","aux":…}` and `{"op":"mainend","pages":[…],"aux":…}`.
+use overfull_model::Problem;
 use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
     ChecklistSpec, RequiredSection, ReviewRound, TexFile, VenueContext, VenueProfile,
     checklist_problems, disclosure_problems, draft_leftover_problems, infer_main_text_end,
     is_review_round_file, leftover_color_problems, margin_problems, page_limit_problems,
-    page_limit_text, paper_size_problems, parse_aux_labels, placeholder_text_problems,
-    required_section_problems, review_record_paths, review_record_problems, round_names_reviewers,
+    page_limit_text, paper_size_problems, parse_aux_labels, past_edition_limits,
+    placeholder_text_problems, required_section_problems, review_record_paths,
+    review_record_problems, round_names_reviewers, stale_profile_problems,
 };
 use serde_json::{Value, json};
 use std::io::Read;
@@ -57,6 +59,7 @@ fn facts(case: &Value) -> Option<PdfFacts> {
     })
 }
 
+#[allow(clippy::too_many_lines)]
 fn run(case: &Value) -> Value {
     match case["op"].as_str() {
         Some("color") => json!(leftover_color_problems(&files(case), &allow(case))),
@@ -141,6 +144,23 @@ fn run(case: &Value) -> Value {
                 ..VenueContext::default()
             };
             json!(review_record_problems(&profile, &ctx))
+        }
+        Some("stale") => {
+            let profile: VenueProfile = serde_json::from_value(case["profile"].clone()).unwrap();
+            json!(stale_profile_problems(
+                &profile,
+                case["now"].as_f64().unwrap()
+            ))
+        }
+        Some("pastedition") => {
+            let profile: VenueProfile = serde_json::from_value(case["profile"].clone()).unwrap();
+            let problems: Vec<Problem> =
+                serde_json::from_value(case["problems"].clone()).unwrap_or_default();
+            json!(past_edition_limits(
+                &profile,
+                case["now"].as_f64().unwrap(),
+                problems
+            ))
         }
         Some("roundtext") => json!(round_names_reviewers(case["text"].as_str().unwrap_or(""))),
         Some("roundfile") => json!(is_review_round_file(case["path"].as_str().unwrap_or(""))),
