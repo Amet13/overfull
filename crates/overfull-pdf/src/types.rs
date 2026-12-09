@@ -105,3 +105,73 @@ pub struct PdfFacts {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pdfua: Option<u32>,
 }
+
+/// A JavaScript number: integral values print as integers, non-finite ones as `null`
+/// (what `JSON.stringify` does), so a count round-trips with the TypeScript.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd, Default)]
+pub struct JsNumber(pub f64);
+
+impl JsNumber {
+    #[must_use]
+    pub fn get(self) -> f64 {
+        self.0
+    }
+}
+
+impl Serialize for JsNumber {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let n = self.0;
+        if !n.is_finite() {
+            s.serialize_none()
+        } else if n.fract() == 0.0 && n.abs() < 9.0e15 {
+            #[allow(clippy::cast_possible_truncation)]
+            s.serialize_i64(n as i64)
+        } else {
+            s.serialize_f64(n)
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for JsNumber {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        f64::deserialize(d).map(JsNumber)
+    }
+}
+
+/// One failed veraPDF rule, ported from `VeraPdfFailure`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VeraPdfFailure {
+    pub specification: String,
+    pub clause: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_number: Option<JsNumber>,
+    pub description: String,
+    pub failed_checks: JsNumber,
+    /// A few failing object contexts, for evidence.
+    pub contexts: Vec<String>,
+    /// 1-based pages named by the failing contexts, sorted, unique.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pages: Option<Vec<JsNumber>>,
+}
+
+/// A parsed veraPDF validation report, ported from `VeraPdfResult`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VeraPdfResult {
+    pub compliant: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub statement: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub passed_rules: Option<JsNumber>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failed_rules: Option<JsNumber>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failed_checks: Option<JsNumber>,
+    pub failures: Vec<VeraPdfFailure>,
+    /// Set when veraPDF could not validate the file (parse error, crash).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}

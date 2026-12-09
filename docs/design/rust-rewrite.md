@@ -141,8 +141,12 @@ Status of phase 3 (first slice): the crate `overfull-pdf` holds the PDF fact typ
 `pdffonts` parser, the unresolved reference and citation check (`pdf_output_problems`) and the
 PDF rule registry with the veraPDF clause table (`tests/golden/rules/pdf.json`).
 `scripts/pdf-fuzz.mjs` compares the TypeScript and Rust on generated page texts and `pdffonts`
-tables (look-around patterns use `fancy-regex`). Left: fact extraction (after the `pdf.js`
-versus `lopdf` spike), the accessibility check, the veraPDF report parser and `overfull-venue`.
+tables (look-around patterns use `fancy-regex`). Second slice: the veraPDF
+report parser (`parse_vera_pdf_report`, XML and JSON, merge by clause, pages from contexts)
+reproduces `tests/golden/verapdf/*.json`; `scripts/verapdf-fuzz.mjs` compares 10,500 mutated
+reports (entity and CDATA tricks, JSON value swaps) and runs in the `rust-fuzz` job. Left: fact
+extraction (after the `pdf.js` versus `lopdf` spike), the accessibility check and
+`overfull-venue`.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.

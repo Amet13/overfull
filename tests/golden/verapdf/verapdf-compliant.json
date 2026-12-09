@@ -1,0 +1,9 @@
+{
+  "compliant": true,
+  "failures": [],
+  "profile": "PDF/UA-2 + Tagged PDF validation profile",
+  "statement": "PDF file is compliant with Validation Profile requirements.",
+  "passedRules": 1728,
+  "failedRules": 0,
+  "failedChecks": 0
+}

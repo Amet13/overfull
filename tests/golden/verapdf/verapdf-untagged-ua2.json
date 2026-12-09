@@ -1,0 +1,86 @@
+{
+  "compliant": false,
+  "failures": [
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "6.2",
+      "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",
+      "failedChecks": 1,
+      "contexts": [
+        "root"
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "8.11.2",
+      "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147",
+      "failedChecks": 1,
+      "contexts": [
+        "root"
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "6.1",
+      "description": "The file version shall be 2.0, specified either in the header or as the value of the Version entry in the document's catalog dictionary",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]"
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "8.11.1",
+      "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]"
+      ],
+      "testNumber": 2
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "8.2.2",
+      "description": "Content that is not considered real shall be an artifact",
+      "failedChecks": 17,
+      "contexts": [
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[0]",
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[1]",
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[2]"
+      ],
+      "pages": [
+        1,
+        2
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "8.2.1",
+      "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]"
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "8.4.4",
+      "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]"
+      ],
+      "testNumber": 1
+    }
+  ],
+  "profile": "PDF/UA-2 + Tagged PDF validation profile",
+  "statement": "PDF file is not compliant with Validation Profile requirements.",
+  "passedRules": 1721,
+  "failedRules": 7,
+  "failedChecks": 23
+}
