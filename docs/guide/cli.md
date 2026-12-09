@@ -24,7 +24,7 @@ overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [--bib file] [-
 overfull pages <range> [--main file] [--pdf file] [--out dir] [--dpi n] [--json] [--config file]
 overfull diff [--base ref] [--main file] [--out file] [--engine auto|local|docker] [--json]
               [--config file]
-overfull pack [--out file] [--strip-comments] [--list] [--main file] [--json] [--config file]
+overfull pack [--out file] [--strip-comments] [--list] [--verify] [--main file] [--json] [--config file]
 overfull fix [--apply] [--force] [--rule id] [--main file] [--log file] [--json | --html]
              [--config file]
 overfull explain <rule> [--json]
@@ -370,6 +370,7 @@ working tree is never changed.
 | --- | --- |
 | `--out file` | Archive to write (default `overfull-pack.tar.gz`). Must be inside the project. |
 | `--strip-comments` | Remove LaTeX comments from `.tex`, `.sty` and `.cls` files in the archive: arXiv publishes the source, comments included. Whole-line comments go; a trailing comment becomes a bare `%`; `\%`, verbatim blocks and `comment` environments are handled. |
+| `--verify` | After writing the archive, unpack it into a clean temp directory and compile it with `pdflatex` twice, the way arXiv does: no `.git`, no build products, no `.bib`, no network. A build that needs a file the archive left out exits 1 and prints the engine's error. Not with `--list`. |
 | `--list` | Print the plan and write nothing. |
 | `--main file` | Main `.tex` file (default `main` in `overfull.yml`). |
 | `--json` | Print `{archive, files, excluded, strippedComments}`; `archive` is `null` with `--list`. |
