@@ -1,0 +1,82 @@
+{
+  "compliant": false,
+  "failures": [
+    {
+      "specification": "ISO 14289-1:2014",
+      "clause": "7.2",
+      "description": "Natural language for text in page content shall be determined",
+      "failedChecks": 17,
+      "contexts": [
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[0]",
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[1]",
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[2]"
+      ],
+      "pages": [
+        1,
+        2
+      ],
+      "testNumber": 34
+    },
+    {
+      "specification": "ISO 14289-1:2014",
+      "clause": "7.1",
+      "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]"
+      ],
+      "testNumber": 11
+    },
+    {
+      "specification": "ISO 14289-1:2014",
+      "clause": "7.1",
+      "description": "Content shall be marked as Artifact or tagged as real content",
+      "failedChecks": 17,
+      "contexts": [
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[0]",
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[1]",
+        "root/document[0]/pages[0](2 0 obj PDPage)/contentStream[0](3 0 obj PDSemanticContentStream)/content[0]/contentItem[2]"
+      ],
+      "pages": [
+        1,
+        2
+      ],
+      "testNumber": 3
+    },
+    {
+      "specification": "ISO 14289-1:2014",
+      "clause": "6.2",
+      "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",
+      "failedChecks": 1,
+      "contexts": [
+        "root"
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-1:2014",
+      "clause": "7.1",
+      "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]"
+      ],
+      "testNumber": 8
+    },
+    {
+      "specification": "ISO 14289-1:2014",
+      "clause": "7.1",
+      "description": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true",
+      "failedChecks": 1,
+      "contexts": [
+        "root"
+      ],
+      "testNumber": 10
+    }
+  ],
+  "profile": "PDF/UA-1 validation profile",
+  "statement": "PDF file is not compliant with Validation Profile requirements.",
+  "passedRules": 100,
+  "failedRules": 6,
+  "failedChecks": 38
+}

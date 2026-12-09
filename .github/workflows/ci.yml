@@ -210,13 +210,14 @@ jobs:
           -p overfull-log --example analyze --example attribute
           -p overfull-bib --example bib
           -p overfull-report --example report
-          -p overfull-pdf --example output
+          -p overfull-pdf --example output --example verapdf
       - run: node scripts/log-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/bibliography-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/bib-fuzz.mjs --rounds 200 --seed 1
       - run: node scripts/bib-fuzz.mjs --verify
       - run: node scripts/report-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/pdf-fuzz.mjs --rounds 200 --seed 1
+      - run: node scripts/verapdf-fuzz.mjs --rounds 500 --seed 1
 
   changes:
     name: What changed

@@ -111,5 +111,26 @@ if (mode === '--capture') {
     bad++;
   }
 }
+// The veraPDF report parser on the fixture reports (crates/overfull-pdf/tests/verapdf.rs).
+const { parseVeraPdfReport } = await import('../packages/core/src/pdf/verapdf.ts');
+const veraDir = join(ROOT, 'packages/core/test/fixtures/pdf');
+const veraGolden = join(ROOT, 'tests/golden/verapdf');
+if (mode === '--capture') mkdirSync(veraGolden, { recursive: true });
+for (const name of readdirSync(veraDir).filter((n) => /^verapdf-.*\.(xml|json)$/.test(n))) {
+  const file = join(veraGolden, `${name.replace(/\.(xml|json)$/, '')}.json`);
+  const text = `${JSON.stringify(parseVeraPdfReport(readFileSync(join(veraDir, name), 'utf8')), null, 2)}\n`;
+  if (mode === '--capture') {
+    writeFileSync(file, text);
+  } else {
+    let want = null;
+    try {
+      want = readFileSync(file, 'utf8');
+    } catch {}
+    if (want !== text) {
+      console.error(`golden differs: verapdf/${name}`);
+      bad++;
+    }
+  }
+}
 if (bad) process.exit(1);
 console.log(`${mode === '--capture' ? 'wrote' : 'verified'} ${cases.length} golden files`);

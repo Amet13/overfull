@@ -1,0 +1,30 @@
+{
+  "compliant": false,
+  "failures": [
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "5",
+      "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema",
+      "failedChecks": 1,
+      "contexts": [
+        "root/document[0]/metadata[0](48 0 obj PDMetadata)/XMPPackage[0]"
+      ],
+      "testNumber": 1
+    },
+    {
+      "specification": "ISO 14289-2:2024",
+      "clause": "8.11.2",
+      "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147",
+      "failedChecks": 1,
+      "contexts": [
+        "root"
+      ],
+      "testNumber": 1
+    }
+  ],
+  "profile": "PDF/UA-2 + Tagged PDF validation profile",
+  "statement": "PDF file is not compliant with Validation Profile requirements.",
+  "passedRules": 1726,
+  "failedRules": 2,
+  "failedChecks": 2
+}
