@@ -10,6 +10,8 @@ publish.workspace = true
 
 [dependencies]
 fancy-regex = "0.14"
+overfull-model = { path = "../overfull-model" }
+overfull-pdf = { path = "../overfull-pdf" }
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
