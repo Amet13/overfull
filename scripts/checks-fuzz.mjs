@@ -43,12 +43,17 @@ const { pageLimitProblems, pageLimitText, paperSizeProblems } = await import(
 const { marginProblems } = await import('../packages/core/src/venue/margins.ts');
 const { draftLeftoverProblems } = await import('../packages/core/src/venue/draft-leftovers.ts');
 const { disclosureProblems } = await import('../packages/core/src/venue/disclosure.ts');
+const { requiredSectionProblems, checklistProblems } = await import(
+  '../packages/core/src/venue/required-sections.ts'
+);
+const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewRecordPaths } =
+  await import('../packages/core/src/venue/review-records.ts');
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i === -1 ? fallback : Number(process.argv[i + 1]);
 };
-const rounds = arg('--rounds', 700);
+const rounds = arg('--rounds', 900);
 const capture = process.argv.includes('--capture');
 let state = arg('--seed', 1) >>> 0;
 const random = () => {
@@ -481,7 +486,175 @@ const discFacts = () => {
   };
 };
 
+const SEC_TITLES = [
+  'Limitations',
+  'Broader Impact',
+  'Ethics Statement',
+  'Paper Checklist',
+  'NeurIPS Paper Checklist',
+  'Reproducibility',
+  'Introduction',
+  'Limitations and \\textbf{Risks}',
+  'Limita\\-tions',
+  '\\emph{Ethical} considerations',
+  '3.2 Ethics',
+  'LIMITATIONS',
+  'Ethic~Statement',
+  '',
+  'Checklist \\\\ items',
+  'Caf\u00e9 limitations',
+];
+const SEC_PATTERNS = [
+  '^limitations?$',
+  'limitation',
+  'broader\\s+impacts?',
+  'ethic',
+  '^ethics? statement$',
+  'checklist',
+  '(unclosed',
+  '[',
+  '',
+  '\\bethic',
+  'impact|risk',
+  '^\\s*$',
+  'caf.',
+  '[a-z]+ statement',
+];
+const secFiles = () =>
+  chance(0.2)
+    ? []
+    : Array.from({ length: 1 + int(2) }, (_, i) => ({
+        path: `p${i}.tex`,
+        content: Array.from({ length: int(5) }, () =>
+          pick([
+            `\\${pick(['section', 'section*', 'subsection', 'paragraph', 'chapter', 'addsec', 'sectionx'])}${pick(['', ' ', '[s]'])}{${pick(SEC_TITLES)}}\n`,
+            `% \\section{${pick(SEC_TITLES)}}\n`,
+            '\\answerYes{} \\answerNA{x}\n',
+            '\\answerTODO{}\n',
+            '\\answerTODOx\n',
+            '\\justificationTODO{}\n',
+            '\\justificationTODOs\n',
+            '[Delete this instruction block]\n',
+            'delete THIS instruction block\n',
+            'DELETE this instruction\u00a0block\n',
+            'text\n',
+            '\\answerNo',
+            '\\answerMaybe\n',
+          ]),
+        ).join(''),
+      }));
+const secFacts = () =>
+  chance(0.4)
+    ? undefined
+    : {
+        pageCount: 2,
+        pages: Array.from({ length: int(3) }, (_, i) => ({
+          number: i + 1,
+          text: Array.from({ length: int(5) }, () =>
+            pick([
+              pick(SEC_TITLES),
+              `${1 + int(9)}. ${pick(SEC_TITLES)}`,
+              `1.2 \u00a0${pick(SEC_TITLES)}`,
+              'x'.repeat(78),
+              'x'.repeat(79),
+              'x'.repeat(80),
+              'Body text',
+              '',
+            ]),
+          ).join('\n'),
+          widthMm: 210,
+          heightMm: 297,
+        })),
+      };
+const sections = () =>
+  chance(0.1)
+    ? pick([undefined, []])
+    : Array.from({ length: 1 + int(3) }, () => ({
+        title: pick(SEC_TITLES),
+        match: pick(SEC_PATTERNS),
+        ...(chance(0.5) ? { level: pick(['required', 'recommended']) } : {}),
+        ...(chance(0.4) ? { note: pick(['', 'See the call.', 'x\ny']) } : {}),
+      }));
+const checklistSpec = () =>
+  chance(0.1)
+    ? undefined
+    : {
+        title: pick(SEC_TITLES),
+        match: pick(SEC_PATTERNS),
+        ...(chance(0.4) ? { note: pick(['', 'Mandatory.']) } : {}),
+      };
+const REVIEW_PATHS = [
+  '.proofback/rounds/r1.json',
+  '.proofback/config.json',
+  '.proofback/',
+  'notes/reviews.md',
+  'notes/response.md',
+  'notes/reviews.MD',
+  'paper-answered.pdf',
+  'Paper-ANSWERED.PDF',
+  'a/b-answered.pdf',
+  'answered.pdf',
+  'main.tex',
+  'x.proofback/y',
+  '.proofback/rounds/a/b.json',
+  '.proofback/rounds/.json',
+  '.proofback/rounds/x.json.bak',
+  '.proofback/rounds/x\n.json',
+  '\u00e9-answered.pdf',
+];
+const ROUND_TEXTS = [
+  '{"round":{"anonymized":false},"items":[{"author":"R1"}]}',
+  '{"round":{"anonymized":true},"items":[{"author":"R1"}]}',
+  '{"items":[{"author":"  "},{"author":"R2"}]}',
+  '{"items":[{"author":"  "}]}',
+  '{"items":[{"author":1},null,[],"x"]}',
+  '{"items":{"author":"R"}}',
+  '{"round":"x","items":[{"author":"R"}]}',
+  '{"round":{"anonymized":"true"},"items":[{"author":"R"}]}',
+  '{"round":null,"items":[{"author":"\u00a0\u3000"}]}',
+  '[]',
+  'null',
+  '"x"',
+  '{"items":[{"author":"R"}',
+  '',
+  '\ufeff{"items":[{"author":"R"}]}',
+  '{"items":[{"author":"R"}],"items":[]}',
+];
+const reviewPaths = () => Array.from({ length: int(6) }, () => pick(REVIEW_PATHS));
+const reviewProfile = () => ({
+  id: 'x',
+  name: 'X',
+  description: '',
+  ...(chance(0.6) ? { arxiv: chance(0.6) } : {}),
+  ...(chance(0.6) ? { anonymous: chance(0.6) } : {}),
+  ...(chance(0.3) ? { reviewRecords: pick(['check', 'ignore']) } : {}),
+});
+
 function makeCase() {
+  if (chance(0.25)) {
+    switch (int(7)) {
+      case 0:
+        return { op: 'sections', sections: sections(), files: secFiles(), facts: secFacts() };
+      case 1:
+        return { op: 'checklist', spec: checklistSpec(), files: secFiles(), facts: secFacts() };
+      case 2:
+        return {
+          op: 'reviews',
+          profile: reviewProfile(),
+          paths: reviewPaths(),
+          rounds: Array.from({ length: int(3) }, () => ({
+            path: 'r.json',
+            text: pick(ROUND_TEXTS),
+          })),
+        };
+      case 3:
+        return { op: 'roundtext', text: pick(ROUND_TEXTS) };
+      case 4:
+        return { op: 'roundfile', path: pick(REVIEW_PATHS) };
+      default:
+        return { op: 'reviewpaths', paths: reviewPaths() };
+    }
+  }
   if (chance(0.5)) {
     const profile = profileFor();
     return {
@@ -533,6 +706,18 @@ function typescript(c) {
       return marginProblems(c.profile, ctxOf(c));
     case 'draft':
       return draftLeftoverProblems(c.profile, { texFiles: c.files });
+    case 'sections':
+      return requiredSectionProblems(c.sections, { texFiles: c.files, facts: c.facts });
+    case 'checklist':
+      return checklistProblems(c.spec, { texFiles: c.files, facts: c.facts });
+    case 'reviews':
+      return reviewRecordProblems(c.profile, { files: c.paths, reviewRounds: c.rounds });
+    case 'roundtext':
+      return roundNamesReviewers(c.text);
+    case 'roundfile':
+      return isReviewRoundFile(c.path);
+    case 'reviewpaths':
+      return reviewRecordPaths(c.paths);
     case 'disclosure':
       return disclosureProblems(c.level, { texFiles: c.files, facts: c.facts });
     default:
@@ -549,12 +734,12 @@ if (capture) {
   writeFileSync(
     file,
     `${JSON.stringify(
-      cases.slice(0, 650).map((input, i) => ({ input, output: expected[i] })),
+      cases.slice(0, 800).map((input, i) => ({ input, output: expected[i] })),
       null,
       1,
     )}\n`,
   );
-  console.log(`checks-fuzz: wrote 650 cases to ${file}`);
+  console.log(`checks-fuzz: wrote 800 cases to ${file}`);
   process.exit(0);
 }
 

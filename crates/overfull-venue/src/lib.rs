@@ -24,13 +24,15 @@ mod main_end;
 mod margins;
 mod pages;
 mod profiles;
+mod required;
+mod review;
 mod style;
 mod tex;
 mod types;
 
 pub use allow::is_allowed;
 pub use aux_labels::{AuxLabel, parse_aux_labels};
-pub use context::VenueContext;
+pub use context::{ReviewRound, VenueContext};
 pub use disclosure::disclosure_problems;
 pub use draft::draft_leftover_problems;
 pub use leftover::{leftover_color_problems, placeholder_text_problems};
@@ -40,6 +42,11 @@ pub use pages::{page_limit_problems, page_limit_text, paper_size_problems};
 pub use profiles::{
     BUILTIN_NAMES, ProfileError, ProfileRef, Registry, builtin_profile, builtin_profiles,
     resolve_profile, venue_profile_data,
+};
+pub use required::{checklist_problems, has_required_sections, required_section_problems};
+pub use review::{
+    MAX_ROUND_BYTES, is_review_round_file, review_record_paths, review_record_problems,
+    round_names_reviewers,
 };
 pub use style::{
     GuessInput, VenueGuess, builtin_profiles_for_style_file, document_class_name, guess_venue,

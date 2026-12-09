@@ -10,13 +10,13 @@ use overfull_model::{CheckId, Location, Problem, Severity};
 use std::sync::LazyLock;
 
 /// The whitespace set of JavaScript's `\s`.
-const WS: &str = "[\\t\\n\\x0b\\x0c\\r \\u{a0}\\u{1680}\\u{2000}-\\u{200a}\\u{2028}\\u{2029}\\u{202f}\\u{205f}\\u{3000}\\u{feff}]";
+pub(crate) const WS: &str = "[\\t\\n\\x0b\\x0c\\r \\u{a0}\\u{1680}\\u{2000}-\\u{200a}\\u{2028}\\u{2029}\\u{202f}\\u{205f}\\u{3000}\\u{feff}]";
 /// JavaScript's `\b` before a word character, for ASCII words.
 const B_START: &str = "(?<![A-Za-z0-9_])";
 const B_END: &str = "(?![A-Za-z0-9_])";
 
 /// A case-insensitive (ASCII only, like JavaScript without `u`) literal.
-fn ci(word: &str) -> String {
+pub(crate) fn ci(word: &str) -> String {
     word.chars()
         .map(|c| {
             if c.is_ascii_alphabetic() {
