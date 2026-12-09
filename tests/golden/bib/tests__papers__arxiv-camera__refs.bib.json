@@ -1,0 +1,44 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{karpukhin2020dense,\n  author    = {Karpukhin, Vladimir and others},\n  title     = {Dense Passage Retrieval for Open-Domain Question Answering},\n  booktitle = {EMNLP},\n  year      = {2020},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Karpukhin",
+     "given": "Vladimir"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Karpukhin, Vladimir and others",
+     "booktitle": "EMNLP",
+     "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+     "year": "2020"
+    },
+    "key": "karpukhin2020dense",
+    "line": 1,
+    "raw": "@inproceedings{karpukhin2020dense, title={Dense Passage Retrieval for Open-Domain Question Answering}, author={Karpukhin, Vladimir and others}, booktitle={EMNLP}, year={2020}}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Karpukhin, Vladimir and others",
+   "booktitle": "EMNLP",
+   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+   "year": "2020"
+  }
+ ]
+}

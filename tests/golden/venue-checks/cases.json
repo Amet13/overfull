@@ -18937,20 +18937,6 @@
     "rule": "layout-tampering",
     "check": "venue",
     "severity": "warning",
-    "message": "The class option 11pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "cls",
-     "line": 7
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
-    }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
     "message": "Line spacing is set to 0.95 (below 1); check that your venue allows this",
     "location": {
      "file": "cls",
@@ -18959,20 +18945,6 @@
     "fix": "Remove it, or check the venue’s formatting rules before you keep it",
     "data": {
      "kind": "line-spacing"
-    }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
-    "message": "The class option 11pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "cls",
-     "line": 10
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
     }
    }
   ]
@@ -34594,20 +34566,6 @@
     "rule": "layout-tampering",
     "check": "venue",
     "severity": "warning",
-    "message": "The class option 10pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "sty/venue.sty",
-     "line": 2
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
-    }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
     "message": "Line spacing is set to -2 (below 1); check that your venue allows this",
     "location": {
      "file": "sty/venue.sty",
@@ -42216,20 +42174,6 @@
     "fix": "Remove it, or check the venue’s formatting rules before you keep it",
     "data": {
      "kind": "line-spacing"
-    }
-   },
-   {
-    "rule": "layout-tampering",
-    "check": "venue",
-    "severity": "warning",
-    "message": "The class option 11pt sets the base font size; check that your venue allows this",
-    "location": {
-     "file": "main.tex",
-     "line": 4
-    },
-    "fix": "Remove it unless the venue’s instructions ask for that size",
-    "data": {
-     "kind": "font-size"
     }
    },
    {

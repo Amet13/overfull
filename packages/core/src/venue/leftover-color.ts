@@ -40,7 +40,7 @@ export function leftoverColorProblems(ctx: VenueContext, allow?: readonly string
   const files = ctx.texFiles ?? [];
   const out: Problem[] = [];
   for (const { re, what, fix } of KINDS) {
-    for (const hit of dropAllowed(grepTex(files, re), allow)) {
+    for (const hit of dropAllowed(grepTex(files, re, { skipLiteral: true }), allow)) {
       out.push({
         rule: 'leftover-color',
         check: 'venue',

@@ -1,0 +1,83 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{eigen2014depth,\n  author    = {Eigen, David and Puhrsch, Christian and Fergus, Rob},\n  title     = {Depth Map Prediction from a Single Image using a Multi-Scale Deep Network},\n  booktitle = {NIPS},\n  year      = {2014},\n}\n",
+  "@inproceedings{godard2019digging,\n  author    = {Godard, Cl{\\'e}ment and others},\n  title     = {Digging into Self-Supervised Monocular Depth Estimation},\n  booktitle = {ICCV},\n  year      = {2019},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Eigen",
+     "given": "David"
+    },
+    {
+     "corporate": false,
+     "family": "Puhrsch",
+     "given": "Christian"
+    },
+    {
+     "corporate": false,
+     "family": "Fergus",
+     "given": "Rob"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Godard",
+     "given": "Clément"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Eigen, David and Puhrsch, Christian and Fergus, Rob",
+     "booktitle": "NIPS",
+     "title": "Depth Map Prediction from a Single Image using a Multi-Scale Deep Network",
+     "year": "2014"
+    },
+    "key": "eigen2014depth",
+    "line": 1,
+    "raw": "@inproceedings{eigen2014depth, title={Depth Map Prediction from a Single Image using a Multi-Scale Deep Network}, author={Eigen, David and Puhrsch, Christian and Fergus, Rob}, booktitle={NIPS}, year={2014}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Godard, Cl{\\'e}ment and others",
+     "booktitle": "ICCV",
+     "title": "Digging into Self-Supervised Monocular Depth Estimation",
+     "year": "2019"
+    },
+    "key": "godard2019digging",
+    "line": 2,
+    "raw": "@inproceedings{godard2019digging, title={Digging into Self-Supervised Monocular Depth Estimation}, author={Godard, Cl{\\'e}ment and others}, booktitle={ICCV}, year={2019}}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Eigen, David and Puhrsch, Christian and Fergus, Rob",
+   "booktitle": "NIPS",
+   "title": "Depth Map Prediction from a Single Image using a Multi-Scale Deep Network",
+   "year": "2014"
+  },
+  {
+   "author": "Godard, Clément and others",
+   "booktitle": "ICCV",
+   "title": "Digging into Self-Supervised Monocular Depth Estimation",
+   "year": "2019"
+  }
+ ]
+}

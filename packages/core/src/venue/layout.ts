@@ -172,7 +172,9 @@ export function layoutProblems(profile: VenueProfile, ctx: VenueContext): Proble
   if (strict) {
     for (const use of findCommands(files, ['documentclass'])) {
       const size = use.optional ? /(?:^|,)\s*(\d+(?:\.\d+)?pt)\s*(?:,|$)/.exec(use.optional) : null;
-      if (size) {
+      // 10pt and up are what the official kits use (CVPR and ACL load `[10pt]` or `[11pt]`
+      // themselves), so only a shrunken size is reported.
+      if (size && Number.parseFloat(size[1] as string) < 10) {
         add(
           problem(
             use,
