@@ -75,7 +75,8 @@ jobs:
   node-versions:
     name: Node ${{ matrix.node }}
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # Pull requests run Node 26 (the node job); 22 and 24 run on main and weekly.
+    if: needs.changes.outputs.code == 'true' && github.event_name != 'pull_request' && github.ref_name == 'main' || github.event_name == 'schedule'
     strategy:
       fail-fast: false
       matrix:
@@ -110,7 +111,10 @@ jobs:
   cross-os:
     name: Unit tests (${{ matrix.os }})
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # Windows bills at twice the Linux rate: pull requests run it only when they touch the
+    # installer or the packaging (the `windows` group); every other change is checked on
+    # main after the merge, and weekly.
+    if: (needs.changes.outputs.windows == 'true') || (needs.changes.outputs.code == 'true' && (github.ref_name == 'main' || github.event_name == 'schedule'))
     strategy:
       fail-fast: false
       matrix:
@@ -152,7 +156,8 @@ jobs:
   # the Node jobs. Other operating systems are built on release only.
   rust:
     name: Rust
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -179,7 +184,8 @@ jobs:
   # rewrite). Fixed seeds and modest rounds, so a failure always reproduces.
   rust-fuzz:
     name: Rust differential fuzz
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'automation/') || github.event.pull_request.head.repo.full_name != github.repository
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -231,7 +237,10 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      rust: ${{ steps.diff.outputs.rust }}
+      windows: ${{ steps.diff.outputs.windows }}
       tex: ${{ steps.diff.outputs.tex }}
+      arm64: ${{ steps.diff.outputs.arm64 }}
       corpus: ${{ steps.diff.outputs.corpus }}
       site: ${{ steps.diff.outputs.site }}
     steps:
@@ -245,6 +254,7 @@ jobs:
       - id: diff
         env:
           EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -393,7 +403,8 @@ jobs:
   image-arm64:
     name: Image (${{ matrix.name }}, arm64)
     needs: changes
-    if: needs.changes.outputs.tex == 'true' && (github.ref != 'refs/heads/main' || github.event_name == 'schedule')
+    # arm64 images: weekly, and on pull requests that touch the Dockerfile or the Action.
+    if: needs.changes.outputs.arm64 == 'true' || github.event_name == 'schedule'
     strategy:
       fail-fast: false
       matrix:
