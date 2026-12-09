@@ -161,8 +161,12 @@ astral characters, long windows; 30,000 cases agree) in the `rust-fuzz` job. Six
 small venue checks `leftover-color`, `placeholder-text` (with the PDF page scan), the
 `leftoversAllow` filter, `parse_aux_labels` and `infer_main_text_end` (`overfull-venue`), with
 `tests/golden/venue-checks/cases.json` and `scripts/checks-fuzz.mjs` (23,000 cases agree) in the
-`rust-fuzz` job. Left: the other venue checks (pages, margins, anonymity, arXiv, disclosure,
-sections, `draft-leftovers`), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
+`rust-fuzz` job. Seventh slice: the page limit (`page_limit_problems`, `page_limit_text`, floats
+past the end label), the paper size and the text block check (`margin_problems`) in
+`overfull-venue`, added to the same golden file and `scripts/checks-fuzz.mjs` (60,000 cases
+agree, including fractional limits, odd `.aux` labels and missing PDFs). Left: the other venue
+checks (anonymity, arXiv, layout, links, disclosure, sections, `draft-leftovers`, review
+records, stale), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.

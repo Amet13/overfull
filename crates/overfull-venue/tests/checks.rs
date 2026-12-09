@@ -1,9 +1,10 @@
 //! The leftover, aux and main-end checks must equal the TypeScript
 //! (`tests/golden/venue-checks/cases.json`, captured by `scripts/checks-fuzz.mjs --capture`).
 
-use overfull_pdf::PdfPage;
+use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
-    TexFile, infer_main_text_end, leftover_color_problems, parse_aux_labels,
+    TexFile, VenueContext, VenueProfile, infer_main_text_end, leftover_color_problems,
+    margin_problems, page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
     placeholder_text_problems,
 };
 use serde_json::{Value, json};
@@ -36,6 +37,24 @@ fn pages(case: &Value) -> Vec<PdfPage> {
         .unwrap_or_default()
 }
 
+fn facts(case: &Value) -> Option<PdfFacts> {
+    let f = case.get("facts").filter(|f| !f.is_null())?;
+    Some(PdfFacts {
+        page_count: u32::try_from(f["pageCount"].as_u64().unwrap_or(0)).unwrap_or(0),
+        pages: serde_json::from_value(f["pages"].clone()).unwrap_or_default(),
+        info: PdfInfo::default(),
+        xmp: PdfXmp::default(),
+        language: None,
+        title: None,
+        tagged: false,
+        has_struct_tree: false,
+        display_doc_title: None,
+        figures: Vec::new(),
+        fonts: None,
+        pdfua: None,
+    })
+}
+
 fn run(case: &Value) -> Value {
     match case["op"].as_str() {
         Some("color") => json!(leftover_color_problems(&files(case), &allow(case))),
@@ -54,6 +73,20 @@ fn run(case: &Value) -> Value {
             &pages(case),
             case["aux"].as_str().unwrap_or("")
         )),
+        Some(op @ ("pagelimit" | "pagetext" | "papersize" | "margins")) => {
+            let profile: VenueProfile = serde_json::from_value(case["profile"].clone()).unwrap();
+            let facts = facts(case);
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                aux: case["aux"].as_str(),
+            };
+            match op {
+                "pagelimit" => json!(page_limit_problems(&profile, &ctx)),
+                "pagetext" => json!(page_limit_text(&profile, &ctx)),
+                "papersize" => json!(paper_size_problems(&profile, &ctx)),
+                _ => json!(margin_problems(&profile, &ctx)),
+            }
+        }
         other => panic!("unknown op {other:?}"),
     }
 }
@@ -64,10 +97,126 @@ fn the_captured_cases_agree() {
         .join("../../tests/golden/venue-checks/cases.json");
     let cases: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
     let cases = cases.as_array().unwrap();
-    assert!(cases.len() >= 300);
+    assert!(cases.len() >= 450);
     for case in cases {
         assert_eq!(run(&case["input"]), case["output"], "{}", case["input"]);
     }
+}
+
+fn page_facts(count: u32, widths: &[f64]) -> PdfFacts {
+    let pages = widths
+        .iter()
+        .enumerate()
+        .map(|(i, w)| PdfPage {
+            number: u32::try_from(i + 1).unwrap(),
+            text: String::new(),
+            width_mm: *w,
+            height_mm: 297.0,
+            text_box: None,
+            text_edges: None,
+        })
+        .collect();
+    facts_with(count, pages)
+}
+
+fn facts_with(count: u32, pages: Vec<PdfPage>) -> PdfFacts {
+    PdfFacts {
+        page_count: count,
+        pages,
+        info: PdfInfo::default(),
+        xmp: PdfXmp::default(),
+        language: None,
+        title: None,
+        tagged: false,
+        has_struct_tree: false,
+        display_doc_title: None,
+        figures: Vec::new(),
+        fonts: None,
+        pdfua: None,
+    }
+}
+
+fn profile(json: &Value) -> VenueProfile {
+    let mut value = json!({ "id": "x", "name": "Test", "description": "" });
+    value
+        .as_object_mut()
+        .unwrap()
+        .extend(json.as_object().unwrap().clone());
+    serde_json::from_value(value).unwrap()
+}
+
+#[test]
+fn the_page_limit_counts_to_the_end_label() {
+    let p = profile(&json!({ "pageLimit": { "max": 8, "endLabel": "end" } }));
+    let facts = page_facts(12, &[210.0; 12]);
+    let aux = "\\newlabel{end}{{1}{10}{}{}{}}\n\\newlabel{fig:late}{{5}{11}{}{}{}}";
+    let ctx = VenueContext {
+        facts: Some(&facts),
+        aux: Some(aux),
+    };
+    let found = page_limit_problems(&p, &ctx);
+    let rules: Vec<_> = found.iter().map(|p| p.rule.as_str()).collect();
+    assert_eq!(rules, ["page-limit-exceeded", "float-after-main-end"]);
+    assert_eq!(
+        found[0].message,
+        "The main text is 10 pages; the limit is 8 (12 pages in total)"
+    );
+    assert_eq!(
+        page_limit_text(&p, &ctx).as_deref(),
+        Some("main text 10 pages, limit 8 (12 in total)")
+    );
+}
+
+#[test]
+fn without_a_pdf_the_limit_is_unchecked() {
+    let p = profile(&json!({ "pageLimit": { "max": 9 } }));
+    let found = page_limit_problems(&p, &VenueContext::default());
+    assert_eq!(found[0].rule, "page-limit-unchecked");
+}
+
+#[test]
+fn a_letter_page_for_an_a4_venue_is_named() {
+    let p = profile(&json!({ "paper": "a4" }));
+    let mut facts = page_facts(2, &[210.0, 215.9]);
+    facts.pages[1].height_mm = 279.4;
+    let ctx = VenueContext {
+        facts: Some(&facts),
+        aux: None,
+    };
+    let found = paper_size_problems(&p, &ctx);
+    assert_eq!(
+        found[0].message,
+        "Page 2 is US Letter (8.5 × 11 in), venue expects A4 (210 × 297 mm)"
+    );
+}
+
+#[test]
+fn text_past_the_block_is_reported_with_its_edge() {
+    let p = profile(&json!({ "textBlock": { "widthMm": 100, "leftMm": 20 } }));
+    let mut page = facts_with(1, Vec::new()).pages;
+    page.push(PdfPage {
+        number: 1,
+        text: String::new(),
+        width_mm: 210.0,
+        height_mm: 297.0,
+        text_box: Some(overfull_pdf::TextBox {
+            left_mm: 20.0,
+            right_mm: 125.7,
+            top_mm: 10.0,
+            bottom_mm: 200.0,
+        }),
+        text_edges: None,
+    });
+    let facts = facts_with(1, page);
+    let ctx = VenueContext {
+        facts: Some(&facts),
+        aux: None,
+    };
+    let found = margin_problems(&p, &ctx);
+    assert_eq!(
+        found[0].message,
+        "Text on page 1 reaches 5.7 mm into the right margin (text block 100 mm wide for Test)"
+    );
 }
 
 fn tex(content: &str) -> Vec<TexFile> {

@@ -8,13 +8,19 @@
 #![allow(
     clippy::missing_panics_doc,
     clippy::too_many_lines,
-    clippy::many_single_char_names
+    clippy::many_single_char_names,
+    clippy::cast_precision_loss,
+    clippy::unnecessary_wraps
 )]
 
 mod allow;
 mod aux_labels;
+mod context;
+mod jsnum;
 mod leftover;
 mod main_end;
+mod margins;
+mod pages;
 mod profiles;
 mod style;
 mod tex;
@@ -22,8 +28,11 @@ mod types;
 
 pub use allow::is_allowed;
 pub use aux_labels::{AuxLabel, parse_aux_labels};
+pub use context::VenueContext;
 pub use leftover::{leftover_color_problems, placeholder_text_problems};
 pub use main_end::{MainTextEnd, infer_main_text_end};
+pub use margins::{TOLERANCE_MM as MARGIN_TOLERANCE_MM, margin_problems};
+pub use pages::{page_limit_problems, page_limit_text, paper_size_problems};
 pub use profiles::{
     BUILTIN_NAMES, ProfileError, ProfileRef, Registry, builtin_profile, builtin_profiles,
     resolve_profile, venue_profile_data,
