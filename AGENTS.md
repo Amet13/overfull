@@ -37,3 +37,14 @@ Plain, short English in docs, messages and comments. Biome formats the code
 `action/src` (`maxAllowedComplexity` in `biome.json`): split a long function into
 named steps instead of raising the cap, and lower the cap when you bring the
 maximum down. `packages/core` must not use Node APIs; its typecheck enforces it. See `CONTRIBUTING.md` for the rest.
+
+## CI minutes (free plan: keep them low)
+
+- Do not re-run or dispatch `ci`/`Rust` to "kick" automerge. Opening or pushing the PR
+  runs CI once; the automerge workflow merges when it finishes. A re-run of an unchanged
+  commit never helps and costs the same as the first run.
+- If a PR passed CI but is not merged, read the "cannot be merged yet" issue or the
+  automerge run log. A base-branch policy block needs Amet; leave it and move on.
+- Re-run only a job that failed for a runner or network reason, once, and only that job
+  (`rerun-failed-jobs`).
+- Don't push several commits in a row; batch them, each push starts a full run.
