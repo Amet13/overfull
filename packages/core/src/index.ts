@@ -2,6 +2,7 @@ export * from './bib/index.js';
 export * from './fix/index.js';
 export * from './locate.js';
 export * from './log/index.js';
+export * from './pack/index.js';
 export * from './pdf/index.js';
 export * from './refs/index.js';
 export * from './report/index.js';

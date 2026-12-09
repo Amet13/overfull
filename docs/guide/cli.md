@@ -24,6 +24,7 @@ overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [--bib file] [-
 overfull pages <range> [--main file] [--pdf file] [--out dir] [--dpi n] [--json] [--config file]
 overfull diff [--base ref] [--main file] [--out file] [--engine auto|local|docker] [--json]
               [--config file]
+overfull pack [--out file] [--strip-comments] [--list] [--main file] [--json] [--config file]
 overfull fix [--apply] [--force] [--rule id] [--main file] [--log file] [--json | --html]
              [--config file]
 overfull explain <rule> [--json]
@@ -45,7 +46,7 @@ their harness's own format) takes `--json` and then prints JSON on stdout. See
 Commands read `overfull.yml` (or `overfull.yaml`) for the main file, job name,
 bibliography, profile and checks. Flags override it for one run. See
 [Configuration](./config.md). Run from a subfolder (`sections/`), `check`,
-`build`, `pages`, `diff`, `cite`, `doctor` and `mcp` use the nearest
+`build`, `pages`, `diff`, `pack`, `cite`, `doctor` and `mcp` use the nearest
 `overfull.yml` in a folder above, up to the root of the Git repository, and say
 so on stderr (`Using ../overfull.yml.`). That folder is then the project folder;
 file arguments are still read relative to the folder you are in.
@@ -349,6 +350,33 @@ Prints the path of the PDF. The project must be in a Git repository.
 When the diff document had LaTeX errors, the PDF is still written, but `diff`
 exits with 1, with or without `--json`.
 
+## pack
+
+```sh
+overfull build
+overfull pack --strip-comments
+overfull pack --list            # show the plan, write nothing
+```
+
+Writes `overfull-pack.tar.gz` for an arXiv or camera-ready source upload: only the
+files the last build read (from its `.fls` recorder file), the generated `.bbl` under
+the name arXiv expects (`<main>.bbl`), and nothing else. Build products, `.git`,
+files the build never read and files over 10 MB are left out, and the `.bib` is left
+out because the `.bbl` replaces it. Files outside the project (`../x.sty`) are reported
+because arXiv has no `../`. The list of what was left out and why goes to stderr. The
+working tree is never changed.
+
+| Flag | Effect |
+| --- | --- |
+| `--out file` | Archive to write (default `overfull-pack.tar.gz`). Must be inside the project. |
+| `--strip-comments` | Remove LaTeX comments from `.tex`, `.sty` and `.cls` files in the archive: arXiv publishes the source, comments included. Whole-line comments go; a trailing comment becomes a bare `%`; `\%`, verbatim blocks and `comment` environments are handled. |
+| `--list` | Print the plan and write nothing. |
+| `--main file` | Main `.tex` file (default `main` in `overfull.yml`). |
+| `--json` | Print `{archive, files, excluded, strippedComments}`; `archive` is `null` with `--list`. |
+| `--config file` | Config file (default `overfull.yml`). |
+
+Needs a build first (exit 2 otherwise). `tar` must be on the PATH.
+
 ## fix
 
 ```sh
@@ -500,6 +528,7 @@ which overfull shares with proofback.
 | `cite` | `{key, entry, source, confidence, added, bib}`. Ambiguous title: `{ambiguous: true, message, candidates}`. No match or no network: `{found: false, query, searched, failures, message}`. Both exit with 1. |
 | `pages` | `{pages: [{page, file}]}`. |
 | `diff` | `{pdf, base, sha, complete}`. |
+| `pack` | `{archive, files, excluded: [{path, reason, detail?}], strippedComments}`. |
 | `fix` | `{patches, skipped, applied, remaining}`. |
 | `explain <rule>` | `{id, check, severity, title, summary, fix, corpus?}`. With `--list`, an array of these. |
 | `doctor` | `{canBuild, configValid, message, items: [{name, ok, detail, needFor?, status?, error?}]}`. `status` is the HTTP status of the CrossRef probe; `error: true` marks an invalid or missing config file. |

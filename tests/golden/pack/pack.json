@@ -1,0 +1,182 @@
+{
+  "fls": [
+    {
+      "name": "paper with figures and a bib",
+      "text": "PWD /work/paper\nINPUT /usr/share/texlive/article.cls\nINPUT main.tex\nINPUT ./sections/intro.tex\nINPUT sections/intro.tex\nINPUT fig/plot.pdf\nINPUT main.aux\nINPUT /work/paper/refs.bib\nINPUT ../shared/macros.sty\nOUTPUT main.pdf\n",
+      "expected": {
+        "files": [
+          "main.tex",
+          "sections/intro.tex",
+          "fig/plot.pdf",
+          "refs.bib"
+        ],
+        "outside": [
+          "../shared/macros.sty"
+        ]
+      }
+    },
+    {
+      "name": "windows paths",
+      "text": "PWD C:\\work\\p\nINPUT C:\\work\\p\\main.tex\nINPUT C:\\texlive\\x.sty\nINPUT main.toc\n",
+      "expected": {
+        "files": [
+          "main.tex"
+        ],
+        "outside": []
+      }
+    }
+  ],
+  "plan": [
+    {
+      "name": "bbl replaces bib, unread and big files left out",
+      "options": {
+        "main": "main.tex",
+        "read": [
+          "main.tex",
+          "sections/intro.tex",
+          "refs.bib",
+          "fig/plot.pdf",
+          "fig/big.png"
+        ],
+        "bbl": "out/main.bbl",
+        "files": [
+          {
+            "path": "main.tex",
+            "size": 100
+          },
+          {
+            "path": "sections/intro.tex",
+            "size": 50
+          },
+          {
+            "path": "refs.bib",
+            "size": 900
+          },
+          {
+            "path": "fig/plot.pdf",
+            "size": 2000
+          },
+          {
+            "path": "fig/big.png",
+            "size": 20000000
+          },
+          {
+            "path": "notes.txt",
+            "size": 10
+          },
+          {
+            "path": "main.aux",
+            "size": 5
+          },
+          {
+            "path": ".git/config",
+            "size": 5
+          },
+          {
+            "path": "out/main.bbl",
+            "size": 300
+          }
+        ]
+      },
+      "expected": {
+        "include": [
+          {
+            "path": "fig/plot.pdf",
+            "size": 2000
+          },
+          {
+            "path": "main.bbl",
+            "size": 300,
+            "from": "out/main.bbl"
+          },
+          {
+            "path": "main.tex",
+            "size": 100
+          },
+          {
+            "path": "sections/intro.tex",
+            "size": 50
+          }
+        ],
+        "exclude": [
+          {
+            "path": ".git/config",
+            "reason": "version-control"
+          },
+          {
+            "path": "fig/big.png",
+            "reason": "too-large",
+            "detail": "19.1 MB over the 10 MB limit"
+          },
+          {
+            "path": "main.aux",
+            "reason": "build-product"
+          },
+          {
+            "path": "notes.txt",
+            "reason": "not-read"
+          },
+          {
+            "path": "out/main.bbl",
+            "reason": "build-product"
+          },
+          {
+            "path": "refs.bib",
+            "reason": "bibliography-in-bbl"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no bbl keeps the bib; missing input reported",
+      "options": {
+        "main": "main.tex",
+        "read": [
+          "main.tex",
+          "refs.bib",
+          "gone.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "size": 1
+          },
+          {
+            "path": "refs.bib",
+            "size": 2
+          }
+        ]
+      },
+      "expected": {
+        "include": [
+          {
+            "path": "main.tex",
+            "size": 1
+          },
+          {
+            "path": "refs.bib",
+            "size": 2
+          }
+        ],
+        "exclude": [
+          {
+            "path": "gone.tex",
+            "reason": "missing"
+          }
+        ]
+      }
+    }
+  ],
+  "strip": [
+    {
+      "name": "comment lines and trailing comments",
+      "input": "a % c\n%whole\nb \\% kept\n\\begin{verbatim}\n% stay\n\\end{verbatim}\n%&latex\n\\begin{comment}\nx\n\\end{comment}\nend",
+      "expected": "a%\nb \\% kept\n\\begin{verbatim}\n% stay\n\\end{verbatim}\n%&latex\nend"
+    },
+    {
+      "name": "percent only",
+      "input": "%\n",
+      "expected": ""
+    }
+  ]
+}
