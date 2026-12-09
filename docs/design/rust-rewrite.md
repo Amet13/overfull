@@ -227,6 +227,6 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   `packages/core/test/leftover-color.test.ts`): primary-color text, `soul` and `changes` markup.
 - `draft-leftovers` (`packages/core/src/venue/draft-leftovers.ts`, test
   `packages/core/test/draft-leftovers.test.ts`): draft watermarks, and `lineno` for arXiv.
-- `pack` (`packages/core/src/pack/index.ts`: `parseFls`, `planPack`, `stripComments`; test
+- `pack` (`packages/core/src/pack/index.ts`: `parseFls`, `planPack`, `stripComments`, `packWarnings`; test
   `packages/core/test/pack.test.ts`, golden `tests/golden/pack/pack.json`): port as a module of the
   CLI crate with the same golden file.

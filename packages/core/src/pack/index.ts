@@ -164,3 +164,60 @@ export function stripComments(src: string): string {
   }
   return out.join('\n');
 }
+
+export interface PackWarning {
+  rule: 'pdfoutput-placement' | 'case-mismatch' | 'case-collision';
+  path: string;
+  message: string;
+}
+
+export interface PackWarningInput {
+  main: string;
+  /** Text of the main .tex file. */
+  mainText: string;
+  /** Files the build read (see `parseFls`). */
+  read: string[];
+  /** Files that exist in the project. */
+  files: PackCandidate[];
+}
+
+/**
+ * Upload problems a plan can show before arXiv does: `\pdfoutput=1` outside the first five lines of
+ * the main file (arXiv ignores it there), a file the build read under a different letter case than
+ * the one on disk (works on macOS and Windows, fails on arXiv's Linux), and two files whose names
+ * differ only in case (one overwrites the other when unpacked on a case-insensitive disk).
+ */
+export function packWarnings(o: PackWarningInput): PackWarning[] {
+  const out: PackWarning[] = [];
+  const lines = o.mainText.split('\n');
+  const at = lines.findIndex((l) => /^[^%]*\\pdfoutput\s*=\s*1/.test(l));
+  if (at >= 5)
+    out.push({
+      rule: 'pdfoutput-placement',
+      path: o.main,
+      message: `\\pdfoutput=1 is on line ${at + 1}; arXiv only honours it in the first 5 lines. Move it above \\documentclass.`,
+    });
+  const exact = new Set(o.files.map((f) => f.path));
+  const byLower = new Map<string, string[]>();
+  for (const f of o.files) {
+    const k = f.path.toLowerCase();
+    byLower.set(k, [...(byLower.get(k) ?? []), f.path]);
+  }
+  for (const p of [...new Set(o.read)].sort()) {
+    if (exact.has(p) || GENERATED.test(p)) continue;
+    const hit = byLower.get(p.toLowerCase())?.[0];
+    if (hit)
+      out.push({
+        path: p,
+        rule: 'case-mismatch',
+        message: `The build read ${p} but the file is ${hit}. Linux (arXiv) is case-sensitive: fix the spelling in the source.`,
+      });
+  }
+  for (const names of [...byLower.values()].filter((n) => n.length > 1).sort())
+    out.push({
+      rule: 'case-collision',
+      path: names.slice().sort()[0] as string,
+      message: `${names.slice().sort().join(' and ')} differ only in letter case; they collide on case-insensitive disks.`,
+    });
+  return out;
+}

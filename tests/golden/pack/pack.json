@@ -178,5 +178,89 @@
       "input": "%\n",
       "expected": ""
     }
+  ],
+  "warnings": [
+    {
+      "name": "pdfoutput on line 7 is ignored by arXiv",
+      "input": {
+        "main": "main.tex",
+        "mainText": "% a\n% b\n% c\n% d\n% e\n\\pdfoutput=1\n\\documentclass{article}\n",
+        "read": [
+          "main.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "size": 10
+          }
+        ]
+      },
+      "expected": [
+        {
+          "rule": "pdfoutput-placement",
+          "path": "main.tex",
+          "message": "\\pdfoutput=1 is on line 6; arXiv only honours it in the first 5 lines. Move it above \\documentclass."
+        }
+      ]
+    },
+    {
+      "name": "pdfoutput in the first lines, commented copy ignored",
+      "input": {
+        "main": "main.tex",
+        "mainText": "\\pdfoutput=1\n\\documentclass{article}\n%\\pdfoutput=1\n",
+        "read": [
+          "main.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "size": 10
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "case mismatch and collision",
+      "input": {
+        "main": "main.tex",
+        "mainText": "\\documentclass{article}\n",
+        "read": [
+          "main.tex",
+          "Figures/plot.pdf",
+          "a.aux"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "size": 10
+          },
+          {
+            "path": "figures/plot.pdf",
+            "size": 10
+          },
+          {
+            "path": "Notes.txt",
+            "size": 10
+          },
+          {
+            "path": "notes.txt",
+            "size": 10
+          }
+        ]
+      },
+      "expected": [
+        {
+          "path": "Figures/plot.pdf",
+          "rule": "case-mismatch",
+          "message": "The build read Figures/plot.pdf but the file is figures/plot.pdf. Linux (arXiv) is case-sensitive: fix the spelling in the source."
+        },
+        {
+          "rule": "case-collision",
+          "path": "Notes.txt",
+          "message": "Notes.txt and notes.txt differ only in letter case; they collide on case-insensitive disks."
+        }
+      ]
+    }
   ]
 }
