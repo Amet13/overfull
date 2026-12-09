@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Differential fuzzing of the small venue checks: `leftover-color`, `placeholder-text`,
-// the `.aux` label parser and the main-text-end finder (packages/core/src/venue) against
+// the `.aux` label parser, the main-text-end finder, the page limit, the paper size and the
+// text block check (packages/core/src/venue) against
 // the Rust crate `overfull-venue` (docs/design/rust-rewrite.md, phase 3).
 //
 //   cargo build --release -p overfull-venue --example checks
@@ -36,6 +37,10 @@ const { leftoverColorProblems } = await import('../packages/core/src/venue/lefto
 const { placeholderTextProblems } = await import('../packages/core/src/venue/placeholder-text.ts');
 const { parseAuxLabels } = await import('../packages/core/src/venue/aux-file.ts');
 const { inferMainTextEnd } = await import('../packages/core/src/venue/main-end.ts');
+const { pageLimitProblems, pageLimitText, paperSizeProblems } = await import(
+  '../packages/core/src/venue/pages.ts'
+);
+const { marginProblems } = await import('../packages/core/src/venue/margins.ts');
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
@@ -215,7 +220,115 @@ const aux = () => {
   return lines.join(pick(['\n', '\n', '\r\n', ' ']));
 };
 
+const MM = [0, 12.3, 20, 25.4, 30, 38.1, 100, 141.5, 150, 170, 172.25, 190.5, 210, 215.9, 297];
+const FLOAT_NAMES = [
+  'fig:a',
+  'Fig:b',
+  'figure:c',
+  'FIGURE:d',
+  'tab:e',
+  'table:f',
+  'Table:g',
+  'fig:app-x',
+  'tab:app',
+  'fig:appendix.y',
+  'fig:x-app',
+  'fig:x.appendix',
+  'fig:apple',
+  'fig:app1',
+  'fig:',
+  'fig\u017f:z',
+  'figx:z',
+  'sec:intro',
+  'app:proofs',
+  'appendix:a',
+  'appendix',
+  'proofs-app',
+  'x.appendix.y',
+  'overfull:main-end',
+  'end',
+];
+const REFS = ['1', '2', '3.1', 'A.1', 'B', 'a', 'A1', '', 'iv', 'A.'];
+const PAGES = ['1', '3', '5', '7', '8', '9', '10', '12', 'x', 'iv', '', '007', '0', '99', '12a'];
+const auxLabels = () => {
+  const lines = [];
+  for (let i = int(9); i > 0; i--)
+    lines.push(
+      chance(0.8)
+        ? `\\newlabel{${pick(FLOAT_NAMES)}}{{${pick(REFS)}}{${pick(PAGES)}}{x}{y}{}}`
+        : chance(0.5)
+          ? tocLine()
+          : pick(['', '\\relax']),
+    );
+  return lines.join('\n');
+};
+const pageFacts = (n) => {
+  const page = {
+    number: n,
+    text: pageText(),
+    widthMm: pick([210, 215.9, 210, 215.9, 595, 209.99999999999997, 216.5, 297, 148.5, 0]),
+    heightMm: pick([297, 279.4, 297, 279.4, 842, 296.9, 280, 210, 0.1]),
+  };
+  if (chance(0.7)) {
+    const left = pick(MM);
+    const top = pick(MM);
+    page.textBox = {
+      leftMm: left,
+      rightMm: left + pick(MM),
+      topMm: top,
+      bottomMm: top + pick(MM),
+    };
+    if (chance(0.7)) {
+      page.textEdges = {};
+      for (const e of ['left', 'right', 'top', 'bottom'])
+        if (chance(0.7))
+          page.textEdges[e] = {
+            text: pick(['Hello', 'wide table row', '', 'é\ud83d\ude00', 'x']),
+            rect: [pick(MM) + 0.004, pick(MM) + 0.005, 10.125, 99.995],
+          };
+    }
+  }
+  return page;
+};
+const factsOrNone = () => {
+  if (chance(0.15)) return undefined;
+  const count = int(14);
+  return {
+    pageCount: chance(0.85) ? count : int(14),
+    pages: Array.from({ length: chance(0.9) ? count : int(14) }, (_, i) => pageFacts(i + 1)),
+  };
+};
+const profileFor = () => {
+  const profile = { id: 'x', name: pick(['Test Venue', 'ICML \u00e9', '']), description: '' };
+  if (chance(0.85))
+    profile.pageLimit = {
+      max: pick([1, 2, 4, 6, 8, 8, 9, 10, 0, 7.5, 8.5, 9, 100]),
+      ...(chance(0.7) ? { endLabel: pick(['overfull:main-end', 'end', 'end', '']) } : {}),
+    };
+  if (chance(0.7)) profile.paper = pick(['a4', 'letter', 'any']);
+  if (chance(0.6))
+    profile.textBlock = {
+      widthMm: pick([100, 141.5, 150, 170, 172.25, 190.5]),
+      ...(chance(0.5) ? { leftMm: pick(MM) } : {}),
+      ...(chance(0.5) ? { topMm: pick(MM), heightMm: pick(MM) } : {}),
+    };
+  return profile;
+};
+const withEnd = (a) =>
+  chance(0.7)
+    ? `${a}\n\\newlabel{${pick(['overfull:main-end', 'end'])}}{{1}{${pick(PAGES)}}{}{}{}}`
+    : a;
+
 function makeCase() {
+  if (chance(0.5)) {
+    const profile = profileFor();
+    return {
+      op: pick(['pagelimit', 'pagelimit', 'pagelimit', 'pagetext', 'papersize', 'margins']),
+      profile,
+      facts: factsOrNone(),
+      ...(chance(0.9) ? { aux: withEnd(auxLabels()) } : {}),
+    };
+  }
   switch (int(5)) {
     case 0:
       return { op: 'color', files: files(), allow: pick(ALLOW) };
@@ -228,6 +341,8 @@ function makeCase() {
   }
 }
 
+const ctxOf = (c) => ({ facts: c.facts, aux: c.aux });
+
 function typescript(c) {
   switch (c.op) {
     case 'color':
@@ -236,6 +351,14 @@ function typescript(c) {
       return placeholderTextProblems({ texFiles: c.files, facts: { pages: c.pages } }, c.allow);
     case 'aux':
       return [...parseAuxLabels(c.aux)].map(([name, label]) => ({ name, label }));
+    case 'pagelimit':
+      return pageLimitProblems(c.profile, ctxOf(c));
+    case 'pagetext':
+      return pageLimitText(c.profile, ctxOf(c)) ?? null;
+    case 'papersize':
+      return paperSizeProblems(c.profile, ctxOf(c));
+    case 'margins':
+      return marginProblems(c.profile, ctxOf(c));
     default:
       return inferMainTextEnd({ facts: { pages: c.pages }, aux: c.aux });
   }
@@ -250,12 +373,12 @@ if (capture) {
   writeFileSync(
     file,
     `${JSON.stringify(
-      cases.slice(0, 300).map((input, i) => ({ input, output: expected[i] })),
+      cases.slice(0, 450).map((input, i) => ({ input, output: expected[i] })),
       null,
       1,
     )}\n`,
   );
-  console.log(`checks-fuzz: wrote 300 cases to ${file}`);
+  console.log(`checks-fuzz: wrote 450 cases to ${file}`);
   process.exit(0);
 }
 
