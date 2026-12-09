@@ -184,10 +184,12 @@ let withFonts = 0;
 for (let round = 0; round < rounds && bad === 0; round++) {
   const pages = Array.from({ length: 1 + int(3) }, pageText);
   const fonts = Array.from({ length: 1 + int(3) }, fontsText);
-  const c = { facts: facts(pages), fonts };
+  // Real input is process output decoded as UTF-8, so it never holds a lone surrogate;
+  // slicing in the mutator can make one, and JSON cannot carry it to Rust.
+  const c = wellFormed({ facts: facts(pages), fonts });
   const want = wellFormed({
     problems: pdfOutputProblems(c.facts),
-    fonts: fonts.map((f) => parsePdffonts(f)),
+    fonts: c.fonts.map((f) => parsePdffonts(f)),
   });
   const run = spawnSync(bin, [], { input: JSON.stringify(c), maxBuffer: 1 << 28 });
   if (run.status !== 0) {
