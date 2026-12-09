@@ -153,9 +153,13 @@ built-in profiles, `resolve_profile`, `profiles_for_style_file`, `guess_venue` a
 `document_class_name`. The venue data is generated from the YAML: `scripts/build-venues.mjs`
 also writes `crates/overfull-venue/data/venues.json` (checked by `--check`), which the crate
 embeds. `tests/golden/venue/*.json` and `scripts/venue-fuzz.mjs` (in the `rust-fuzz` job)
-compare it with the TypeScript. Left: the venue checks themselves (they need the LaTeX layer:
-`findCommands`, `stripComments`), fact extraction (after the `pdf.js` versus `lopdf` spike) and
-the LaTeX source scan.
+compare it with the TypeScript. Fifth slice: the LaTeX scanning layer (`overfull-venue::tex`:
+`strip_comments`, `read_group`, `find_commands`, `grep_tex`, `cite_locations`, with the
+UTF-16 look-ahead windows of the TypeScript) reproduces `tests/golden/tex/cases.json`, and
+`scripts/tex-fuzz.mjs` compares it on generated sources (hostile braces, comments, non-ASCII,
+astral characters, long windows; 30,000 cases agree) in the `rust-fuzz` job. Left: the venue
+checks themselves (pages, margins, anonymity, arXiv, disclosure, sections, leftovers), fact
+extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.

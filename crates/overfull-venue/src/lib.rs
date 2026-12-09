@@ -9,6 +9,7 @@
 
 mod profiles;
 mod style;
+mod tex;
 mod types;
 
 pub use profiles::{
@@ -18,6 +19,10 @@ pub use profiles::{
 pub use style::{
     GuessInput, VenueGuess, builtin_profiles_for_style_file, document_class_name, guess_venue,
     profiles_for_style_file,
+};
+pub use tex::{
+    CiteLocation, CommandUse, Match, TexFile, cite_locations, find_commands, grep_tex, read_group,
+    strip_comments,
 };
 pub use types::{
     AnonymizedByClass, ChecklistSpec, Leftovers, Level, PageLimit, Paper, ProfileData,
