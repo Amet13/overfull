@@ -51,6 +51,7 @@ import {
   MAX_ENTRIES,
   readAux,
   readIfExists,
+  readImages,
   readTexFiles,
   requireRegularFile,
 } from './project.js';
@@ -668,7 +669,12 @@ function venue(inp: Inputs): CheckResult {
     main: config.main,
     ...arxivBbl(config, files),
     ...reviewRounds(config, files),
-    ...(config.profile.anonymous ? { repoOwners: gitRemoteOwners(config.root) } : {}),
+    ...(config.profile.anonymous
+      ? {
+          repoOwners: gitRemoteOwners(config.root),
+          images: readImages(config.root, files, inp.pdfPath),
+        }
+      : {}),
   });
   // A profile without venue rules says so; building the PDF would not change that.
   if (result.status === 'skipped' && !inp.facts && hasVenueRules(config.profile))

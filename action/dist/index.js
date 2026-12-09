@@ -10358,6 +10358,166 @@ var init_aux_file = __esm({
   }
 });
 
+// ../packages/core/src/venue/anonymity-paths.ts
+var HOME_PATH;
+var init_anonymity_paths = __esm({
+  "../packages/core/src/venue/anonymity-paths.ts"() {
+    "use strict";
+    HOME_PATH = /(?:\/(?:home|Users)\/(?!Shared\b|runner\b|root\b)[A-Za-z0-9._-]{2,}\/|[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b|Default\b)[A-Za-z0-9._ -]{2,}[\\/])/;
+  }
+});
+
+// ../packages/core/src/venue/image-metadata.ts
+function pngFields(b) {
+  const out = [];
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let pos = 8;
+  while (pos + 8 <= b.length) {
+    const len = view.getUint32(pos);
+    const type = latin1(b, pos + 4, pos + 8);
+    const start = pos + 8;
+    if (start + len > b.length) break;
+    if (type === "tEXt") {
+      const body = latin1(b, start, start + len);
+      const i = body.indexOf("\0");
+      if (i > 0) out.push({ field: body.slice(0, i), value: body.slice(i + 1) });
+    } else if (type === "iTXt") {
+      const body = new TextDecoder().decode(b.subarray(start, start + len));
+      const m = /^([^\0]+)\0[\s\S]\0[^\0]*\0[^\0]*\0([\s\S]*)$/.exec(body);
+      if (m?.[1] !== void 0 && m[2] !== void 0) {
+        if (m[1] === "XML:com.adobe.xmp") out.push(...xmpFields(m[2]));
+        else out.push({ field: m[1], value: m[2] });
+      }
+    } else if (type === "IDAT" || type === "IEND") break;
+    pos = start + len + 4;
+  }
+  return out;
+}
+function xmpFields(xmp) {
+  const out = [];
+  for (const tag2 of [...XMP_AUTHOR, ...XMP_OTHER]) {
+    const re = new RegExp(`<${tag2}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag2}>`, "g");
+    for (let m = re.exec(xmp); m; m = re.exec(xmp)) {
+      const items = [...(m[1] ?? "").matchAll(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g)].map(
+        (x) => x[1]
+      );
+      const values = items.length ? items : [(m[1] ?? "").replace(/<[^>]+>/g, "")];
+      for (const v of values) if (v?.trim()) out.push({ field: tag2, value: v.trim() });
+    }
+  }
+  return out;
+}
+function exifFields(b, start, end) {
+  const out = [];
+  if (end - start < 14 || latin1(b, start, start + 6) !== "Exif\0\0") return out;
+  const t = start + 6;
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const le = latin1(b, t, t + 2) === "II";
+  const u16 = (o) => view.getUint16(o, le);
+  const u32 = (o) => view.getUint32(o, le);
+  try {
+    const ifd = t + u32(t + 4);
+    const n = Math.min(u16(ifd), 200);
+    for (let i = 0; i < n; i++) {
+      const e = ifd + 2 + i * 12;
+      const name = EXIF_TAGS[u16(e)];
+      if (!name || u16(e + 2) !== 2) continue;
+      const count = u32(e + 4);
+      const at = count <= 4 ? e + 8 : t + u32(e + 8);
+      if (count > 4096 || at + count > end) continue;
+      out.push({ field: name, value: latin1(b, at, at + count).replace(/\0+$/, "") });
+    }
+  } catch {
+  }
+  return out;
+}
+function jpegFields(b) {
+  const out = [];
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let pos = 2;
+  while (pos + 4 <= b.length && b[pos] === 255) {
+    const marker = b[pos + 1] ?? 0;
+    if (marker === 218 || marker === 217) break;
+    const len = view.getUint16(pos + 2);
+    const start = pos + 4;
+    const end = pos + 2 + len;
+    if (end > b.length) break;
+    if (marker === 225) {
+      const head = latin1(b, start, Math.min(end, start + 29));
+      if (head.startsWith("http://ns.adobe.com/xap/1.0/\0"))
+        out.push(...xmpFields(new TextDecoder().decode(b.subarray(start + 29, end))));
+      else out.push(...exifFields(b, start, end));
+    } else if (marker === 254) out.push({ field: "Comment", value: latin1(b, start, end) });
+    pos = end;
+  }
+  return out;
+}
+function pdfFields(b) {
+  const text3 = latin1(b);
+  const out = [];
+  for (const key of ["Author", "Title", "Subject", "Keywords", "Creator", "Producer"]) {
+    const re = new RegExp(`/${key}\\s*\\(((?:\\\\.|[^\\\\)]){1,300})\\)`, "g");
+    for (let m = re.exec(text3); m; m = re.exec(text3))
+      out.push({ field: key, value: (m[1] ?? "").replace(/\\(.)/g, "$1") });
+  }
+  const xmp = /<x:xmpmeta[\s\S]*?<\/x:xmpmeta>/.exec(text3);
+  if (xmp) out.push(...xmpFields(xmp[0]));
+  return out;
+}
+function fieldsOf(path, b) {
+  if (/\.png$/i.test(path) && latin1(b, 1, 4) === "PNG") return pngFields(b);
+  if (/\.jpe?g$/i.test(path) && b[0] === 255 && b[1] === 216) return jpegFields(b);
+  if (/\.pdf$/i.test(path) && latin1(b, 0, 5) === "%PDF-") return pdfFields(b);
+  return [];
+}
+function imageMetadataProblems(ctx) {
+  const problems = [];
+  for (const img of ctx.images ?? []) {
+    if (img.bytes.length > MAX_BYTES) continue;
+    for (const { field, value } of fieldsOf(img.path, img.bytes)) {
+      const path = HOME_PATH.exec(value);
+      const author = AUTHOR_FIELD.test(field) && new RegExp("\\p{L}{2,}", "u").test(value) && !ANON.test(value);
+      if (!path && !author) continue;
+      problems.push({
+        rule: "anonymity-image-metadata",
+        check: "venue",
+        severity: "warning",
+        message: path ? `${img.path}: metadata field ${field} contains a home-directory path` : `${img.path}: metadata field ${field} names "${value.slice(0, 40)}"`,
+        location: { file: img.path },
+        fix: "Strip the metadata before including the figure (`exiftool -all= file`, or re-export it)",
+        data: { file: img.path, field }
+      });
+      if (problems.length >= MAX_PROBLEMS) return problems;
+    }
+  }
+  return problems;
+}
+var MAX_BYTES, MAX_PROBLEMS, ANON, latin1, XMP_AUTHOR, XMP_OTHER, EXIF_TAGS, AUTHOR_FIELD;
+var init_image_metadata = __esm({
+  "../packages/core/src/venue/image-metadata.ts"() {
+    "use strict";
+    init_anonymity_paths();
+    MAX_BYTES = 8 * 1024 * 1024;
+    MAX_PROBLEMS = 10;
+    ANON = /anonym|blind|withheld|redacted/i;
+    latin1 = (b, from = 0, to = b.length) => {
+      let s = "";
+      for (let i = from; i < to; i += 8192)
+        s += String.fromCharCode(...b.subarray(i, Math.min(to, i + 8192)));
+      return s;
+    };
+    XMP_AUTHOR = ["dc:creator", "dc:rights", "photoshop:Credit", "pdf:Author", "xmp:Author"];
+    XMP_OTHER = ["xmp:CreatorTool", "pdf:Producer", "dc:title", "dc:description", "dc:source"];
+    EXIF_TAGS = {
+      270: "ImageDescription",
+      305: "Software",
+      315: "Artist",
+      33432: "Copyright"
+    };
+    AUTHOR_FIELD = /^(author|artist|copyright|creator|owner|credit|dc:creator|dc:rights|photoshop:credit|pdf:author|xmp:author)$/i;
+  }
+});
+
 // ../packages/core/src/venue/anonymity.ts
 function simpleMacros(files) {
   const macros = /* @__PURE__ */ new Map();
@@ -10467,7 +10627,7 @@ function authorNames(files) {
     for (const part of parts) {
       if (AFFILIATION.test(part)) continue;
       const name = authorText(part);
-      if (name && !ANON.test(name) && new RegExp("\\p{L}{2,}", "u").test(name)) names.push(name);
+      if (name && !ANON2.test(name) && new RegExp("\\p{L}{2,}", "u").test(name)) names.push(name);
     }
   }
   return names;
@@ -10515,7 +10675,7 @@ function authorFix(profile, cls) {
 function anonymityProblems(ctx, profile) {
   const problems = [];
   const pdfAuthor = ctx.facts?.info.author ?? ctx.facts?.xmp.creators?.join(", ");
-  if (pdfAuthor && !ANON.test(pdfAuthor)) {
+  if (pdfAuthor && !ANON2.test(pdfAuthor)) {
     problems.push({
       rule: "anonymity-pdf-author",
       check: "venue",
@@ -10531,7 +10691,7 @@ function anonymityProblems(ctx, profile) {
   const macros = authors.length ? simpleMacros(files) : /* @__PURE__ */ new Map();
   for (const use of authors) {
     const text3 = authorText(use.arg, macros);
-    if (!text3 || ANON.test(text3)) continue;
+    if (!text3 || ANON2.test(text3)) continue;
     if (!new RegExp("\\p{L}{2,}", "u").test(text3)) continue;
     problems.push({
       rule: "anonymity-author-named",
@@ -10543,6 +10703,7 @@ function anonymityProblems(ctx, profile) {
     });
   }
   problems.push(...pdfPathProblems(ctx));
+  problems.push(...imageMetadataProblems(ctx));
   problems.push(...acknowledgmentProblems(ctx));
   const self2 = /\b(?:our|my)\s+(?:previous|prior|earlier|own|recent)\s+(?:work|paper|papers|study|studies|publication|results?)\b/gi;
   for (const hit of grepTex(files, self2)) {
@@ -10557,19 +10718,20 @@ function anonymityProblems(ctx, profile) {
   }
   return problems;
 }
-var ANON, MAX_BODY, MAX_ROUNDS, ACK_SOURCE, ACK_HEADING, NOT_A_NAME, AFFILIATION, HOME_PATH;
+var ANON2, MAX_BODY, MAX_ROUNDS, ACK_SOURCE, ACK_HEADING, NOT_A_NAME, AFFILIATION;
 var init_anonymity = __esm({
   "../packages/core/src/venue/anonymity.ts"() {
     "use strict";
+    init_anonymity_paths();
+    init_image_metadata();
     init_tex2();
-    ANON = /anonym|blind|submission|paper\s*id|author\s*names?\s*(hidden|withheld)/i;
+    ANON2 = /anonym|blind|submission|paper\s*id|author\s*names?\s*(hidden|withheld)/i;
     MAX_BODY = 2e3;
     MAX_ROUNDS = 4;
     ACK_SOURCE = /\\(?:section|chapter|subsection|paragraph|subsubsection)\*?\s*\{\s*Acknowledg|\\begin\{acknowledg|\\acknowledg(?:e)?ments\b/i;
     ACK_HEADING = /^\s*(?:(?:\d+(?:\.\d+)*|[A-Z])\.?\s+)?(?:[Aa]cknowledge?ments?|ACKNOWLEDGE?MENTS?)(?:\s*(?:[.:]\s*)?$|\s*[.:]\s+\S)/;
     NOT_A_NAME = /\\(?:thanks|footnote|email|affil|affiliation|inst|orcid|IEEEauthorblockA)\s*(?:\[[^\]]*\])?\s*\{(?:[^{}]|\{[^{}]*\})*\}/g;
     AFFILIATION = /@|\d|\b(?:Univ|University|Universit[äéà]t?|Institute|Institut|College|Department|Dept|School|Laborator(?:y|ies)|Lab|Inc|Corp(?:oration)?|Center|Centre|Research|Academy|Hospital|Google|Microsoft|Meta|DeepMind|OpenAI)\b/i;
-    HOME_PATH = /(?:\/(?:home|Users)\/(?!Shared\b|runner\b|root\b)[A-Za-z0-9._-]{2,}\/|[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b|Default\b)[A-Za-z0-9._ -]{2,}[\\/])/;
   }
 });
 
@@ -12482,6 +12644,14 @@ var init_rules3 = __esm({
         title: "Home-directory path in the PDF",
         summary: "The PDF metadata (title, subject, keywords, creator, producer) or page text contains a path such as `/home/jsmith/`, `/Users/jsmith/` or `C:\\Users\\jsmith\\`. The folder name is usually the author\u2019s user name, so it can identify them in a double-blind submission. System accounts such as `runner`, `root`, `Shared` and `Public` are ignored.",
         fix: "Rebuild from a neutral folder and remove the path from the metadata or text."
+      },
+      {
+        id: "anonymity-image-metadata",
+        check: "venue",
+        severity: "warning",
+        title: "Figure metadata names a person or a path",
+        summary: "An included figure (PNG, JPEG or PDF) carries an Author, Artist, Copyright or `dc:creator` field, or a home-directory path such as `/home/jsmith/`, in its EXIF, XMP, text chunks or PDF information. Reviewers who open the figure can read it, so it can identify the authors of a double-blind submission. Tool names (Software, Producer) alone are not reported.",
+        fix: "Strip the metadata (`exiftool -all= figure.png`) or re-export the figure, then rebuild."
       },
       {
         id: "anonymity-author-named",
@@ -20703,7 +20873,22 @@ function ambiguousMainError(candidates) {
 Say which is the main file: \`overfull check --main ${first3}\`, or set \`main: ${first3}\` in overfull.yml.`
   );
 }
-var SKIP_DIRS, MAX_ENTRIES, isEnvironment, MAX_TEX_BYTES;
+function readImages(root, files, exclude) {
+  const out = [];
+  for (const path of files) {
+    if (out.length >= MAX_IMAGES) break;
+    if (path === exclude || !/\.(png|jpe?g|pdf)$/i.test(path)) continue;
+    try {
+      const abs = join(root, path);
+      const st = statSync(abs);
+      if (!st.isFile() || st.size > MAX_IMAGE_BYTES) continue;
+      out.push({ path, bytes: readFileSync(abs) });
+    } catch {
+    }
+  }
+  return out;
+}
+var SKIP_DIRS, MAX_ENTRIES, isEnvironment, MAX_TEX_BYTES, MAX_IMAGES, MAX_IMAGE_BYTES;
 var init_project = __esm({
   "../packages/cli/src/project.ts"() {
     "use strict";
@@ -20732,6 +20917,8 @@ var init_project = __esm({
     MAX_ENTRIES = 2e4;
     isEnvironment = (entries) => entries.some((e) => e.name === "pyvenv.cfg" || e.name === "conda-meta");
     MAX_TEX_BYTES = 20 * 1024 * 1024;
+    MAX_IMAGES = 200;
+    MAX_IMAGE_BYTES = 8 * 1024 * 1024;
   }
 });
 
@@ -123740,7 +123927,10 @@ function venue(inp) {
     main: config.main,
     ...arxivBbl(config, files),
     ...reviewRounds(config, files),
-    ...config.profile.anonymous ? { repoOwners: gitRemoteOwners(config.root) } : {}
+    ...config.profile.anonymous ? {
+      repoOwners: gitRemoteOwners(config.root),
+      images: readImages(config.root, files, inp.pdfPath)
+    } : {}
   });
   if (result.status === "skipped" && !inp.facts && hasVenueRules(config.profile))
     return skipped2("venue", missingPdfReason(inp));

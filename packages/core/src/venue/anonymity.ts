@@ -1,4 +1,6 @@
 import type { Problem } from '../types.js';
+import { HOME_PATH } from './anonymity-paths.js';
+import { imageMetadataProblems } from './image-metadata.js';
 import { findCommands, grepTex, readGroup, stripComments } from './tex.js';
 import type { AnonymizedByClass, TexFile, VenueContext, VenueProfile } from './types.js';
 
@@ -195,10 +197,6 @@ export function authorNames(files: TexFile[]): string[] {
   return names;
 }
 
-/** A home-directory path that carries a user name: `/home/jsmith/`, `/Users/jsmith/`, `C:\Users\jsmith\`. */
-const HOME_PATH =
-  /(?:\/(?:home|Users)\/(?!Shared\b|runner\b|root\b)[A-Za-z0-9._-]{2,}\/|[A-Za-z]:[\\/]+Users[\\/]+(?!Public\b|Default\b)[A-Za-z0-9._ -]{2,}[\\/])/;
-
 /**
  * `anonymity-pdf-path`: a home-directory path in the PDF's metadata (title, subject, keywords,
  * creator, producer) or page text. It names the person who built the file. The user name
@@ -283,6 +281,7 @@ export function anonymityProblems(ctx: VenueContext, profile?: VenueProfile): Pr
     });
   }
   problems.push(...pdfPathProblems(ctx));
+  problems.push(...imageMetadataProblems(ctx));
   problems.push(...acknowledgmentProblems(ctx));
   const self =
     /\b(?:our|my)\s+(?:previous|prior|earlier|own|recent)\s+(?:work|paper|papers|study|studies|publication|results?)\b/gi;

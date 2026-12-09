@@ -62,6 +62,15 @@ export const venueRules: RuleInfo[] = [
     fix: 'Rebuild from a neutral folder and remove the path from the metadata or text.',
   },
   {
+    id: 'anonymity-image-metadata',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Figure metadata names a person or a path',
+    summary:
+      'An included figure (PNG, JPEG or PDF) carries an Author, Artist, Copyright or `dc:creator` field, or a home-directory path such as `/home/jsmith/`, in its EXIF, XMP, text chunks or PDF information. Reviewers who open the figure can read it, so it can identify the authors of a double-blind submission. Tool names (Software, Producer) alone are not reported.',
+    fix: 'Strip the metadata (`exiftool -all= figure.png`) or re-export the figure, then rebuild.',
+  },
+  {
     id: 'anonymity-author-named',
     check: 'venue',
     severity: 'error',

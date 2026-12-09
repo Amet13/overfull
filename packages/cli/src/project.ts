@@ -286,3 +286,29 @@ export function ambiguousMainError(candidates: string[]): UsageError {
       `Say which is the main file: \`overfull check --main ${first}\`, or set \`main: ${first}\` in overfull.yml.`,
   );
 }
+
+/** Most figure files read for the metadata check, and the size limit of each. */
+const MAX_IMAGES = 200;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+/** The PNG, JPEG and PDF figures in the project (not the built PDF), for `anonymity-image-metadata`. */
+export function readImages(
+  root: string,
+  files: string[],
+  exclude: string,
+): { path: string; bytes: Uint8Array }[] {
+  const out: { path: string; bytes: Uint8Array }[] = [];
+  for (const path of files) {
+    if (out.length >= MAX_IMAGES) break;
+    if (path === exclude || !/\.(png|jpe?g|pdf)$/i.test(path)) continue;
+    try {
+      const abs = join(root, path);
+      const st = statSync(abs);
+      if (!st.isFile() || st.size > MAX_IMAGE_BYTES) continue;
+      out.push({ path, bytes: readFileSync(abs) });
+    } catch {
+      /* unreadable figure: skipped */
+    }
+  }
+  return out;
+}
