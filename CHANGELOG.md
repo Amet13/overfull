@@ -62,6 +62,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- Undefined citations and references are recognised when the warning has no page number, as biblatex writes
+  it (`Package biblatex Warning: Citation 'key' undefined on input line 12.`).
 - `layout-tampering` no longer reports the `10pt` or `11pt` class option the CVPR and ACL kits load
   themselves; only sizes below 10pt are reported.
 - `anonymity-link` ignores GitHub and GitLab accounts made for the submission (`anonymous-cvpr`, `anon-2027`).
