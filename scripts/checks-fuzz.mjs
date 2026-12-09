@@ -49,6 +49,7 @@ const { requiredSectionProblems, checklistProblems } = await import(
 const { reviewRecordProblems, roundNamesReviewers, isReviewRoundFile, reviewRecordPaths } =
   await import('../packages/core/src/venue/review-records.ts');
 
+const { arxivProblems } = await import('../packages/core/src/venue/arxiv.ts');
 const { anonymityProblems } = await import('../packages/core/src/venue/anonymity.ts');
 
 const { staleProfileProblems, pastEditionLimits } = await import(
@@ -844,7 +845,146 @@ const stalePieces = () =>
     ...(chance(0.3) ? { data: { pages: 9 } } : {}),
   }));
 
+const ARX_TEX = [
+  '\\includegraphics{fig.pdf}\n',
+  '\\includegraphics[width=3cm]{fig.eps}\n',
+  '\\includegraphics{FIG.EPS}\n',
+  '\\includegraphics{a.ps}\n',
+  '\\includegraphics{a.epsx}\n',
+  '\\includegraphics{ fig one.png }\n',
+  '\\includegraphics{/home/me/fig.png}\n',
+  '\\includegraphics{~/fig.png}\n',
+  '\\includegraphics{C:\\figs\\a.png}\n',
+  '\\includegraphics{c:/figs/a.png}\n',
+  '\\includegraphics{\\\\server\\share\\a.png}\n',
+  '\\includegraphics{a/b.png,/abs/c.png}\n',
+  '\\input{chapters/one}\n',
+  '\\input{ /etc/x }\n',
+  '\\include{part two}\n',
+  '\\subfile{sub/a}\n',
+  '\\includepdf[pages=-]{doc.pdf}\n',
+  '\\lstinputlisting{code a.py}\n',
+  '\\inputminted{python}{x.py}\n',
+  '\\bibliography{refs}\n',
+  '\\bibliography{refs, more/extra ,/abs/x}\n',
+  '\\bibliography{refs.BIB}\n',
+  '\\bibliography{a b}\n',
+  '\\bibliography{../up/x,./here/y}\n',
+  '\\bibliography{}\n',
+  '\\addbibresource{refs.bib}\n',
+  '\\addbibresource[location=remote]{http://x.org/a.bib}\n',
+  '\\addbibresource[ location = remote ]{local.bib}\n',
+  '\\addbibresource[location=local]{ref s.bib}\n',
+  '\\addbibresource{https://x.org/a.bib}\n',
+  '\\addbibresource{HTTP://x.org/a.bib}\n',
+  '\\addbibresource{ssh+git://x}\n',
+  '\\addbibresource{/abs/a.bib}\n',
+  '\\addbibresource{sub/../refs.bib}\n',
+  '\\addbibresource{}\n',
+  '\\usepackage{minted}\n',
+  '\\usepackage[cache=false]{minted}\n',
+  '\\usepackage{graphicx,pythontex}\n',
+  '\\usepackage{svg}\n',
+  '\\usepackage{\u00e9minted}\n',
+  '\\usepackage{mintedx}\n',
+  '\\usepackage{shellesc}\n',
+  '\\usepackage{gnuplottex, other}\n',
+  '\\write18{ls}\n',
+  '\\immediate\\write18{ls}\n',
+  '\\ShellEscape{ls}\n',
+  '\\usepackage{graphicx}\n',
+  '% \\usepackage{minted}\n',
+  '% \\includegraphics{/abs.png}\n',
+  'text\n',
+  '\u00e9\ud83d\ude00\n',
+  '\\input{a}\\input{a}\n',
+];
+const arxTex = () => {
+  let s = '';
+  for (let i = int(9); i > 0; i--) s += pick(ARX_TEX);
+  return s;
+};
+const ARX_MAINS = ['main.tex', 'paper/main.tex', 'Main.TeX', 'a b.tex', 'x', 'paper\\main.tex', ''];
+const ARX_FILES = [
+  'main.tex',
+  'paper/main.tex',
+  'main.bbl',
+  'MAIN.BBL',
+  'paper/main.bbl',
+  'paper/other.bbl',
+  'other.bbl',
+  'Main.bbl',
+  'refs.bib',
+  'REFS.BIB',
+  'paper/refs.bib',
+  'more/extra.bib',
+  'paper/more/extra.bib',
+  'a b.bib',
+  'sub/../refs.bib',
+  'fig one.png',
+  'fig.pdf',
+  '.hidden file',
+  '.proofback/x y.json',
+  'dir/a b/c.tex',
+  'x\u00a0y.tex',
+  'x',
+];
+const arxPaths = () => Array.from({ length: int(8) }, () => pick(ARX_FILES));
+const ARX_LOGS = [
+  'This is pdfTeX, Version 3.14',
+  'This is LuaHBTeX, Version 1.17',
+  'This is LuaTeX, Version 1.17',
+  'this is luatex',
+  'This is LuaHTeX',
+  'This is LuaBTeX',
+  'This is LuaTeX',
+  'This is XeTeX, Version 3',
+  'This is e-pTeX',
+  'This is TeX',
+  '',
+  'x'.repeat(398) + 'This is LuaTeX',
+  'x'.repeat(380) + 'This is LuaTeX',
+  '\ud83d\ude00'.repeat(150) + 'This is LuaTeX',
+  'This is XeTeX\nThis is LuaTeX',
+];
+const BBL_HEADS = [
+  '% $ biblatex auxiliary file $\n% $ biblatex bbl format version 3.3 $\n',
+  '% $ biblatex bbl format version 3.2 $\n',
+  '% $ biblatex bbl format version 3.1 $\n',
+  '% $ biblatex bbl format version 4 $\n',
+  '% $ biblatex bbl format version 3. $\n',
+  '% biblatex bbl format version 3.3.1\n',
+  'biblatex bbl format version \u0663.3\n',
+  'no header here\n',
+  '',
+  `${'x'.repeat(1995)}biblatex bbl format version 3.2`,
+  `${'x'.repeat(1960)}biblatex bbl format version 3.2`,
+];
+const arxCase = () => ({
+  op: 'arxiv',
+  ...(chance(0.92)
+    ? {
+        files: Array.from({ length: 1 + int(3) }, (_, i) => ({
+          path: pick(['main.tex', 'paper/main.tex', `f${i}.tex`, 'a b.tex']),
+          content: arxTex(),
+        })),
+      }
+    : {}),
+  ...(chance(0.85) ? { paths: arxPaths() } : {}),
+  ...(chance(0.9) ? { main: pick(ARX_MAINS) } : {}),
+  ...(chance(0.7) ? { log: pick(ARX_LOGS) } : {}),
+  ...(chance(0.5)
+    ? {
+        bbl: {
+          path: pick(['main.bbl', 'MAIN.BBL', 'paper/main.bbl', 'other.bbl', 'Main.bbl']),
+          text: pick(BBL_HEADS),
+        },
+      }
+    : {}),
+});
+
 function makeCase() {
+  if (chance(0.15)) return arxCase();
   if (chance(0.12)) {
     return { op: 'anonymity', files: anonFiles(), facts: anonFacts(), profile: anonProfile() };
   }
@@ -946,6 +1086,14 @@ function typescript(c) {
       return isReviewRoundFile(c.path);
     case 'reviewpaths':
       return reviewRecordPaths(c.paths);
+    case 'arxiv':
+      return arxivProblems({
+        texFiles: c.files,
+        files: c.paths,
+        main: c.main,
+        log: c.log,
+        bbl: c.bbl,
+      });
     case 'anonymity':
       return anonymityProblems({ texFiles: c.files, facts: c.facts }, c.profile);
     case 'disclosure':

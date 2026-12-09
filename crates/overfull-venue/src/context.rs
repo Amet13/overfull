@@ -11,6 +11,13 @@ pub struct ReviewRound {
     pub text: String,
 }
 
+/// The `.bbl` named like the main file.
+#[derive(Debug, Clone, Copy)]
+pub struct Bbl<'a> {
+    pub path: &'a str,
+    pub text: &'a str,
+}
+
 /// The inputs of the page and margin checks: facts of the built PDF and the `.aux` content.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct VenueContext<'a> {
@@ -23,4 +30,9 @@ pub struct VenueContext<'a> {
     pub files: Option<&'a [String]>,
     /// Text of the proofback round files.
     pub review_rounds: Option<&'a [ReviewRound]>,
+    /// The main file, project-relative.
+    pub main: Option<&'a str>,
+    /// Build log text, used to detect the engine.
+    pub log: Option<&'a str>,
+    pub bbl: Option<Bbl<'a>>,
 }
