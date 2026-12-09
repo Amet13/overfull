@@ -16,12 +16,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   comments. The first part of the leftover-marks idea in the issue tracker.
 - `placeholder-text` also reports `TODO`, `FIXME` and `XXX` markers written in capitals
   (or as `\TODO`-style macros) in the sources. Second slice of the leftover-marks idea.
+- `placeholder-text` also reads the PDF: filler or a capitalised `TODO`/`FIXME`/`XXX` marker that
+  shows on a PDF page but is not in the scanned sources (a package, a generated file) is
+  reported with its page number. Fifth slice of the leftover-marks idea.
 - `leftover-color` (venue, warning, every profile): `\textcolor`/`\color` text in a plain primary
   color, `soul` (`\hl`, `\st`) and `changes` (`\added`, `\deleted`, `\replaced`) markup left in
   the sources. Third slice of the leftover-marks idea.
 - `draft-leftovers` (venue, warning): a draft watermark (`draftwatermark`, `\SetWatermarkText`) in
   the sources under every profile, and `lineno` line numbers under the `arxiv` profile. Fourth
   slice of the leftover-marks idea.
+- `venue.leftoversAllow` in `overfull.yml`: macros (`\todo`, `\hl`) and words (`XXX`, `red`) kept on
+  purpose, so `placeholder-text`, `leftover-color` and `draft-leftovers` skip them. Sixth slice of
+  the leftover-marks idea.
 
 ## [v4.2.0] - 2026-12-07
 

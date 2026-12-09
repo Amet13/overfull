@@ -41,4 +41,45 @@ describe('placeholder-text', () => {
     });
     expect(r.status).toBe('skipped');
   });
+
+  describe('PDF pages', () => {
+    const page = (number: number, text: string) => ({
+      number,
+      text,
+      widthMm: 210,
+      heightMm: 297,
+    });
+    const withPdf = (texts: string[], content?: string) =>
+      venueCheck(resolveProfile('generic'), {
+        ...(content === undefined ? {} : { texFiles: [{ path: 'main.tex', content }] }),
+        facts: {
+          pageCount: texts.length,
+          pages: texts.map((t, i) => page(i + 1, t)),
+          info: {},
+          xmp: {},
+          tagged: false,
+          hasStructTree: false,
+          figures: [],
+        },
+      }).problems.filter((p) => p.rule === 'placeholder-text');
+
+    it('names the PDF page where filler shows when the sources do not have it', () => {
+      const p = withPdf(['Intro text', 'Lorem ipsum dolor', 'TODO: cite'], '\section{A}\n');
+      expect(p.map((h) => h.location)).toEqual([{ page: 2 }, { page: 3 }]);
+      expect(p[0]?.message).toContain('page 2');
+    });
+
+    it('reports filler from a PDF alone', () => {
+      expect(withPdf(['Lorem ipsum'])).toHaveLength(1);
+    });
+
+    it('leaves a marker the sources already explain with its file and line', () => {
+      const p = withPdf(['TODO fix'], 'TODO fix\n');
+      expect(p.map((h) => h.location)).toEqual([{ file: 'main.tex', line: 1 }]);
+    });
+
+    it('does not flag lowercase words or clean pages', () => {
+      expect(withPdf(['a todo list', 'all good'])).toEqual([]);
+    });
+  });
 });

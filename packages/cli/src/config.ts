@@ -100,6 +100,7 @@ const VENUE_KEYS = [
   'accessibility',
   'arxiv',
   'reviewRecords',
+  'leftoversAllow',
   'checks',
   'name',
   'description',
@@ -202,6 +203,19 @@ function validateVenue(v: unknown, file: string): InlineProfile {
     if (!['ignore', 'check'].includes(String(v.reviewRecords)))
       throw new ConfigError(file, '`venue.reviewRecords` must be ignore or check');
     out.reviewRecords = v.reviewRecords as 'ignore' | 'check';
+  }
+  if (v.leftoversAllow !== undefined) {
+    const a = v.leftoversAllow;
+    if (
+      !Array.isArray(a) ||
+      a.length > 100 ||
+      !a.every((x) => typeof x === 'string' && /^\\?[A-Za-z@]{1,60}$/.test(x))
+    )
+      throw new ConfigError(
+        file,
+        '`venue.leftoversAllow` must be a list of macros (`\\todo`) and words (`XXX`)',
+      );
+    out.leftoversAllow = a as string[];
   }
   for (const k of ['name', 'description', 'extends'] as const) {
     if (v[k] !== undefined) out[k] = String(v[k]);
