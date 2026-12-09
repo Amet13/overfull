@@ -303,9 +303,9 @@ export function readImages(
     if (path === exclude || !/\.(png|jpe?g|pdf)$/i.test(path)) continue;
     try {
       const abs = join(root, path);
-      const st = statSync(abs);
-      if (!st.isFile() || st.size > MAX_IMAGE_BYTES) continue;
-      out.push({ path, bytes: readFileSync(abs) });
+      const bytes = readFileSync(abs);
+      if (bytes.length > MAX_IMAGE_BYTES) continue;
+      out.push({ path, bytes });
     } catch {
       /* unreadable figure: skipped */
     }

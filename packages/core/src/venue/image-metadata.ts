@@ -45,6 +45,18 @@ function pngFields(b: Uint8Array): Field[] {
 const XMP_AUTHOR = ['dc:creator', 'dc:rights', 'photoshop:Credit', 'pdf:Author', 'xmp:Author'];
 const XMP_OTHER = ['xmp:CreatorTool', 'pdf:Producer', 'dc:title', 'dc:description', 'dc:source'];
 
+/** Text content of an XML fragment: everything outside `<...>` spans, scanned without regexes. */
+function textOf(xml: string): string {
+  let out = '';
+  let inTag = false;
+  for (const ch of xml) {
+    if (ch === '<') inTag = true;
+    else if (ch === '>' && inTag) inTag = false;
+    else if (!inTag) out += ch;
+  }
+  return out;
+}
+
 /** Text of the `<rdf:li>` items (or plain text) inside an XMP property. */
 function xmpFields(xmp: string): Field[] {
   const out: Field[] = [];
@@ -54,7 +66,7 @@ function xmpFields(xmp: string): Field[] {
       const items = [...(m[1] ?? '').matchAll(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g)].map(
         (x) => x[1],
       );
-      const values = items.length ? items : [(m[1] ?? '').replace(/<[^>]+>/g, '')];
+      const values = items.length ? items : [textOf(m[1] ?? '')];
       for (const v of values) if (v?.trim()) out.push({ field: tag, value: v.trim() });
     }
   }

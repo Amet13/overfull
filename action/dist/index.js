@@ -10393,6 +10393,16 @@ function pngFields(b) {
   }
   return out;
 }
+function textOf(xml) {
+  let out = "";
+  let inTag = false;
+  for (const ch2 of xml) {
+    if (ch2 === "<") inTag = true;
+    else if (ch2 === ">" && inTag) inTag = false;
+    else if (!inTag) out += ch2;
+  }
+  return out;
+}
 function xmpFields(xmp) {
   const out = [];
   for (const tag2 of [...XMP_AUTHOR, ...XMP_OTHER]) {
@@ -10401,7 +10411,7 @@ function xmpFields(xmp) {
       const items = [...(m[1] ?? "").matchAll(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g)].map(
         (x) => x[1]
       );
-      const values = items.length ? items : [(m[1] ?? "").replace(/<[^>]+>/g, "")];
+      const values = items.length ? items : [textOf(m[1] ?? "")];
       for (const v of values) if (v?.trim()) out.push({ field: tag2, value: v.trim() });
     }
   }
@@ -20880,9 +20890,9 @@ function readImages(root, files, exclude) {
     if (path === exclude || !/\.(png|jpe?g|pdf)$/i.test(path)) continue;
     try {
       const abs = join(root, path);
-      const st = statSync(abs);
-      if (!st.isFile() || st.size > MAX_IMAGE_BYTES) continue;
-      out.push({ path, bytes: readFileSync(abs) });
+      const bytes2 = readFileSync(abs);
+      if (bytes2.length > MAX_IMAGE_BYTES) continue;
+      out.push({ path, bytes: bytes2 });
     } catch {
     }
   }
