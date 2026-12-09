@@ -10,7 +10,20 @@ export interface VerifyResult {
   passes: number;
   /** Last lines of the engine output when it failed (or could not start). */
   tail?: string;
+  /** What `check --profile arxiv` found in the rebuilt archive (only when the build worked). */
+  check?: ArchiveCheck;
 }
+
+export interface ArchiveCheck {
+  profile: string;
+  status: string;
+  problems: { check: string; severity: string; rule: string; message: string }[];
+  /** Set when the check itself could not run. */
+  error?: string;
+}
+
+/** Runs after a successful rebuild, with the unpacked directory, before it is deleted. */
+export type AfterBuild = (dir: string, main: string) => Promise<ArchiveCheck>;
 
 const PASSES = 2;
 
@@ -25,6 +38,7 @@ export async function verifyArchive(
   main: string,
   env: Record<string, string | undefined>,
   timeoutMs = 300_000,
+  afterBuild?: AfterBuild,
 ): Promise<VerifyResult> {
   const command = `pdflatex ${main}`;
   const dir = mkdtempSync(join(tmpdir(), 'overfull-verify-'));
@@ -45,7 +59,8 @@ export async function verifyArchive(
     }
     if (!existsSync(join(dir, pdf)))
       return { ok: false, command, passes: PASSES, tail: `${pdf} was not produced` };
-    return { ok: true, command, passes: PASSES };
+    const check = afterBuild ? await afterBuild(dir, main) : undefined;
+    return { ok: true, command, passes: PASSES, ...(check ? { check } : {}) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

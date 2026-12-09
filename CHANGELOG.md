@@ -13,8 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   products, `.git`, unread files and files over 10 MB stay out, each with a reason; `--strip-comments`
   removes LaTeX comments; `--list` writes nothing. `--verify` (slice 2) unpacks the archive into a clean temp directory and compiles it with
   `pdflatex` twice, as arXiv does, with no `.git`, no build products and no network; a build
-  that needs a file the archive left out exits 1 with the engine's error. `check --profile arxiv`
-  on the result comes next.
+  that needs a file the archive left out exits 1 with the engine's error. Slice 3: after a good
+  rebuild, `--verify` runs `check --profile arxiv` (output and venue checks, offline) on the rebuilt
+  archive and prints the findings (`verify.check` in `--json`); a failing check exits 1, so what you
+  upload is what was tested.
 - Required sections and checklists (Refs #194): profile fields `requiredSections` and
   `checklist`, and rules `required-section-missing`, `checklist-missing` and
   `checklist-unfinished` (leftover `\answerTODO`, `\justificationTODO` or instruction block).
