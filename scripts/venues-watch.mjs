@@ -13,7 +13,7 @@
 // Run --accept in the pull request that updates a profile, so the next report compares
 // against what the person read.
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -231,7 +231,9 @@ async function watch(now) {
           findings.push(`- \`${id}\`: source ${url} answers HTTP ${s.code}.`);
       }
     }
-    if (typeof v.year === 'number') {
+    const nextId = id.replace(String(v.year), String(v.year + 1));
+    const hasNextProfile = nextId !== id && existsSync(join(root, 'venues', `${nextId}.yml`));
+    if (typeof v.year === 'number' && !hasNextProfile) {
       const candidates = (v.source ?? [])
         .map((u) => nextEditionUrl(u, v.year))
         .filter((u) => u && isPage(u));
