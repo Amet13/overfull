@@ -3,7 +3,7 @@
 //! the sources of a paper about to be submitted. Every profile runs them, as warnings.
 
 use crate::allow::is_allowed;
-use crate::tex::{TexFile, grep_tex};
+use crate::tex::{TexFile, grep_tex, grep_tex_code};
 use fancy_regex::Regex;
 use overfull_model::{CheckId, Location, Problem, Severity};
 use overfull_pdf::PdfPage;
@@ -110,7 +110,7 @@ fn line(n: usize) -> u32 {
 pub fn leftover_color_problems(files: &[TexFile], allow: &[String]) -> Vec<Problem> {
     let mut out = Vec::new();
     for kind in COLOR_KINDS.iter() {
-        for hit in grep_tex(files, &kind.re) {
+        for hit in grep_tex_code(files, &kind.re) {
             if is_allowed(&hit.text, allow) {
                 continue;
             }
@@ -159,7 +159,7 @@ pub fn placeholder_text_problems(
                 ));
             }
         }
-        for hit in all {
+        for hit in grep_tex_code(files, &kind.re) {
             if is_allowed(&hit.text, allow) {
                 continue;
             }

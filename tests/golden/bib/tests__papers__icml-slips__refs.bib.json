@@ -1,0 +1,49 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{doe2024ours,\n  author    = {Doe, Jane and Chen, Wei},\n  title     = {Stop-gradient suffices},\n  booktitle = {ICML},\n  year      = {2024},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Doe",
+     "given": "Jane"
+    },
+    {
+     "corporate": false,
+     "family": "Chen",
+     "given": "Wei"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Doe, Jane and Chen, Wei",
+     "booktitle": "ICML",
+     "title": "Stop-gradient suffices",
+     "year": "2024"
+    },
+    "key": "doe2024ours",
+    "line": 1,
+    "raw": "@inproceedings{doe2024ours, title={Stop-gradient suffices}, author={Doe, Jane and Chen, Wei}, booktitle={ICML}, year={2024}}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Doe, Jane and Chen, Wei",
+   "booktitle": "ICML",
+   "title": "Stop-gradient suffices",
+   "year": "2024"
+  }
+ ]
+}

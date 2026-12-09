@@ -221,12 +221,53 @@ pub fn find_commands(files: &[TexFile], names: &[&str]) -> Vec<CommandUse> {
     out
 }
 
+static LITERAL_ENV: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
+    Regex::new(
+        r"\\begin\{(verbatim\*?|Verbatim\*?|lstlisting|minted|comment)\}(?:\[[^\]\n]*\])?(?:\{[^}\n]*\})?[\s\S]*?\\end\{\1\}",
+    )
+    .expect("literal environment pattern")
+});
+
+/// Blanks the bodies of `verbatim`, `lstlisting`, `minted` and `comment` environments,
+/// keeping the line breaks (`blankLiteralEnvs` of `tex.ts`).
+fn blank_literal_envs(src: &str) -> String {
+    let mut out = String::with_capacity(src.len());
+    let mut last = 0;
+    for m in LITERAL_ENV.find_iter(src).flatten() {
+        out.push_str(&src[last..m.start()]);
+        out.extend(
+            m.as_str()
+                .chars()
+                .map(|c| if c == '\n' { '\n' } else { ' ' }),
+        );
+        last = m.end();
+    }
+    out.push_str(&src[last..]);
+    out
+}
+
 /// Finds a regex in comment-stripped sources, returning file, line and text of each match.
 #[must_use]
 pub fn grep_tex(files: &[TexFile], re: &Regex) -> Vec<Match> {
+    grep_tex_in(files, re, false)
+}
+
+/// Like [`grep_tex`], leaving out code listings and `comment` environments
+/// (`skipLiteral` of `tex.ts`).
+#[must_use]
+pub fn grep_tex_code(files: &[TexFile], re: &Regex) -> Vec<Match> {
+    grep_tex_in(files, re, true)
+}
+
+fn grep_tex_in(files: &[TexFile], re: &Regex, skip_literal: bool) -> Vec<Match> {
     let mut out = Vec::new();
     for f in files {
-        let src = strip_comments(&f.content);
+        let stripped = strip_comments(&f.content);
+        let src = if skip_literal {
+            blank_literal_envs(&stripped)
+        } else {
+            stripped
+        };
         let mut lines = LineCounter::new(&src);
         for m in re.find_iter(&src).flatten() {
             out.push(Match {
