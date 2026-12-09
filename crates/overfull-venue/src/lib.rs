@@ -10,10 +10,12 @@
     clippy::too_many_lines,
     clippy::many_single_char_names,
     clippy::cast_precision_loss,
-    clippy::unnecessary_wraps
+    clippy::unnecessary_wraps,
+    clippy::format_push_string
 )]
 
 mod allow;
+mod anonymity;
 mod aux_labels;
 mod context;
 mod disclosure;
@@ -32,6 +34,9 @@ mod tex;
 mod types;
 
 pub use allow::is_allowed;
+pub use anonymity::{
+    ClassAnonymity, anonymity_problems, author_names, class_anonymity, simple_macros,
+};
 pub use aux_labels::{AuxLabel, parse_aux_labels};
 pub use context::{ReviewRound, VenueContext};
 pub use disclosure::disclosure_problems;
