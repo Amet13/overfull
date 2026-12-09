@@ -10338,7 +10338,9 @@ function placeholderTextProblems(ctx) {
   const files = ctx.texFiles ?? [];
   const out = [];
   for (const { re, what, fix } of KINDS2) {
-    for (const hit of grepTex(files, re)) {
+    const hits = grepTex(files, re);
+    if (!hits.length) out.push(...pdfPageProblems(ctx, re, what, fix));
+    for (const hit of hits) {
       out.push({
         rule: "placeholder-text",
         check: "venue",
@@ -10348,6 +10350,22 @@ function placeholderTextProblems(ctx) {
         fix
       });
     }
+  }
+  return out;
+}
+function pdfPageProblems(ctx, re, what, fix) {
+  if (re === LIPSUM || re === TODO_NOTE) return [];
+  const out = [];
+  for (const page of ctx.facts?.pages ?? []) {
+    if (!re.test(page.text)) continue;
+    out.push({
+      rule: "placeholder-text",
+      check: "venue",
+      severity: "warning",
+      message: `${what} shows on page ${page.number} of the PDF`,
+      location: { page: page.number },
+      fix
+    });
   }
   return out;
 }
@@ -11426,7 +11444,7 @@ var init_rules3 = __esm({
         check: "venue",
         severity: "warning",
         title: "Placeholder text left in the sources",
-        summary: 'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. Only the file and line are reported, and nothing is rewritten.',
+        summary: 'The .tex sources hold "Lorem ipsum" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. With a PDF, filler that shows on a page but is not in the sources (text from a package or a generated file) is reported with its page number. Only the place is reported, and nothing is rewritten.',
         fix: "Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option."
       },
       {
