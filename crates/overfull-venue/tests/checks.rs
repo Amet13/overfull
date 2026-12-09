@@ -3,9 +3,9 @@
 
 use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
-    TexFile, VenueContext, VenueProfile, infer_main_text_end, leftover_color_problems,
-    margin_problems, page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
-    placeholder_text_problems,
+    TexFile, VenueContext, VenueProfile, disclosure_problems, draft_leftover_problems,
+    infer_main_text_end, leftover_color_problems, margin_problems, page_limit_problems,
+    page_limit_text, paper_size_problems, parse_aux_labels, placeholder_text_problems,
 };
 use serde_json::{Value, json};
 use std::fs;
@@ -79,12 +79,33 @@ fn run(case: &Value) -> Value {
             let ctx = VenueContext {
                 facts: facts.as_ref(),
                 aux: case["aux"].as_str(),
+                ..VenueContext::default()
             };
             match op {
                 "pagelimit" => json!(page_limit_problems(&profile, &ctx)),
                 "pagetext" => json!(page_limit_text(&profile, &ctx)),
                 "papersize" => json!(paper_size_problems(&profile, &ctx)),
                 _ => json!(margin_problems(&profile, &ctx)),
+            }
+        }
+        Some(op @ ("draft" | "disclosure")) => {
+            let files = files(case);
+            let facts = facts(case);
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                tex_files: case
+                    .get("files")
+                    .filter(|f| !f.is_null())
+                    .map(|_| files.as_slice()),
+                ..VenueContext::default()
+            };
+            if op == "draft" {
+                let profile: VenueProfile =
+                    serde_json::from_value(case["profile"].clone()).unwrap();
+                json!(draft_leftover_problems(&profile, &ctx))
+            } else {
+                let level = serde_json::from_value(case["level"].clone()).ok();
+                json!(disclosure_problems(level, &ctx))
             }
         }
         other => panic!("unknown op {other:?}"),
@@ -97,7 +118,7 @@ fn the_captured_cases_agree() {
         .join("../../tests/golden/venue-checks/cases.json");
     let cases: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
     let cases = cases.as_array().unwrap();
-    assert!(cases.len() >= 450);
+    assert!(cases.len() >= 600);
     for case in cases {
         assert_eq!(run(&case["input"]), case["output"], "{}", case["input"]);
     }
@@ -153,6 +174,7 @@ fn the_page_limit_counts_to_the_end_label() {
     let ctx = VenueContext {
         facts: Some(&facts),
         aux: Some(aux),
+        ..VenueContext::default()
     };
     let found = page_limit_problems(&p, &ctx);
     let rules: Vec<_> = found.iter().map(|p| p.rule.as_str()).collect();
@@ -182,6 +204,7 @@ fn a_letter_page_for_an_a4_venue_is_named() {
     let ctx = VenueContext {
         facts: Some(&facts),
         aux: None,
+        ..VenueContext::default()
     };
     let found = paper_size_problems(&p, &ctx);
     assert_eq!(
@@ -211,6 +234,7 @@ fn text_past_the_block_is_reported_with_its_edge() {
     let ctx = VenueContext {
         facts: Some(&facts),
         aux: None,
+        ..VenueContext::default()
     };
     let found = margin_problems(&p, &ctx);
     assert_eq!(

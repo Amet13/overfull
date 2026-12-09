@@ -16,6 +16,8 @@
 mod allow;
 mod aux_labels;
 mod context;
+mod disclosure;
+mod draft;
 mod jsnum;
 mod leftover;
 mod main_end;
@@ -29,6 +31,8 @@ mod types;
 pub use allow::is_allowed;
 pub use aux_labels::{AuxLabel, parse_aux_labels};
 pub use context::VenueContext;
+pub use disclosure::disclosure_problems;
+pub use draft::draft_leftover_problems;
 pub use leftover::{leftover_color_problems, placeholder_text_problems};
 pub use main_end::{MainTextEnd, infer_main_text_end};
 pub use margins::{TOLERANCE_MM as MARGIN_TOLERANCE_MM, margin_problems};

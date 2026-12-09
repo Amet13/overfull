@@ -4,9 +4,9 @@
 //! `{"op":"aux","aux":…}` and `{"op":"mainend","pages":[…],"aux":…}`.
 use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
-    TexFile, VenueContext, VenueProfile, infer_main_text_end, leftover_color_problems,
-    margin_problems, page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
-    placeholder_text_problems,
+    TexFile, VenueContext, VenueProfile, disclosure_problems, draft_leftover_problems,
+    infer_main_text_end, leftover_color_problems, margin_problems, page_limit_problems,
+    page_limit_text, paper_size_problems, parse_aux_labels, placeholder_text_problems,
 };
 use serde_json::{Value, json};
 use std::io::Read;
@@ -79,12 +79,33 @@ fn run(case: &Value) -> Value {
             let ctx = VenueContext {
                 facts: facts.as_ref(),
                 aux: case["aux"].as_str(),
+                ..VenueContext::default()
             };
             match op {
                 "pagelimit" => json!(page_limit_problems(&profile, &ctx)),
                 "pagetext" => json!(page_limit_text(&profile, &ctx)),
                 "papersize" => json!(paper_size_problems(&profile, &ctx)),
                 _ => json!(margin_problems(&profile, &ctx)),
+            }
+        }
+        Some(op @ ("draft" | "disclosure")) => {
+            let files = files(case);
+            let facts = facts(case);
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                tex_files: case
+                    .get("files")
+                    .filter(|f| !f.is_null())
+                    .map(|_| files.as_slice()),
+                ..VenueContext::default()
+            };
+            if op == "draft" {
+                let profile: VenueProfile =
+                    serde_json::from_value(case["profile"].clone()).unwrap();
+                json!(draft_leftover_problems(&profile, &ctx))
+            } else {
+                let level = serde_json::from_value(case["level"].clone()).ok();
+                json!(disclosure_problems(level, &ctx))
             }
         }
         other => panic!("unknown op {other:?}"),
