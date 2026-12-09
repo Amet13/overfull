@@ -19,6 +19,11 @@ export interface VenueProfile {
   arxiv?: boolean;
   /** `ignore` turns off `review-records-in-source` (overfull.yml: `venue.reviewRecords`). */
   reviewRecords?: 'check' | 'ignore';
+  /**
+   * Macros (`\todo`) and words (`XXX`) kept on purpose: `placeholder-text`, `leftover-color`
+   * and `draft-leftovers` do not report them (overfull.yml: `venue.leftoversAllow`).
+   */
+  leftoversAllow?: string[];
   /** Checks this profile runs by default. */
   checks?: CheckId[];
   /** Venue year, or `rolling` for venues without a yearly call. Set by profiles from `venues/`. */

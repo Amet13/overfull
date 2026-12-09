@@ -55,8 +55,8 @@ export function venueCheck(profile: VenueProfile, ctx: VenueContext): CheckResul
     ...disclosureProblems(profile.disclosure, ctx),
     ...(profile.arxiv ? arxivProblems(ctx) : []),
     ...reviewRecordProblems(profile, ctx),
-    ...placeholderTextProblems(ctx),
-    ...leftoverColorProblems(ctx),
+    ...placeholderTextProblems(ctx, profile.leftoversAllow),
+    ...leftoverColorProblems(ctx, profile.leftoversAllow),
     ...draftLeftoverProblems(profile, ctx),
     ...staleProfileProblems(profile, now),
   ];

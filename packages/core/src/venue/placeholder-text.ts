@@ -10,6 +10,7 @@
  * was not given) is reported with its page number.
  */
 import type { Problem } from '../types.js';
+import { dropAllowed, isAllowed } from './leftover-allow.js';
 import { grepTex } from './tex.js';
 import type { VenueContext } from './types.js';
 
@@ -43,12 +44,13 @@ const KINDS: { re: RegExp; what: string; fix: string }[] = [
   },
 ];
 
-export function placeholderTextProblems(ctx: VenueContext): Problem[] {
+export function placeholderTextProblems(ctx: VenueContext, allow?: readonly string[]): Problem[] {
   const files = ctx.texFiles ?? [];
   const out: Problem[] = [];
   for (const { re, what, fix } of KINDS) {
-    const hits = grepTex(files, re);
-    if (!hits.length) out.push(...pdfPageProblems(ctx, re, what, fix));
+    const all = grepTex(files, re);
+    const hits = dropAllowed(all, allow);
+    if (!all.length) out.push(...pdfPageProblems(ctx, re, what, fix, allow));
     for (const hit of hits) {
       out.push({
         rule: 'placeholder-text',
@@ -64,11 +66,18 @@ export function placeholderTextProblems(ctx: VenueContext): Problem[] {
 }
 
 /** Filler that shows in the PDF text although no source line has it: one problem per page. */
-function pdfPageProblems(ctx: VenueContext, re: RegExp, what: string, fix: string): Problem[] {
+function pdfPageProblems(
+  ctx: VenueContext,
+  re: RegExp,
+  what: string,
+  fix: string,
+  allow?: readonly string[],
+): Problem[] {
   if (re === LIPSUM || re === TODO_NOTE) return []; // commands never appear in PDF text
   const out: Problem[] = [];
   for (const page of ctx.facts?.pages ?? []) {
-    if (!re.test(page.text)) continue;
+    const m = re.exec(page.text);
+    if (!m || isAllowed(m[0], allow)) continue;
     out.push({
       rule: 'placeholder-text',
       check: 'venue',
