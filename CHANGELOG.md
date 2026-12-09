@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `anonymity-image-metadata` (warning, double-blind profiles): reads PNG text chunks, JPEG EXIF and XMP, and the information
+  and XMP of PDF figures in the project, and reports an Author, Artist, Copyright or `dc:creator` field or a
+  home-directory path with a user name. Tool names alone are not reported. Second slice of #192.
 - `anonymity-pdf-path` (warning, double-blind profiles): reports a home-directory path with a user name
   (`/home/jsmith/`, `/Users/jsmith/`, `C:\Users\jsmith\`) in the PDF's title, subject, keywords, creator,
   producer or page text. First slice of #192.
