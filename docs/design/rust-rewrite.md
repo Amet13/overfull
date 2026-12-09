@@ -167,7 +167,7 @@ past the end label), the paper size and the text block check (`margin_problems`)
 agree, including fractional limits, odd `.aux` labels and missing PDFs). Eighth slice:
 `draft_leftover_problems` and `disclosure_problems` (`VenueContext` now carries the TeX files),
 in the same golden file and fuzz script (650 golden cases; 35,000 fuzz cases agree). Left: the
-other venue checks (anonymity, arXiv, layout, links, sections, review records, stale), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
+other venue checks (anonymity, arXiv, layout, links, stale), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`. Ninth slice: `required_section_problems`, `checklist_problems` and `review_record_problems` (`VenueContext` now also carries the file list and the proofback round texts), in the same golden file and fuzz script (800 golden cases; 50,000 fuzz cases agree).
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.

@@ -4,9 +4,11 @@
 //! `{"op":"aux","aux":…}` and `{"op":"mainend","pages":[…],"aux":…}`.
 use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
-    TexFile, VenueContext, VenueProfile, disclosure_problems, draft_leftover_problems,
-    infer_main_text_end, leftover_color_problems, margin_problems, page_limit_problems,
+    ChecklistSpec, RequiredSection, ReviewRound, TexFile, VenueContext, VenueProfile,
+    checklist_problems, disclosure_problems, draft_leftover_problems, infer_main_text_end,
+    is_review_round_file, leftover_color_problems, margin_problems, page_limit_problems,
     page_limit_text, paper_size_problems, parse_aux_labels, placeholder_text_problems,
+    required_section_problems, review_record_paths, review_record_problems, round_names_reviewers,
 };
 use serde_json::{Value, json};
 use std::io::Read;
@@ -107,6 +109,44 @@ fn run(case: &Value) -> Value {
                 let level = serde_json::from_value(case["level"].clone()).ok();
                 json!(disclosure_problems(level, &ctx))
             }
+        }
+        Some(op @ ("sections" | "checklist")) => {
+            let files = files(case);
+            let facts = facts(case);
+            let ctx = VenueContext {
+                facts: facts.as_ref(),
+                tex_files: case
+                    .get("files")
+                    .filter(|f| !f.is_null())
+                    .map(|_| files.as_slice()),
+                ..VenueContext::default()
+            };
+            if op == "sections" {
+                let sections: Option<Vec<RequiredSection>> =
+                    serde_json::from_value(case["sections"].clone()).ok();
+                json!(required_section_problems(sections.as_deref(), &ctx))
+            } else {
+                let spec: Option<ChecklistSpec> = serde_json::from_value(case["spec"].clone()).ok();
+                json!(checklist_problems(spec.as_ref(), &ctx))
+            }
+        }
+        Some("reviews") => {
+            let profile: VenueProfile = serde_json::from_value(case["profile"].clone()).unwrap();
+            let paths: Vec<String> = serde_json::from_value(case["paths"].clone()).unwrap();
+            let rounds: Vec<ReviewRound> =
+                serde_json::from_value(case["rounds"].clone()).unwrap_or_default();
+            let ctx = VenueContext {
+                files: Some(&paths),
+                review_rounds: Some(&rounds),
+                ..VenueContext::default()
+            };
+            json!(review_record_problems(&profile, &ctx))
+        }
+        Some("roundtext") => json!(round_names_reviewers(case["text"].as_str().unwrap_or(""))),
+        Some("roundfile") => json!(is_review_round_file(case["path"].as_str().unwrap_or(""))),
+        Some("reviewpaths") => {
+            let paths: Vec<String> = serde_json::from_value(case["paths"].clone()).unwrap();
+            json!(review_record_paths(&paths))
         }
         other => panic!("unknown op {other:?}"),
     }
