@@ -26,12 +26,23 @@ jobs:
       matrix:
         mode: [node, native]
     steps:
+      # The website serves install.sh unchanged (pages.yml copies it), so the downloaded
+      # script must match the one in the repository byte for byte; a mismatch means the
+      # website is stale or was tampered with. The script is run only after that check.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: install.sh
+          sparse-checkout-cone-mode: false
       - name: Install the latest release with the published script
         env:
           MODE: ${{ matrix.mode }}
         run: |
           if [ "$MODE" = native ]; then export OVERFULL_NATIVE=1; fi
-          curl -fsSL --retry 3 https://amet13.github.io/overfull/install.sh | sh
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/install.sh" https://amet13.github.io/overfull/install.sh
+          expected=$(sha256sum install.sh | cut -d ' ' -f 1)
+          echo "$expected  $RUNNER_TEMP/install.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/install.sh"
       - name: The program starts
         run: |
           export PATH="$HOME/.local/bin:$PATH"
