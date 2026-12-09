@@ -23,10 +23,13 @@ describe('ML paper corpus', () => {
       const spec = JSON.parse(readFileSync(join(dir, 'expected.json'), 'utf8')) as {
         profile: string;
         problems: string[];
+        /** Files the project has but git would ignore (PDF, EPS), by path. */
+        extraFiles?: string[];
       };
       const files = walk(dir)
         .map((p) => relative(dir, p))
-        .filter((f) => f !== 'expected.json');
+        .filter((f) => f !== 'expected.json')
+        .concat(spec.extraFiles ?? []);
       const texFiles = files
         .filter((f) => /\.(tex|sty|cls)$/.test(f))
         .map((f) => ({ path: f, content: readFileSync(join(dir, f), 'utf8') }));
@@ -43,7 +46,7 @@ describe('ML paper corpus', () => {
       if (process.env.CORPUS_CAPTURE) {
         writeFileSync(
           join(dir, 'expected.json'),
-          `${JSON.stringify({ profile: spec.profile, problems: got.sort() }, null, 2)}\n`,
+          `${JSON.stringify({ ...spec, problems: got.sort() }, null, 2)}\n`,
         );
         return;
       }

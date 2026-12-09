@@ -7,5 +7,6 @@
     "arxiv-shell-escape main.tex:3",
     "draft-leftovers main.tex:10",
     "draft-leftovers main.tex:4"
-  ]
+  ],
+  "extraFiles": ["figures/curve.eps", "figures/my fig.pdf"]
 }
