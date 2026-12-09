@@ -12,7 +12,7 @@
 )]
 
 mod allow;
-mod aux;
+mod aux_labels;
 mod leftover;
 mod main_end;
 mod profiles;
@@ -21,7 +21,7 @@ mod tex;
 mod types;
 
 pub use allow::is_allowed;
-pub use aux::{AuxLabel, parse_aux_labels};
+pub use aux_labels::{AuxLabel, parse_aux_labels};
 pub use leftover::{leftover_color_problems, placeholder_text_problems};
 pub use main_end::{MainTextEnd, infer_main_text_end};
 pub use profiles::{
