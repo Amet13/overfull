@@ -5,13 +5,25 @@
 //! resolution and the venue guess for a project. The checks that read a profile (page limit,
 //! anonymity, arXiv packaging and the rest) and the LaTeX scanning layer follow.
 
-#![allow(clippy::missing_panics_doc, clippy::too_many_lines)]
+#![allow(
+    clippy::missing_panics_doc,
+    clippy::too_many_lines,
+    clippy::many_single_char_names
+)]
 
+mod allow;
+mod aux;
+mod leftover;
+mod main_end;
 mod profiles;
 mod style;
 mod tex;
 mod types;
 
+pub use allow::is_allowed;
+pub use aux::{AuxLabel, parse_aux_labels};
+pub use leftover::{leftover_color_problems, placeholder_text_problems};
+pub use main_end::{MainTextEnd, infer_main_text_end};
 pub use profiles::{
     BUILTIN_NAMES, ProfileError, ProfileRef, Registry, builtin_profile, builtin_profiles,
     resolve_profile, venue_profile_data,

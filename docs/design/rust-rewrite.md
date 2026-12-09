@@ -157,9 +157,12 @@ compare it with the TypeScript. Fifth slice: the LaTeX scanning layer (`overfull
 `strip_comments`, `read_group`, `find_commands`, `grep_tex`, `cite_locations`, with the
 UTF-16 look-ahead windows of the TypeScript) reproduces `tests/golden/tex/cases.json`, and
 `scripts/tex-fuzz.mjs` compares it on generated sources (hostile braces, comments, non-ASCII,
-astral characters, long windows; 30,000 cases agree) in the `rust-fuzz` job. Left: the venue
-checks themselves (pages, margins, anonymity, arXiv, disclosure, sections, leftovers), fact
-extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
+astral characters, long windows; 30,000 cases agree) in the `rust-fuzz` job. Sixth slice: the
+small venue checks `leftover-color`, `placeholder-text` (with the PDF page scan), the
+`leftoversAllow` filter, `parse_aux_labels` and `infer_main_text_end` (`overfull-venue`), with
+`tests/golden/venue-checks/cases.json` and `scripts/checks-fuzz.mjs` (23,000 cases agree) in the
+`rust-fuzz` job. Left: the other venue checks (pages, margins, anonymity, arXiv, disclosure,
+sections, `draft-leftovers`), fact extraction (after the `pdf.js` versus `lopdf` spike) and `figureAltSourceProblems`.
 
 Phases 1 to 4 can run in parallel after phase 0, because the crates only meet
 in the CLI.
