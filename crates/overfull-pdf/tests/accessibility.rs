@@ -99,7 +99,7 @@ fn an_untagged_pdf_is_inaccessible() {
 fn a_tagged_pdf_passes_and_off_skips() {
     let r = accessibility_check(&facts(json!({})), &AccessibilityOptions::default());
     assert_eq!(r.status, CheckStatus::Pass);
-    assert!(r.problems.is_empty());
+    assert_eq!(r.problems.len(), 0);
     let off = accessibility_check(
         &facts(json!({ "tagged": false })),
         &AccessibilityOptions {
