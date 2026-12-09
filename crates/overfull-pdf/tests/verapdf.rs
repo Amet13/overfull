@@ -43,7 +43,7 @@ fn parses_xml() {
     let r = parse_vera_pdf_report(&fixture("verapdf-ua1.xml"));
     assert_eq!(r.error, None);
     assert!(!r.compliant);
-    assert!(!r.failures.is_empty());
+    assert_ne!(r.failures.len(), 0);
     assert!(r.failures[0].specification.contains("ISO 14289"));
     assert!(r.failures[0].description.len() > 5);
 }
@@ -52,7 +52,7 @@ fn parses_xml() {
 fn parses_json() {
     let r = parse_vera_pdf_report(&fixture("verapdf-ua2.json"));
     assert_eq!(r.error, None);
-    assert!(!r.failures.is_empty());
+    assert_ne!(r.failures.len(), 0);
     assert!(
         r.failures
             .iter()
@@ -64,7 +64,7 @@ fn parses_json() {
 fn parses_a_compliant_json_report() {
     let r = parse_vera_pdf_report(&fixture("verapdf-compliant.json"));
     assert!(r.compliant);
-    assert!(r.failures.is_empty());
+    assert_eq!(r.failures.len(), 0);
 }
 
 #[test]
