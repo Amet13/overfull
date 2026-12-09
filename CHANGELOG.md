@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- A JSON Schema for the `check --json` report, `docs/schema/report.schema.json` (draft-07), for editors,
+  CI validators and agents. A test validates every CLI golden report and a built one against it, so
+  the schema and the output cannot drift apart.
 - `overfull pack` (Refs #191): writes `overfull-pack.tar.gz` for an arXiv or camera-ready upload from
   the files the last build read (the `.fls` file), plus the generated `.bbl` as `<main>.bbl`. Build
   products, `.git`, unread files and files over 10 MB stay out, each with a reason; `--strip-comments`
