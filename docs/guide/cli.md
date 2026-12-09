@@ -515,6 +515,11 @@ the same exit code (2 or 70).
 
 ## JSON output
 
+A JSON Schema for the `check --json` report is in the repository:
+[`docs/schema/report.schema.json`](https://github.com/Amet13/overfull/blob/main/docs/schema/report.schema.json).
+Validate a saved report with any draft-07 validator, for example
+`npx ajv-cli validate -s report.schema.json -d report.json --spec=draft7`.
+
 Every command except `mcp` prints JSON on stdout with `--json`. Each JSON object
 starts with `tool` (`"overfull"`), `version` and `schema_version` (the major version
 of these shapes, now `1`; refuse a version you do not know). Only `explain --list`

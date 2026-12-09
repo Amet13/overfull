@@ -1,5 +1,5 @@
 /**
- * The MCP tools (five, and `build` with `--allow-build`). Each one builds the argument list of the matching CLI
+ * The MCP tools (seven, and `build` with `--allow-build`). Each one builds the argument list of the matching CLI
  * command from validated input and runs it in-process through `main` with an
  * in-memory Io, so behaviour and safety are those of the CLI: `cite` and
  * `pages` write only inside the project (safety.ts), and nothing from the
@@ -487,6 +487,59 @@ export function createTools(ctx: ToolContext): ToolDef[] {
     },
   };
 
+  const pack: ToolDef = {
+    name: 'pack',
+    title: 'Plan or write the source archive',
+    description:
+      'Plans, or writes, the source archive for an arXiv or camera-ready upload: only the files the last build read, plus the generated .bbl, none of the build products, .git or files over 10 MB. Returns the result of `overfull pack --json`: the files, what was left out and why, and warnings. It writes only overfull-pack.tar.gz in the project (nothing with listOnly) and never changes the sources. It needs a build first, and does not compile the archive: a person runs `overfull pack --verify`.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        main: {
+          type: 'string',
+          maxLength: 260,
+          description:
+            'Main .tex file, relative to the project. Default: from overfull.yml or detected.',
+        },
+        stripComments: {
+          type: 'boolean',
+          description: 'Remove LaTeX comments from the archived .tex files (default false).',
+        },
+        listOnly: {
+          type: 'boolean',
+          description: 'Only show the plan and write no archive (default false).',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Plan or write the source archive',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    async run(args) {
+      const argv = ['pack', '--json'];
+      if (args.stripComments === true) argv.push('--strip-comments');
+      if (args.listOnly === true) argv.push('--list');
+      const main = str(args.main);
+      if (main !== undefined) {
+        try {
+          insideRoot(ctx.cwd, safeRelPath(main), 'Main file');
+        } catch (e) {
+          if (e instanceof UsageError) return failure(e.message);
+          throw e;
+        }
+        argv.push(`--main=${main}`);
+      }
+      const r = await cli(ctx, argv);
+      const out = asObject(r.json);
+      if (r.code === 0 && out && !out.error) return jsonResult(out);
+      return failure(message(r, 'pack'));
+    },
+  };
+
   const explain: ToolDef = {
     name: 'explain',
     title: 'Explain a rule',
@@ -658,6 +711,6 @@ export function createTools(ctx: ToolContext): ToolDef[] {
   };
 
   return allowBuild
-    ? [build, check, cite, fixPreview, explain, pages, doctor]
-    : [check, cite, fixPreview, explain, pages, doctor];
+    ? [build, check, cite, fixPreview, pack, explain, pages, doctor]
+    : [check, cite, fixPreview, pack, explain, pages, doctor];
 }

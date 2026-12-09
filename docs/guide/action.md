@@ -110,6 +110,8 @@ Actions.
 | `annotations` | `true` | Write problems as file annotations. |
 | `summary` | `true` | Write a Markdown report to the job summary: the first 20 problems of each rule, and at most 900 KB, since GitHub shows no summary over 1 MiB. Every problem is in the JSON report (the `report` output). |
 | `sarif` | empty (off) | Path to write a SARIF 2.1.0 file, relative to the workspace. It must stay inside the workspace and must not be a symlink (the step fails otherwise). See [Code scanning](#code-scanning-sarif). |
+| `pack` | empty (off) | Path to write the arXiv or camera-ready source archive, relative to `working-directory` and inside the project: the files the build read (its `.fls` file) plus the `.bbl`, as `overfull pack` makes it. Upload it with `actions/upload-artifact`. The step fails if the archive cannot be made (no `.fls` file: build with `latexmk` first). |
+| `pack-strip-comments` | `false` | Remove LaTeX comments from the archived `.tex` files. |
 
 Inputs you leave out come from `overfull.yml` in `working-directory`, where
 present. Checks whose default inputs are missing are reported as `skipped`;
@@ -122,6 +124,7 @@ an input you give explicitly that points to a missing file fails the step.
 | `status` | `pass`, `warn`, `fail`, `skipped` when nothing could be checked (no log, PDF or `.bib` found), or `incomplete` when the log and PDF were missing but other checks ran (build the document in an earlier step, or set `checks: references,venue`). `skipped` and `incomplete` fail the step unless `fail-on: never`. |
 | `report` | Path to the JSON report file, written to `$RUNNER_TEMP`. The content has the same schema as `overfull check --json`. |
 | `sarif` | Path to the SARIF file. Set only when the `sarif` input is set. |
+| `pack` | Path to the source archive. Set only when the `pack` input is set and the archive was written. |
 
 ### Code scanning (SARIF)
 

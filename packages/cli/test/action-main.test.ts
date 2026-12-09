@@ -1,5 +1,5 @@
 /** The GitHub Action's run(): report on stdout, step summary, outputs, SARIF and exit code. */
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -44,6 +44,36 @@ function setup(inputs: Env = {}) {
 }
 
 describe('Action run()', () => {
+  it('writes the source archive with the pack input and fails without a build to read', async () => {
+    const s = setup({
+      INPUT_CHECKS: 'references',
+      'INPUT_FAIL-ON': 'never',
+      INPUT_PACK: 'src.tar.gz',
+    });
+    expect(await s.go()).toBe(1);
+    expect(s.stdout()).toContain('overfull pack failed');
+    expect(existsSync(join(s.workspace, 'src.tar.gz'))).toBe(false);
+    const again = setup({
+      INPUT_CHECKS: 'references',
+      'INPUT_FAIL-ON': 'never',
+      INPUT_PACK: 'src.tar.gz',
+    });
+    writeFileSync(
+      join(again.workspace, 'thesis.fls'),
+      `PWD ${again.workspace}\nINPUT main.tex\nOUTPUT main.pdf\n`,
+    );
+    expect(await again.go()).toBe(0);
+    expect(existsSync(join(again.workspace, 'src.tar.gz'))).toBe(true);
+    expect(again.outputs().pack).toBe(join(again.workspace, 'src.tar.gz'));
+    const outside = setup({
+      INPUT_CHECKS: 'references',
+      'INPUT_FAIL-ON': 'never',
+      INPUT_PACK: '../out.tar.gz',
+    });
+    writeFileSync(join(outside.workspace, 'thesis.fls'), `INPUT main.tex\n`);
+    expect(await outside.go()).toBe(1);
+  });
+
   it('prints the report inside stop-commands and writes summary, report and outputs', async () => {
     const s = setup({ INPUT_CHECKS: 'build,references', 'INPUT_FAIL-ON': 'never' });
     expect(await s.go()).toBe(0);
