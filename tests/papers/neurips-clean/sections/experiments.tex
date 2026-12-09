@@ -1,0 +1,18 @@
+\section{Experiments}\label{sec:exp}
+We train 1.3B-parameter models on 200B tokens. Results are in Table~\ref{tab:main}.
+\begin{table}[t]
+\caption{Perplexity on C4 (lower is better). Best in \textbf{bold}.}
+\label{tab:main}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Model & FLOPs & PPL \\
+\midrule
+Dense & 1.0$\times$ & 11.2 \\
+Switch~\citep{fedus2022switch} & 0.5$\times$ & 11.9 \\
+\method (ours) & 0.4$\times$ & \textbf{11.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+Hyperparameters follow \citet{shazeer2017outrageously}. The colour \texttt{\#FF0000}
+and the token XXXL-vocab are not markers. Seeds were fixed to 0 to 4.

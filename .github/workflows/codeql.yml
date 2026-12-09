@@ -6,7 +6,16 @@ name: codeql
 on:
   push:
     branches: [main]
+  # Only pull requests that change what CodeQL reads; main and the weekly run cover the rest.
   pull_request:
+    paths:
+      - "packages/**"
+      - "action/**"
+      - "scripts/**"
+      - "site/**"
+      - ".github/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
   workflow_dispatch:
   schedule:
     - cron: "17 5 * * 2"

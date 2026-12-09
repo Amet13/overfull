@@ -50,7 +50,7 @@ describe('layout-tampering', () => {
 
   it('flags margin and font changes only when the profile names a style file', () => {
     const src =
-      '\\documentclass[10pt]{article}\n\\usepackage[margin=1in]{geometry}\n\\setlength{\\textheight}{9.5in}\n\\setlength{\\columnsep}{1em}\n';
+      '\\documentclass[9pt]{article}\n\\usepackage[margin=1in]{geometry}\n\\setlength{\\textheight}{9.5in}\n\\setlength{\\columnsep}{1em}\n';
     expect(run(limited, [tex(src)], 'layout-tampering')).toHaveLength(0);
     const p = run(styled, [tex(src)], 'layout-tampering');
     expect(p.map((x) => x.data?.kind)).toEqual([
@@ -59,6 +59,12 @@ describe('layout-tampering', () => {
       'page-length',
       'page-length',
     ]);
+  });
+
+  it('does not report the 10pt and 11pt options the official kits load themselves', () => {
+    const src =
+      '\\documentclass[10pt,twocolumn,letterpaper]{article}\n\\documentclass[11pt]{article}\n';
+    expect(run(styled, [tex(src)], 'layout-tampering')).toHaveLength(0);
   });
 
   it('ignores paper-size-only geometry and comments', () => {
@@ -128,6 +134,15 @@ describe('anonymity-link', () => {
         'https://anonymous.4open.science/r/abc\nhttps://arxiv.org/abs/1\n% https://github.com/jdoe/x\nhttps://github.com/\n',
       ),
     ).toHaveLength(0);
+  });
+
+  it('allows accounts made for the submission', () => {
+    expect(
+      p(
+        'Our code: https://github.com/anonymous-cvpr/zerodepth https://github.com/anon-2027/x https://github.com/Anonymous/y\n',
+      ),
+    ).toHaveLength(0);
+    expect(p('Our code: https://github.com/anonymouse/x\n')).toHaveLength(1);
   });
 
   it('only runs for anonymous profiles', () => {

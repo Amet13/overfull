@@ -3538,12 +3538,16 @@ function findCommands(files, names) {
   }
   return out;
 }
-function grepTex(files, re) {
+function blankLiteralEnvs(src) {
+  return src.replace(LITERAL_ENV, (whole) => whole.replace(/[^\n]/g, " "));
+}
+function grepTex(files, re, opts = {}) {
   const out = [];
   const flags = re.flags.includes("g") ? re.flags : `${re.flags}g`;
   const g = new RegExp(re.source, flags);
   for (const f of files) {
-    const src = stripComments(f.content);
+    const stripped = stripComments(f.content);
+    const src = opts.skipLiteral ? blankLiteralEnvs(stripped) : stripped;
     const lineAt = lineCounter(src);
     g.lastIndex = 0;
     for (let m = g.exec(src); m; m = g.exec(src)) {
@@ -3584,11 +3588,12 @@ function citeLocations(files, keys) {
   }
   return out;
 }
-var MAX_OPTIONAL, CITE_COMMAND;
+var MAX_OPTIONAL, LITERAL_ENV, CITE_COMMAND;
 var init_tex2 = __esm({
   "../packages/core/src/venue/tex.ts"() {
     "use strict";
     MAX_OPTIONAL = 4096;
+    LITERAL_ENV = /\\begin\{(verbatim\*?|Verbatim\*?|lstlisting|minted|comment)\}(?:\[[^\]\n]*\])?(?:\{[^}\n]*\})?[\s\S]*?\\end\{\1\}/g;
     CITE_COMMAND = /\\([A-Za-z]{0,12}cite[A-Za-z]{0,8})\*?(?![A-Za-z@])/g;
   }
 });
@@ -11031,7 +11036,7 @@ function layoutProblems(profile, ctx) {
   if (strict) {
     for (const use of findCommands(files, ["documentclass"])) {
       const size = use.optional ? /(?:^|,)\s*(\d+(?:\.\d+)?pt)\s*(?:,|$)/.exec(use.optional) : null;
-      if (size) {
+      if (size && Number.parseFloat(size[1]) < 10) {
         add(
           problem2(
             use,
@@ -11088,7 +11093,7 @@ function leftoverColorProblems(ctx, allow) {
   const files = ctx.texFiles ?? [];
   const out = [];
   for (const { re, what, fix } of KINDS) {
-    for (const hit of dropAllowed(grepTex(files, re), allow)) {
+    for (const hit of dropAllowed(grepTex(files, re, { skipLiteral: true }), allow)) {
       out.push({
         rule: "leftover-color",
         check: "venue",
@@ -11141,6 +11146,7 @@ function target(url) {
   const tilde = /\/~([^/]+)/.exec(url.pathname)?.[1];
   if (USER_HOSTS.includes(host)) {
     const user = url.pathname.split("/").filter(Boolean)[0];
+    if (user && /^anon(?:ymous|ymized)?(?:[-_.\d]|$)/i.test(user)) return void 0;
     return user ? { what: `a ${host} page of "${user}"`, owner: user } : void 0;
   }
   const pages2 = /^([^.]+)\.(?:github|gitlab)\.io$/.exec(host);
@@ -11576,7 +11582,7 @@ function placeholderTextProblems(ctx, allow) {
   const out = [];
   for (const { re, what, fix } of KINDS2) {
     const all = grepTex(files, re);
-    const hits = dropAllowed(all, allow);
+    const hits = dropAllowed(grepTex(files, re, { skipLiteral: true }), allow);
     if (!all.length) out.push(...pdfPageProblems(ctx, re, what, fix, allow));
     for (const hit of hits) {
       out.push({

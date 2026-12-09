@@ -1,0 +1,11 @@
+{
+  "profile": "cvpr-2027",
+  "problems": [
+    "anonymity-link sections/intro.tex:6",
+    "disclosure-missing",
+    "draft-leftovers main.tex:10",
+    "draft-leftovers main.tex:9",
+    "page-limit-unchecked",
+    "placeholder-text sections/intro.tex:6"
+  ]
+}

@@ -286,7 +286,12 @@ pub fn layout_problems(profile: &VenueProfile, ctx: &VenueContext) -> Vec<Proble
                 .as_deref()
                 .filter(|o| !o.is_empty())
                 .and_then(|o| CLASS_SIZE.captures(o).ok().flatten());
-            if let Some(size) = size {
+            // 10pt and up are what the official kits load themselves: only a shrunken size counts.
+            if let Some(size) = size.filter(|s| {
+                s[1].trim_end_matches("pt")
+                    .parse::<f64>()
+                    .is_ok_and(|n| n < 10.0)
+            }) {
                 add(problem(
                     &u.file,
                     u.line,

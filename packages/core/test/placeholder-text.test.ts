@@ -83,3 +83,26 @@ describe('placeholder-text', () => {
     });
   });
 });
+
+describe('placeholder-text and code listings', () => {
+  const run = (content: string) =>
+    venueCheck(resolveProfile('generic'), {
+      texFiles: [{ path: 'main.tex', content }],
+    }).problems.filter((p) => p.rule === 'placeholder-text' || p.rule === 'leftover-color');
+
+  it('ignores markers inside verbatim, lstlisting, minted and comment bodies', () => {
+    const src = [
+      '\\begin{minted}{python}',
+      '# TODO: tune',
+      '\\end{minted}',
+      '\\begin{lstlisting}',
+      '\\textcolor{red}{x} XXX',
+      '\\end{lstlisting}',
+      '\\begin{comment}',
+      '\\todo{old}',
+      '\\end{comment}',
+      'TODO outside',
+    ].join('\n');
+    expect(run(src).map((p) => p.location?.line)).toEqual([10]);
+  });
+});

@@ -122,16 +122,33 @@ export function findCommands(files: TexFile[], names: string[]): CommandUse[] {
   return out;
 }
 
-/** Finds a regex in comment-stripped sources, returning file and line of each match. */
+/** Environments whose body is code or text LaTeX never typesets as paper text. */
+const LITERAL_ENV =
+  /\\begin\{(verbatim\*?|Verbatim\*?|lstlisting|minted|comment)\}(?:\[[^\]\n]*\])?(?:\{[^}\n]*\})?[\s\S]*?\\end\{\1\}/g;
+
+/**
+ * Blanks the bodies of `verbatim`, `lstlisting`, `minted` and `comment` environments, keeping
+ * the line breaks so line numbers stay right. A `TODO` in a code listing is code, not a note.
+ */
+export function blankLiteralEnvs(src: string): string {
+  return src.replace(LITERAL_ENV, (whole) => whole.replace(/[^\n]/g, ' '));
+}
+
+/**
+ * Finds a regex in comment-stripped sources, returning file and line of each match.
+ * With `skipLiteral`, code listings and `comment` environments are left out.
+ */
 export function grepTex(
   files: TexFile[],
   re: RegExp,
+  opts: { skipLiteral?: boolean } = {},
 ): { file: string; line: number; match: string }[] {
   const out: { file: string; line: number; match: string }[] = [];
   const flags = re.flags.includes('g') ? re.flags : `${re.flags}g`;
   const g = new RegExp(re.source, flags);
   for (const f of files) {
-    const src = stripComments(f.content);
+    const stripped = stripComments(f.content);
+    const src = opts.skipLiteral ? blankLiteralEnvs(stripped) : stripped;
     const lineAt = lineCounter(src);
     g.lastIndex = 0;
     for (let m = g.exec(src); m; m = g.exec(src)) {

@@ -1,0 +1,16 @@
+{
+  "profile": "icml-2026",
+  "problems": [
+    "anonymity-acknowledgments main.tex:34",
+    "anonymity-link main.tex:21",
+    "anonymity-self-reference main.tex:25",
+    "disclosure-missing",
+    "leftover-color main.tex:26",
+    "leftover-color main.tex:30",
+    "leftover-color main.tex:5",
+    "page-limit-unchecked",
+    "placeholder-text main.tex:24",
+    "placeholder-text main.tex:28",
+    "venue-profile-stale"
+  ]
+}

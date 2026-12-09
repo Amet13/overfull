@@ -1,0 +1,153 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{shazeer2017outrageously,\n  author    = {Shazeer, Noam and Mirhoseini, Azalia and Maziarz, Krzysztof and others},\n  title     = {Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer},\n  booktitle = {ICLR},\n  year      = {2017},\n}\n",
+  "@article{fedus2022switch,\n  author  = {Fedus, William and Zoph, Barret and Shazeer, Noam},\n  title   = {Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity},\n  journal = {JMLR},\n  year    = {2022},\n  volume  = {23},\n}\n",
+  "@inproceedings{lepikhin2021gshard,\n  author    = {Lepikhin, Dmitry and others},\n  title     = {{GShard}: Scaling Giant Models with Conditional Computation},\n  booktitle = {ICLR},\n  year      = {2021},\n}\n",
+  "@inproceedings{zhou2022expert,\n  author    = {Zhou, Yanqi and others},\n  title     = {Mixture-of-Experts with Expert Choice Routing},\n  booktitle = {NeurIPS},\n  year      = {2022},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    },
+    {
+     "corporate": false,
+     "family": "Mirhoseini",
+     "given": "Azalia"
+    },
+    {
+     "corporate": false,
+     "family": "Maziarz",
+     "given": "Krzysztof"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Fedus",
+     "given": "William"
+    },
+    {
+     "corporate": false,
+     "family": "Zoph",
+     "given": "Barret"
+    },
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lepikhin",
+     "given": "Dmitry"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Zhou",
+     "given": "Yanqi"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Shazeer, Noam and Mirhoseini, Azalia and Maziarz, Krzysztof and others",
+     "booktitle": "ICLR",
+     "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+     "year": "2017"
+    },
+    "key": "shazeer2017outrageously",
+    "line": 1,
+    "raw": "@inproceedings{shazeer2017outrageously,\n  title={Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer},\n  author={Shazeer, Noam and Mirhoseini, Azalia and Maziarz, Krzysztof and others},\n  booktitle={ICLR}, year={2017}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Fedus, William and Zoph, Barret and Shazeer, Noam",
+     "journal": "JMLR",
+     "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+     "volume": "23",
+     "year": "2022"
+    },
+    "key": "fedus2022switch",
+    "line": 5,
+    "raw": "@article{fedus2022switch,\n  title={Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity},\n  author={Fedus, William and Zoph, Barret and Shazeer, Noam},\n  journal={JMLR}, volume={23}, year={2022}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lepikhin, Dmitry and others",
+     "booktitle": "ICLR",
+     "title": "{GShard}: Scaling Giant Models with Conditional Computation",
+     "year": "2021"
+    },
+    "key": "lepikhin2021gshard",
+    "line": 9,
+    "raw": "@inproceedings{lepikhin2021gshard,\n  title={{GShard}: Scaling Giant Models with Conditional Computation},\n  author={Lepikhin, Dmitry and others}, booktitle={ICLR}, year={2021}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Zhou, Yanqi and others",
+     "booktitle": "NeurIPS",
+     "title": "Mixture-of-Experts with Expert Choice Routing",
+     "year": "2022"
+    },
+    "key": "zhou2022expert",
+    "line": 12,
+    "raw": "@inproceedings{zhou2022expert,\n  title={Mixture-of-Experts with Expert Choice Routing},\n  author={Zhou, Yanqi and others}, booktitle={NeurIPS}, year={2022}}",
+    "type": "inproceedings"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Shazeer, Noam and Mirhoseini, Azalia and Maziarz, Krzysztof and others",
+   "booktitle": "ICLR",
+   "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+   "year": "2017"
+  },
+  {
+   "author": "Fedus, William and Zoph, Barret and Shazeer, Noam",
+   "journal": "JMLR",
+   "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+   "volume": "23",
+   "year": "2022"
+  },
+  {
+   "author": "Lepikhin, Dmitry and others",
+   "booktitle": "ICLR",
+   "title": "GShard: Scaling Giant Models with Conditional Computation",
+   "year": "2021"
+  },
+  {
+   "author": "Zhou, Yanqi and others",
+   "booktitle": "NeurIPS",
+   "title": "Mixture-of-Experts with Expert Choice Routing",
+   "year": "2022"
+  }
+ ]
+}
