@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Amet13/overfull/main/docs/schema/report.schema.json",
+  "title": "overfull check --json report (schema_version 1)",
+  "description": "The report printed by `overfull check --json`, written by `--write json=FILE`, and returned by the MCP `check` tool. Additive within a major version: readers must ignore fields they do not know, and must read an unknown `status` as not a pass. See docs/guide/cli.md and docs/interop.md.",
+  "type": "object",
+  "required": ["tool", "version", "schema_version", "status", "checks"],
+  "properties": {
+    "tool": { "const": "overfull" },
+    "version": { "type": "string", "minLength": 1 },
+    "schema_version": { "const": 1 },
+    "target": { "type": "string" },
+    "assumed": {
+      "type": "object",
+      "description": "Present only when there is no overfull.yml: what the run assumed.",
+      "required": ["main", "mainSource", "jobname", "profile", "bib"],
+      "properties": {
+        "main": { "type": "string" },
+        "mainSource": { "type": "string" },
+        "jobname": { "type": "string" },
+        "profile": { "type": "string" },
+        "profileHow": { "type": "string" },
+        "bib": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "status": { "enum": ["pass", "warn", "fail", "skipped", "incomplete"] },
+    "checks": { "type": "array", "items": { "$ref": "#/definitions/check" } }
+  },
+  "definitions": {
+    "severity": { "enum": ["error", "warning", "info"] },
+    "checkId": { "enum": ["build", "output", "references", "accessibility", "venue"] },
+    "ruleId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "check": {
+      "type": "object",
+      "required": ["check", "status", "problems"],
+      "properties": {
+        "check": { "$ref": "#/definitions/checkId" },
+        "status": { "enum": ["pass", "warn", "fail", "skipped"] },
+        "summary": { "type": "string" },
+        "skippedReason": { "type": "string" },
+        "stats": { "type": "object", "additionalProperties": { "type": "number" } },
+        "problems": { "type": "array", "items": { "$ref": "#/definitions/problem" } },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rule", "severity", "count"],
+            "properties": {
+              "rule": { "$ref": "#/definitions/ruleId" },
+              "severity": { "$ref": "#/definitions/severity" },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "status": { "const": "skipped" } }, "required": ["status"] },
+      "then": { "required": ["skippedReason"] }
+    },
+    "problem": {
+      "type": "object",
+      "required": ["rule", "check", "severity", "message"],
+      "properties": {
+        "rule": { "$ref": "#/definitions/ruleId" },
+        "check": { "$ref": "#/definitions/checkId" },
+        "severity": { "$ref": "#/definitions/severity" },
+        "message": { "type": "string", "minLength": 1 },
+        "location": { "$ref": "#/definitions/location" },
+        "detail": { "type": "string" },
+        "fix": { "type": "string" },
+        "related": { "type": "integer", "minimum": 0 },
+        "evidence": { "type": "string" },
+        "data": { "type": "object" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "description": "Interop v1 location object (docs/interop.md section 1).",
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "Relative to the project root, forward slashes, never absolute or `..`.",
+          "not": { "pattern": "^/|^[A-Za-z]:|\\\\|(^|/)\\.\\.(/|$)" }
+        },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "end_column": { "type": "integer", "minimum": 1 },
+        "page": { "type": "integer", "minimum": 1 }
+      },
+      "dependencies": {
+        "column": ["line"],
+        "end_line": ["line"],
+        "end_column": ["end_line"]
+      }
+    }
+  }
+}
