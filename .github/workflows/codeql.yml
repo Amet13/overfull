@@ -4,10 +4,11 @@ name: codeql
 # workflows themselves. Results appear under Security → Code scanning.
 
 on:
+  # Branches of agents and Dependabot are pushed, not pull_request runs: GitHub holds those
+  # of a pull request github-actions[bot] opened or updated behind a manual approval.
+  # Only changes to what CodeQL reads; the weekly run covers the rest.
   push:
-    branches: [main]
-  # Only pull requests that change what CodeQL reads; main and the weekly run cover the rest.
-  pull_request:
+    branches: [main, 'claude/**', 'dependabot/**']
     paths:
       - "packages/**"
       - "action/**"
@@ -25,8 +26,8 @@ permissions:
 
 # Only a pull request's newer push cancels the older run; on main every commit is analysed.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
 
 jobs:
   analyze:
