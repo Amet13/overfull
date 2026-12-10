@@ -40,11 +40,13 @@ maximum down. `packages/core` must not use Node APIs; its typecheck enforces it.
 
 ## CI minutes (free plan: keep them low)
 
-- Do not re-run or dispatch `ci`/`Rust` to "kick" automerge. Opening or pushing the PR
-  runs CI once; the automerge workflow merges when it finishes. A re-run of an unchanged
-  commit never helps and costs the same as the first run.
+- Opening, labelling or readying a PR now starts automerge by itself (pull_request event),
+  and every finished `ci`/`codeql` run starts it too; nothing needs a re-run to "kick" it.
+- A PR that is red must be fixed by pushing a fix (the push runs CI once). Never re-run an
+  unchanged commit. If a PR head has no CI run at all, dispatch `ci.yml` on its branch once.
 - If a PR passed CI but is not merged, read the "cannot be merged yet" issue or the
-  automerge run log. A base-branch policy block needs Amet; leave it and move on.
+  automerge run log and fix the cause (conflict: merge main into the branch; behind: the
+  automation does it).
 - Re-run only a job that failed for a runner or network reason, once, and only that job
   (`rerun-failed-jobs`).
 - Don't push several commits in a row; batch them, each push starts a full run.
