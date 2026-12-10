@@ -68,6 +68,8 @@ pre.diff{padding:0;overflow:auto}.diff span{display:block;padding:0 10px;white-s
 .diff .hunk{color:var(--dim)}
 summary{cursor:pointer;color:var(--dim);font:13px/1.4 ui-sans-serif,system-ui,sans-serif;margin-top:8px}
 footer{margin-top:48px;color:var(--dim);font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{body{background:#fff}.p{break-inside:avoid}}
 `;
 
@@ -133,12 +135,15 @@ export function formatHtml(report: Report, opts: HtmlOptions = {}): string {
   const rows = report.checks
     .map(
       (c) =>
-        `<tr><th scope="row">${esc(c.check)}</th><td class="st s-${c.status}">${CHECK_WORD[c.status]}</td><td>${inline(checkLine(c))}</td></tr>`,
+        `<tr><th scope="row">${c.problems.length > 0 ? `<a href="#check-${esc(c.check)}">${esc(c.check)}</a>` : esc(c.check)}</th><td class="st s-${c.status}">${CHECK_WORD[c.status]}</td><td>${inline(checkLine(c))}</td></tr>`,
     )
     .join('');
   const sections = report.checks
     .filter((c) => c.problems.length > 0)
-    .map((c) => `<h2>${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join('')}`)
+    .map(
+      (c) =>
+        `<section aria-labelledby="check-${esc(c.check)}"><h2 id="check-${esc(c.check)}">${esc(c.check)}</h2>${sortProblems(c.problems).map(problemHtml).join('')}</section>`,
+    )
     .join('');
   const fixes = opts.fixes?.length ? fixesHtml(opts.fixes) : '';
   const why = notCheckedLine(report);
@@ -151,7 +156,7 @@ export function formatHtml(report: Report, opts: HtmlOptions = {}): string {
 <header><h1>${esc(target)}</h1><div class="stamp s-${report.status}">${STATUS_WORD[report.status]}</div></header>
 ${why ? `<p class="meta">${inline(why)}</p>` : ''}
 <p class="tally">${esc(tallyLine(tally(report)))}</p>
-<table><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Summary</th></tr></thead><tbody>${rows}</tbody></table>
+<table><caption class="sr">Results by check</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Summary</th></tr></thead><tbody>${rows}</tbody></table>
 ${sections}
 ${fixes}
 <footer>Overfull ${esc(report.version)} · <code>overfull explain &lt;rule&gt;</code> explains a rule.</footer>

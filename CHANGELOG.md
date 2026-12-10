@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- The HTML report is easier to use with a keyboard and a screen reader: the check table has a caption and links each check
+  to its findings, each check's findings are a labelled region, and links and disclosures show a focus outline.
 - `anonymity-pdfauthor-source` (error) and `anonymity-figure-filename` (warning): `pdfauthor` set to a name in `\hypersetup`,
   hyperref options or `\pdfinfo` (also through a macro), and figure files named after an author. Third slice of #192.
 - `type3-font` (warning, output check): reports Type 3 fonts listed by `pdffonts`, which camera-ready portals
