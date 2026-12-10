@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runCheck } from '../src/check.js';
-import { gitRemoteOwners, remoteOwner } from '../src/git-remote.js';
+import { gitRemoteOwners, gitUserNames, remoteOwner } from '../src/git-remote.js';
 import { tempDir } from './helpers.js';
 
 const CONFIG = `[core]
@@ -102,5 +102,16 @@ describe('check: anonymity-link with a git remote', () => {
       .flatMap((c) => c.problems)
       .filter((p) => p.rule === 'anonymity-link');
     expect(links.map((p) => p.data?.url)).toEqual(['https://github.com/janedoe/paper-code']);
+  });
+});
+
+describe('gitUserNames', () => {
+  it('reads user.name from the repository config', () => {
+    const dir = repo(`${CONFIG}[user]\n\tname = Jane Doe\n\temail = jane@example.org\n`);
+    expect(gitUserNames(dir)).toEqual(['Jane Doe']);
+  });
+  it('is empty without a name or a repository', () => {
+    expect(gitUserNames(repo())).toEqual([]);
+    expect(gitUserNames(tempDir())).toEqual([]);
   });
 });

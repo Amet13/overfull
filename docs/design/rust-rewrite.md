@@ -243,9 +243,15 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   sources do not explain.
 - `anonymity-pdf-path` (`pdfPathProblems` in `packages/core/src/venue/anonymity.ts`, test
   `packages/core/test/anonymity-pdf-path.test.ts`): home-directory user names in PDF metadata and text.
+- `anonymity-git-identity` (`gitIdentityProblems` in `packages/core/src/venue/git-identity.ts`, test
+  `packages/core/test/anonymity-git-identity.test.ts`): git `user.name` and remote owner in PDF metadata and text; the CLI
+  passes `VenueContext.gitUserNames` (`gitUserNames` in `packages/cli/src/git-remote.ts`).
 - `anonymity-image-metadata` (`imageMetadataProblems` in `packages/core/src/venue/image-metadata.ts`, test
   `packages/core/test/anonymity-image-metadata.test.ts`): PNG, JPEG and PDF figure metadata; the CLI passes
   `VenueContext.images` (bytes from `readImages`).
+- `anonymity-pdfauthor-source`, `anonymity-figure-filename` (`packages/core/src/venue/source-metadata.ts`, test
+  `packages/core/test/anonymity-source-metadata.test.ts`, corpus `tests/papers/neurips-indirect-meta`): source-side
+  `pdfauthor` and figure file names; pure functions of `texFiles`, ported with `anonymity.ts`.
 - `leftover-color` (`packages/core/src/venue/leftover-color.ts`, test
   `packages/core/test/leftover-color.test.ts`): primary-color text, `soul` and `changes` markup.
 - `draft-leftovers` (`packages/core/src/venue/draft-leftovers.ts`, test

@@ -33,6 +33,7 @@ import {
   sortProblems,
   statusOf,
   type TexFile,
+  type3FontProblems,
   UnknownProfileError,
   type VeraPdfResult,
   venueCheck,
@@ -41,7 +42,7 @@ import {
 import { detectVenue } from './adopt.js';
 import { FileCache, MemoryCache, refsCacheMode, refsCachePath, symlinkOnPath } from './cache.js';
 import { type Config, DEFAULT_IMAGE, loadConfig, requireMain } from './config.js';
-import { gitRemoteOwners } from './git-remote.js';
+import { gitRemoteOwners, gitUserNames } from './git-remote.js';
 import { testRefsTiming, UsageError } from './io.js';
 import { loadProofback, proofbackLocator } from './locator.js';
 import { readPdfFacts } from './pdf.js';
@@ -318,7 +319,7 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
     if (wanted.has('build')) out.push(skipped('build', reason));
     if (wanted.has('output')) {
       if (inp.facts) {
-        const problems = pdfOutputProblems(inp.facts);
+        const problems = [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)];
         out.push({
           check: 'output',
           status: statusOf(problems),
@@ -337,7 +338,11 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
   const output = { ...analyzed.output, problems: attribute(analyzed.output.problems) };
   if (wanted.has('build')) out.push(build);
   if (wanted.has('output'))
-    out.push(inp.facts ? mergeOutput(output, pdfOutputProblems(inp.facts)) : output);
+    out.push(
+      inp.facts
+        ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)])
+        : output,
+    );
   return out;
 }
 
@@ -672,6 +677,7 @@ function venue(inp: Inputs): CheckResult {
     ...(config.profile.anonymous
       ? {
           repoOwners: gitRemoteOwners(config.root),
+          gitUserNames: gitUserNames(config.root),
           images: readImages(config.root, files, inp.pdfPath),
         }
       : {}),

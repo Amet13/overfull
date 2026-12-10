@@ -62,6 +62,15 @@ export const venueRules: RuleInfo[] = [
     fix: 'Rebuild from a neutral folder and remove the path from the metadata or text.',
   },
   {
+    id: 'anonymity-git-identity',
+    check: 'venue',
+    severity: 'error',
+    title: 'Git user or remote owner named in the PDF',
+    summary:
+      'The PDF metadata (title, subject, keywords, creator, producer) or page text contains the name from the project’s git `user.name` (two or more words) or the owner of its git remote (4 letters or more). Both usually name an author. A remote owner inside a URL or an e-mail address is left to `anonymity-link`. Only the repository’s own `.git/config` is read, and no git command runs.',
+    fix: 'Remove the name from the text or metadata for the review version.',
+  },
+  {
     id: 'anonymity-image-metadata',
     check: 'venue',
     severity: 'warning',
@@ -69,6 +78,24 @@ export const venueRules: RuleInfo[] = [
     summary:
       'An included figure (PNG, JPEG or PDF) carries an Author, Artist, Copyright or `dc:creator` field, or a home-directory path such as `/home/jsmith/`, in its EXIF, XMP, text chunks or PDF information. Reviewers who open the figure can read it, so it can identify the authors of a double-blind submission. Tool names (Software, Producer) alone are not reported.',
     fix: 'Strip the metadata (`exiftool -all= figure.png`) or re-export the figure, then rebuild.',
+  },
+  {
+    id: 'anonymity-pdfauthor-source',
+    check: 'venue',
+    severity: 'error',
+    title: 'pdfauthor in the sources names a person',
+    summary:
+      'The sources set `pdfauthor` (in `\\hypersetup`, the `hyperref` options or `\\pdfinfo`) to a name, directly or through a macro. The PDF Author field will carry it, whatever `\\author` says. This check reads the sources, so it works before the PDF is built.',
+    fix: 'Set `pdfauthor={Anonymous}` (or remove it) for the review version.',
+  },
+  {
+    id: 'anonymity-figure-filename',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Figure file name contains an author name',
+    summary:
+      'An `\\includegraphics` file name contains a part of a name given in `\\author` (at least four letters), for example `smith_fig2.pdf`. The name appears in the submission bundle and in link targets, so it can identify the authors of a double-blind submission.',
+    fix: 'Rename the file (for example `fig_ablation.pdf`) and update the `\\includegraphics` path.',
   },
   {
     id: 'anonymity-author-named',

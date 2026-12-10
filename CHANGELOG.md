@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `anonymity-git-identity`: in an anonymous submission, reports the name from the project's git `user.name` or the owner of its
+  git remote when it appears in the PDF metadata or page text (Refs #192).
+- The HTML report is easier to use with a keyboard and a screen reader: the check table has a caption and links each check
+  to its findings, each check's findings are a labelled region, and links and disclosures show a focus outline.
+- `anonymity-pdfauthor-source` (error) and `anonymity-figure-filename` (warning): `pdfauthor` set to a name in `\hypersetup`,
+  hyperref options or `\pdfinfo` (also through a macro), and figure files named after an author. Third slice of #192.
+- `type3-font` (warning, output check): reports Type 3 fonts listed by `pdffonts`, which camera-ready portals
+  (IEEE PDF eXpress, ACM) and several ML venues reject, with the matplotlib fix (`pdf.fonttype 42`). First slice of #193.
 - `anonymity-image-metadata` (warning, double-blind profiles): reads PNG text chunks, JPEG EXIF and XMP, and the information
   and XMP of PDF figures in the project, and reports an Author, Artist, Copyright or `dc:creator` field or a
   home-directory path with a user name. Tool names alone are not reported. Second slice of #192.

@@ -1,6 +1,8 @@
 import type { Problem } from '../types.js';
 import { HOME_PATH } from './anonymity-paths.js';
+import { gitIdentityProblems } from './git-identity.js';
 import { imageMetadataProblems } from './image-metadata.js';
+import { figureFilenameProblems, pdfauthorSourceProblems } from './source-metadata.js';
 import { findCommands, grepTex, readGroup, stripComments } from './tex.js';
 import type { AnonymizedByClass, TexFile, VenueContext, VenueProfile } from './types.js';
 
@@ -281,7 +283,10 @@ export function anonymityProblems(ctx: VenueContext, profile?: VenueProfile): Pr
     });
   }
   problems.push(...pdfPathProblems(ctx));
+  problems.push(...gitIdentityProblems(ctx));
   problems.push(...imageMetadataProblems(ctx));
+  problems.push(...pdfauthorSourceProblems(files));
+  problems.push(...figureFilenameProblems(ctx));
   problems.push(...acknowledgmentProblems(ctx));
   const self =
     /\b(?:our|my)\s+(?:previous|prior|earlier|own|recent)\s+(?:work|paper|papers|study|studies|publication|results?)\b/gi;

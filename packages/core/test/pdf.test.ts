@@ -17,6 +17,7 @@ import {
   parseVeraPdfReport,
   pdfOutputProblems,
   pdfRules,
+  type3FontProblems,
 } from '../src/pdf/index.js';
 
 const fixture = (name: string) => new URL(`./fixtures/pdf/${name}`, import.meta.url);
@@ -361,5 +362,27 @@ describe('parseVeraPdfReport', () => {
     expect(parseVeraPdfReport('').error).toBeTruthy();
     expect(parseVeraPdfReport('{oops').error).toMatch(/JSON/);
     expect(parseVeraPdfReport('<report><jobs/></report>').error).toBeTruthy();
+  });
+});
+
+describe('type3FontProblems', () => {
+  const t3 = `name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+DejaVuSans                           Type 3            Custom           yes no  no       5  0
+ABCDEF+NimbusRomNo9L-Regu            Type 1            Builtin          yes yes no      12  0
+`;
+  const base = { pages: [] } as unknown as PdfFacts;
+  it('names Type 3 fonts only', () => {
+    const p = type3FontProblems({ ...base, fonts: parsePdffonts(t3) });
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatchObject({
+      rule: 'type3-font',
+      check: 'output',
+      data: { fonts: ['DejaVuSans'] },
+    });
+  });
+  it('is silent without Type 3 or without measured fonts', () => {
+    expect(type3FontProblems(base)).toEqual([]);
+    expect(type3FontProblems({ ...base, fonts: parsePdffonts(t3).slice(1) })).toEqual([]);
   });
 });
