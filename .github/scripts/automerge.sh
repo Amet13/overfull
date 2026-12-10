@@ -45,6 +45,16 @@ if [ -z "$pr" ]; then
   exit 0
 fi
 
+# A push made with GITHUB_TOKEN (an agent's, update-branch) starts no workflow, so a head
+# commit can have no ci.yml run at all and would wait forever. Dispatch one (a dispatch
+# made with GITHUB_TOKEN is allowed); the run's own automerge step merges when it passes.
+runs="$(gh run list --workflow ci.yml --commit "$sha" --limit 1 --json databaseId --jq length)"
+if [ "$runs" = "0" ]; then
+  gh workflow run ci.yml --ref "$branch"
+  echo "#$pr has no ci.yml run at $sha (pushed with a token that starts no workflows): started one."
+  exit 0
+fi
+
 waited=0
 while :; do
   # "failed <name>" or "pending <name>" for every check run that has not passed.
