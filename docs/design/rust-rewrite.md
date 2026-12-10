@@ -243,6 +243,9 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   `packages/core/test/placeholder-text.test.ts`): Lorem ipsum, `\lipsum`, `todonotes`
   and `TODO`/`FIXME`/`XXX` markers, plus a PDF page scan (`facts.pages`) for text the
   sources do not explain.
+- `low-resolution-image` (`parsePdfimages`, `lowResolutionImageProblems`, `measuredPdfProblems` in
+  `packages/core/src/pdf/images.ts`, test `packages/core/test/pdf-images.test.ts`, golden
+  `tests/golden/pdf/images.json`): port into `overfull-pdf` with the `pdfimages -list` parser.
 - `anonymity-pdf-path` (`pdfPathProblems` in `packages/core/src/venue/anonymity.ts`, test
   `packages/core/test/anonymity-pdf-path.test.ts`): home-directory user names in PDF metadata and text.
 - `anonymity-git-identity` (`gitIdentityProblems` in `packages/core/src/venue/git-identity.ts`, test

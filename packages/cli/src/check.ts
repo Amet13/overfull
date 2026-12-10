@@ -17,6 +17,7 @@ import {
   locateProblems,
   locateQuery,
   MAX_ROUND_BYTES,
+  measuredPdfProblems,
   mergeDuplicateFindings,
   mergeOutput,
   missingKeys,
@@ -33,7 +34,6 @@ import {
   sortProblems,
   statusOf,
   type TexFile,
-  type3FontProblems,
   UnknownProfileError,
   type VeraPdfResult,
   venueCheck,
@@ -319,7 +319,7 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
     if (wanted.has('build')) out.push(skipped('build', reason));
     if (wanted.has('output')) {
       if (inp.facts) {
-        const problems = [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)];
+        const problems = [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)];
         out.push({
           check: 'output',
           status: statusOf(problems),
@@ -340,7 +340,7 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
   if (wanted.has('output'))
     out.push(
       inp.facts
-        ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)])
+        ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)])
         : output,
     );
   return out;

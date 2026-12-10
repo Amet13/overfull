@@ -1,5 +1,5 @@
 import { logRules } from './log/index.js';
-import { pdfRules, type3Rules, veraPdfClauseInfo } from './pdf/index.js';
+import { imageRules, pdfRules, type3Rules, veraPdfClauseInfo } from './pdf/index.js';
 import { refsRules } from './refs/index.js';
 import type { RuleInfo } from './types.js';
 import { venueRules } from './venue/index.js';
@@ -10,7 +10,14 @@ let cache: RuleInfo[] | undefined;
 export function allRules(): RuleInfo[] {
   if (cache) return cache;
   const seen = new Map<string, RuleInfo>();
-  for (const r of [...logRules, ...refsRules, ...pdfRules, ...type3Rules, ...venueRules]) {
+  for (const r of [
+    ...logRules,
+    ...refsRules,
+    ...pdfRules,
+    ...type3Rules,
+    ...imageRules,
+    ...venueRules,
+  ]) {
     if (!seen.has(r.id)) seen.set(r.id, r);
   }
   cache = [...seen.values()];

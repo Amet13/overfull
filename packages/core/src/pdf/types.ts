@@ -43,6 +43,17 @@ export interface PdfFont {
   unicode: boolean;
 }
 
+export interface PdfImage {
+  page: number;
+  /** `pdfimages` kind: image, mask, smask or stencil. */
+  kind: string;
+  width: number;
+  height: number;
+  /** Effective resolution on the page, pixels per inch. */
+  xPpi: number;
+  yPpi: number;
+}
+
 export interface PdfInfo {
   title?: string;
   author?: string;
@@ -79,6 +90,8 @@ export interface PdfFacts {
   figures: PdfFigure[];
   /** Filled by the CLI from `pdffonts`; absent when not measured. */
   fonts?: PdfFont[];
+  /** Filled by the CLI from `pdfimages -list`; absent when not measured. */
+  images?: PdfImage[];
   /** PDF/UA part claimed in XMP, if any. */
   pdfua?: number;
 }

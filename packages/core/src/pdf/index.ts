@@ -7,6 +7,12 @@ export {
 } from './accessibility.js';
 export { extractPdfFacts } from './extract.js';
 export { parsePdffonts } from './fonts.js';
+export {
+  imageRules,
+  lowResolutionImageProblems,
+  measuredPdfProblems,
+  parsePdfimages,
+} from './images.js';
 export { pdfOutputProblems } from './output.js';
 export { pdfRules, type VeraPdfClauseInfo, veraPdfClauseInfo, veraPdfClauses } from './rules.js';
 export { type3FontProblems, type3Rules } from './type3.js';
