@@ -1,5 +1,6 @@
 import type { Problem } from '../types.js';
 import { HOME_PATH } from './anonymity-paths.js';
+import { gitIdentityProblems } from './git-identity.js';
 import { imageMetadataProblems } from './image-metadata.js';
 import { figureFilenameProblems, pdfauthorSourceProblems } from './source-metadata.js';
 import { findCommands, grepTex, readGroup, stripComments } from './tex.js';
@@ -282,6 +283,7 @@ export function anonymityProblems(ctx: VenueContext, profile?: VenueProfile): Pr
     });
   }
   problems.push(...pdfPathProblems(ctx));
+  problems.push(...gitIdentityProblems(ctx));
   problems.push(...imageMetadataProblems(ctx));
   problems.push(...pdfauthorSourceProblems(files));
   problems.push(...figureFilenameProblems(ctx));

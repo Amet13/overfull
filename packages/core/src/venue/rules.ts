@@ -62,6 +62,15 @@ export const venueRules: RuleInfo[] = [
     fix: 'Rebuild from a neutral folder and remove the path from the metadata or text.',
   },
   {
+    id: 'anonymity-git-identity',
+    check: 'venue',
+    severity: 'error',
+    title: 'Git user or remote owner named in the PDF',
+    summary:
+      'The PDF metadata (title, subject, keywords, creator, producer) or page text contains the name from the project’s git `user.name` (two or more words) or the owner of its git remote (4 letters or more). Both usually name an author. A remote owner inside a URL or an e-mail address is left to `anonymity-link`. Only the repository’s own `.git/config` is read, and no git command runs.',
+    fix: 'Remove the name from the text or metadata for the review version.',
+  },
+  {
     id: 'anonymity-image-metadata',
     check: 'venue',
     severity: 'warning',
