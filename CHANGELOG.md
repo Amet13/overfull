@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `anonymity-pdfauthor-source` (error) and `anonymity-figure-filename` (warning): `pdfauthor` set to a name in `\hypersetup`,
+  hyperref options or `\pdfinfo` (also through a macro), and figure files named after an author. Third slice of #192.
 - `type3-font` (warning, output check): reports Type 3 fonts listed by `pdffonts`, which camera-ready portals
   (IEEE PDF eXpress, ACM) and several ML venues reject, with the matplotlib fix (`pdf.fonttype 42`). First slice of #193.
 - `anonymity-image-metadata` (warning, double-blind profiles): reads PNG text chunks, JPEG EXIF and XMP, and the information
