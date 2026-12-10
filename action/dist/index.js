@@ -10412,6 +10412,68 @@ var init_anonymity_paths = __esm({
   }
 });
 
+// ../packages/core/src/venue/git-identity.ts
+function isFullName(name) {
+  const words2 = name.trim().split(/\s+/);
+  return words2.length >= 2 && words2.every((w) => new RegExp("\\p{L}{2,}", "u").test(w));
+}
+function wordRegex(needle, notAfter = "") {
+  const body = needle.trim().split(/\s+/).map(escapeRe).join("\\s+");
+  return new RegExp(`(?<![\\p{L}\\p{N}${notAfter}])${body}(?![\\p{L}\\p{N}])`, "iu");
+}
+function gitIdentityProblems(ctx) {
+  const facts = ctx.facts;
+  if (!facts) return [];
+  const names = (ctx.gitUserNames ?? []).filter(isFullName);
+  const owners = (ctx.repoOwners ?? []).filter((o) => o.length >= 4);
+  if (!names.length && !owners.length) return [];
+  const fields = [
+    ["Title", facts.info.title],
+    ["Subject", facts.info.subject],
+    ["Keywords", facts.info.keywords],
+    ["Creator", facts.info.creator],
+    ["Producer", facts.info.producer],
+    ...facts.pages.map((p) => [
+      `page ${p.number} text`,
+      p.text,
+      p.number
+    ])
+  ];
+  const needles = [
+    ...names.map((n) => ({ who: n, kind: "git user name", re: wordRegex(n) })),
+    ...owners.map((o) => ({ who: o, kind: "git remote owner", re: wordRegex(o, "/@.") }))
+  ];
+  const problems = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const [field, value, page] of fields) {
+    if (!value) continue;
+    for (const n of needles) {
+      const key = `${field}\0${n.who}`;
+      if (seen.has(key) || !n.re.test(value)) continue;
+      seen.add(key);
+      problems.push({
+        rule: "anonymity-git-identity",
+        check: "venue",
+        severity: "error",
+        message: `PDF ${field} contains the ${n.kind} "${n.who}"`,
+        ...page ? { location: { page } } : {},
+        fix: "Remove the name from the text or metadata for the review version",
+        data: { field, name: n.who, source: n.kind }
+      });
+      if (problems.length >= MAX_REPORTED) return problems;
+    }
+  }
+  return problems;
+}
+var MAX_REPORTED, escapeRe;
+var init_git_identity = __esm({
+  "../packages/core/src/venue/git-identity.ts"() {
+    "use strict";
+    MAX_REPORTED = 10;
+    escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+});
+
 // ../packages/core/src/venue/image-metadata.ts
 function pngFields(b) {
   const out = [];
@@ -10847,6 +10909,7 @@ function anonymityProblems(ctx, profile) {
     });
   }
   problems.push(...pdfPathProblems(ctx));
+  problems.push(...gitIdentityProblems(ctx));
   problems.push(...imageMetadataProblems(ctx));
   problems.push(...pdfauthorSourceProblems(files));
   problems.push(...figureFilenameProblems(ctx));
@@ -10869,6 +10932,7 @@ var init_anonymity = __esm({
   "../packages/core/src/venue/anonymity.ts"() {
     "use strict";
     init_anonymity_paths();
+    init_git_identity();
     init_image_metadata();
     init_source_metadata();
     init_tex2();
@@ -12792,6 +12856,14 @@ var init_rules3 = __esm({
         title: "Home-directory path in the PDF",
         summary: "The PDF metadata (title, subject, keywords, creator, producer) or page text contains a path such as `/home/jsmith/`, `/Users/jsmith/` or `C:\\Users\\jsmith\\`. The folder name is usually the author\u2019s user name, so it can identify them in a double-blind submission. System accounts such as `runner`, `root`, `Shared` and `Public` are ignored.",
         fix: "Rebuild from a neutral folder and remove the path from the metadata or text."
+      },
+      {
+        id: "anonymity-git-identity",
+        check: "venue",
+        severity: "error",
+        title: "Git user or remote owner named in the PDF",
+        summary: "The PDF metadata (title, subject, keywords, creator, producer) or page text contains the name from the project\u2019s git `user.name` (two or more words) or the owner of its git remote (4 letters or more). Both usually name an author. A remote owner inside a URL or an e-mail address is left to `anonymity-link`. Only the repository\u2019s own `.git/config` is read, and no git command runs.",
+        fix: "Remove the name from the text or metadata for the review version."
       },
       {
         id: "anonymity-image-metadata",
@@ -22494,6 +22566,22 @@ function gitRemoteOwners(root) {
     if (r && USER_HOSTS.includes(r.host.replace(/^www\./, ""))) owners.add(r.owner);
   }
   return [...owners];
+}
+function gitUserNames(root) {
+  const text3 = gitConfigText(root);
+  if (!text3) return [];
+  const names = [];
+  let inUser = false;
+  for (const line of text3.split(/\r?\n/)) {
+    const section2 = /^\s*\[([^\]]*)\]/.exec(line);
+    if (section2) {
+      inUser = section2[1].trim().toLowerCase() === "user";
+      continue;
+    }
+    const m = inUser ? /^\s*name\s*=\s*"?([^"\r\n]+?)"?\s*$/i.exec(line) : null;
+    if (m?.[1] && !names.includes(m[1])) names.push(m[1]);
+  }
+  return names;
 }
 var MAX_CONFIG_BYTES, MAX_LEVELS;
 var init_git_remote = __esm({
@@ -124095,6 +124183,7 @@ function venue(inp) {
     ...reviewRounds(config, files),
     ...config.profile.anonymous ? {
       repoOwners: gitRemoteOwners(config.root),
+      gitUserNames: gitUserNames(config.root),
       images: readImages(config.root, files, inp.pdfPath)
     } : {}
   });
