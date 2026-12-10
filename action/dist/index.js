@@ -2525,6 +2525,12 @@ function classifyWarning(source, message) {
 function parseLog(text3, options = {}) {
   return new Parser2(text3, options.root).run();
 }
+function sourceSkip(after, skip) {
+  const at = Math.min(skip, after.length);
+  const low = after.charCodeAt(at);
+  const high = after.charCodeAt(at - 1);
+  return at > 0 && low >= 56320 && low <= 57343 && high >= 55296 && high <= 56319 ? at + 1 : at;
+}
 var ERROR_START, FILE_LINE_ERROR, RUNAWAY, CONTEXT_BEFORE, SOURCE_LINE, TERMINAL_CONTEXT, ERROR_BOILERPLATE, BANNER, OUTPUT, BOX, MISSING_CHAR, NO_FILE, MAX_ERROR_LINES, MAX_MESSAGE_LENGTH, HAS_TEX_EXTENSION, PLAIN_MESSAGE, FileStack, Parser2;
 var init_parse2 = __esm({
   "../packages/core/src/log/parse.ts"() {
@@ -2788,7 +2794,7 @@ var init_parse2 = __esm({
             raw.push(after);
             const before = source[2] ?? "";
             error.context.push(peek, after);
-            error.source = { before, after: after.slice(Math.min(peek.length, after.length)) };
+            error.source = { before, after: after.slice(sourceSkip(after, peek.length)) };
             error.line = Number(source[1]);
             sawSourceLine = true;
             contextDone = true;
