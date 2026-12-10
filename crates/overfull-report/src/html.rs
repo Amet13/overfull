@@ -115,6 +115,8 @@ pre.diff{padding:0;overflow:auto}.diff span{display:block;padding:0 10px;white-s
 .diff .hunk{color:var(--dim)}
 summary{cursor:pointer;color:var(--dim);font:13px/1.4 ui-sans-serif,system-ui,sans-serif;margin-top:8px}
 footer{margin-top:48px;color:var(--dim);font:13px/1.5 ui-sans-serif,system-ui,sans-serif}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{body{background:#fff}.p{break-inside:avoid}}
 "#;
 
@@ -233,9 +235,15 @@ pub fn format_html(report: &Report, opts: &HtmlOptions) -> String {
         .checks
         .iter()
         .map(|c| {
+            let name = esc(&check_name(c.check));
+            let head = if c.problems.is_empty() {
+                name
+            } else {
+                format!("<a href=\"#check-{name}\">{name}</a>")
+            };
             format!(
                 "<tr><th scope=\"row\">{}</th><td class=\"st s-{}\">{}</td><td>{}</td></tr>",
-                esc(&check_name(c.check)),
+                head,
                 match c.status {
                     CheckStatus::Pass => "pass",
                     CheckStatus::Warn => "warn",
@@ -252,9 +260,9 @@ pub fn format_html(report: &Report, opts: &HtmlOptions) -> String {
         .iter()
         .filter(|c| !c.problems.is_empty())
         .map(|c| {
+            let name = esc(&check_name(c.check));
             format!(
-                "<h2>{}</h2>{}",
-                esc(&check_name(c.check)),
+                "<section aria-labelledby=\"check-{name}\"><h2 id=\"check-{name}\">{name}</h2>{}</section>",
                 sort_problems(&c.problems)
                     .into_iter()
                     .map(problem_html)
@@ -269,7 +277,7 @@ pub fn format_html(report: &Report, opts: &HtmlOptions) -> String {
     };
     let why = not_checked_line(report);
     format!(
-        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Overfull report: {}</title>\n<style>{CSS}</style></head>\n<body><main>\n<header><h1>{}</h1><div class=\"stamp s-{}\">{}</div></header>\n{}\n<p class=\"tally\">{}</p>\n<table><thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Result</th><th scope=\"col\">Summary</th></tr></thead><tbody>{rows}</tbody></table>\n{sections}\n{fixes}\n<footer>Overfull {} · <code>overfull explain &lt;rule&gt;</code> explains a rule.</footer>\n</main></body></html>\n",
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Overfull report: {}</title>\n<style>{CSS}</style></head>\n<body><main>\n<header><h1>{}</h1><div class=\"stamp s-{}\">{}</div></header>\n{}\n<p class=\"tally\">{}</p>\n<table><caption class=\"sr\">Results by check</caption><thead><tr><th scope=\"col\">Check</th><th scope=\"col\">Result</th><th scope=\"col\">Summary</th></tr></thead><tbody>{rows}</tbody></table>\n{sections}\n{fixes}\n<footer>Overfull {} · <code>overfull explain &lt;rule&gt;</code> explains a rule.</footer>\n</main></body></html>\n",
         esc(target),
         esc(target),
         status_class(report.status),
