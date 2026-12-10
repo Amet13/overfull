@@ -4,7 +4,7 @@
  * must report ("rule file:line"). A false positive or a missed leftover fails here.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { resolveProfile, venueCheck } from '../src/index.js';
@@ -28,7 +28,7 @@ describe('ML paper corpus', () => {
         extraFiles?: string[];
       };
       const files = walk(dir)
-        .map((p) => relative(dir, p))
+        .map((p) => relative(dir, p).split(sep).join('/'))
         .filter((f) => f !== 'expected.json')
         .concat(spec.extraFiles ?? []);
       const texFiles = files
