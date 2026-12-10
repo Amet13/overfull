@@ -5157,10 +5157,10 @@ function decodeNumericEntities(s) {
   return s.replace(/&#x([0-9a-f]+);/gi, (_m, h) => codePointText(Number.parseInt(h, 16))).replace(/&#(\d+);/g, (_m, d) => codePointText(Number(d)));
 }
 function stripMarkup(s) {
-  const decoded = decodeNumericEntities(s).replace(
-    /&([a-z]+);/gi,
-    (m, name) => ENTITIES[name.toLowerCase()] ?? m
-  );
+  const decoded = decodeNumericEntities(s).replace(/&([a-z]+);/gi, (m, name) => {
+    const key = name.toLowerCase();
+    return Object.hasOwn(ENTITIES, key) ? ENTITIES[key] : m;
+  });
   return stripTags(decoded).replace(/\s+/g, " ").trim();
 }
 function foldText(plain4) {
