@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Labels a pull request `automerge` when the repository owner's agents opened it: a
-# same-repository `claude/*` branch, by the owner, not a draft, changing no workflow file
+# same-repository `claude/*` branch, by the owner, not a draft, changing nothing under .github/
 # (a change to what runs with write access stays for a person). Called by automerge.yml
 # after ci and codeql passed, so the label never starts a merge that CI has not cleared;
 # automerge.sh then re-checks every check run and merges.
@@ -23,8 +23,8 @@ if [ -z "$pr" ]; then
   exit 0
 fi
 if gh api "repos/$GH_REPO/pulls/$pr/files" --paginate --jq '.[].filename' |
-  grep -qE '^\.github/workflows/'; then
-  echo "Not labelled: #$pr changes a workflow; a person merges it."
+  grep -qE '^(\.github/|scripts/lockfile-prereleases\.mjs$)'; then
+  echo "Not labelled: #$pr changes .github/ (workflows, scripts) or the pre-release guard; a person merges it."
   exit 0
 fi
 gh label create automerge --repo "$GH_REPO" --color 0e8a16 \

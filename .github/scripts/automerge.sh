@@ -130,7 +130,7 @@ files="$(gh api "repos/$GH_REPO/pulls/$pr/files?per_page=100" --paginate --jq '.
 # in an issue, not as a red job: the pull request still shows what is missing, and the issue
 # closes itself when it is merged.
 blocked_title="Automation pull request #$pr cannot be merged yet"
-if ! out="$(gh pr merge "$pr" --squash --delete-branch 2>&1)"; then
+if ! out="$(gh pr merge "$pr" --squash --delete-branch --match-head-commit "$sha" 2>&1)"; then
   echo "$out"
   if [ "$(gh pr view "$pr" --json state --jq .state)" = "MERGED" ]; then
     echo "#$pr was merged meanwhile."
