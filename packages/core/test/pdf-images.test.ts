@@ -59,7 +59,7 @@ describe('lowResolutionImageProblems', () => {
     const p = lowResolutionImageProblems({ ...base, images: parsePdfimages(SAMPLE) });
     expect(p).toHaveLength(1);
     expect(p[0]?.rule).toBe('low-resolution-image');
-    expect(p[0]?.page).toBe(2);
+    expect(p[0]?.location).toEqual({ page: 2 });
     expect(p[0]?.message).toBe('3 images below 150 dpi (lowest: 72 dpi, 400×300 px, page 2)');
     expect(p[0]?.data).toEqual({ minDpi: 150, pages: [2, 5, 7], lowestDpi: 72 });
   });

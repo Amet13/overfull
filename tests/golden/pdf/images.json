@@ -56,7 +56,9 @@
         "rule": "low-resolution-image",
         "check": "output",
         "severity": "warning",
-        "page": 2,
+        "location": {
+          "page": 2
+        },
         "message": "3 images below 150 dpi (lowest: 72 dpi, 400×300 px, page 2)",
         "detail": "Pages 2, 5, 7. Raster figures at this resolution print blurry; camera-ready portals often ask for 300 dpi.",
         "fix": "Re-export the figure at a higher resolution or as a vector PDF (matplotlib: `savefig(\"fig.pdf\")`, or `dpi=300` for a bitmap). Check with `pdfimages -list main.pdf`.",

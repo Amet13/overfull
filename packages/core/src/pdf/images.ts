@@ -68,7 +68,7 @@ export function lowResolutionImageProblems(facts: PdfFacts, opts: ImageOptions =
       rule: 'low-resolution-image',
       check: 'output',
       severity: 'warning',
-      page: worst.page,
+      location: { page: worst.page },
       message: `${count} below ${minDpi} dpi (lowest: ${Math.round(worst.dpi)} dpi, ${worst.width}×${worst.height} px, page ${worst.page})`,
       detail: `Pages ${shownPages}. Raster figures at this resolution print blurry; camera-ready portals often ask for 300 dpi.`,
       fix: 'Re-export the figure at a higher resolution or as a vector PDF (matplotlib: `savefig("fig.pdf")`, or `dpi=300` for a bitmap). Check with `pdfimages -list main.pdf`.',
