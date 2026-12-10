@@ -11,6 +11,8 @@ allowBuilds:
 # (GHSA-gg6h-894w-4m9c, GHSA-238p-pmpm-9mq7); drop once markdownlint pins them.
 overrides:
   re2js: 2.9.1
+  # css-what < 8.1.0 has advisories (nested selector stack overflow); svgo>css-select@6 pins ^7.
+  css-what: 8.1.0
   katex: 0.19.1
   # rolldown's wasm32-only binding pins the @emnapi 2.0 beta. Keep the stable 1.x;
   # drop these two lines once rolldown depends on a stable @emnapi release.

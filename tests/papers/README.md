@@ -15,6 +15,8 @@ runs them, so a false positive on `neurips-clean` or a missed slip fails the tes
 | `cvpr-subfiles` | `cvpr-2027` | `subfiles`, biblatex, a personal Google Sites link, a watermark, a FIXME. |
 | `arxiv-camera` | `arxiv` | Absolute path, EPS with pdfLaTeX, `minted`, a space in a file name, line numbers. |
 | `neurips-indirect-meta` | `neurips-2026` | `pdfauthor` set through a macro and a figure named after an author. |
+| `iclr-tikz-algo` | `iclr-2027` | Clean ICLR submission with tikz (red nodes are not leftovers), algorithm2e, natbib, an appendix and a commented-out `\iclrfinalcopy`. |
+| `iclr-slips-natbib` | `iclr-2027` | Named authors, personal GitHub links, `pdfauthor`, an author-named figure and acknowledgments in a double-blind submission. |
 
 To add a project: write the sources, put `{"profile": "...", "problems": []}` in
 `expected.json`, then run `CORPUS_CAPTURE=1 pnpm vitest run packages/core/test/ml-paper-corpus.test.ts`,
