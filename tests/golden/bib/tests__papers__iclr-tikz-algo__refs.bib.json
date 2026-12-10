@@ -1,0 +1,102 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{shazeer2017outrageously,\n  author  = {Shazeer, Noam and others},\n  title   = {Outrageously large neural networks},\n  journal = {ICLR},\n  year    = {2017},\n}\n",
+  "@article{fedus2022switch,\n  author  = {Fedus, William and others},\n  title   = {Switch Transformers},\n  journal = {JMLR},\n  year    = {2022},\n}\n",
+  "@article{lewis2021base,\n  author  = {Lewis, Mike and others},\n  title   = {BASE Layers},\n  journal = {ICML},\n  year    = {2021},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Shazeer",
+     "given": "Noam"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Fedus",
+     "given": "William"
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Lewis",
+     "given": "Mike"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Shazeer, Noam and others",
+     "journal": "ICLR",
+     "title": "Outrageously large neural networks",
+     "year": "2017"
+    },
+    "key": "shazeer2017outrageously",
+    "line": 1,
+    "raw": "@article{shazeer2017outrageously,title={Outrageously large neural networks},author={Shazeer, Noam and others},journal={ICLR},year={2017}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Fedus, William and others",
+     "journal": "JMLR",
+     "title": "Switch Transformers",
+     "year": "2022"
+    },
+    "key": "fedus2022switch",
+    "line": 2,
+    "raw": "@article{fedus2022switch,title={Switch Transformers},author={Fedus, William and others},journal={JMLR},year={2022}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Lewis, Mike and others",
+     "journal": "ICML",
+     "title": "BASE Layers",
+     "year": "2021"
+    },
+    "key": "lewis2021base",
+    "line": 3,
+    "raw": "@article{lewis2021base,title={BASE Layers},author={Lewis, Mike and others},journal={ICML},year={2021}}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Shazeer, Noam and others",
+   "journal": "ICLR",
+   "title": "Outrageously large neural networks",
+   "year": "2017"
+  },
+  {
+   "author": "Fedus, William and others",
+   "journal": "JMLR",
+   "title": "Switch Transformers",
+   "year": "2022"
+  },
+  {
+   "author": "Lewis, Mike and others",
+   "journal": "ICML",
+   "title": "BASE Layers",
+   "year": "2021"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@article{ortiz2025calib,\n  author  = {Ortiz, Maria},\n  title   = {Calibration},\n  journal = {ICML},\n  year    = {2025},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Ortiz",
+     "given": "Maria"
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Ortiz, Maria",
+     "journal": "ICML",
+     "title": "Calibration",
+     "year": "2025"
+    },
+    "key": "ortiz2025calib",
+    "line": 1,
+    "raw": "@article{ortiz2025calib,title={Calibration},author={Ortiz, Maria},journal={ICML},year={2025}}",
+    "type": "article"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Ortiz, Maria",
+   "journal": "ICML",
+   "title": "Calibration",
+   "year": "2025"
+  }
+ ]
+}
