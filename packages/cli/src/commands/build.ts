@@ -10,6 +10,7 @@ import {
   type Report,
   reportStatus,
   sortProblems,
+  type3FontProblems,
 } from '@overfull/core';
 import { parse, str } from '../args.js';
 import { bibliographyAttribution, mergeOutput } from '../check.js';
@@ -527,7 +528,8 @@ export async function buildCommand(args: string[], io: Io): Promise<number> {
   const pdfRel = join(config.build.outDir, `${config.jobname}.pdf`).split('\\').join('/');
   if (existsSync(pdfPath)) {
     try {
-      checks[1] = mergeOutput(output, pdfOutputProblems(await readPdfFacts(pdfPath)));
+      const facts = await readPdfFacts(pdfPath);
+      checks[1] = mergeOutput(output, [...pdfOutputProblems(facts), ...type3FontProblems(facts)]);
     } catch {
       /* unreadable PDF: the log check still stands */
     }
