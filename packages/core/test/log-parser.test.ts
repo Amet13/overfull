@@ -323,6 +323,32 @@ describe('root ordering', () => {
     ]);
   });
 
+  it('folds the Missing $ that \\include closes into the one an included file opened', () => {
+    const text = log(
+      '(./main.tex',
+      '(./sections/method.tex',
+      '! Missing $ inserted.',
+      '<inserted text> ',
+      '                $',
+      'l.4 ...ments\\figures\\figure_',
+      '                                  with_a_long_name',
+      "I've inserted a begin-math/end-math symbol since I think",
+      'you left one out. Proceed, with fingers crossed.',
+      ')',
+      '! Missing $ inserted.',
+      '<inserted text> ',
+      '                $',
+      'l.7 \\include{sections/method}',
+      '                             ',
+      "I've inserted a begin-math/end-math symbol since I think",
+      'you left one out. Proceed, with fingers crossed.',
+      ')',
+    );
+    const problems = analyzeLog(text).build.problems;
+    expect(problems.map((p) => p.rule)).toEqual(['missing-dollar']);
+    expect(problems[0]?.related).toBe(1);
+  });
+
   it('does not fold a Missing $ into an earlier unknown command', () => {
     const text = log(
       '(./main.tex',

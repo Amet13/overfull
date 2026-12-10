@@ -78,6 +78,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- The second `Missing $` that TeX prints when `\include`, `\clearpage` or a sectioning command closes a math mode opened by a stray `_` in an included file is folded into the first error instead of being reported as a separate error at the `\include` line (found with real pdfLaTeX logs).
 - A log error whose source line is followed by text with an emoji or other character outside the Basic Multilingual Plane no longer
   gets a half character in `source.after` (found by the TypeScript and Rust differential fuzzer).
 - Undefined citations and references are recognised when the warning has no page number, as biblatex writes
