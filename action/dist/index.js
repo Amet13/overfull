@@ -2914,7 +2914,9 @@ function isTerminationNotice(error) {
 }
 function paragraphEnd(error) {
   const before = (error.source?.before ?? "").trim();
-  return before === "" || /^(?:\.\.\.)?\\(?:par|end)\b/.test(before);
+  return before === "" || /^(?:\.\.\.)?\\(?:par|end|include|clearpage|newpage|cleardoublepage|(?:sub)*section|chapter|part)\b/.test(
+    before
+  );
 }
 function atEndDocument(error) {
   return /^\s*(?:\.\.\.)?\\end\s*\{document\}/.test(error.source?.before ?? "");
