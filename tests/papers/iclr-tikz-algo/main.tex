@@ -1,0 +1,54 @@
+\documentclass{article}
+\usepackage{iclr2027,times}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref,url,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{natbib}
+%\iclrfinalcopy % uncomment for the camera-ready
+\title{Sparse Routing for Efficient Mixture-of-Experts Training}
+\author{Anonymous authors\\Paper under double-blind review}
+\begin{document}
+\maketitle
+\begin{abstract}
+We route tokens to a small set of experts. Our method cuts training cost by 31\%.
+Code is at \url{https://anonymous.4open.science/r/sparse-routing}.
+\end{abstract}
+\section{Introduction}
+Mixture-of-experts models \citep{shazeer2017outrageously} scale well. Our approach builds on
+\citet{fedus2022switch}, and we compare to it in Section~\ref{sec:exp}.
+Prior work on routing \citep{lewis2021base} is discussed in Appendix~\ref{app:more}.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=12mm]
+  \node[draw=red!70!black, fill=red!10] (a) {Router};
+  \node[draw=blue!60, right=of a] (b) {Experts};
+  \draw[->, red] (a) -- (b);
+\end{tikzpicture}
+\caption{Routing overview. Red marks the gate.}\label{fig:over}
+\end{figure}
+\section{Method}\label{sec:method}
+\begin{algorithm}[t]
+\caption{Top-$k$ routing}\label{alg:route}
+\KwIn{tokens $x$, experts $E$, budget $k$}
+\KwOut{assignment $A$}
+\For{each token $t$ in $x$}{
+  $s \gets \mathrm{softmax}(W t)$\;
+  $A_t \gets \operatorname{top}_k(s)$\;
+}
+\Return{$A$}
+\end{algorithm}
+Algorithm~\ref{alg:route} runs once per layer, see Figure~\ref{fig:over}.
+\section{Experiments}\label{sec:exp}
+\begin{table}[t]\caption{Perplexity.}\label{tab:ppl}
+\centering\begin{tabular}{lc}\toprule Model & PPL \\ \midrule Dense & 12.4 \\ Ours & 12.1 \\ \bottomrule\end{tabular}
+\end{table}
+Table~\ref{tab:ppl} lists the results. We thank no one here; reviewers are acknowledged later.
+\section*{Reproducibility statement}
+Seeds, configs and the anonymized repository are listed in Appendix~\ref{app:more}.
+\bibliographystyle{iclr2027}
+\bibliography{refs}
+\appendix
+\section{More results}\label{app:more}
+Extra ablations. A todo list app is not a leftover note; neither is the word lorem in a footnote about typesetting.
+\end{document}
