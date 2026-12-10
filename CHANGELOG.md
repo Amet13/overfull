@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `low-resolution-image` (warning, output check): reports raster figures that print below 150 dpi, read from
+  `pdfimages -list` (poppler), with the lowest resolution, its page and size. Masks and tiny icons are ignored.
+  Second slice of #193.
 - `overfull pack` warns (`comment-author-name`) when an author's name, from `\author` or the git `user.name`, appears in a
   comment of a file it archives, since arXiv and supplementary archives publish comments. Quiet with `--strip-comments`.
   Last slice of #192.

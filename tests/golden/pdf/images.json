@@ -1,0 +1,87 @@
+[
+  {
+    "text": "page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio\n--------------------------------------------------------------------------------------------\n   1     0 image    1600  1200  rgb     3   8  jpeg   no        10  0   300   300  210K 3.7%\n   2     1 image     400   300  rgb     3   8  image  no        12  0    72    72   92K 26%\n   2     2 smask     400   300  gray    1   8  image  no        12  0    72    72   11K 9.1%\n   5     3 image     640   480  rgb     3   8  image  no        15  0   110   108  300K 33%\n   5     4 image      32    32  rgb     3   8  image  no        16  0    40    40    1K 33%\n   7     5 image     800   600  gray    1   8  image  no        18  0   149   149  120K 25%\n",
+    "images": [
+      {
+        "page": 1,
+        "kind": "image",
+        "width": 1600,
+        "height": 1200,
+        "xPpi": 300,
+        "yPpi": 300
+      },
+      {
+        "page": 2,
+        "kind": "image",
+        "width": 400,
+        "height": 300,
+        "xPpi": 72,
+        "yPpi": 72
+      },
+      {
+        "page": 2,
+        "kind": "smask",
+        "width": 400,
+        "height": 300,
+        "xPpi": 72,
+        "yPpi": 72
+      },
+      {
+        "page": 5,
+        "kind": "image",
+        "width": 640,
+        "height": 480,
+        "xPpi": 110,
+        "yPpi": 108
+      },
+      {
+        "page": 5,
+        "kind": "image",
+        "width": 32,
+        "height": 32,
+        "xPpi": 40,
+        "yPpi": 40
+      },
+      {
+        "page": 7,
+        "kind": "image",
+        "width": 800,
+        "height": 600,
+        "xPpi": 149,
+        "yPpi": 149
+      }
+    ],
+    "problems": [
+      {
+        "rule": "low-resolution-image",
+        "check": "output",
+        "severity": "warning",
+        "location": {
+          "page": 2
+        },
+        "message": "3 images below 150 dpi (lowest: 72 dpi, 400×300 px, page 2)",
+        "detail": "Pages 2, 5, 7. Raster figures at this resolution print blurry; camera-ready portals often ask for 300 dpi.",
+        "fix": "Re-export the figure at a higher resolution or as a vector PDF (matplotlib: `savefig(\"fig.pdf\")`, or `dpi=300` for a bitmap). Check with `pdfimages -list main.pdf`.",
+        "data": {
+          "minDpi": 150,
+          "pages": [
+            2,
+            5,
+            7
+          ],
+          "lowestDpi": 72
+        }
+      }
+    ]
+  },
+  {
+    "text": "page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio\n--------------------------------------------------------------------------------------------\n",
+    "images": [],
+    "problems": []
+  },
+  {
+    "text": "",
+    "images": [],
+    "problems": []
+  }
+]

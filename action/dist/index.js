@@ -5017,6 +5017,104 @@ var init_fonts = __esm({
   }
 });
 
+// ../packages/core/src/pdf/type3.ts
+function type3FontProblems(facts) {
+  const t3 = (facts.fonts ?? []).filter((f) => /^type\s*3$/i.test(f.type));
+  if (t3.length === 0) return [];
+  const names = [...new Set(t3.map((f) => f.name || "(unnamed)"))];
+  const shown = names.slice(0, 5).join(", ") + (names.length > 5 ? ", \u2026" : "");
+  return [
+    {
+      rule: "type3-font",
+      check: "output",
+      severity: "warning",
+      message: `${names.length === 1 ? "1 Type 3 font" : `${names.length} Type 3 fonts`}: ${shown}`,
+      detail: "Type 3 fonts usually come from figures exported by matplotlib (default), dvips or old EPS tools. Portals such as IEEE PDF eXpress and ACM reject or warn about them.",
+      fix: 'In matplotlib: `plt.rcParams["pdf.fonttype"] = 42`, then re-export the figure. Otherwise export with fonts embedded or as outlines. Check with `pdffonts main.pdf`.',
+      data: { fonts: names }
+    }
+  ];
+}
+var type3Rules;
+var init_type3 = __esm({
+  "../packages/core/src/pdf/type3.ts"() {
+    "use strict";
+    type3Rules = [
+      {
+        id: "type3-font",
+        check: "output",
+        severity: "warning",
+        title: "Type 3 font in the PDF",
+        summary: "The PDF contains a Type 3 (bitmap or procedural) font. Camera-ready portals such as IEEE PDF eXpress and several ML venues reject or warn about Type 3 fonts, and they render poorly on screen. They almost always come from figures: matplotlib, dvips or old EPS exports.",
+        fix: 'In matplotlib set `plt.rcParams["pdf.fonttype"] = 42` (and `"ps.fonttype"`) and re-export the figure; for other tools export PDF with fonts embedded as TrueType/Type 1 or convert text to outlines. Rebuild and run `pdffonts main.pdf` to confirm no `Type 3` remains.'
+      }
+    ];
+  }
+});
+
+// ../packages/core/src/pdf/images.ts
+function parsePdfimages(text3) {
+  const lines = text3.split(/\r?\n/);
+  const sepIndex = lines.findIndex((l) => /^-{4,}(\s+-+)*\s*$/.test(l));
+  if (sepIndex < 0) return [];
+  const images = [];
+  for (const line of lines.slice(sepIndex + 1)) {
+    const t = line.trim().split(/\s+/);
+    if (t.length < 16) continue;
+    const page = Number(t[0]);
+    const width = Number(t[3]);
+    const height = Number(t[4]);
+    const xPpi = Number(t[12]);
+    const yPpi = Number(t[13]);
+    if (![page, width, height, xPpi, yPpi].every(Number.isFinite)) continue;
+    images.push({ page, kind: t[2] ?? "", width, height, xPpi, yPpi });
+  }
+  return images;
+}
+function lowResolutionImageProblems(facts, opts = {}) {
+  const minDpi = opts.minDpi ?? 150;
+  const low = (facts.images ?? []).filter((i) => i.kind === "image" && i.width * i.height >= MIN_PIXELS).map((i) => ({ ...i, dpi: Math.min(i.xPpi, i.yPpi) })).filter((i) => i.dpi < minDpi);
+  if (low.length === 0) return [];
+  low.sort((a, b) => a.dpi - b.dpi || a.page - b.page);
+  const worst = low[0];
+  const pages2 = [...new Set(low.map((i) => i.page))].sort((a, b) => a - b);
+  const shownPages = pages2.slice(0, 8).join(", ") + (pages2.length > 8 ? ", \u2026" : "");
+  const count = low.length === 1 ? "1 image" : `${low.length} images`;
+  return [
+    {
+      rule: "low-resolution-image",
+      check: "output",
+      severity: "warning",
+      location: { page: worst.page },
+      message: `${count} below ${minDpi} dpi (lowest: ${Math.round(worst.dpi)} dpi, ${worst.width}\xD7${worst.height} px, page ${worst.page})`,
+      detail: `Pages ${shownPages}. Raster figures at this resolution print blurry; camera-ready portals often ask for 300 dpi.`,
+      fix: 'Re-export the figure at a higher resolution or as a vector PDF (matplotlib: `savefig("fig.pdf")`, or `dpi=300` for a bitmap). Check with `pdfimages -list main.pdf`.',
+      data: { minDpi, pages: pages2, lowestDpi: Math.round(worst.dpi) }
+    }
+  ];
+}
+function measuredPdfProblems(facts, opts = {}) {
+  return [...type3FontProblems(facts), ...lowResolutionImageProblems(facts, opts)];
+}
+var imageRules, MIN_PIXELS;
+var init_images = __esm({
+  "../packages/core/src/pdf/images.ts"() {
+    "use strict";
+    init_type3();
+    imageRules = [
+      {
+        id: "low-resolution-image",
+        check: "output",
+        severity: "warning",
+        title: "Raster figure at low resolution",
+        summary: "A raster image in the PDF prints at fewer than 150 pixels per inch (its effective resolution on the page). Camera-ready portals and print proofs show it blurry, and some ask for 300 dpi. Screenshots and plots saved as small PNG or JPEG files and scaled up to the column width are the usual cause.",
+        fix: 'Export the figure again at a higher resolution (for matplotlib, `fig.savefig("fig.pdf")` keeps plots as vectors; for a bitmap use `dpi=300`), or include a vector PDF. Check with `pdfimages -list main.pdf`, where `x-ppi` and `y-ppi` are the effective resolution.'
+      }
+    ];
+    MIN_PIXELS = 1e4;
+  }
+});
+
 // ../packages/core/src/pdf/output.ts
 function proseHits(text3) {
   const hits = [];
@@ -5152,41 +5250,6 @@ var init_output = __esm({
     PROSE_BEFORE = /(?:^|[^\p{L}\p{N}_])(?:see|in|of|from|by|and|or|to|cf\.|with|on|under|at|than|like|as|per|also)[\s\u00a0~]{1,3}$/iu;
     PROSE_AFTER = /^[\s\u00a0]{1,3}(?:and|or|shows?|for|to|in|is|are|was|were|we|that|which|with|of|on|gives?|illustrates?|lists?|summari[sz]es?|presents?|describes?|compares?|reports?|depicts?)(?![\p{L}\p{N}_])/iu;
     UNRESOLVED_CITE = /\[\?(?:\s*[,;]\s*\?)*\]/g;
-  }
-});
-
-// ../packages/core/src/pdf/type3.ts
-function type3FontProblems(facts) {
-  const t3 = (facts.fonts ?? []).filter((f) => /^type\s*3$/i.test(f.type));
-  if (t3.length === 0) return [];
-  const names = [...new Set(t3.map((f) => f.name || "(unnamed)"))];
-  const shown = names.slice(0, 5).join(", ") + (names.length > 5 ? ", \u2026" : "");
-  return [
-    {
-      rule: "type3-font",
-      check: "output",
-      severity: "warning",
-      message: `${names.length === 1 ? "1 Type 3 font" : `${names.length} Type 3 fonts`}: ${shown}`,
-      detail: "Type 3 fonts usually come from figures exported by matplotlib (default), dvips or old EPS tools. Portals such as IEEE PDF eXpress and ACM reject or warn about them.",
-      fix: 'In matplotlib: `plt.rcParams["pdf.fonttype"] = 42`, then re-export the figure. Otherwise export with fonts embedded or as outlines. Check with `pdffonts main.pdf`.',
-      data: { fonts: names }
-    }
-  ];
-}
-var type3Rules;
-var init_type3 = __esm({
-  "../packages/core/src/pdf/type3.ts"() {
-    "use strict";
-    type3Rules = [
-      {
-        id: "type3-font",
-        check: "output",
-        severity: "warning",
-        title: "Type 3 font in the PDF",
-        summary: "The PDF contains a Type 3 (bitmap or procedural) font. Camera-ready portals such as IEEE PDF eXpress and several ML venues reject or warn about Type 3 fonts, and they render poorly on screen. They almost always come from figures: matplotlib, dvips or old EPS exports.",
-        fix: 'In matplotlib set `plt.rcParams["pdf.fonttype"] = 42` (and `"ps.fonttype"`) and re-export the figure; for other tools export PDF with fonts embedded as TrueType/Type 1 or convert text to outlines. Rebuild and run `pdffonts main.pdf` to confirm no `Type 3` remains.'
-      }
-    ];
   }
 });
 
@@ -5579,6 +5642,7 @@ var init_pdf = __esm({
     init_accessibility();
     init_extract();
     init_fonts();
+    init_images();
     init_output();
     init_rules2();
     init_type3();
@@ -13232,7 +13296,14 @@ var init_venue = __esm({
 function allRules() {
   if (cache) return cache;
   const seen = /* @__PURE__ */ new Map();
-  for (const r of [...logRules, ...refsRules, ...pdfRules, ...type3Rules, ...venueRules]) {
+  for (const r of [
+    ...logRules,
+    ...refsRules,
+    ...pdfRules,
+    ...type3Rules,
+    ...imageRules,
+    ...venueRules
+  ]) {
     if (!seen.has(r.id)) seen.set(r.id, r);
   }
   cache = [...seen.values()];
@@ -123776,6 +123847,11 @@ async function readPdfFacts(path, opts = {}) {
   if (pdffonts) {
     const r = await run(pdffonts, [path], { timeoutMs: 3e4 });
     if (r.code === 0) facts.fonts = parsePdffonts(r.stdout);
+    const pdfimages = which("pdfimages");
+    if (pdfimages) {
+      const im = await run(pdfimages, ["-list", path], { timeoutMs: 3e4 });
+      if (im.code === 0) facts.images = parsePdfimages(im.stdout);
+    }
   } else if (opts.docker && docker) {
     const rel2 = `./${relative6(opts.docker.root, path).split("\\").join("/")}`;
     const r = await run(
@@ -123786,6 +123862,12 @@ async function readPdfFacts(path, opts = {}) {
       }
     );
     if (r.code === 0) facts.fonts = parsePdffonts(r.stdout);
+    const im = await run(
+      docker,
+      dockerToolArgs(opts.docker.image, opts.docker.root, "pdfimages", ["-list", rel2]),
+      { timeoutMs: 6e4 }
+    );
+    if (im.code === 0) facts.images = parsePdfimages(im.stdout);
   }
   return facts;
 }
@@ -123973,7 +124055,7 @@ function buildAndOutput(inp, wanted) {
     if (wanted.has("build")) out.push(skipped2("build", reason));
     if (wanted.has("output")) {
       if (inp.facts) {
-        const problems = [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)];
+        const problems = [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)];
         out.push({
           check: "output",
           status: statusOf(problems),
@@ -123991,7 +124073,7 @@ function buildAndOutput(inp, wanted) {
   if (wanted.has("build")) out.push(build2);
   if (wanted.has("output"))
     out.push(
-      inp.facts ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)]) : output
+      inp.facts ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)]) : output
     );
   return out;
 }
@@ -125244,7 +125326,7 @@ Run \`overfull build --help\` for usage.`
   if (existsSync9(pdfPath)) {
     try {
       const facts = await readPdfFacts(pdfPath);
-      checks[1] = mergeOutput(output, [...pdfOutputProblems(facts), ...type3FontProblems(facts)]);
+      checks[1] = mergeOutput(output, [...pdfOutputProblems(facts), ...measuredPdfProblems(facts)]);
     } catch {
     }
   }

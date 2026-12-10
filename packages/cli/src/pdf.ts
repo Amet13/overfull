@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { extractPdfFacts, type PdfFacts, type PdfjsLike, parsePdffonts } from '@overfull/core';
+import {
+  extractPdfFacts,
+  type PdfFacts,
+  type PdfjsLike,
+  parsePdffonts,
+  parsePdfimages,
+} from '@overfull/core';
 import { dockerToolArgs, run, which } from './tools.js';
 
 let pdfjsPromise: Promise<PdfjsLike> | undefined;
@@ -51,6 +57,11 @@ export async function readPdfFacts(
   if (pdffonts) {
     const r = await run(pdffonts, [path], { timeoutMs: 30000 });
     if (r.code === 0) facts.fonts = parsePdffonts(r.stdout);
+    const pdfimages = which('pdfimages');
+    if (pdfimages) {
+      const im = await run(pdfimages, ['-list', path], { timeoutMs: 30000 });
+      if (im.code === 0) facts.images = parsePdfimages(im.stdout);
+    }
   } else if (opts.docker && docker) {
     const rel = `./${relative(opts.docker.root, path).split('\\').join('/')}`;
     const r = await run(
@@ -61,6 +72,12 @@ export async function readPdfFacts(
       },
     );
     if (r.code === 0) facts.fonts = parsePdffonts(r.stdout);
+    const im = await run(
+      docker,
+      dockerToolArgs(opts.docker.image, opts.docker.root, 'pdfimages', ['-list', rel]),
+      { timeoutMs: 60000 },
+    );
+    if (im.code === 0) facts.images = parsePdfimages(im.stdout);
   }
   return facts;
 }
