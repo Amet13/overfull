@@ -71,6 +71,24 @@ export const venueRules: RuleInfo[] = [
     fix: 'Strip the metadata (`exiftool -all= figure.png`) or re-export the figure, then rebuild.',
   },
   {
+    id: 'anonymity-pdfauthor-source',
+    check: 'venue',
+    severity: 'error',
+    title: 'pdfauthor in the sources names a person',
+    summary:
+      'The sources set `pdfauthor` (in `\\hypersetup`, the `hyperref` options or `\\pdfinfo`) to a name, directly or through a macro. The PDF Author field will carry it, whatever `\\author` says. This check reads the sources, so it works before the PDF is built.',
+    fix: 'Set `pdfauthor={Anonymous}` (or remove it) for the review version.',
+  },
+  {
+    id: 'anonymity-figure-filename',
+    check: 'venue',
+    severity: 'warning',
+    title: 'Figure file name contains an author name',
+    summary:
+      'An `\\includegraphics` file name contains a part of a name given in `\\author` (at least four letters), for example `smith_fig2.pdf`. The name appears in the submission bundle and in link targets, so it can identify the authors of a double-blind submission.',
+    fix: 'Rename the file (for example `fig_ablation.pdf`) and update the `\\includegraphics` path.',
+  },
+  {
     id: 'anonymity-author-named',
     check: 'venue',
     severity: 'error',
