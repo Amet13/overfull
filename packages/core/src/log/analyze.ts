@@ -66,10 +66,18 @@ function isTerminationNotice(error: LogError): boolean {
   );
 }
 
-/** TeX stopped at a paragraph end: an empty source line, `\par`, or a closing `\end{…}`. */
+/**
+ * TeX stopped at a paragraph end: an empty source line, `\par`, a closing `\end{…}`, or a
+ * command that ends the paragraph itself (`\include`, `\clearpage`, `\section`, …).
+ */
 function paragraphEnd(error: LogError): boolean {
   const before = (error.source?.before ?? '').trim();
-  return before === '' || /^(?:\.\.\.)?\\(?:par|end)\b/.test(before);
+  return (
+    before === '' ||
+    /^(?:\.\.\.)?\\(?:par|end|include|clearpage|newpage|cleardoublepage|(?:sub)*section|chapter|part)\b/.test(
+      before,
+    )
+  );
 }
 
 function atEndDocument(error: LogError): boolean {

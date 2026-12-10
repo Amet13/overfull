@@ -104,7 +104,11 @@ fn object(value: Value) -> Option<Map<String, Value>> {
 static TERMINATION: LazyLock<Regex> = LazyLock::new(|| {
     re(r"^(?:Emergency stop|==> Fatal error occurred|[{WS}]*==> Fatal error occurred)")
 });
-static PARAGRAPH_END: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\.\.\.)?\\(?:par|end)\b"));
+static PARAGRAPH_END: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"^(?:\.\.\.)?\\(?:par|end|include|clearpage|newpage|cleardoublepage|(?:sub)*section|chapter|part)\b",
+    )
+});
 static AT_END_DOCUMENT: LazyLock<Regex> =
     LazyLock::new(|| re(r"^[{WS}]*(?:\.\.\.)?\\end[{WS}]*\{document\}"));
 static INTERNAL_RUNAWAY: LazyLock<Regex> = LazyLock::new(|| re(r"\\__[A-Za-z]"));
