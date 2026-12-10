@@ -370,7 +370,7 @@ class Parser {
         raw.push(after);
         const before = source[2] ?? '';
         error.context.push(peek, after);
-        error.source = { before, after: after.slice(Math.min(peek.length, after.length)) };
+        error.source = { before, after: after.slice(sourceSkip(after, peek.length)) };
         error.line = Number(source[1]);
         sawSourceLine = true;
         contextDone = true;
@@ -527,4 +527,18 @@ function classifyWarning(
 
 export function parseLog(text: string, options: ParseOptions = {}): ParsedLog {
   return new Parser(text, options.root).run();
+}
+
+/**
+ * Where the text after the error position starts in `after`: `skip` UTF-16 units in, but
+ * never inside a surrogate pair, so a character outside the Basic Multilingual Plane is not
+ * cut into a lone surrogate (which is not valid text and cannot be written as UTF-8).
+ */
+function sourceSkip(after: string, skip: number): number {
+  const at = Math.min(skip, after.length);
+  const low = after.charCodeAt(at);
+  const high = after.charCodeAt(at - 1);
+  return at > 0 && low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff
+    ? at + 1
+    : at;
 }
