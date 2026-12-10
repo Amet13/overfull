@@ -105,10 +105,11 @@ export function decodeNumericEntities(s: string): string {
 /** Decodes entities and removes HTML/JATS/MathML tags (CrossRef titles contain `<i>`, `<sub>`…). */
 export function stripMarkup(s: string): string {
   // Entities first, so an encoded tag (`&lt;i&gt;`) is removed like a written one.
-  const decoded = decodeNumericEntities(s).replace(
-    /&([a-z]+);/gi,
-    (m, name: string) => ENTITIES[name.toLowerCase()] ?? m,
-  );
+  const decoded = decodeNumericEntities(s).replace(/&([a-z]+);/gi, (m, name: string) => {
+    const key = name.toLowerCase();
+    // Own keys only: `&constructor;` must not read Object.prototype.constructor.
+    return Object.hasOwn(ENTITIES, key) ? (ENTITIES[key] as string) : m;
+  });
   return stripTags(decoded).replace(/\s+/g, ' ').trim();
 }
 
