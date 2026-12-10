@@ -61,6 +61,15 @@ jobs:
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: bash .github/scripts/label-dependabot.sh "$BRANCH" "$SHA"
+      - name: Label the owner's agent pull requests
+        if: github.event_name == 'workflow_run'
+        # claude/* branches by the owner, after ci and codeql passed; see label-agent.sh.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: bash .github/scripts/label-agent.sh "$BRANCH" "$SHA"
       - name: Merge when every check passed
         if: github.event_name == 'workflow_run'
         env:

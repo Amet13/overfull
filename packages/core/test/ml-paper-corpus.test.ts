@@ -5,10 +5,11 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { resolveProfile, venueCheck } from '../src/index.js';
 
-const root = new URL('../../../tests/papers/', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../../../tests/papers/', import.meta.url));
 
 const walk = (d: string): string[] =>
   readdirSync(d).flatMap((n) => {
