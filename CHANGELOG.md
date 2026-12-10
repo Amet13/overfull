@@ -73,6 +73,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- A log error whose source line is followed by text with an emoji or other character outside the Basic Multilingual Plane no longer
+  gets a half character in `source.after` (found by the TypeScript and Rust differential fuzzer).
 - Undefined citations and references are recognised when the warning has no page number, as biblatex writes
   it (`Package biblatex Warning: Citation 'key' undefined on input line 12.`).
 - `layout-tampering` no longer reports the `10pt` or `11pt` class option the CVPR and ACL kits load
