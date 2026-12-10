@@ -538,7 +538,5 @@ function sourceSkip(after: string, skip: number): number {
   const at = Math.min(skip, after.length);
   const low = after.charCodeAt(at);
   const high = after.charCodeAt(at - 1);
-  return at > 0 && low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff
-    ? at + 1
-    : at;
+  return at > 0 && low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff ? at + 1 : at;
 }
