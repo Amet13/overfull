@@ -166,9 +166,80 @@ export function stripComments(src: string): string {
 }
 
 export interface PackWarning {
-  rule: 'pdfoutput-placement' | 'case-mismatch' | 'case-collision';
+  rule: 'pdfoutput-placement' | 'case-mismatch' | 'case-collision' | 'comment-author-name';
   path: string;
   message: string;
+}
+
+const MAX_COMMENT_WARNINGS = 10;
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Comment text of a LaTeX file: after an unescaped `%`, and inside `\begin{comment}` blocks. */
+function commentLines(src: string): { line: number; text: string }[] {
+  const out: { line: number; text: string }[] = [];
+  let block = false;
+  let verb: string | undefined;
+  src.split('\n').forEach((line, i) => {
+    if (block) {
+      if (/^\s*\\end\{comment\}/.test(line)) block = false;
+      else out.push({ line: i + 1, text: line });
+      return;
+    }
+    if (verb) {
+      if (line.includes(`\\end{${verb}}`)) verb = undefined;
+      return;
+    }
+    if (/^\s*\\begin\{comment\}/.test(line)) {
+      block = true;
+      return;
+    }
+    const v = /\\begin\{(verbatim\*?|lstlisting|minted|Verbatim)\}/.exec(line);
+    if (v && !line.includes(`\\end{${v[1]}}`)) verb = v[1];
+    for (let k = 0; k < line.length; k++) {
+      if (line[k] === '\\') k++;
+      else if (line[k] === '%') {
+        out.push({ line: i + 1, text: line.slice(k + 1) });
+        break;
+      }
+    }
+  });
+  return out;
+}
+
+/**
+ * `comment-author-name`: an author's name in a comment of a file that goes into the archive.
+ * arXiv and supplementary archives publish comments as written, and a double-blind reviewer who
+ * opens the archive reads them. Each file is reported once per name; one-word names are ignored.
+ */
+function commentNameWarnings(
+  names: string[],
+  sources: { path: string; content: string }[],
+): PackWarning[] {
+  const needles = [
+    ...new Set(names.map((n) => n.trim().split(/\s+/).join(' ')).filter((n) => n.includes(' '))),
+  ].map((name) => ({
+    name,
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}])${name.split(' ').map(escapeRe).join('\\s+')}(?![\\p{L}\\p{N}])`,
+      'iu',
+    ),
+  }));
+  const out: PackWarning[] = [];
+  const ordered = [...sources].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  for (const f of ordered) {
+    const comments = commentLines(f.content);
+    for (const n of needles) {
+      const hit = comments.find((c) => n.re.test(c.text));
+      if (!hit) continue;
+      out.push({
+        rule: 'comment-author-name',
+        path: f.path,
+        message: `${f.path}:${hit.line} names "${n.name}" in a comment; the archive publishes comments. Remove it or pack with --strip-comments.`,
+      });
+      if (out.length >= MAX_COMMENT_WARNINGS) return out;
+    }
+  }
+  return out;
 }
 
 export interface PackWarningInput {
@@ -179,6 +250,10 @@ export interface PackWarningInput {
   read: string[];
   /** Files that exist in the project. */
   files: PackCandidate[];
+  /** Person names to look for in comments (from `\author` and git `user.name`). */
+  names?: string[];
+  /** Text of the source files that go into the archive, comments still in them. */
+  sources?: { path: string; content: string }[];
 }
 
 /**
@@ -219,5 +294,6 @@ export function packWarnings(o: PackWarningInput): PackWarning[] {
       path: names.slice().sort()[0] as string,
       message: `${names.slice().sort().join(' and ')} differ only in letter case; they collide on case-insensitive disks.`,
     });
+  if (o.names?.length && o.sources?.length) out.push(...commentNameWarnings(o.names, o.sources));
   return out;
 }

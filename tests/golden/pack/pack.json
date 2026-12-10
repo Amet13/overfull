@@ -261,6 +261,53 @@
           "message": "Notes.txt and notes.txt differ only in letter case; they collide on case-insensitive disks."
         }
       ]
+    },
+    {
+      "name": "author name in a comment, one report per file and name",
+      "input": {
+        "main": "main.tex",
+        "mainText": "\\documentclass{article}\n",
+        "read": [
+          "main.tex",
+          "sec/a.tex"
+        ],
+        "files": [
+          {
+            "path": "main.tex",
+            "size": 10
+          },
+          {
+            "path": "sec/a.tex",
+            "size": 10
+          }
+        ],
+        "names": [
+          "Jane Doe",
+          "Alex"
+        ],
+        "sources": [
+          {
+            "path": "main.tex",
+            "content": "\\documentclass{article}\n\\author{Anonymous} % TODO ask jane  DOE for the figure\nAlex 100\\% Jane Doe\n"
+          },
+          {
+            "path": "sec/a.tex",
+            "content": "\\begin{comment}\nJane Doe wrote this\n\\end{comment}\n\\begin{verbatim}\n% Jane Doe\n\\end{verbatim}\n"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "rule": "comment-author-name",
+          "path": "main.tex",
+          "message": "main.tex:2 names \"Jane Doe\" in a comment; the archive publishes comments. Remove it or pack with --strip-comments."
+        },
+        {
+          "rule": "comment-author-name",
+          "path": "sec/a.tex",
+          "message": "sec/a.tex:2 names \"Jane Doe\" in a comment; the archive publishes comments. Remove it or pack with --strip-comments."
+        }
+      ]
     }
   ]
 }

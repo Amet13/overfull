@@ -140,3 +140,32 @@ describe('overfull pack --verify', () => {
     expect(await main(['pack', '--verify', '--list'], io)).toBe(2);
   });
 });
+
+describe('overfull pack: author names in comments', () => {
+  it('warns about the git user name and \\author names written in comments', async () => {
+    const dir = project();
+    writeFileSync(
+      join(dir, 'main.tex'),
+      '\\documentclass{article}\n\\author{Jane Doe}\n\\begin{document}\n% ask Jane Doe\n\\input{sections/a}\n\\end{document}\n',
+    );
+    writeFileSync(join(dir, 'sections/a.tex'), 'text % Sam Lee said so\n');
+    writeFileSync(join(dir, '.git/config'), '[user]\n\tname = Sam Lee\n');
+    const io = memIo(dir);
+    expect(await main(['pack', '--list', '--json'], io)).toBe(0);
+    const w = JSON.parse(io.stdoutText()).warnings.filter(
+      (x: { rule: string }) => x.rule === 'comment-author-name',
+    );
+    expect(w.map((x: { path: string }) => x.path)).toEqual(['main.tex', 'sections/a.tex']);
+  });
+
+  it('is quiet with --strip-comments', async () => {
+    const dir = project();
+    writeFileSync(
+      join(dir, 'main.tex'),
+      '\\documentclass{article}\n\\author{Jane Doe}\n% ask Jane Doe\n\\input{sections/a}\n',
+    );
+    const io = memIo(dir);
+    expect(await main(['pack', '--list', '--strip-comments', '--json'], io)).toBe(0);
+    expect(JSON.parse(io.stdoutText()).warnings).toEqual([]);
+  });
+});
