@@ -66,7 +66,7 @@ const started = (calls: string[]) =>
 describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
   it('merges an up-to-date pull request whose checks passed', () => {
     const { calls } = automerge();
-    expect(calls).toContain('pr merge 12 --squash --delete-branch');
+    expect(calls).toContain(`pr merge 12 --squash --delete-branch --match-head-commit ${SHA}`);
   });
 
   it('keeps the safety checks: label, same repository, author and head commit', () => {
@@ -103,7 +103,7 @@ describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
     const { calls } = automerge({
       checks: [{ name: 'automation', status: 'in_progress', suite: 99 }],
     });
-    expect(calls).toContain('pr merge 12 --squash --delete-branch');
+    expect(calls).toContain(`pr merge 12 --squash --delete-branch --match-head-commit ${SHA}`);
   });
 
   it('brings a branch behind main up to date and starts ci on it instead of merging', () => {
