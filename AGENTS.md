@@ -43,7 +43,7 @@ maximum down. `packages/core` must not use Node APIs; its typecheck enforces it.
 - Opening, labelling or readying a PR now starts automerge by itself (pull_request event),
   and every finished `ci`/`codeql` run starts it too; nothing needs a re-run to "kick" it.
 - A PR that is red must be fixed by pushing a fix (the push runs CI once). Never re-run an
-  unchanged commit. If a PR head has no CI run at all, dispatch `ci.yml` on its branch once.
+  unchanged commit. If a PR head has no CI run, push one: `gh api -X PUT repos/Amet13/overfull/pulls/N/update-branch` with your own token (a push run satisfies the required check; a dispatched run does not, so never dispatch `ci.yml` for a `claude/*` PR).
 - If a PR passed CI but is not merged, read the "cannot be merged yet" issue or the
   automerge run log and fix the cause (conflict: merge main into the branch; behind: the
   automation does it).

@@ -48,8 +48,14 @@ fi
 # A push made with GITHUB_TOKEN (an agent's, update-branch) starts no workflow, so a head
 # commit can have no ci.yml run at all and would wait forever. Dispatch one (a dispatch
 # made with GITHUB_TOKEN is allowed); the run's own automerge step merges when it passes.
+#
+# Not for the owner's claude/* branches: a ci run made by dispatch does not satisfy the
+# ruleset's required "CI passed" check on their heads ("expected", the merge is refused),
+# only a run started by a push of a person's token does. Those are left alone here: the PR
+# doctor pushes them (update-branch with the owner's token) and the push run merges them.
 runs="$(gh run list --workflow ci.yml --commit "$sha" --limit 1 --json databaseId --jq length)"
 if [ "$runs" = "0" ]; then
+  case "$branch" in claude/*) echo "#$pr has no ci.yml run at $sha; the PR doctor starts it with a push."; exit 0 ;; esac
   gh workflow run ci.yml --ref "$branch"
   echo "#$pr has no ci.yml run at $sha (pushed with a token that starts no workflows): started one."
   exit 0
@@ -90,6 +96,10 @@ fi
 
 behind_title="Automation pull request #$pr is behind main"
 behind="$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .behind_by)"
+# main is not a required-up-to-date branch (strict policy off), and updating a claude/*
+# branch with GITHUB_TOKEN would only give it a dispatch-started ci that cannot merge it:
+# merge it as it is; GitHub refuses a real conflict and the issue below says so.
+case "$branch" in claude/*) behind=0 ;; esac
 if [ "$behind" -gt 0 ]; then
   if gh api -X PUT "repos/$GH_REPO/pulls/$pr/update-branch" -f expected_head_sha="$sha" > /dev/null; then
     gh workflow run ci.yml --ref "$branch"
