@@ -1,0 +1,19 @@
+[package]
+name = "overfull-refs"
+description = "Reference checking for Overfull: text normalization and similarity, then indexes and verdicts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+overfull-bib = { path = "../overfull-bib" }
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization = "0.1"
+
+[lints]
+workspace = true
