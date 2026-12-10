@@ -4906,6 +4906,22 @@ function textBoxOf(items, view) {
     }
   };
 }
+function smallTextOf(items) {
+  const out = [];
+  for (const item of items) {
+    const s = pick(item, "str");
+    const t = pick(item, "transform");
+    if (typeof s !== "string" || !Array.isArray(t)) continue;
+    const text3 = s.trim();
+    if (text3.length < 2) continue;
+    const [a = 0, b = 0, c = 0, d = 0] = t;
+    const size = Math.max(Math.hypot(a, b), Math.hypot(c, d));
+    if (!Number.isFinite(size) || size <= 0.5 || size >= SMALL_TEXT_PT) continue;
+    out.push({ sizePt: Math.round(size * 10) / 10, text: text3.slice(0, 40) });
+  }
+  if (!out.length) return void 0;
+  return out.sort((x, y) => x.sizePt - y.sizePt).slice(0, SMALL_TEXT_PER_PAGE);
+}
 function collectFigures(node, page, out) {
   if (!node || typeof node !== "object") return;
   const n = node;
@@ -4941,12 +4957,14 @@ async function extractPdfFacts(data, pdfjs) {
       if ((page.rotate ?? 0) % 180 !== 0) [w, h] = [h, w];
       const content = await page.getTextContent();
       const box = (page.rotate ?? 0) % 360 === 0 ? textBoxOf(content.items, page.view) : void 0;
+      const small = smallTextOf(content.items);
       pages2.push({
         number: i,
         text: pageText(content.items),
         widthMm: Math.round(w * 10) / 10,
         heightMm: Math.round(h * 10) / 10,
-        ...box ?? {}
+        ...box ?? {},
+        ...small ? { smallText: small } : {}
       });
       const tree = await page.getStructTree().catch(() => null);
       if (tree) {
@@ -4977,12 +4995,14 @@ async function extractPdfFacts(data, pdfjs) {
     await (task.destroy ? task.destroy() : doc.destroy?.());
   }
 }
-var PT_TO_MM, WORD_GAP_PT;
+var PT_TO_MM, WORD_GAP_PT, SMALL_TEXT_PT, SMALL_TEXT_PER_PAGE;
 var init_extract = __esm({
   "../packages/core/src/pdf/extract.ts"() {
     "use strict";
     PT_TO_MM = 25.4 / 72;
     WORD_GAP_PT = 6;
+    SMALL_TEXT_PT = 7;
+    SMALL_TEXT_PER_PAGE = 20;
   }
 });
 
@@ -5014,6 +5034,47 @@ function parsePdffonts(text3) {
 var init_fonts = __esm({
   "../packages/core/src/pdf/fonts.ts"() {
     "use strict";
+  }
+});
+
+// ../packages/core/src/pdf/small-text.ts
+function smallTextProblems(facts, minPt = 5) {
+  const hits = facts.pages.flatMap(
+    (p) => (p.smallText ?? []).filter((t) => t.sizePt < minPt).map((t) => ({ ...t, page: p.number }))
+  );
+  if (hits.length < MIN_ITEMS) return [];
+  hits.sort((a, b) => a.sizePt - b.sizePt || a.page - b.page);
+  const worst = hits[0];
+  const pages2 = [...new Set(hits.map((h) => h.page))].sort((a, b) => a - b);
+  const shownPages = pages2.slice(0, 8).join(", ") + (pages2.length > 8 ? ", \u2026" : "");
+  return [
+    {
+      rule: "figure-text-too-small",
+      check: "output",
+      severity: "warning",
+      location: { page: worst.page },
+      message: `${hits.length} text items below ${minPt} pt (smallest: ${worst.sizePt} pt, "${worst.text}", page ${worst.page})`,
+      detail: `Pages ${shownPages}. Text this small is unreadable at print size; it is usually a figure scaled down to fit the column.`,
+      fix: "Draw the figure at its final size and use font sizes of 7 pt or more (matplotlib: `figsize` near the column width, `font.size` 7-8).",
+      data: { minPt, pages: pages2, smallestPt: worst.sizePt }
+    }
+  ];
+}
+var smallTextRules, MIN_ITEMS;
+var init_small_text = __esm({
+  "../packages/core/src/pdf/small-text.ts"() {
+    "use strict";
+    smallTextRules = [
+      {
+        id: "figure-text-too-small",
+        check: "output",
+        severity: "warning",
+        title: "Text in a figure is too small to read",
+        summary: "Several text items in the PDF are set below 5 pt (axis labels, legends, tick labels). That is unreadable in print and on a laptop at normal zoom, and reviewers notice it. It usually means a wide figure was drawn at full size and then scaled down to the column width.",
+        fix: "Draw the figure at its final size (for matplotlib, `figsize` near the column width, about 3.3 in for one column) and set font sizes of 7 pt or more, or enlarge the labels. Check the smallest size with `pdffonts` and a zoomed look at the page."
+      }
+    ];
+    MIN_ITEMS = 3;
   }
 });
 
@@ -5094,12 +5155,17 @@ function lowResolutionImageProblems(facts, opts = {}) {
   ];
 }
 function measuredPdfProblems(facts, opts = {}) {
-  return [...type3FontProblems(facts), ...lowResolutionImageProblems(facts, opts)];
+  return [
+    ...type3FontProblems(facts),
+    ...lowResolutionImageProblems(facts, opts),
+    ...smallTextProblems(facts, opts.minTextPt)
+  ];
 }
 var imageRules, MIN_PIXELS;
 var init_images = __esm({
   "../packages/core/src/pdf/images.ts"() {
     "use strict";
+    init_small_text();
     init_type3();
     imageRules = [
       {
@@ -5645,6 +5711,7 @@ var init_pdf = __esm({
     init_images();
     init_output();
     init_rules2();
+    init_small_text();
     init_type3();
     init_verapdf();
   }
@@ -13302,6 +13369,7 @@ function allRules() {
     ...pdfRules,
     ...type3Rules,
     ...imageRules,
+    ...smallTextRules,
     ...venueRules
   ]) {
     if (!seen.has(r.id)) seen.set(r.id, r);

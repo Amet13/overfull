@@ -246,6 +246,8 @@ ported mechanically with their tests. Rules to port after the venue crate exists
 - `low-resolution-image` (`parsePdfimages`, `lowResolutionImageProblems`, `measuredPdfProblems` in
   `packages/core/src/pdf/images.ts`, test `packages/core/test/pdf-images.test.ts`, golden
   `tests/golden/pdf/images.json`): port into `overfull-pdf` with the `pdfimages -list` parser.
+- `figure-text-too-small` (`smallTextProblems` in `packages/core/src/pdf/small-text.ts`, `smallTextOf` in `extract.ts`, test
+  `packages/core/test/pdf-small-text.test.ts`): port into `overfull-pdf` with the text-size extraction.
 - `anonymity-pdf-path` (`pdfPathProblems` in `packages/core/src/venue/anonymity.ts`, test
   `packages/core/test/anonymity-pdf-path.test.ts`): home-directory user names in PDF metadata and text.
 - `anonymity-git-identity` (`gitIdentityProblems` in `packages/core/src/venue/git-identity.ts`, test

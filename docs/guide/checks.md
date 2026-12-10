@@ -77,6 +77,7 @@ Finds problems that reach the PDF:
   reports "Label(s) may have changed";
 - Type 3 fonts in the PDF (`type3-font`, needs `pdffonts`), which camera-ready portals reject;
 - raster figures below 150 dpi (`low-resolution-image`, needs `pdfimages`), which print blurry;
+- text below 5 pt, usually in scaled-down figures (`figure-text-too-small`);
 - missing figure files (`missing-figure`);
 - overfull boxes above 10pt (`overfull-box`; smaller ones are ignored);
 - duplicate labels (`duplicate-label`), font substitutions

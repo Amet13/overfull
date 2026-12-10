@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `figure-text-too-small` (warning, output check): reports a PDF with three or more text items set below 5 pt,
+  usually figure labels scaled down to the column width, with the smallest size and its page. Third slice of #193.
 - `low-resolution-image` (warning, output check): reports raster figures that print below 150 dpi, read from
   `pdfimages -list` (poppler), with the lowest resolution, its page and size. Masks and tiny icons are ignored.
   Second slice of #193.
