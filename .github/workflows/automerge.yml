@@ -18,8 +18,13 @@ on:
   # Sweep: merges green labelled PRs that no workflow_run event reached (label added after
   # CI finished). Cheap: one short ubuntu job, no checkout of PR code.
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
+  # A pull request opened, labelled or marked ready after CI already finished (agents push
+  # the branch first and open the pull request afterwards) is never reached by the
+  # workflow_run below; this event is. No code of the pull request is checked out.
+  pull_request:
+    types: [opened, reopened, ready_for_review, labeled]
   workflow_run:
     workflows: [ci, codeql]
     types: [completed]
@@ -28,12 +33,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: automerge-${{ github.event.workflow_run.head_branch || 'sweep' }}
+  group: automerge-${{ github.event.workflow_run.head_branch || github.head_ref || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
   merge:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch != 'main')
+    if: (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch != 'main'))
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -51,6 +56,19 @@ jobs:
             .github/workflows
             scripts/lockfile-prereleases.mjs
           sparse-checkout-cone-mode: false
+      - name: Label and merge this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          # This run's own check suite is still in progress while it asks; ignore it.
+          suite="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq .check_suite_id)"
+          bash .github/scripts/label-agent.sh "$BRANCH" "$SHA"
+          bash .github/scripts/automerge.sh "$BRANCH" "$SHA" "$suite"
       - name: Label Dependabot's patch and minor updates
         if: github.event_name == 'workflow_run'
         # Runs here, after ci and codeql passed, instead of in a pull_request_target
