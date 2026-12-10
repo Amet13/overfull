@@ -228,6 +228,8 @@ With `anonymous: true` (or the `double-blind` profile), Overfull checks:
 - the PDF's Author metadata field (`anonymity-pdf-author`, error);
 - a home-directory path with a user name in the PDF metadata or text (`anonymity-pdf-path`, warning);
 - author names or home-directory paths in the metadata of figure files: PNG text chunks, JPEG EXIF/XMP, PDF figure information (`anonymity-image-metadata`, warning);
+- `pdfauthor` set to a name in the sources, directly or through a macro (`anonymity-pdfauthor-source`, error);
+- figure file names that contain a part of an `\author` name (`anonymity-figure-filename`, warning);
 - the content of `\author` (`anonymity-author-named`, error). Simple macros
   defined in the project (`\newcommand\PaperAuthors{...}`, `\def`) are expanded
   first, so `\author{\PaperAuthors}` is checked too. Many venue classes print
