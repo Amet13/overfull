@@ -12,7 +12,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import {
+  authorNames,
   type PackCandidate,
+  type PackWarning,
   packWarnings,
   parseFls,
   planPack,
@@ -21,6 +23,7 @@ import {
 import { parse, str } from '../args.js';
 import { runCheck } from '../check.js';
 import { loadConfig, locateProject, requireMain } from '../config.js';
+import { gitUserNames } from '../git-remote.js';
 import { type Io, jsonOut, noteProject, UsageError } from '../io.js';
 import { insideRoot, insideRootForWrite, safeRelPath } from '../safety.js';
 import { run } from '../tools.js';
@@ -75,6 +78,33 @@ async function checkArchive(dir: string, main: string): Promise<ArchiveCheck> {
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+/** Upload problems, including author names in the comments the archive would publish. */
+function archiveWarnings(o: {
+  root: string;
+  main: string;
+  inputs: { files: string[] };
+  files: PackCandidate[];
+  plan: { include: { path: string; from?: string }[] };
+  strip: boolean;
+}): PackWarning[] {
+  const sources = o.strip
+    ? []
+    : o.plan.include
+        .filter((f) => /\.(tex|sty|cls)$/i.test(f.path))
+        .map((f) => ({
+          path: f.path,
+          content: readFileSync(join(o.root, f.from ?? f.path), 'utf8'),
+        }));
+  return packWarnings({
+    main: o.main,
+    mainText: readFileSync(join(o.root, o.main), 'utf8'),
+    read: o.inputs.files,
+    files: o.files,
+    names: sources.length ? [...authorNames(sources), ...gitUserNames(o.root)] : [],
+    sources,
+  });
 }
 
 const PRUNE = new Set(['.git', '.hg', '.svn', '.overfull', 'node_modules', '__MACOSX']);
@@ -135,13 +165,8 @@ export async function packCommand(args: string[], io: Io): Promise<number> {
       reason: 'outside-project',
       detail: 'arXiv has no ../; move it into the project',
     });
-  const warnings = packWarnings({
-    main,
-    mainText: readFileSync(join(config.root, main), 'utf8'),
-    read: inputs.files,
-    files,
-  });
   const strip = Boolean(values['strip-comments']);
+  const warnings = archiveWarnings({ root: config.root, main, inputs, files, plan, strip });
 
   const outArg = str(values.out)
     ? location.rebase(str(values.out) as string)
