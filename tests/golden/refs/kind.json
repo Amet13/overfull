@@ -1,0 +1,8168 @@
+[
+ {
+  "input": {
+   "op": "unescape",
+   "a": "{pmid 19872477😀}"
+  },
+  "output": "pmid 19872477😀"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "publisher": "Unicode Consortium",
+     "school": "MIT",
+     "journal": "W12-3903"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.1234/%C3"
+  },
+  "output": "10.1234/%C3"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "title": "ISO 9001",
+     "booktitle": "Proc. X",
+     "url": "https://europepmc.org/article/PMC/PMC2323736",
+     "series": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  },
+  "output": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "number": "ISO/IEC 27001",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": "software is not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/{x}"
+  },
+  "output": "10.1234/{x}"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "2020.acl-main"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "howpublished": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "number": "RFC 2616",
+     "organization": "Acme University",
+     "series": "ISO 90",
+     "archiveprefix": "ARXIV"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "doi": "https://www.openreview.net/forum?id=abc_-123",
+     "series": "ISO 9001",
+     "title": "Attention is all you need",
+     "publisher": "{IEEE} Standards Association",
+     "howpublished": "https://www.rfc-editor.org/rfc/rfc2616"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "eprint": "10.1234/{x}",
+     "eprinttype": "",
+     "url": "éwww.arxiv.org/abs/hep-th/9901001"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "SMITH\\URL{ HTTPS://OPENREVIEW.NET/FORUM?ID=ABC123XYZ }"
+  },
+  "output": "SMITH\\URL HTTPS://OPENREVIEW.NET/FORUM?ID=ABC123XYZ "
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "series": "ISO 9001"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "title": "RFC8446"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "HTTPS://WWW.NCBI.NLM.NIH.GOV/PMC/ARTICLES/PMC2323736/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "http://export.arxiv.org/pdf/2401.12345.pdf"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/a b"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "title": "ITU-T H.264"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "doi": "https://example.com/forum?id=abc123XYZ",
+     "series": "ISO/IEC 27001",
+     "note": "arXiv:2401.12345v2",
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "eprinttype": "pmcid",
+     "journal": "Nature",
+     "url": "https://doi.org/10.48550/arXiv.2401.12345"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "HTTPS://EUROPEPMC.ORG/ARTICLE/PMC/PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "{\\url{ https://openreview.net/forum?id=abc123XYZ }}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "url": "10.12345678901/long",
+     "journal": "arXiv:hep-th/9901001",
+     "number": "Attention is all you need",
+     "school": "MIT",
+     "series": "RFC8446",
+     "institution": "ITUX"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "{10.1234/İ}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.1145/3292500.3330701"
+  },
+  "output": "10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "organization": "{IEEE} Standards Association",
+     "doi": "https://arxiv.org/abs/2401.12345v2",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "howpublished": "https://nvlpubs.nist.gov/nistpubs/x.pdf",
+     "doi": "10.1234/{x}",
+     "journaltitle": "J. Foo",
+     "archiveprefix": "",
+     "number": "ISO 9001"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "series": "ISO/IEC 27001",
+     "pmid": " 42 ",
+     "title": "ISO/IEC 27001",
+     "institution": "Acme University"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "archiveprefix": "arXiv",
+     "organization": "{IEEE} Standards Association",
+     "eprinttype": "pmc"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "10.1234/İ"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "howpublished": "\\url{PMC2323736}",
+     "journal": "Nature",
+     "title": "ISO/IEC 27001"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "title": "ETSI TS 123 501"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "author": "Smith, John",
+     "url": "PMID:19872477",
+     "journal": " 10.1234/%C3",
+     "booktitle": "Proc. X",
+     "eprinttype": "x"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "note": "In press",
+     "archiveprefix": "x",
+     "author": "Smith, John",
+     "url": "https://doi.org/10.1234/%C3",
+     "series": "3GPP TS 38.211",
+     "institution": "ISO/IEC"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "pmcid": "PMC2323736",
+     "pmid": " 42 "
+    }
+   }
+  },
+  "output": {
+   "pmid": "42",
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "😀PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "author": "Smith, John",
+     "eprint": "abs/2401.12345",
+     "organization": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "eprinttype": "arXiv",
+     "pmcid": "pmc1",
+     "number": "RFC8446",
+     "doi": "10.18653/V1/P19-1001"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.18653/v1/p19-1001",
+   "aclId": "P19-1001",
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "organization": "IETF",
+     "note": " 2401.12345 ",
+     "number": "ANSI X9.62",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "publisher": "{IEEE} Standards Association",
+     "eprinttype": "pmcid",
+     "journaltitle": "arXiv",
+     "howpublished": "https://example.com/page",
+     "archiveprefix": ""
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "number": "ITU-T H.264",
+     "howpublished": "https://www.w3.org/TR/html5/",
+     "archiveprefix": "x",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/{x}"
+  },
+  "output": "10.1234/{x}"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "institution": "ISO/IEC",
+     "publisher": "National Institute of Standards and Technology",
+     "journal": "10.1234/İ",
+     "series": "RFC 2616",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "publisher": "ISO/IEC"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "10.1145/3292500.3330701"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "Smith10.18653/V1/P19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": " 2401.12345 "
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "{10.1000/abc}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "url": "https://doi.org/10.1234/%ZZ",
+     "archiveprefix": "x",
+     "series": "ISO 9001",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "school": "MIT",
+     "doi": "é",
+     "author": "Smith, John",
+     "number": "ITU-T H.264",
+     "archiveprefix": "x"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "institution": "Acme University",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://pubmed.ncbi.nlm.nih.gov/19872477/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "ACL: 2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "booktitle": "NeurIPS",
+     "title": "IEEE Std 802.11",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "doi": "P19-1001",
+     "author": "Smith, John",
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "organization": "ITUX",
+     "note": "openreview.net/forum?id=abc123XYZ",
+     "institution": "Unicode Consortium",
+     "number": "ANSI X9.62"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "title": "ITU-T H.264",
+     "institution": "National Institute of Standards and Technology",
+     "pmid": " 42 ",
+     "number": "W3C Recommendation",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMID:19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "{}}"
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "url": "https://openreview.net/forum?x=1&id=abc123XYZ&id=other12345"
+    }
+   }
+  },
+  "output": {
+   "openreviewId": "abc123XYZ"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "{CoRR abs/2401.12345\n}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMC"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "organization": "ITU-T",
+     "note": "arXiv:2401.12345v2",
+     "doi": "10.1234/%C3",
+     "journal": "Nature"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "howpublished": "\\url{https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/}",
+     "institution": "W3C",
+     "journal": "Nature"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "{10.48550/arxiv.2401.12345}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arXiv:2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMID: 1234567890"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "eprinttype": "arxiv",
+     "school": "MIT",
+     "organization": "National Institute of Standards and Technology",
+     "note": "In press",
+     "archiveprefix": "x",
+     "url": "😀"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/{x}"
+  },
+  "output": "10.1234/{x}"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "number": "FIPS PUB 197",
+     "publisher": "ITU-T",
+     "author": "Smith, John",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "url": "Smithmath.GT/0309136Smith",
+     "eprinttype": "pubmed",
+     "pmcid": "PMC2323736",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "doi: 10.18653/v1/2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "x"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "note": "In press",
+     "series": "RFC 2616",
+     "eprinttype": "pubmed",
+     "journal": "Nature"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "organization": "IETF",
+     "archiveprefix": "ARXIV"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "url": "https://doi.org/10.1000/abc",
+     "archiveprefix": "",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "\\url{ https://openreview.net/forum?id=abc123XYZ }"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "howpublished": "https://datatracker.ietf.org/doc/html/rfc8446",
+     "publisher": "National Institute of Standards and Technology",
+     "eprinttype": "arXiv",
+     "title": "IEEE 754-2019"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "24011.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "10.18653/v1/2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": "patents are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "ACL: 2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "pmid": "12345678901",
+     "school": "MIT",
+     "doi": "math.GT/0309136",
+     "eprint": "{19872477}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.18653/V1/P19-1001"
+  },
+  "output": "10.18653/V1/P19-1001"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/%ZZ"
+  },
+  "output": "10.1234/%zz"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "www.arxiv.org/abs/hep-th/9901001"
+  },
+  "output": "www.arxiv.org/abs/hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "institution": "ISO/IEC",
+     "organization": "W3C",
+     "title": "ANSI X9.62"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "howpublished": "\\url{https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/}",
+     "number": "NIST SP 800-53",
+     "publisher": "Unicode Consortium"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 3
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "pmcid": "PMC2323736",
+     "school": "MIT",
+     "booktitle": "NeurIPS",
+     "eprinttype": "pmcid",
+     "archiveprefix": "ARXIV",
+     "publisher": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "doi": "https://aclanthology.org/2020.acl-main.1.pdf",
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "CoRR abs/2401.12345x"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "eprinttype": "",
+     "institution": "The ISO"
+    }
+   }
+  },
+  "output": "patents are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "school": "MIT",
+     "organization": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "archiveprefix": "arXiv",
+     "eprint": "abs/2401.12345",
+     "series": "ITU-T H.264",
+     "howpublished": "https://example.com/page"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMID: 1234567890"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "publisher": "W3C",
+     "eprinttype": "pmc",
+     "journal": "Nature",
+     "number": "Attention is all you need",
+     "institution": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "number": "ANSI X9.62",
+     "archiveprefix": "",
+     "title": "Attention is all you need"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "author": "Smith, John",
+     "howpublished": "https://nvlpubs.nist.gov/nistpubs/x.pdf",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "Smith2401.123456"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "school": "MIT",
+     "doi": "10.18653/V1/P19-1001",
+     "url": "https://doi.org/10.18653/v1/P19-1001"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "series": "ETSI TS 123 501",
+     "pmid": "PMID:1",
+     "institution": "IETF",
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": {
+   "pmid": "1"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/a%20b"
+  },
+  "output": "10.1234/a b"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "archiveprefix": "arXiv",
+     "number": "3GPP TS 38.211",
+     "eprint": "24011.12345",
+     "journal": "10.48550/arxiv.2401.12345"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1007/978-3-030-58452-8\\_13"
+  },
+  "output": "10.1007/978-3-030-58452-8\\_13"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://aclweb.org/anthology/P19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "pmid": "x"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "howpublished": "\\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736}"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "journaltitle": "arXiv",
+     "organization": "the  OASIS",
+     "journal": "CoRR"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://doi.org/10.48550/arXiv.2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "PMC"
+  },
+  "output": "PMC"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "cs.LG/0309136"
+  },
+  "output": "cs.LG/0309136"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "organization": "W3C",
+     "institution": "ISO/IEC",
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": "datasets are not reliably indexed"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "2020.iwclul-1.4}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "\\url{ https://openreview.net/forum?id=abc123XYZ }"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\url{ https://openreview.net/forum?id=abc123XYZ }"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "doi": "10.1/short"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "note": "{"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "pmid": " 42 "
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMID:19872477"
+  },
+  "output": "19872477"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "school": "MIT",
+     "pmid": "x",
+     "url": "\n",
+     "note": "https://aclanthology.org/2020.acl-main.1/x",
+     "howpublished": "\\url{2401.12345v2}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "organization": "the  OASIS"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "organization": "ISO/IEC",
+     "publisher": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": "patents are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://europepmc.org/article/PMC/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/forum?id=ab"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://aclweb.org/anthology/P19-1001"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://doi.org/10.18653/v1/P19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "howpublished": "\\url{10.1234/{x}}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "{PMID: 1234567890}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "{https://www.ncbi.nlm.nih.gov/pubmed/19872477}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "{}"
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "note": "In press",
+     "institution": "IETF",
+     "publisher": "Unicode Consortium"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "howpublished": "\\url{PMID: 1234567890}",
+     "title": "RFC 2616"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "PMC"
+  },
+  "output": "PMC"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "author": "Smith, John",
+     "school": "MIT",
+     "series": "W3C Recommendation",
+     "pmid": "19872477"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "author": "Smith, John",
+     "url": "10.1234/x.,;",
+     "archiveprefix": "arXiv"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "pmid 19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "hep-th/9901001v3"
+  },
+  "output": "hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "institution": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "author": "Smith, John",
+     "howpublished": "\\url{arXiv preprint arXiv:2401.12345}}"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "institution": "ITU-T",
+     "organization": "",
+     "journal": "math.GT/0309136",
+     "eprinttype": "PMID",
+     "archiveprefix": "ARXIV"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "number": "3GPP TS 38.211",
+     "journaltitle": "arXiv",
+     "organization": "ITU-T",
+     "institution": "The ISO",
+     "pmcid": "PMC"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "10.18653/v1/2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "doi": "10.1145/3292500.3330701",
+     "url": "openreview.net/forum?id=abc123XYZ",
+     "journaltitle": "J. Foo",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "aclanthology.org/2020.acl-main.1.PDF"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": " 2401.12345 "
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "doi": "https://example.com/forum?id=abc123XYZ",
+     "organization": "IETF",
+     "booktitle": "Proc. X",
+     "journal": "CoRR"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "archiveprefix": ""
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "journaltitle": "J. Foo"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://aclanthology.org/2020.acl-main.1?x=1#y{"
+  },
+  "output": "https://aclanthology.org/2020.acl-main.1?x=1#y"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "series": "RFC8446",
+     "organization": "",
+     "institution": "IETF",
+     "journal": "CoRR"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://europepmc.org/articles/PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "school": "MIT",
+     "archiveprefix": "ARXIV",
+     "eprint": "{x}"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "publisher": "Acme University",
+     "institution": "Acme University",
+     "number": "IEEE 754-2019",
+     "title": "ISO/IEC 27001",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "publisher": "{IEEE} Standards Association",
+     "url": "https://openreview.net/forum?x=1&id=abc123XYZ&id=other12345"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "10.18653/v1/2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMID: 1234567890"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/x.,;"
+  },
+  "output": "10.1234/x"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "eprinttype": "PMID",
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "doi": "10.18653/V1/P19-1001",
+     "journal": "arXiv:hep-th/9901001",
+     "number": "ISO 9001",
+     "pmid": " 42 "
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "eprinttype": "PMID",
+     "pmcid": "PMC",
+     "title": "Attention is all you need",
+     "series": "W3C Recommendation",
+     "journal": "arXiv:hep-th/9901001",
+     "url": "{10.1234/İ}"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "hep-th/9901001"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMC"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "{abs/2401.12345"
+  },
+  "output": "abs/2401.12345"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "series": "ETSI TS 123 501",
+     "number": "ANSI X9.62"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "journaltitle": "J. Foo",
+     "howpublished": "\\url{é}",
+     "note": "10.1000/abc",
+     "doi": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+     "journal": "CoRR",
+     "pmid": "19872477"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "aclanthology.org/2020.acl-main.1.PDF"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "booktitle": "Proc. X",
+     "publisher": "ITU-T",
+     "journaltitle": "arXiv",
+     "author": "Smith, John",
+     "archiveprefix": "arXiv",
+     "eprinttype": "PMID"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "title": "IEEE 754-2019"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "pmcid": "PMC",
+     "organization": "ITUX",
+     "eprinttype": "pmcid",
+     "booktitle": "NeurIPS",
+     "doi": "10.1234/%C3",
+     "howpublished": "\\url{2401.1234}"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/%c3"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "eprinttype": "pubmed",
+     "organization": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "eprinttype": "PMID",
+     "note": "arXiv:2401.12345v2",
+     "doi": "2020.iwclul-1.4",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2,
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "series": "IEEE Std 802.11",
+     "pmid": "12345678901",
+     "doi": "10.1234/a%20b"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/pdf?id=abc123XYZ"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "title": "ANSI X9.62"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "{PMID: 1234567890}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "institution": "{IEEE} Standards Association",
+     "howpublished": "https://datatracker.ietf.org/doc/html/rfc8446",
+     "pmcid": "",
+     "doi": "2401.12345v2Smith",
+     "publisher": "Unicode Consortium"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "organization": "The ISO"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "pmcid": "",
+     "organization": "",
+     "author": "Smith, John",
+     "series": "RFC 2616"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://arxiv.org/abs/2401.12345v2"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://www.aclanthology.org/P19-1001.bib"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "{https://openreview.net/attachment?id=abc123XYZ}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "archiveprefix": "x",
+     "url": "10.1145/3292500.3330701",
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "pmid": "PMID:1",
+     "booktitle": "NeurIPS",
+     "title": "IEEE 754-2019",
+     "publisher": "National Institute of Standards and Technology",
+     "journal": "Nature"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "note": "In press"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "number": "RFC 2616"
+    }
+   }
+  },
+  "output": "software is not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "publisher": "The ISO",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "doi": "10.48550/arXiv.2401.12345",
+     "pmid": " 42 "
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "pmcid": "PMC2323736",
+     "note": "In press",
+     "eprint": "math.GT/0309136"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "math.GT/0309136",
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "howpublished": "\\url{PMC2323736}",
+     "number": "W3C Recommendation",
+     "note": "In press",
+     "title": "IEEE 754-2019",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "doi": "10.1234/%C3",
+     "journal": "arXiv:hep-th/9901001"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "hep-th/9901001",
+   "doi": "10.1234/%c3"
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arXiv preprint arXiv:2401.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "title": "ECMA-262",
+     "pmcid": "PMC2323736",
+     "doi": "10.1234/%ZZ",
+     "number": "ETSI TS 123 501",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "title": "NIST SP 800-53",
+     "eprint": "2401.1234 ",
+     "pmid": " 42 ",
+     "school": "MIT",
+     "url": "{abs/2401.12345}",
+     "journal": "arXiv preprint arXiv:2401.12345v3"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.1234",
+   "pmid": "42"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "author": "Smith, John",
+     "pmid": "PMID:1",
+     "institution": "{IEEE} Standards Association",
+     "howpublished": "https://datatracker.ietf.org/doc/html/rfc8446",
+     "eprint": "{PMID:19872477}"
+    }
+   }
+  },
+  "output": {
+   "pmid": "1"
+  }
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "HTTPS://PMC.NCBI.NLM.NIH.GOV/ARTICLES/PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "school": "MIT",
+     "number": "RFC8446",
+     "publisher": "ITUX"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "note": "See arxiv 2401.12345",
+     "archiveprefix": "ARXIV",
+     "booktitle": "Proc. X",
+     "publisher": "IETF",
+     "number": "ISO/IEC 27001"
+    }
+   }
+  },
+  "output": "datasets are not reliably indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "publisher": "W3C",
+     "title": "Attention is all you need"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "howpublished": "\\url{ARXIV PREPRINT ARXIV:2401.12345}"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/pdf?id=abc123XYZ"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "{https://aclanthology.org/2020.acl-main.1/}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "series": "ISO 9001",
+     "pmid": "12345678901",
+     "note": "arXiv:2401.12345v2",
+     "archiveprefix": "",
+     "organization": "Unicode Consortium"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "publisher": "ITU-T",
+     "number": "3GPP TS 38.211"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "booktitle": "NeurIPS",
+     "url": "10.1234/x.,;",
+     "institution": ""
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "arXiv: 2401.12345v1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "W12-3903"
+  },
+  "output": "W12-3903"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://www.aclanthology.org/P19-1001.bib"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "doi: 10.18653/v1/2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "organization": "The ISO",
+     "pmcid": "pmc1",
+     "journaltitle": "arXiv",
+     "howpublished": "\\url{doi: 10.18653/v1/2020.acl-main.1}"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/forum?id=%61bc123"
+  },
+  "output": "abc123"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "url": "HTTPS://OPENREVIEW.NET/PDF?ID=ABC123XYZ",
+     "school": "MIT",
+     "number": "ETSI TS 123 501",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "www.arxiv.org/abs/hep-th/9901001"
+  },
+  "output": "hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://aclanthology.org/2020.acl-main.1/"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "title": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "eprint": "{}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "journaltitle": "J. Foo",
+     "school": "MIT",
+     "institution": "{IEEE} Standards Association",
+     "howpublished": "\\url{\n}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "number": "ANSI X9.62",
+     "doi": "10.1234/UPPER.Case",
+     "school": "MIT",
+     "eprint": "arXiv preprint arXiv:2401.12345"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/upper.case"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "pmcid": "PMC"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "title": "W3C Recommendation",
+     "url": "hep-th/9901001",
+     "eprinttype": "pmc",
+     "publisher": "Acme University"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "journaltitle": "J. Foo",
+     "title": "IEEE Std 802.11",
+     "organization": "the  OASIS",
+     "author": "Smith, John",
+     "series": "RFC 2616",
+     "institution": "IETF"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "school": "MIT",
+     "note": "See arxiv 2401.12345",
+     "organization": "Unicode Consortium",
+     "pmcid": "PMC",
+     "archiveprefix": "arxiv",
+     "publisher": "ITU-T"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "school": "MIT",
+     "pmid": "x"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "pmcid": "PMC",
+     "eprinttype": "PMID",
+     "pmid": "19872477",
+     "series": "IEEE 754-2019",
+     "institution": "W3C"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "journaltitle": "arXiv",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "patents are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "journal": "CoRR",
+     "organization": "National Institute of Standards and Technology",
+     "eprinttype": "PMID"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "series": "rfc-8446",
+     "number": "ISO 90",
+     "note": "P19-1001"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "organization": "ITU-T",
+     "pmid": "x",
+     "url": "2020.acl-main.1"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "pmid": "PMID:1"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "organization": "IETF",
+     "pmcid": "pmc1",
+     "journal": "{",
+     "eprint": "}https://doi.org/10.48550/arXiv.2401.12345"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "HTTPS://OPENREVIEW.NET/FORUM?X=1&ID=ABC123XYZ&ID=OTHER12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://aclweb.org/anthology/P19-1001"
+  },
+  "output": "https://aclweb.org/anthology/P19-1001"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "10.1234/a%20b"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "pubmed.ncbi.nlm.nih.gov/19872477"
+  },
+  "output": "pubmed.ncbi.nlm.nih.gov/19872477"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "10.1234/x.,;"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "number": "3GPP TS 38.211"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "publisher": "the  OASIS",
+     "eprint": "2401.1234",
+     "institution": "Unicode Consortium"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "number": "NIST SP 800-53",
+     "publisher": "ISO/IEC",
+     "organization": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "url": "\\url{",
+     "eprint": "https://doi.org/10.48550/arXiv.2401.12345"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "url": "https://openreview.net/forum?id=%61bc123",
+     "author": "Smith, John",
+     "pmid": " 42 ",
+     "organization": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arXiv:2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "openreview.net/forum?id=abc123XYZ"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "author": "Smith, John",
+     "howpublished": "\\url{10.1/short}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "booktitle": "Proc. X",
+     "title": "RFC 2616",
+     "pmid": "PMID:1",
+     "url": "Smith",
+     "institution": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": {
+   "pmid": "1"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "x10.1234/x.,;"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "institution": "the  OASIS",
+     "journaltitle": "J. Foo",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "pmid 19872477"
+  },
+  "output": "19872477"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "title": "Attention is all you need",
+     "number": "ISO/IEC 27001",
+     "note": "In press"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "pmcid": "",
+     "series": "RFC 2616"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1/short\n"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": " 2401.12345 "
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "journaltitle": "arXiv",
+     "archiveprefix": "",
+     "pmcid": "PMC",
+     "booktitle": "Proc. X",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMC"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://example.comhttps://aclanthology.org/2020.acl-main.1?x=1#y"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://aclweb.org/anthology/P19-1001"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "author": "Smith, John",
+     "pmcid": "pmc1",
+     "school": "MIT",
+     "title": "NIST SP 800-53",
+     "pmid": "x"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "institution": "Acme University"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "series": "RFC8446",
+     "howpublished": "\\url{10.1234/UPPER.Case}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://pubmed.ncbi.nlm.nih.gov/19872477/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "doi": "10.1234/%E2%82%AC",
+     "booktitle": "Proc. X",
+     "pmcid": "pmc1",
+     "eprinttype": "arXiv",
+     "organization": "the  OASIS"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/€",
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "publisher": "ISO/IEC",
+     "school": "MIT",
+     "pmcid": "pmc1",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "organization": "ITUX",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "2401.12345v2"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "url": "\\url{https://dx.doi.org/10.1234/%E2%82%AC}"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "booktitle": "Proc. X",
+     "institution": "W3C",
+     "publisher": "National Institute of Standards and Technology",
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "eprinttype": "",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "pmcid": "",
+     "doi": "10.18653/V1/P19-1001",
+     "school": "MIT",
+     "journal": "arXiv:hep-th/9901001",
+     "journaltitle": "arXiv",
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "eprint": "19872477",
+     "number": "Attention is all you need",
+     "url": "https://datatracker.ietf.org/doc/html/rfc8446",
+     "doi": "10.1234/UPPER.Case"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1007/978-3-030-58452-8\\_13"
+  },
+  "output": "10.1007/978-3-030-58452-8\\_13"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "eprinttype": "pmcid",
+     "author": "Smith, John",
+     "booktitle": "Proc. X",
+     "howpublished": "\\url{www.arxiv.org/abs/hep-th/9901001}",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "note": "See arxiv 2401.12345",
+     "series": "W3C Recommendation",
+     "booktitle": "NeurIPS",
+     "author": "Smith, John",
+     "organization": ""
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "eprinttype": "",
+     "archiveprefix": "ARXIV",
+     "pmid": "12345678901",
+     "url": "https://doi.org/10.1234/UPPER.Case"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/upper.case"
+  }
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "archiveprefix": "arXiv",
+     "title": "NIST SP 800-53",
+     "institution": "ISO/IEC",
+     "publisher": "the  OASIS",
+     "howpublished": "\\url{\n}"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "author": "Smith, John",
+     "organization": ""
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "journal": "10.48550/arXiv.2401.12345",
+     "howpublished": "https://example.com/page",
+     "url": "https://doi.org/10.1234/%C3",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/ "
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "url": "https://aclanthology.org/2020.acl-main.1.pdf",
+     "note": "HTTPS://ACLANTHOLOGY.ORG/2020.ACL-MAIN.1.PDF",
+     "howpublished": "\\url{10.48550/arxiv.2401.12345}",
+     "pmid": "19872477"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "aclId": "2020.acl-main.1",
+   "pmid": "19872477"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "journaltitle": "arXiv",
+     "booktitle": "Proc. X",
+     "organization": "Acme University"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMID: 1234567890"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "arxiv.org/abs/ 2401.12345v00"
+  },
+  "output": "arxiv.org/abs/ 2401.12345v00"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "organization": "IETF",
+     "school": "MIT",
+     "doi": "2020.iwclul-1.4",
+     "pmcid": "PMC",
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 3
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "school": "MIT",
+     "eprinttype": "pmcid",
+     "doi": "doi: 10.18653/v1/2020.acl-main.1",
+     "howpublished": "\\url{arXiv:2401.12345}",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "doi": "10.18653/v1/2020.acl-main.1",
+   "aclId": "2020.acl-main.1",
+   "pmcid": "PMC2323736"
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "http://export.arxiv.org/pdf/2401.12345.pdf"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/{x}"
+  },
+  "output": "10.1234/{x}"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.12345678901/long"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "\n"
+  },
+  "output": "\n"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "author": "Smith, John",
+     "pmid": "x",
+     "series": "3GPP TS 38.211",
+     "doi": "{HTTP://EXPORT.ARXIV.ORG/PDF/2401.12345.PDF{}",
+     "note": "X\\URL{ HTTPS://OPENREVIEW.NET/FORUM?ID=ABC123XYZ }"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "url": "https://example.com",
+     "booktitle": "NeurIPS",
+     "eprint": "{10.1234/a%20b}}",
+     "doi": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/",
+     "eprinttype": "pubmed"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "howpublished": "https://www.iso.org/standard/1.html",
+     "publisher": "The ISO"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "institution": "The ISO",
+     "pmid": "PMID:1",
+     "title": "RFC8446"
+    }
+   }
+  },
+  "output": {
+   "pmid": "1"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "series": "Attention is all you need",
+     "url": "W12-3903"
+    }
+   }
+  },
+  "output": {
+   "aclId": "W12-3903"
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "😀"
+  },
+  "output": "😀"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "eprinttype": "PMID",
+     "title": "IEEE 754-2019",
+     "series": "RFC8446",
+     "journaltitle": "J. Foo",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMC2323736}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "www.arxiv.org/abs/hep-th/9901001"
+  },
+  "output": "hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "2020.acl-main"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "howpublished": "\\url{pmid 19872477}",
+     "institution": "ITUX",
+     "eprinttype": "arXiv",
+     "publisher": "ITUX",
+     "title": "RFC 2616"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "journal": "arXiv:hep-th/9901001",
+     "institution": "ITUX",
+     "archiveprefix": "",
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "number": "ISO 90"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "eprinttype": "PMID"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "publisher": "{IEEE} Standards Association",
+     "title": "ANSI X9.62",
+     "pmid": "PMID:1",
+     "number": "ANSI X9.62",
+     "eprinttype": "pubmed"
+    }
+   }
+  },
+  "output": {
+   "pmid": "1"
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "10.18653/v1/2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "pmcid": "",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "PMC"
+  },
+  "output": "PMC"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://aclweb.org/anthology/P19-1001"
+  },
+  "output": "https://aclweb.org/anthology/P19-1001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "booktitle": "NeurIPS",
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "author": "Smith, John",
+     "booktitle": "Proc. X",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "title": "ECMA-262",
+     "organization": "W3C",
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "😀http://export.arxiv.org/pdf/2401.12345.pdf"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "booktitle": "NeurIPS",
+     "archiveprefix": "ARXIV",
+     "note": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736",
+     "publisher": "Unicode Consortium",
+     "series": "RFC8446"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.1234/İ"
+  },
+  "output": "10.1234/İ"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "howpublished": "https://example.com/page",
+     "url": "\\url{https://dx.doi.org/10.1000/abc}"
+    }
+   }
+  },
+  "output": "manuals are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "note": "In press",
+     "doi": "10.1145/3292500.3330701",
+     "publisher": "ITU-T",
+     "pmid": "x",
+     "author": "Smith, John",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arXiv:2401.12345v99999999999999999999"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "title": "Attention is all you need",
+     "organization": "ISO/IEC",
+     "url": "https://aclanthology.org/2020.acl-main.1/",
+     "note": "In press"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "publisher": "Acme University",
+     "booktitle": "NeurIPS",
+     "author": "Smith, John",
+     "series": "IEEE Std 802.11"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "journal": "Nature",
+     "institution": "{IEEE} Standards Association",
+     "school": "MIT",
+     "series": "3GPP TS 38.211"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "organization": "ITUX",
+     "booktitle": "NeurIPS",
+     "archiveprefix": "ARXIV"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "W12-3903"
+  },
+  "output": "W12-3903"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "p19-1001"
+  },
+  "output": "p19-1001"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "archiveprefix": "arxiv",
+     "series": "IEEE 754-2019",
+     "note": "arXiv:2401.12345v2",
+     "school": "MIT",
+     "eprint": "2020.acl-main"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://example.com/forum?id=abc123XYZ"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.48550/arXiv.2401.12345"
+  },
+  "output": "10.48550/arxiv.2401.12345"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "archiveprefix": "arXiv",
+     "note": "In press"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "institution": "ITU-T",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://doi.org/10.48550/arXiv.2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMID: 1234567890"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "eprint": "https://europepmc.org/articles/PMC2323736",
+     "url": "https://doi.org/10.1234/%C3",
+     "pmcid": "PMC",
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "doi": "10.1234/%c3"
+  }
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "10.18653/v1/2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "doi: 10.18653/v1/2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "archiveprefix": "arxiv",
+     "institution": "W3C",
+     "doi": "10.1234/İ"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "pmcid": "PMC2323736",
+     "institution": "The ISO",
+     "title": "Attention is all you need",
+     "pmid": "x",
+     "series": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "2020.iwclul-1.4"
+  },
+  "output": "2020.iwclul-1.4"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://openreview.net/forum?id=%61bc123"
+  },
+  "output": "https://openreview.net/forum?id=%61bc123"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "series": "NIST SP 800-53",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "school": "MIT",
+     "author": "Smith, John",
+     "doi": "10.1234/a b",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "archiveprefix": "arxiv"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "school": "MIT",
+     "institution": "National Institute of Standards and Technology",
+     "number": "ETSI TS 123 501",
+     "eprinttype": "pubmed"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "https://www.openreview.net/forum?id=abc_-123"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "doi": "10.48550/arXiv.2401.12345",
+     "organization": "The ISO"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "series": "rfc-8446",
+     "school": "MIT",
+     "note": "In press"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "series": "Attention is all you need",
+     "url": "10.12345678901/long",
+     "organization": "ISO/IEC",
+     "pmid": " 42 ",
+     "eprint": "10.48550/arxiv.2401.12345",
+     "number": "ISO 90"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "organization": "The ISO",
+     "institution": "Acme University",
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "number": "ISO 90"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "author": "Smith, John",
+     "journaltitle": "J. Foo",
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "school": "MIT",
+     "doi": "arXiv: 2401.12345v1",
+     "pmid": "19872477",
+     "note": "In press"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "booktitle": "NeurIPS",
+     "archiveprefix": "arxiv"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "W12-3903"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "note": "{W12-3903}"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "https://doi.org/10.48550/arXiv.2401.12345"
+  },
+  "output": "10.48550/arxiv.2401.12345"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "url": "\\url{https://dx.doi.org/10.1234/%E2%82%AC}",
+     "howpublished": "\\url{math.GT/0309136}",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/€"
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXx"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "url": "https://doi.org/10.18653/V1/P19-1001",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "title": "ANSI X9.62",
+     "booktitle": "NeurIPS",
+     "publisher": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://doi.org/10.48550/arXiv.2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "10.48550/arXiv.2401.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "title": "IEEE Std 802.11",
+     "institution": "W3C",
+     "doi": "{https://aclanthology.org/2020.acl-main.1/}",
+     "publisher": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "note": "See arxiv 2401.12345",
+     "url": "😀",
+     "doi": "10.1234/İ",
+     "series": "NIST SP 800-53",
+     "organization": "the  OASIS",
+     "title": "rfc-8446"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "number": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "{\\url{}Smith}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "number": "NIST SP 800-53",
+     "institution": "ISO/IEC",
+     "eprinttype": "pmc",
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "series": "IEEE 754-2019"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "booktitle": "Proc. X",
+     "number": "Attention is all you need",
+     "school": "MIT",
+     "publisher": "ITUX",
+     "url": "\\url{}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "10.48550/arxiv.2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/x.,;"
+  },
+  "output": "10.1234/x"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "publisher": "National Institute of Standards and Technology",
+     "eprint": "Smith",
+     "school": "MIT",
+     "pmcid": "pmc1",
+     "organization": ""
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "title": "FIPS PUB 197",
+     "booktitle": "NeurIPS",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "howpublished": "\\url{https://www.openreview.net/forum?id=abc_-123}",
+     "note": "In press",
+     "url": "https://doi.org/10.48550/arXiv.2401.12345",
+     "archiveprefix": "",
+     "institution": "Acme University"
+    }
+   }
+  },
+  "output": "manuals are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "series": "ISO 9001",
+     "school": "MIT",
+     "note": "In press"
+    }
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/pdf?id=abc123XYZ"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477"
+  },
+  "output": "19872477"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "title": "IEEE 754-2019",
+     "doi": "10.18653/V1/P19-1001",
+     "series": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2,
+   "doi": "10.18653/v1/p19-1001",
+   "aclId": "P19-1001"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "number": "3GPP TS 38.211",
+     "note": "See arxiv 2401.12345",
+     "journal": "Nature",
+     "school": "MIT",
+     "series": "ISO 9001",
+     "url": "\\&é"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "publisher": "Unicode Consortium",
+     "organization": "National Institute of Standards and Technology",
+     "journal": "CoRR"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "eprinttype": "arXiv",
+     "author": "Smith, John",
+     "booktitle": "NeurIPS",
+     "eprint": "https://arxiv.org/abs/2401.12345v2",
+     "number": "RFC8446"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "journaltitle": "arXiv",
+     "booktitle": "Proc. X",
+     "pmcid": "PMC",
+     "howpublished": "\\url{{pmc2323736/}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "doi": "abs/2401.12345",
+     "url": "https://doi.org/10.1234/%ZZ",
+     "publisher": "ITU-T",
+     "booktitle": "NeurIPS",
+     "organization": "ITUX"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/%zz"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "https://www.openreview.net/forum?id=abc_-123"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "title": "ECMA-262",
+     "eprint": "arXiv: 2401.12345v1"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "eprinttype": "pmc"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "archiveprefix": "",
+     "school": "MIT",
+     "organization": "ITU-T"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "{"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "journal": "arXiv:hep-th/9901001",
+     "archiveprefix": "ARXIV",
+     "organization": "the  OASIS",
+     "doi": "10.12345678901/long",
+     "note": "10.1234/İ",
+     "howpublished": "\\url{https://www.rfc-editor.org/rfc/rfc2616}"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "hep-th/9901001"
+  }
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "institution": "ITUX",
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "author": "Smith, John",
+     "pmcid": "PMC2323736",
+     "number": "rfc-8446"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477\n"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "author": "Smith, John",
+     "eprinttype": "pmcid"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "doi": "\\&pmc2323736/",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1007/978-3-030-58452-8\\_13"
+  },
+  "output": "10.1007/978-3-030-58452-8\\_13"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "organization": "ITUX",
+     "school": "MIT",
+     "booktitle": "NeurIPS",
+     "eprinttype": "x"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1145/3292500.3330701"
+  },
+  "output": "10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "publisher": "Acme University",
+     "series": "rfc-8446",
+     "number": "Attention is all you need",
+     "booktitle": "Proc. X",
+     "doi": "https://pubmed.ncbi.nlm.nih.gov/19872477/"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "24011.12345"
+  },
+  "output": "24011.12345"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": " 2401.12345"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "url": "2021.FINDINGS-EMNLP.100",
+     "booktitle": "Proc. X",
+     "eprinttype": "pubmed",
+     "series": "3GPP TS 38.211"
+    }
+   }
+  },
+  "output": "software is not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://example.com2020.acl-main"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "title": "RFC8446",
+     "school": "MIT",
+     "booktitle": "Proc. X",
+     "doi": "\\url{"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "ACL: 2020.acl-main.1"
+  },
+  "output": "ACL: 2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "journaltitle": "arXiv",
+     "url": "2401.1234",
+     "title": "3GPP TS 38.211",
+     "publisher": "IETF",
+     "journal": "arXiv:hep-th/9901001",
+     "number": "ISO 90"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "hep-th/9901001"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "eprint": "24011.12345",
+     "series": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "series": "ITU-T H.264",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "author": "Smith, John",
+     "number": "ANSI X9.62",
+     "title": "IEEE Std 802.11"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://openreview.net/forum?id=%61bc123"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "institution": "ISO/IEC",
+     "title": "NIST SP 800-53"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "publisher": "the  OASIS",
+     "journaltitle": "J. Foo",
+     "title": "ISO 9001",
+     "organization": "W3C",
+     "note": "ACL: 2020.acl-main.1",
+     "howpublished": "\\url{{}W12-3903}}"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "eprint": "\\&openreview.net/forum?id=abc123XYZ\\&",
+     "author": "Smith, John",
+     "title": "ISO/IEC 27001"
+    }
+   }
+  },
+  "output": "software is not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "doi": "X",
+     "author": "Smith, John",
+     "organization": "IETF",
+     "series": "Attention is all you need"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://openreview.net/forum?id=a+b123"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "eprinttype": "pubmed",
+     "institution": "Acme University",
+     "howpublished": "https://datatracker.ietf.org/doc/html/rfc8446"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "}2401.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.1234/a b{"
+  },
+  "output": "10.1234/a b"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "publisher": "National Institute of Standards and Technology",
+     "archiveprefix": "x",
+     "howpublished": "\\url{2401.12345v2}",
+     "journaltitle": "arxiv.org/abs/2401.12345"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "arxiv.org/abs/ 2401.12345v00"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/forum?id=%61bc123"
+  },
+  "output": "abc123"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "\\&"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "doi": "2401.12345",
+     "institution": "Unicode Consortium",
+     "author": "Smith, John",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "school": "MIT",
+     "organization": "Acme University",
+     "doi": "2401.12345v2",
+     "eprint": "\\&24011.12345"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://europepmc.org/articles/PMC2323736"
+  },
+  "output": "https://europepmc.org/articles/PMC2323736"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "howpublished": "\\url{p19-1001}",
+     "publisher": "ITUX"
+    }
+   }
+  },
+  "output": "datasets are not reliably indexed"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://www.openreview.net/forum?id=abc_-123"
+  },
+  "output": "abc_-123"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "hep-th/9901001v3"
+  },
+  "output": "hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "{ 19872477}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "institution": "ITUX",
+     "title": "FIPS PUB 197",
+     "organization": "IETF",
+     "doi": "p19-1001",
+     "eprint": "abs/2401.12345",
+     "number": "ANSI X9.62"
+    }
+   }
+  },
+  "output": "software is not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "author": "Smith, John",
+     "eprinttype": "pubmed"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "ACL: 2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "author": "Smith, John",
+     "series": "NIST SP 800-53"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "pmcid": "",
+     "booktitle": "Proc. X",
+     "title": "RFC8446"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "howpublished": "https://www.rfc-editor.org/rfc/rfc2616",
+     "eprinttype": "pubmed"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "eprinttype": "arxiv",
+     "journaltitle": "J. Foo",
+     "publisher": "{IEEE} Standards Association",
+     "url": "https://doi.org/10.1234/{x}"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "institution": "W3C",
+     "number": "ITU-T H.264",
+     "archiveprefix": "ARXIV",
+     "publisher": "ITUX"
+    }
+   }
+  },
+  "output": "software is not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "journal": " 😀",
+     "pmid": "12345678901",
+     "number": "RFC8446",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://www.aclanthology.org/P19-1001.bib"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "organization": "National Institute of Standards and Technology"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "note": "In press",
+     "doi": "arxiv.org/abs/ 2401.12345v00"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "howpublished": "\\url{}",
+     "eprinttype": "",
+     "journal": "arXiv:hep-th/9901001",
+     "author": "Smith, John",
+     "series": "Attention is all you need"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://aclanthology.org/2020.acl-main.1/"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "journaltitle": "J. Foo",
+     "institution": "ITU-T"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/\n"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "url": "\\url{}",
+     "archiveprefix": "arXiv",
+     "booktitle": "Proc. X",
+     "series": "FIPS PUB 197",
+     "pmid": "x"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "organization": "The ISO",
+     "doi": "x",
+     "note": "PMC2323736",
+     "institution": "IETF"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "series": "ANSI X9.62",
+     "number": "FIPS PUB 197",
+     "archiveprefix": "arxiv",
+     "publisher": "IETF",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/x.,;"
+  },
+  "output": "10.1234/x"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "archiveprefix": "ARXIV",
+     "publisher": "ITU-T",
+     "howpublished": "\\url{cs.LG/0309136}",
+     "institution": "Acme University"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "doi": "P19-1001Smith",
+     "series": "ITU-T H.264",
+     "journaltitle": "J. Foo"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "10.1/short"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "note": "See arxiv 2401.12345",
+     "url": "https://doi.org/10.1234/x.,;",
+     "number": "IEEE 754-2019"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "2020.acl-main"
+  },
+  "output": "2020.acl-main"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "school": "MIT",
+     "doi": "10.1234/a%20b"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "url": "https://example.com/forum?id=abc123XYZ",
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "series": "FIPS PUB 197",
+     "publisher": "National Institute of Standards and Technology",
+     "number": "ITU-T H.264"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "publisher": "ITU-T",
+     "institution": "ISO/IEC",
+     "number": "ETSI TS 123 501"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "number": "ISO/IEC 27001",
+     "journal": "CoRR"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  },
+  "output": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/forum?x=1&id=abc123XYZ&id=other12345"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "institution": "ISO/IEC",
+     "publisher": "ISO/IEC"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMID:19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "institution": "Acme University",
+     "doi": "PMID: 1234567890",
+     "url": "https://openreview.net/forum?id=abc123XYZ",
+     "number": "RFC 2616"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "howpublished": "\\url{x2401.12345}",
+     "archiveprefix": "arXiv",
+     "publisher": "The ISO"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "10.18653/v1/2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "pmc2323736/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "booktitle": "Proc. X",
+     "doi": "10.12345678901/long",
+     "publisher": "National Institute of Standards and Technology",
+     "series": "ECMA-262",
+     "title": "IEEE 754-2019"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\url{"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "school": "MIT",
+     "author": "Smith, John",
+     "title": "3GPP TS 38.211",
+     "doi": "pmid 19872477",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "publisher": "ITUX",
+     "number": "RFC 2616",
+     "series": "Attention is all you need",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "P19-1001"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "institution": "{IEEE} Standards Association",
+     "number": "ANSI X9.62",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "url": " ",
+     "journaltitle": "J. Foo",
+     "note": "See arxiv 2401.12345",
+     "author": "Smith, John",
+     "publisher": "ITU-T"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "hep-th/9901001"
+  },
+  "output": "hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "series": "ISO 9001",
+     "note": "In press",
+     "school": "MIT",
+     "number": "3GPP TS 38.211",
+     "howpublished": "\\url{Smith}"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://www.openreview.net/forum?id=abc_-123"
+  },
+  "output": "abc_-123"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "publisher": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/%ZZ"
+  },
+  "output": "10.1234/%zz"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "pmid": "x",
+     "eprint": "https://doi.org/10.48550/arXiv.2401.12345",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "manuals are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477"
+  },
+  "output": "19872477"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://arxiv.org/abs/2401.12345v2"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "title": "FIPS PUB 197",
+     "pmid": "x",
+     "number": "W3C Recommendation",
+     "institution": "ITU-T"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/a b"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMID:19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "pmc2323736/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "openreview.net/forum?id=abc123XYZ"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "pmid": "PMID:1",
+     "journal": "CoRR"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "journal": "CoRR",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "series": "ISO 9001",
+     "archiveprefix": "ARXIV",
+     "eprinttype": "pubmed",
+     "url": "10.18653/V1/P19-1001",
+     "eprint": "arXiv: 2401.12345v1"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 1,
+   "aclId": "P19-1001"
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "2401.12345v2"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "doi": "10.1/short",
+     "pmcid": "PMC"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "howpublished": "\\url{}"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "eprinttype": "pubmed",
+     "institution": "the  OASIS",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "http://export.arxiv.org/pdf/2401.12345.pdf\\&"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "archiveprefix": "x",
+     "booktitle": "Proc. X",
+     "organization": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 3
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "title": "ITU-T H.264",
+     "archiveprefix": "x",
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "howpublished": "https://www.rfc-editor.org/rfc/rfc2616",
+     "series": "ISO/IEC 27001"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "}doi: 10.18653/v1/2020.acl-main.1"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "pmc2323736/"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "series": "ISO/IEC 27001",
+     "school": "MIT",
+     "pmcid": "",
+     "howpublished": "https://www.iso.org/standard/1.html",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "Smith10.1234/a b"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "archiveprefix": "arXiv"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "doi: 10.18653/v1/2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "title": "ANSI X9.62",
+     "institution": "the  OASIS",
+     "pmid": "PMID:1"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2,
+   "pmid": "1"
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": " "
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "booktitle": "NeurIPS",
+     "howpublished": "\\url{aclanthology.org/2020.acl-main.1.PDF }",
+     "doi": "10.1234/x.,;"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "pmid": "12345678901",
+     "journaltitle": "J. Foo"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "archiveprefix": "arXiv",
+     "journal": "arXiv preprint arXiv:2401.12345v3"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "howpublished": "https://www.w3.org/TR/html5/",
+     "institution": "ITUX"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "\\&"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "school": "MIT",
+     "booktitle": "NeurIPS",
+     "institution": "National Institute of Standards and Technology",
+     "title": "ISO 9001"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "archiveprefix": "",
+     "howpublished": "\\url{pmid 19872477}",
+     "publisher": "Acme University"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "eprint": "}2020.acl-main.1",
+     "doi": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736",
+     "title": "rfc-8446",
+     "publisher": "ISO/IEC",
+     "organization": "ISO/IEC"
+    }
+   }
+  },
+  "output": "patents are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://openreview.net/pdf?id=abc123XYZ"
+  },
+  "output": "https://openreview.net/pdf?id=abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "http://export.arxiv.org/pdf/2401.12345.pdf"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "note": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736",
+     "eprint": "https://openreview.net/forum?id=%61bc123"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://openreview.net/pdf?id=abc123XYZ"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "doi: 10.18653/v1/2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "pmcid": "PMC2323736",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "journaltitle": "J. Foo",
+     "series": "Attention is all you need",
+     "school": "MIT",
+     "organization": "Unicode Consortium"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "institution": "Acme University",
+     "howpublished": "\\url{HTTPS://EXAMPLE.COM/FORUM?ID=ABC123XYZ}",
+     "archiveprefix": "arXiv"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "institution": "the  OASIS",
+     "doi": "10.1234/x.,;",
+     "series": "IEEE Std 802.11"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "organization": "National Institute of Standards and Technology",
+     "pmid": " 42 "
+    }
+   }
+  },
+  "output": {
+   "pmid": "42"
+  }
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "{https://europepmc.org/articles/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "publisher": "{IEEE} Standards Association",
+     "school": "MIT",
+     "note": "arXiv:2401.12345v2"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "doi": "hep-th/9901001v3",
+     "archiveprefix": "x",
+     "eprint": "https://www.openreview.net/forum?id=abc\\_-123"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "number": "ISO 90",
+     "url": "24011.12345",
+     "archiveprefix": "arxiv",
+     "pmcid": "pmc1"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "eprint": "10.18653/v1/2020.acl-main.1",
+     "booktitle": "NeurIPS",
+     "note": "HTTPS://DOI.ORG/10.18653/V1/P19-1001",
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "url": "https://doi.org/10.1234/%ZZ",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "PMID:19872477"
+  },
+  "output": "PMID:19872477"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "number": "ECMA-262"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/forum?id=abc123XYZ"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "\n10.1234/{x}"
+  },
+  "output": "10.1234/{x}"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "doi": "p19-1001",
+     "organization": "",
+     "eprinttype": "",
+     "booktitle": "Proc. X",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arxiv.org/abs/ 2401.12345v00"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "eprint": "https://aclanthology.org/2020.acl-main.1.pdf",
+     "school": "MIT",
+     "series": "Attention is all you need",
+     "booktitle": "Proc. X",
+     "pmid": "19872477"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "title": "ITU-T H.264",
+     "journal": "arXiv preprint arXiv:2401.12345v3",
+     "journaltitle": "arXiv",
+     "eprint": "https://openreview.net/forum?id=a+b123",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "series": "3GPP TS 38.211",
+     "doi": "https://aclanthology.org/2020.acl-main.1.pdf",
+     "url": "https://doi.org/10.1234/a b",
+     "eprinttype": "x"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1234/a"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "url": "\\url{https://dx.doi.org/10.1234/%E2%82%AC}",
+     "booktitle": "Proc. X",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "title": "FIPS PUB 197",
+     "eprinttype": "x",
+     "institution": "the  OASIS",
+     "journal": "arXiv:hep-th/9901001"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "hep-th/9901001"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/A B"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://openreview.net/forum?x=1&id=abc123XYZ&id=other12345"
+  },
+  "output": "https://openreview.net/forum?x=1&id=abc123XYZ&id=other12345"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "hep-th/9901001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "publisher": "W3C",
+     "school": "MIT",
+     "eprint": "https://arxiv.org/abs/2401.12345v2",
+     "institution": "National Institute of Standards and Technology",
+     "journal": "CoRR",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "eprint": "PMID: 1234567890",
+     "archiveprefix": "ARXIV",
+     "journal": "PMC2323736",
+     "number": "Attention is all you need"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "howpublished": "\\url{10.1000/abc}",
+     "journal": "arXiv:hep-th/9901001"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "hep-th/9901001"
+  }
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "p19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/forum?id=abc123XYZ"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "howpublished": "\\url{}24011.12345}",
+     "institution": "Acme University"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "10.1234/{x}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "19872477"
+  },
+  "output": "19872477"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "series": "RFC 2616",
+     "howpublished": "https://www.iso.org/standard/1.html",
+     "author": "Smith, John",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "doi": "Smith",
+     "organization": "IETF",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "éPMID:19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "booktitle": "Proc. X",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "pmid 19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "10.1234/a b"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arXiv preprint arXiv:2401.12345x"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "series": "ISO 9001",
+     "organization": "The ISO",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "school": "MIT",
+     "doi": "2401.12345",
+     "institution": "W3C"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "archiveprefix": "arxiv"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "archiveprefix": "x",
+     "eprint": "doi: 10.18653/v1/2020.acl-main.1"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "eprint": "2401.1234",
+     "booktitle": "NeurIPS",
+     "pmcid": "pmc1",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.1234",
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "institution": "",
+     "pmcid": "pmc1",
+     "school": "MIT",
+     "title": "RFC 2616",
+     "archiveprefix": "arxiv",
+     "journal": "PMC2323736"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://openreview.net/pdf?id=abc123XYZ"
+  },
+  "output": "abc123XYZ"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "url": "https://aclanthology.org/2020.acl-main.1.pdf"
+    }
+   }
+  },
+  "output": {
+   "aclId": "2020.acl-main.1"
+  }
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://europepmc.org/article/PMC/PMC2323736"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "10.1234/%ZZ"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "pmid": "12345678901",
+     "institution": "",
+     "number": "ANSI X9.62",
+     "school": "MIT",
+     "series": "ISO 9001"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "2020.acl-main.1"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.1234/%E2%82%AC"
+  },
+  "output": "10.1234/%E2%82%AC"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "booktitle": "Proc. X",
+     "pmid": "12345678901",
+     "archiveprefix": "ARXIV",
+     "eprint": "Smith😀",
+     "number": "3GPP TS 38.211"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "school": "MIT",
+     "pmid": "19872477",
+     "howpublished": "https://nvlpubs.nist.gov/nistpubs/x.pdf",
+     "note": "10.1145/3292500.3330701",
+     "institution": "ITU-T"
+    }
+   }
+  },
+  "output": {
+   "pmid": "19872477"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "organization": "ISO/IEC",
+     "series": "rfc-8446",
+     "booktitle": "Proc. X",
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "24011.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "P19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "archiveprefix": "ARXIV",
+     "publisher": "W3C",
+     "booktitle": "NeurIPS",
+     "doi": "https://openreview.net/forum?id=%61bc123",
+     "number": "FIPS PUB 197"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "doi": "10.18653/v1/2020.acl-main.1",
+     "author": "Smith, John",
+     "eprinttype": "arXiv"
+    }
+   }
+  },
+  "output": "datasets are not reliably indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "number": "Attention is all you need",
+     "url": "2401.12345",
+     "archiveprefix": "x",
+     "school": "MIT",
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "archiveprefix": ""
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "note": "arXiv:2401.12345v2",
+     "institution": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://aclanthology.org/2020.acl-main.1.pdf"
+  },
+  "output": "https://aclanthology.org/2020.acl-main.1.pdf"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "pubmed.ncbi.nlm.nih.gov/19872477"
+  },
+  "output": "19872477"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "howpublished": "https://www.w3.org/TR/html5/"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "openreview",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://europepmc.org/articles/PMC2323736"
+  },
+  "output": "PMC2323736"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "https://www.ncbi.nlm.nih.gov/pubmed/19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "p19-1001"
+  },
+  "output": "p19-1001"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "title": "FIPS PUB 197",
+     "howpublished": "\\url{10.48550/arXiv.2401.12345}",
+     "doi": "10.1145/3292500.3330701"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "doi": "10.1145/3292500.3330701"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "institution": "IETF",
+     "journaltitle": "J. Foo",
+     "title": "RFC8446",
+     "doi": "10.1145/3292500.3330701",
+     "booktitle": "NeurIPS",
+     "howpublished": "\\url{é}"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "p19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "PMID:19872477"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "school": "MIT",
+     "institution": "National Institute of Standards and Technology",
+     "number": "ANSI X9.62",
+     "title": "RFC8446"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://www.aclanthology.org/P19-1001.bib"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "pmid": " 42 ",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {
+   "pmid": "42"
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "P19-1001"
+  },
+  "output": "P19-1001"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "institution": "Unicode Consortium"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "title": "ISO/IEC 27001",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "pmcid",
+   "a": "10.1234/UPPER.Case"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "eprint": "hep-th/9901001",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "arXiv preprint arXiv:2401.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "eprint": "2020.acl-main.1"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "{https://pmc.ncbi.nlm.nih.gov/articles/PMC2323736}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "arXiv:2401.12345"
+  },
+  "output": "arXiv:2401.12345"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "note": "\nhttps://openreview.net/forum?id=%61bc123",
+     "author": "Smith, John",
+     "publisher": "{IEEE} Standards Association"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "eprinttype": "pmc",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "10.48550/arxiv.2401.12345"
+  },
+  "output": "10.48550/arxiv.2401.12345"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "techreport",
+    "fields": {
+     "institution": "{IEEE} Standards Association",
+     "pmid": "x",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "publisher": "W3C",
+     "title": "NIST SP 800-53",
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "archiveprefix": "arXiv",
+     "pmcid": "PMC",
+     "doi": "10.18653/V1/P19-1001"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "url": "\\url{https://dx.doi.org/10.1234/İ}",
+     "eprint": "https://pubmed.ncbi.nlm.nih.gov/19872477/",
+     "organization": "W3C",
+     "archiveprefix": "ARXIV"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "doi": "\n",
+     "school": "MIT",
+     "series": "ISO/IEC 27001",
+     "journal": "CoRR",
+     "eprinttype": "pmc",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "number": "ANSI X9.62",
+     "title": "ITU-T H.264",
+     "organization": "National Institute of Standards and Technology",
+     "pmcid": "",
+     "eprint": "arXiv:2401.12345",
+     "journal": "arXiv preprint arXiv:2401.12345v3"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "school": "MIT",
+     "number": "IEEE Std 802.11",
+     "howpublished": "\\url{10.1234/%E2%82%AC}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "eprinttype": "pmcid",
+     "eprint": "https://www.ncbi.nlm.nih.gov/pubmed/19872477",
+     "title": "3GPP TS 38.211"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "number": "ECMA-262",
+     "organization": "Unicode Consortium",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "pmcid": "PMC",
+     "title": "NIST SP 800-53",
+     "eprint": "\\url{ https://openreview.net/forum?id=abc123XYZ }",
+     "publisher": "IETF",
+     "author": "Smith, John"
+    }
+   }
+  },
+  "output": "standards and RFCs are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "manual",
+    "fields": {
+     "pmcid": "pmc1",
+     "eprint": "}",
+     "school": "MIT",
+     "author": "Smith, John",
+     "institution": "{IEEE} Standards Association",
+     "publisher": "ISO/IEC"
+    }
+   }
+  },
+  "output": {
+   "pmcid": "PMC1"
+  }
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "}😀"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "p19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "url": " 2401.12345 ",
+     "note": "See arxiv 2401.12345",
+     "howpublished": "https://example.com/page",
+     "institution": ""
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "publisher": "{IEEE} Standards Association",
+     "institution": "IETF",
+     "title": "RFC 2616",
+     "howpublished": "\\url{arXiv:2401.12345}",
+     "url": "https://www.w3.org/TR/html5/"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "{10.1234/%E2%82%AC}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "pmid": "19872477",
+     "publisher": "ISO/IEC",
+     "organization": "W3C",
+     "booktitle": "Proc. X",
+     "howpublished": "\\url{https://www.rfc-editor.org/rfc/rfc2616}",
+     "number": "ETSI TS 123 501"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "school": "MIT"
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "phdthesis",
+    "fields": {
+     "number": "rfc-8446",
+     "url": "PMID: 1234567890",
+     "note": "arXiv:2401.12345v2",
+     "archiveprefix": "x"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "arxivVersion": 2
+  }
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "{p19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "howpublished": "https://www.iso.org/standard/1.html",
+     "institution": "The ISO",
+     "eprint": "math.GT/0309136"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "pmc2323736/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1007/978-3-030-58452-8\\_13 "
+  },
+  "output": "10.1007/978-3-030-58452-8\\_13"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "eprint": "HEP-TH/9901001V3",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/19872477/",
+     "institution": "IETF",
+     "series": "RFC8446",
+     "note": "See arxiv 2401.12345"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345",
+   "pmid": "19872477"
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "a": "10.1234/UPPER.Case"
+  },
+  "output": "10.1234/upper.case"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "abs/2401.12345"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "series": "IEEE Std 802.11",
+     "url": "https://doi.org/10.1234/{x}",
+     "title": "RFC 2616",
+     "doi": "24011.12345",
+     "note": " "
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "organization": "ISO/IEC",
+     "eprinttype": "PMID",
+     "journal": "CoRR",
+     "series": "RFC 2616",
+     "school": "MIT",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "eprint": "10.48550/arxiv.2401.12345",
+     "howpublished": "https://www.iso.org/standard/1.html"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "eprinttype": "",
+     "doi": "2401.1234",
+     "note": "See arxiv 2401.12345",
+     "howpublished": "\\url{2401.123456}",
+     "series": "ECMA-262"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "doi": "10.1007/978-3-030-58452-8\\_13",
+     "pmcid": "PMC",
+     "howpublished": "https://datatracker.ietf.org/doc/html/rfc8446",
+     "pmid": "12345678901"
+    }
+   }
+  },
+  "output": {
+   "doi": "10.1007/978-3-030-58452-8_13"
+  }
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "pmc2323736/"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "number": "ECMA-262",
+     "title": "ANSI X9.62",
+     "eprinttype": "PMID",
+     "journaltitle": "arXiv",
+     "school": "MIT",
+     "doi": "\n"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "eprinttype": "arxiv",
+     "howpublished": "\\url{2021.findings-emnlp.100}",
+     "author": "Smith, John",
+     "journaltitle": "arXiv",
+     "number": "W3C Recommendation"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "series": "Attention is all you need",
+     "eprint": "https://www.aclanthology.org/P19-1001.bib"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "article",
+    "fields": {
+     "pmid": "x",
+     "booktitle": "NeurIPS"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "P19-1001"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "number": "Attention is all you need",
+     "note": "See arxiv 2401.12345",
+     "title": "ITU-T H.264",
+     "journal": "arXiv:hep-th/9901001"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "https://arxiv.org/abs/2401.12345v2"
+  },
+  "output": "2401.12345"
+ },
+ {
+  "input": {
+   "op": "reason",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "archiveprefix": "ARXIV",
+     "howpublished": "\\url{https://europepmc.org/articles/PMC2323736}",
+     "eprint": "PMID: 1234567890",
+     "series": "ISO/IEC 27001",
+     "pmcid": ""
+    }
+   }
+  },
+  "output": "web pages are not in scholarly indexes"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "school": "MIT",
+     "url": "http://export.arxiv.org/pdf/2401.12345.pdfhttps://example.com",
+     "eprint": "24011.12345",
+     "eprinttype": "pmc"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "incollection",
+    "fields": {
+     "institution": "IETF",
+     "doi": "10.1234/%C3"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "eprint": "{\\URL{ HTTPS://OPENREVIEW.NET/FORUM?ID=ABC123XYZ }}",
+     "howpublished": "\\url{ }",
+     "pmcid": "PMC2323736"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "pmid": " 42 ",
+     "title": "RFC8446",
+     "url": "https://www.w3.org/TR/html5/",
+     "journaltitle": "arXiv"
+    }
+   }
+  },
+  "output": {
+   "pmid": "42"
+  }
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "title": "ITU-T H.264"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "misc",
+    "fields": {
+     "journaltitle": "arxiv.org/abs/2401.12345",
+     "number": "ECMA-262",
+     "archiveprefix": "x",
+     "eprinttype": "arxiv",
+     "series": "ITU-T H.264"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "https://www.openreview.net/forum?id=abc_-123"
+  },
+  "output": "https://www.openreview.net/forum?id=abc_-123"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "organization": "IETF"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "unpublished",
+    "fields": {
+     "title": "ISO 9001",
+     "eprinttype": "pmc",
+     "doi": "10.18653/v1/2020.acl-main.1",
+     "organization": ""
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "pmid",
+   "a": "https://arxiv.org/abs/2401.12345v2"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "online",
+    "fields": {
+     "pmcid": "",
+     "archiveprefix": "ARXIV"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "conference",
+    "fields": {
+     "series": "ISO 90",
+     "school": "MIT"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "report",
+    "fields": {
+     "booktitle": "Proc. X"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "dataset",
+    "fields": {
+     "series": "W3C Recommendation",
+     "organization": "ISO/IEC",
+     "note": "See arxiv 2401.12345",
+     "url": "https://doi.org/10.48550/arXiv.2401.12345",
+     "journaltitle": "arxiv.org/abs/2401.12345"
+    }
+   }
+  },
+  "output": "maybe-indexed"
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "inproceedings",
+    "fields": {
+     "publisher": "ISO/IEC",
+     "institution": "Unicode Consortium",
+     "series": "rfc-8446"
+    }
+   }
+  },
+  "output": "scholarly"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "\\url{https://openreview.net/forum?id=abc123XYZ}"
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "pmid": "12345678901",
+     "institution": "",
+     "eprint": "10.1234/x.,;",
+     "pmcid": "",
+     "url": "10.1234/UPPER.Case",
+     "howpublished": "\\url{https://www.ncbi.nlm.nih.gov/pubmed/19872477}"
+    }
+   }
+  },
+  "output": {}
+ },
+ {
+  "input": {
+   "op": "kind",
+   "entry": {
+    "type": "patent",
+    "fields": {
+     "eprinttype": "",
+     "series": "ITU-T H.264",
+     "howpublished": "\\url{https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2323736/}",
+     "institution": "W3C"
+    }
+   }
+  },
+  "output": "not-indexed"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "book",
+    "fields": {
+     "eprinttype": "pmc",
+     "series": "ANSI X9.62",
+     "howpublished": "\\url{10.18653/v1/2020.acl-main.1}",
+     "note": "In press",
+     "organization": ""
+    }
+   }
+  },
+  "output": {
+   "aclId": "2020.acl-main.1"
+  }
+ },
+ {
+  "input": {
+   "op": "standard",
+   "entry": {
+    "type": "standard",
+    "fields": {
+     "author": "Smith, John",
+     "pmid": "PMID:1",
+     "journal": "arXiv preprint arXiv:2401.12345v3"
+    }
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "a": "\n2401.123456"
+  },
+  "output": "\n2401.123456"
+ },
+ {
+  "input": {
+   "op": "acl",
+   "a": "https://aclanthology.org/2020.acl-main.1/"
+  },
+  "output": "2020.acl-main.1"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "a": "2401.1234"
+  },
+  "output": "2401.1234"
+ },
+ {
+  "input": {
+   "op": "identifiers",
+   "entry": {
+    "type": "software",
+    "fields": {
+     "author": "Smith, John",
+     "eprint": "\\url{https://openreview.net/forum?id=abc123XYZ}",
+     "howpublished": "\\url{\\&arXiv preprint arXiv:2401.12345}"
+    }
+   }
+  },
+  "output": {
+   "arxivId": "2401.12345"
+  }
+ }
+]
