@@ -22,8 +22,13 @@ if [ -z "$pr" ]; then
   echo "No open non-draft pull request by $owner at $sha."
   exit 0
 fi
-if gh api "repos/$GH_REPO/pulls/$pr/files" --paginate --jq '.[].filename' |
-  grep -qE '^(\.github/|scripts/lockfile-prereleases\.mjs$)'; then
+# Fail closed: the list is read into a variable first (a pipe into grep -q would end the
+# gh call with SIGPIPE on a long list), and an API error labels nothing.
+if ! files="$(gh api "repos/$GH_REPO/pulls/$pr/files" --paginate --jq '.[].filename')" || [ -z "$files" ]; then
+  echo "Not labelled: the changed files of #$pr could not be read."
+  exit 0
+fi
+if grep -qE '^(\.github/|scripts/lockfile-prereleases\.mjs$)' <<< "$files"; then
   echo "Not labelled: #$pr changes .github/ (workflows, scripts) or the pre-release guard; a person merges it."
   exit 0
 fi
