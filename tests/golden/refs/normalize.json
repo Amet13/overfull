@@ -1,0 +1,4486 @@
+[
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "&toString;neural networks ŋlearning"
+  },
+  "output": "&toString;neural networks ŋlearning"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF;$$x^2$$de la Cruz Σ\\alpha "
+  },
+  "output": "�$$x^2$$de la Cruz Σ\\alpha "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "—&#99999999999999999999; {カタカナ "
+  },
+  "output": "—&#99999999999999999999; {カタカナ "
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "<<b>i>&NBSP;Smith Jr.    ΑΣ &constructor; &#0;~   "
+  },
+  "output": "Smith Jr. ΑΣ &constructor; \u0000~"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "é <<b>i>K&gt;  Þ&#99999999999999999999;neural networks &#55357;--"
+  },
+  "output": "é K&gt;  Þ&#99999999999999999999;neural networks &#55357;--"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "😀 <![CDATA[x < y]]> forÞ &constructor;{B}ayesian <i>x</i>:  \\alpha ŋ"
+  },
+  "output": "😀 <![CDATA[x < y]]> forÞ &constructor;{B}ayesian <i>x</i>:  \\alpha ŋ"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the for A Survey Graph Graph the of Deep A Survey",
+   "b": "the for A Survey Graph Graph the"
+  },
+  "output": 0.7777777777777778
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&apos; &lt;i&gt; ΣÐé β"
+  },
+  "output": "&apos; &lt;i&gt; ΣÐé β"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF; –  &#55357;:  K \\textbf{bold} &amp;~ "
+  },
+  "output": "� – �: K \\textbf{bold} &~"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "<<b>i> ø de la Cruz& ø ",
+   "tex": false
+  },
+  "output": "o de la cruz o"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&²² García Márquez "
+  },
+  "output": "&²² García Márquez"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning",
+   "b": ""
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": ">A Survey\\textbf{bold}  —   - <<b>i>&toString; &constructor;?  "
+  },
+  "output": ">a survey\\textbf{bold}  —   - <<b>i>&tostring; &constructor;?  "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&apos;Jr ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "$\\varepsilon$ "
+  },
+  "output": "$\\varepsilon$ "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "beta",
+   "b": "</b>"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph of neural networks neural networks ? A Survey neural networks A Survey",
+   "b": "Graph of neural networks neural networks ? A Survey neural networks A Survey: of of for A Survey :"
+  },
+  "output": 0.8275862068965517
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": " – ---",
+   "b": "日本語neural networks"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "﻿ ßϑ&hasOwnProperty;&amp;\né&gt; Ð "
+  },
+  "output": "ss theta hasownproperty amp e gt d"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "Smith Jr. &gt; – \\emph{x}3D&nbsp;日本語 - "
+  },
+  "output": "Smith Jr. &gt; – \\emph{x}3D&nbsp;日本語 - "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Ł &lt;i&gt;A SurveyGarcía Márquez<i>x</i>$\\varepsilon$ {Deep ",
+   "tex": false
+  },
+  "output": "l a surveygarcia marquezx varepsilon deep"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "i",
+   "b": "Ünï"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "Ð —  ﬁxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "output": "Ð —  ﬁxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning neural networks",
+   "b": "learning neural networks"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "b": "&apos;"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "García Márquez &NBSP; &unknown;}ø<b>&#X41; "
+  },
+  "output": "García Márquez &NBSP; &unknown;}ø&#X41; "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "fullattention is all you need",
+   "b": "for A Survey ]]> "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey  \\textbf{bold} α3D — 2020learning3D~ ",
+   "b": "A SURVEY  \\TEXTBF{BOLD} Α3D — 2020LEARNING3D~ "
+  },
+  "output": 0.9230769230769231
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "Müller &#55357;neural networks<![CDATA[x < y]]>œ de la Cruz <i>x</i>ΣMüller "
+  },
+  "output": "Müller &#55357;neural networksx < yœ de la Cruz <i>x</i>ΣMüller "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Приветİ日本語 -- &#99999999999999999999; Ł A Survey—",
+   "b": "--- Ünï&#xFFFFFFFFFFFFFFFFFFFF;$${{\\mathrm {Latent}}Out}$$ς"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "  ² 日本語 "
+  },
+  "output": "日本語"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Æ &#0;&#x1F600; ",
+   "b": "²&gt;ο"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": ".  &toString; ",
+   "b": "ς< "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "ϕfor ",
+   "b": "<![CDATA[ > \\&é{B}ayesian ? 😀theςｆｕｌｌ"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "Привет"
+  },
+  "output": "Привет"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "emphx k",
+   "b": "日本語uni"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": " – ϑ the the of Müllerカタカナ "
+  },
+  "output": " –  theta  the the of mullerカタカナ "
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ΑΣfor]]>&NBSP;  A Survey , <![CDATA[x < y]]>"
+  },
+  "output": " alpha  sigma for]]>&nbsp;  a survey , <![cdata[x < y]]>"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "serdhoso"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the of",
+   "b": "the of"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "\tfor "
+  },
+  "output": "for"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey A Survey for neural networks neural networks",
+   "b": "ς   &constructor; œ<![CDATA[ &#x26; Ð xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxneural networks"
+  },
+  "output": 0.125
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "\n Ð<sub>2</sub> 3D &#0; 深層学習 A Survey ",
+   "tex": false
+  },
+  "output": "d2 3d 深 層 学 習 a survey"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": ";&#x26; &unknown; } \n &quot; "
+  },
+  "output": "x26 unknown quot"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "<![CDATA[x < y]]> $\\varepsilon$ ひらがな\\alpha&#1114112;< <i>x</i> ϑ<![CDATA[ ﻿"
+  },
+  "output": "x < y $\\varepsilon$ ひらがな\\alpha&#1114112;< <i>x</i> ϑ<![CDATA[ ﻿"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&constructor;van der Aalst ---"
+  },
+  "output": "&constructor;van der aalst ---"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&apos;",
+   "b": "phi o"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "\\emph{x} -  ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "\\'e&NBSP;{ œ <&quot;]]> \t $${{\\mathrm {Latent}}Out}$$"
+  },
+  "output": "\\'e&NBSP;{ œ  \t $${{\\mathrm {Latent}}Out}$$"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "textbfbold"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "i",
+   "b": "neural networks"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "Attention Is All You Need"
+  },
+  "output": "Attention Is All You Need"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "? Attention Is All You Need <![CDATA[&gt; &#xFFFFFFFFFFFFFFFFFFFF;the&#X41;"
+  },
+  "output": "? Attention Is All You Need �theA"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&hasOwnProperty; of ",
+   "tex": false
+  },
+  "output": "hasownproperty of"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "深層学習 ?  {B}ayesian &#1114112;\\textbf{bold} Müller ",
+   "b": "Deep <sub>2</sub> ! {3D ﬁ \\textbf{bold}"
+  },
+  "output": 0.14285714285714285
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "{B}ayesian Æ β ﻿ "
+  },
+  "output": "bayesian ae beta"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "\\& K<sub>2</sub>😀 &#xFFFFFFFFFFFFFFFFFFFF;Þı",
+   "tex": false
+  },
+  "output": "k2 thi"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ϑمرحبا \\& <<b>i>$$x^2$$&of\\emph{x}"
+  },
+  "output": " theta مرحبا \\& <<b>i>$$x^2$$&of\\emph{x}"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "ϑ <![CDATA["
+  },
+  "output": "theta cdata"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "Graph Æ "
+  },
+  "output": "graph ae"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ϑ ",
+   "b": "de la cruzs"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&#0;",
+   "b": "ς&#0; é"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\t"
+  },
+  "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Smith Jr.Erd{\\H{o}}s   } &#99999999999999999999;$\\varepsilon$ of",
+   "b": "Jr.Erd{\\H{o}}s  &#99999999999999999999;$\\varepsilon$ of"
+  },
+  "output": 0.46153846153846156
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "the &lt;i&gt;Привет"
+  },
+  "output": "the &lt;i&gt;Привет"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "for \\emph{x} $\\alpha$Ð ß Ünï < "
+  },
+  "output": "for \\emph{x} $\\alpha$Ð ß Ünï < "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph Graph neural networks A Survey learning of",
+   "b": "é  <$\\varepsilon$ ø"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "phi",
+   "b": "Ünï "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning learning ? learning",
+   "b": "カタカナ&hasOwnProperty;﻿&  Ł <i>x</i> </b>   ø "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&gt; ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Ð é   ",
+   "b": "for&toString;the"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the of Deep of for A Survey",
+   "b": "?  "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "forneural networksé{B}ayesian﻿"
+  },
+  "output": "forneural networksebayesian"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "ΣΣ \\alpha , ς ",
+   "b": "\\emph{x}for "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning neural networks Graph",
+   "b": "learning networks"
+  },
+  "output": 0.6666666666666666
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "日本語  García Márquez ,  &unknown;ſβ "
+  },
+  "output": "garcia marquez unknown s beta"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&#55357;<<b>i> 3D <sub>2</sub>Deep<![CDATA[² "
+  },
+  "output": "&#55357;<<b>i> 3d <sub>2</sub>deep<![cdata[2 "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "Привет ο\t García Márquez"
+  },
+  "output": "Привет ο\t García Márquez"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey for  — A Survey for",
+   "b": "A Survey for  — A Survey for"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "of2020α "
+  },
+  "output": "of2020α "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "---ß ---",
+   "b": "jr"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 0
+  },
+  "output": "\u0000"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "! &#38;"
+  },
+  "output": "! &"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&lt;i&gt;neural networksｆｕｌｌ &#99999999999999999999; $\\varepsilon$ 深層学習 &unknown; β"
+  },
+  "output": "lt i gt neural networksfull 99999999999999999999 epsilon unknown beta"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for the the Deep",
+   "b": "œA Survey - \\alpha&unknown;"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "$\\varepsilon$\\&œß $ ~"
+  },
+  "output": "$\\varepsilon$\\&œß $ ~"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "  &#X41;<sub>2</sub> A Survey&#xFFFFFFFFFFFFFFFFFFFF;&#1114112; \t"
+  },
+  "output": "  A<sub>2</sub> A Survey�� \t"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "² Erd{\\H{o}}s",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph of learning for A Survey Graph . of Deep",
+   "b": "  &lt;i&gt; ; {Ł$\\varepsilon$ $\\varepsilon$Ł -  "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&#xD800;"
+  },
+  "output": "&#xd800;"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "ı",
+   "tex": true
+  },
+  "output": "i"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&amp; < "
+  },
+  "output": "&amp; < "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "😀",
+   "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&gt; "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "A SurveySmith Jr.   Jr   de la Cruz — García Márquez カタカナ"
+  },
+  "output": "A SurveySmith Jr.   Jr   de la Cruz — García Márquez カタカナ"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "]]>\\'eGarcía Márquez ŋİ $${{\\mathrm {Latent}}Out}$$$$x^2$$\n&unknown; ",
+   "b": "]]>\\'eGarcía"
+  },
+  "output": 0.4
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF; é &#99999999999999999999; Erd{\\H{o}}s\\'e "
+  },
+  "output": "� é � Erd{\\H{o}}s\\'e"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "カタカナ& ϕ — "
+  },
+  "output": "カタカナ& ϕ — "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "thevan der Aalst Æ"
+  },
+  "output": "thevan der aalst ae"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "\t İ\\'e ",
+   "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxth"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "o jr",
+   "b": "constructor de la cruz"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "--- œ> ",
+   "tex": true
+  },
+  "output": "oe"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "Jr van der Aalst<b> "
+  },
+  "output": "jr van der aalst b"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "— ς$\\varepsilon$😀\\alpha ﻿"
+  },
+  "output": "— ς$\\varepsilon$😀\\alpha ﻿"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "\t <<b>i> ]]> García Márquezé مرحبا2020 "
+  },
+  "output": "\t <<b>i> ]]> García Márquezé مرحبا2020 "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "$${{\\mathrm {Latent}}Out}$$ &#1114112;?  $${{\\mathrm {Latent}}Out}$$ "
+  },
+  "output": "mathrm latentout mathrm latentout"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "   Erd{\\H{o}}s &#38;Jr\\'e Þ\\&"
+  },
+  "output": "   Erd{\\H{o}}s &#38;Jr\\'e Þ\\&"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&quot; "
+  },
+  "output": "&quot; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "\\'eneural networks&lt;i&gt;&NBSP;",
+   "b": "networks&lt;i&gt;&NBSP;"
+  },
+  "output": 0.2857142857142857
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "\\emph{x} & Attention Is All You Need",
+   "b": "&constructor; $\\alpha$ ı "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57344
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for for  — Deep of the A Survey",
+   "b": "de la Cruz&toString;<<b>i> , é İ ı { "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "\\textbf{bold}Æneural networks  Ünï {B}ayesian theAttention Is All You Need "
+  },
+  "output": "boldaeneural networks uni bayesian theattention is all you need"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "DeepœПриветŁ 深層学習 "
+  },
+  "output": "deepoeприветl 深層学習 "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "<![CDATA[&#x26; &#x1F600;&#1114112; "
+  },
+  "output": "cdata"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "Erd{\\H{o}}s "
+  },
+  "output": "erdhos"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "<i>x</i> Ł&#xD800; 深層学習 of\\'e van der Aalst "
+  },
+  "output": "<i>x</i> Ł� 深層学習 of\\'e van der Aalst "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&nbsp; Graph カタカナ &nbsp; $\\alpha$ ",
+   "tex": false
+  },
+  "output": "graph カ タ カ ナ alpha"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "Attention Is All You Need&#xFFFFFFFFFFFFFFFFFFFF; 😀 ² Graph"
+  },
+  "output": "Attention Is All You Need� 😀 ² Graph"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Þ Ünï{&nbsp;Deep",
+   "tex": true
+  },
+  "output": "th uni nbsp deep"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "\t "
+  },
+  "output": "\t "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "ﬁ"
+  },
+  "output": "fi"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey Graph learning learning of learning learning the",
+   "b": "A Survey"
+  },
+  "output": 0.36363636363636365
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of :",
+   "b": "of :"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "${B}ayesianA SurveyforПриветAttention Is All You Need    "
+  },
+  "output": "${b}ayesiana surveyforприветattention is all you need    "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": " –   -  {\\& ß ŋ&#0; {é \n",
+   "tex": true
+  },
+  "output": "ss ng 0 e"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&#x26;&#0; ϕ ",
+   "b": "&#1114112;learning"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 824261
+  },
+  "output": "󉏅"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "de la Cruz &constructor;Attention Is All You Need\\alpha"
+  },
+  "output": "de la Cruz &constructor;Attention Is All You Need\\alpha"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "d deep sigma",
+   "b": "i"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&amp;日本語 <b>",
+   "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&#x1F600; Þ of-&#1114112; $\\varepsilon$ –  β "
+  },
+  "output": "😀 Þ of-� $\\varepsilon$ – β"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "İ مرحبا<<b>i>",
+   "b": "{\\\"o}"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": ":  $${{\\mathrm {Latent}}Out}$$ <b> ひらがな "
+  },
+  "output": ":  $${{\\mathrm {Latent}}Out}$$ <b> ひらがな "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&unknown; ",
+   "b": "ngo mathrm latentout"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "ϑ&#99999999999999999999; ~ &#1114112;"
+  },
+  "output": "theta"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "unknownss",
+   "b": "oe"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "- for&#38;   &unknown;"
+  },
+  "output": "- for&#38;   &unknown;"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&#38;—"
+  },
+  "output": "&—"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "\\'e &#99999999999999999999; &#X41;, "
+  },
+  "output": "\\'e &#99999999999999999999; &#X41;, "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": " — ŁAttention Is All You Needof ]]> —  &gt;",
+   "b": " — ŁAttention Is All You Needof ]]> —  &gt;: neural networks Deep Deep Deep neural networks Graph A Survey  - for"
+  },
+  "output": 0.45454545454545453
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ﬁ \\alpha "
+  },
+  "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx fi alpha"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for learning Graph the learning Graph learning learning",
+   "b": "for learning Graph the learning Graph learning learning: for Graph :"
+  },
+  "output": 0.92
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "  "
+  },
+  "output": "  "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning neural networks neural networks  — Deep for the of",
+   "b": "LEARNING NEURAL NETWORKS NEURAL NETWORKS  — DEEP FOR THE OF"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey neural networks neural networks neural networks learning",
+   "b": "A Survey neural networks neural networks neural networks learning"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "neural networks A Survey",
+   "b": "NEURAL NETWORKS A SURVEY"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "i sigma",
+   "b": "&#55357; "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&toString; &unknown;\\alpha مرحبا \\'e \t&gt;β  "
+  },
+  "output": "tostring unknown alpha e gt beta"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "α &#x26; $$x^2$$ "
+  },
+  "output": "alpha x"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&apos; 2020 &amp;é "
+  },
+  "output": "&apos; 2020 &amp;e "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "A Survey <<![CDATA[x < y]]> xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+  },
+  "output": "A Survey <<![CDATA[x  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "~ 3D&hasOwnProperty;Æ 😀  Ünï日本語<![CDATA[García Márquez "
+  },
+  "output": "~ 3D&hasOwnProperty;Æ 😀  Ünï日本語<![CDATA[García Márquez "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "  &unknown; ,—&lt;i&gt;Ð カタカナ"
+  },
+  "output": "  &unknown; ,—&lt;i&gt;Ð カタカナ"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "3D ",
+   "tex": true
+  },
+  "output": "3d"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "βϑ Deep-- &nbsp;"
+  },
+  "output": "βϑ Deep--"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the the the neural networks for A Survey",
+   "b": "\\alpha &#55357; $\\alpha$; & "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "---\\textbf{bold} 😀ø &NBSP; &#xFFFFFFFFFFFFFFFFFFFF;&amp;مرحبا ŋ&constructor;"
+  },
+  "output": "---\\textbf{bold} 😀ø &NBSP; &#xFFFFFFFFFFFFFFFFFFFF;&amp;مرحبا ŋ&constructor;"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&quot;²{\\textbf{bold}3D&toString; <i>x</i>,² $\\varepsilon$"
+  },
+  "output": "quot 2bold3d tostring i x i 2 epsilon"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "&nbsp;]]>  –  "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "$${{\\mathrm {Latent}}Out}$$ οneural networks",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of :",
+   "b": "of :: learning learning Graph"
+  },
+  "output": 0.4
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&#x26; &apos;! 日本語 "
+  },
+  "output": "x26 apos"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of the neural networks",
+   "b": "OF THE NEURAL NETWORKS"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "tostringtostring",
+   "b": "> "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey β &#x1F600; &#xD800; &quot; &#x26;",
+   "b": "A Survey β &#x1F600; &#xD800; &quot;"
+  },
+  "output": 0.92
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "ϑ &#x1F600;the ]]>&unknown; 2020for $$x^2$$ ",
+   "b": "ϑ ]]>&unknown; 2020for $$x^2$$ "
+  },
+  "output": 0.8333333333333334
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57344
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "de la Cruz&#X41;- ひらがなÆ &#X41; "
+  },
+  "output": "de la Cruz&#X41;- ひらがなÆ &#X41; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for :",
+   "b": "FOR :"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey neural networks learning the Graph of neural networks for ?",
+   "b": "A Survey neural networks learning the Graph of neural networks for ?"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Ð DeepMüller",
+   "b": "² "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey for the the learning for",
+   "b": "&#1114112;\\alpha &#55357;ß<![CDATA[x < y]]>\\emph{x} {B}ayesian <![CDATA[x < y]]> ßœ"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57343
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "<<b>i> "
+  },
+  "output": " "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "﻿"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "Graph---García Márquez日本語 "
+  },
+  "output": "graph---garcia marquez日本語 "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "œ&toString;---ς <sub>2</sub>]]> "
+  },
+  "output": "œ&toString;---ς 2]]> "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "for <![CDATA[  ]]>",
+   "tex": true
+  },
+  "output": "for cdata"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "! ",
+   "b": "!  ø &nbsp;"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&lt;i&gt;ο&#0;  \\alpha β"
+  },
+  "output": "&lt;i&gt; ο &#0;  \\alpha  beta "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "o"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&#1114112;&toString; "
+  },
+  "output": "1114112 tostring"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning of Deep for :",
+   "b": "ÞПривет—  "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Smith Jr. ",
+   "b": "alpha sigma"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "]]><<b>i>é&NBSP; "
+  },
+  "output": "e"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "Þ &#xD800;<![CDATA[x < y]]>"
+  },
+  "output": "th cdatax"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "--ø カタカナ learningÞ &#99999999999999999999;-- Deep ｆｕｌｌ ",
+   "tex": true
+  },
+  "output": "o カ タ カ ナ learningth 99999999999999999999 deep full"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&unknown;﻿{B}ayesian ",
+   "b": "ssmith jr"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": " øé ",
+   "b": "Ünï  —  $\\varepsilon$ "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "$\\varepsilon$learning Æ }"
+  },
+  "output": "varepsilonlearning ae"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "tostring l",
+   "b": "Jr"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&#X41; Deep ϕ"
+  },
+  "output": "&#x41; deep  phi "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "\n مرحبا "
+  },
+  "output": "\n مرحبا "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "Smith Jr.{\\\"o} {B}ayesian – ]]>"
+  },
+  "output": "Smith Jr.{\\\"o} {B}ayesian – ]]>"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "a",
+   "b": "<sub>2</sub>for "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "日本語<![CDATA[x < y]]> ß ϑŁ&quot;  —  3D> "
+  },
+  "output": "日本語x < y ß ϑŁ&quot;  —  3D> "
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "ϑ &nbsp; \\emph{x}\n ß Smith Jr."
+  },
+  "output": "theta nbsp x ss smith jr"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": ".  ϕ &#x26;ı~ Æ ﬁ &#38;"
+  },
+  "output": ".  ϕ &ı~ Æ ﬁ &"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "}\\alphaJr \t ﻿ ϑ"
+  },
+  "output": "}\\alphajr \t ﻿  theta "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ßｆｕｌｌ \\'e",
+   "b": "? "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": ";\\alpha! カタカナ the ø"
+  },
+  "output": ";\\alpha! カタカナ the ø"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "\\'eGraph- ø&NBSP; Ð A Survey"
+  },
+  "output": "\\'egraph- o&nbsp; d a survey"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "&#0; "
+  },
+  "output": "&#0; "
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "² 深層学習 . "
+  },
+  "output": "² 深層学習 . "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "e attention is all you need"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&#55357; A SurveyｆｕｌｌErd{\\H{o}}s ſ3Dϑ{B}ayesian Erd{\\H{o}}s~ "
+  },
+  "output": "� A SurveyｆｕｌｌErd{\\H{o}}s ſ3Dϑ{B}ayesian Erd{\\H{o}}s~"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ｆｕｌｌ<b> \\emph{x}"
+  },
+  "output": "ｆｕｌｌ \\emph{x}"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "&lt;i&gt;深層学習深層学習20202020 &toString; カタカナ"
+  },
+  "output": "深層学習深層学習20202020 &toString; カタカナ"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "Æ}<b> ПриветGarcía Márquez &#55357;   😀  - "
+  },
+  "output": "Æ}<b> ПриветGarcía Márquez �   😀  - "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&gt;Erd{\\H{o}}s"
+  },
+  "output": "gt erdos"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": ";ﬁ neural networks ",
+   "b": "A Survey"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the learning",
+   "b": "García Márquez\\alpha"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&NBSP; ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "García Márquez <<b>i>\\emph{x}  –  $\\varepsilon$ﬁ~ {\\\"o} —  2020"
+  },
+  "output": "García Márquez <<b>i>\\emph{x}  –  $\\varepsilon$ﬁ~ {\\\"o} —  2020"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Deep Graph for the neural networks the the A Survey for",
+   "b": "Deep Graph for the neural networks the the A Survey for: Graph Graph"
+  },
+  "output": 0.92
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF; ",
+   "b": "&#xFFFFFFFFFFFFFFFFFFFF; "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "of œ&constructor;&#x1F600;van der Aalst3D &#x26; Σ&#38; "
+  },
+  "output": "of œ&constructor;&#x1F600;van der Aalst3D &#x26; Σ&#38; "
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 0
+  },
+  "output": "\u0000"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "< "
+  },
+  "output": "< "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "&apos; Σ "
+  },
+  "output": "sigma"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57343
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "カタカナ",
+   "b": ", "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&lt;i&gt;深層学習  &#1114112; for ο\\'e ﬁ "
+  },
+  "output": "&lt;i&gt;深層学習  &#1114112; for ο\\'e ﬁ "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "{\\\"o} Привет ",
+   "b": "&#X41;: "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 0
+  },
+  "output": "\u0000"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for ?",
+   "b": "for ?"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&toString;Attention Is All You Need $ Æα  -  "
+  },
+  "output": "&toString;Attention Is All You Need $ Æα  -  "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "😀\t  -  "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "&#x1F600;2020 "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "\\& –  <sub>2</sub> "
+  },
+  "output": "sub 2 sub"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "\\'e -",
+   "b": "Þ &#x1F600;$${{\\mathrm {Latent}}Out}$$"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114112
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "日本語Graphカタカナ $\\varepsilon$"
+  },
+  "output": "日本語graphカタカナ varepsilon"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "oe muller",
+   "b": "&hasOwnProperty; ; "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "{xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx & \\emph{x} $$x^2$$ "
+  },
+  "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx x x 2"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "s o",
+   "b": "ο"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": " – &nbsp; Ð \\textbf{bold} Þ "
+  },
+  "output": " – &nbsp; d \\textbf{bold} th "
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "\\'e  for >  &#55357;&hasOwnProperty;"
+  },
+  "output": "\\'e for > �&hasOwnProperty;"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": ", <i>x</i> ",
+   "tex": false
+  },
+  "output": "x"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&#xD800; Þ! ひらがな { Deep&unknown;2020",
+   "tex": true
+  },
+  "output": "xd800 th ひ ら か な deep unknown 2020"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "﻿   ",
+   "b": "  .  ß"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "Graph<sub>2</sub>learning xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Ł カタカナ 深層学習&#38;β "
+  },
+  "output": "Graph<sub>2</sub>learning xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Ł カタカナ 深層学習&#38;β "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "&hasOwnProperty; of<İ 3D  –  A Survey K"
+  },
+  "output": "&hasOwnProperty; of<İ 3D  –  A Survey K"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ϕ<b>&apos; &#X41;Graph — 日本語 the $\\varepsilon$&#55357; "
+  },
+  "output": "ϕ&apos; &#X41;Graph — 日本語 the $\\varepsilon$&#55357; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "neural networks for for neural networks A Survey",
+   "b": "\\& ΑΣ"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Ünï   \\textbf{bold}",
+   "tex": true
+  },
+  "output": "uni bold"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "α\\textbf{bold} ",
+   "b": "<![CDATA[ -Ð"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Deep Deep Deep the A Survey Graph",
+   "b": "Deep Deep"
+  },
+  "output": 0.4444444444444444
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": ";β &NBSP;"
+  },
+  "output": "beta nbsp"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "² &#99999999999999999999;"
+  },
+  "output": "² �"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "\\& &gt; ÜnïŁ $\\alpha$ ϑ > 日本語",
+   "tex": false
+  },
+  "output": "unil alpha theta 日 本 語"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "😀 <<b>i>   ]]>"
+  },
+  "output": "😀 <<b>i>   ]]>"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "\\alpha Deep &#99999999999999999999;  } <<b>i> &#0;---",
+   "tex": false
+  },
+  "output": "alpha deep"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of Deep  -",
+   "b": "of Deep  -"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "İ"
+  },
+  "output": "i"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ø]]> "
+  },
+  "output": "o]]> "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "l",
+   "b": "]]>&apos;"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "ſ -  &amp; ",
+   "b": "日本語"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey for of Graph learning",
+   "b": "A Survey for of Graph learning"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "  ο οof3D &nbsp;Deep\\emph{x}",
+   "tex": true
+  },
+  "output": "ο ο of3d nbsp deepx"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "<<b>i> -αde la Cruz &toString;Jrø",
+   "tex": true
+  },
+  "output": "b i alpha de la cruz tostring jro"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "~<![CDATA[x < y]]><<b>i>"
+  },
+  "output": "~<![cdata[x < y]]><<b>i>"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 55296
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "</b>&apos;3D <b> } 2020  "
+  },
+  "output": "&apos;3D  } 2020  "
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 55295
+  },
+  "output": "퟿"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "- "
+  },
+  "output": "- "
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&unknown;learning<i>x</i> the Attention Is All You Need<i>x</i> &constructor; ŋ&#1114112;"
+  },
+  "output": "unknown learning i x i the attention is all you need i x i constructor ng 1114112"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "&#0;β ı Jr  ﬁ <sub>2</sub> Müller İ -"
+  },
+  "output": "&#0;β ı Jr  ﬁ <sub>2</sub> Müller İ -"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ø xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+  },
+  "output": "o xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": ",",
+   "b": "$$x^2$$ "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "œ <b> theΑΣ日本語 &NBSP;the &#0; "
+  },
+  "output": "œ <b> theΑΣ日本語 &NBSP;the &#0; "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "<b> ",
+   "b": "?  {B}ayesian "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "مرحبا&unknown; 2020",
+   "tex": true
+  },
+  "output": "مرحبا unknown 2020"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "😀 \\& <![CDATA[x < y]]> "
+  },
+  "output": "cdatax"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": " \n&gt; $ "
+  },
+  "output": " \n&gt; $ "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "3D "
+  },
+  "output": "3D "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "k",
+   "b": "カタカナ &apos; "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": " —  <![CDATA[ —&hasOwnProperty; Erd{\\H{o}}s &#x1F600;"
+  },
+  "output": " —  <![CDATA[ —&hasOwnProperty; Erd{\\H{o}}s &#x1F600;"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "-- ς"
+  },
+  "output": "sigma"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "\\textbf{bold}",
+   "tex": false
+  },
+  "output": "textbf bold"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Ð",
+   "b": "Ð"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "İ\\'e ŋمرحباof.  日本語]]>ŋ "
+  },
+  "output": "İ\\'e ŋمرحباof. 日本語]]>ŋ"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ΣGarcía Márquez ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "ı Graph ",
+   "b": "ı Graph "
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "of "
+  },
+  "output": "of"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&unknown; ﻿ ",
+   "b": "muller"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for Graph ?",
+   "b": "&hasOwnProperty; ο &#x26; "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Smith Jr. Erd{\\H{o}}s",
+   "tex": false
+  },
+  "output": "smith jr erd h o s"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning neural networks for for the neural networks neural networks A Survey neural networks",
+   "b": "&#xFFFFFFFFFFFFFFFFFFFF;<b>-- Ð  –  Ðthe"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "œ$$x^2$$ A Survey &#38;$\\varepsilon$ > Erd{\\H{o}}s~ &#x26; ~"
+  },
+  "output": "oe$$x^2$$ a survey &#38;$\\varepsilon$ > erd{\\h{o}}s~ &#x26; ~"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning Graph the A Survey Graph the neural networks neural networks the",
+   "b": "LEARNING GRAPH THE A SURVEY GRAPH THE NEURAL NETWORKS NEURAL NETWORKS THE"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "s",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ß &nbsp;",
+   "b": "привет"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph",
+   "b": "{\\\"o} $$x^2$$β Graph "
+  },
+  "output": 0.3333333333333333
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the A Survey of of of",
+   "b": "the A Survey of of of"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "A Survey Smith Jr.Graph K ]]> ",
+   "tex": true
+  },
+  "output": "a survey smith jr graph k"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "$$x^2$$Deep"
+  },
+  "output": "x 2deep"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "&#xD800; "
+  },
+  "output": "� "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "sigma",
+   "b": "&#1114112; α"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ϑ İβ. &#xD800;"
+  },
+  "output": "ϑ İβ. &#xD800;"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "alpha",
+   "b": "cdatax alpha alpha"
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "$${{\\mathrm {Latent}}Out}$$ >\\'eAttention Is All You Need "
+  },
+  "output": "$${{\\mathrm {Latent}}Out}$$ >\\'eAttention Is All You Need"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "i",
+   "b": "&quot; カタカナ "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": ", \nÆ –  ",
+   "b": ", \nÆ –  "
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "{ — < Erd{\\H{o}}s learning ıβſο",
+   "b": "{ — < Erd{\\H{o}}s learning ıβſο: of Graph ."
+  },
+  "output": 0.5882352941176471
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "<i>x</i>😀 Æ &toString; "
+  },
+  "output": "x😀 Æ &toString;"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning ?",
+   "b": "LEARNING ?"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning learning learning the Deep",
+   "b": "learning learning learning the Deep"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "neural networksｆｕｌｌα ﻿ "
+  },
+  "output": "neural networksfull alpha"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "of",
+   "b": "uni"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&unknown; {B}ayesian ",
+   "b": "of 深層学習"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ｆｕｌｌο <i>x</i> "
+  },
+  "output": "full ο  <i>x</i> "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "sigma ae",
+   "b": "d"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "$\\alpha$ &quot; ŋ \t . &#99999999999999999999;\tｆｕｌｌ"
+  },
+  "output": "$\\alpha$ &quot; ŋ \t . &#99999999999999999999;\tｆｕｌｌ"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "  😀ß "
+  },
+  "output": "  😀ss "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "é"
+  },
+  "output": "é"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "learning <β ",
+   "b": "!  "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "é é  ~< ϑÞGarcía Márquez"
+  },
+  "output": "e e  ~<  theta thgarcia marquez"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "ÐｆｕｌｌÜnï "
+  },
+  "output": "dfulluni"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "مرحبا Deep é &lt;i&gt; $\\varepsilon$ Attention Is All You Need ?  Σ ,"
+  },
+  "output": "مرحبا Deep é &lt;i&gt; $\\varepsilon$ Attention Is All You Need ?  Σ ,"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "﻿ de la Cruz مرحبا&quot;&#xFFFFFFFFFFFFFFFFFFFF;{ é $ ",
+   "tex": false
+  },
+  "output": "de la cruz مرحبا e"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "$\\alpha$ϕ "
+  },
+  "output": "alpha phi"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "Ð&#x1F600; 3DMüller "
+  },
+  "output": "d x1f600 3dmuller"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "\\alpha",
+   "b": "<![CDATA[x < y]]> \n "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": ",&#0;ſひらがな --- "
+  },
+  "output": ",&#0;ſひらがな --- "
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&#0;&nbsp; ² Smith Jr.Ünï neural networksο $${{\\mathrm {Latent}}Out}$$"
+  },
+  "output": "0 nbsp 2 smith jr uni neural networks latentout"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "カタカナ Smith Jr. &#x26;\t Deep \\alphaΑΣ"
+  },
+  "output": "カタカナ Smith Jr. & Deep \\alphaΑΣ"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": " -  οβ </b> Jr } \\'e ",
+   "b": "&apos;Jr {B}ayesianAttention Is All You Need--- for &apos; ｆｕｌｌϕ "
+  },
+  "output": 0.26666666666666666
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "ｆｕｌｌ &#55357; ",
+   "tex": true
+  },
+  "output": "full 55357"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ae",
+   "b": "K <</b> "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "neural networksMüller\\textbf{bold} ",
+   "tex": true
+  },
+  "output": "neural networksmullerbold"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "Æ"
+  },
+  "output": "Æ"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of }ｆｕｌｌ ς œ &apos;",
+   "b": "OF }ＦＵＬＬ Σ Œ &APOS;"
+  },
+  "output": 0.92
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for of learning A Survey learning learning",
+   "b": "\\& &toString; "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "İ  "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "\\alpha "
+  },
+  "output": "\\alpha "
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114112
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "βœﬁ",
+   "b": "?  &NBSP; -  "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "\\alpha&NBSP;$\\alpha$of Þ "
+  },
+  "output": "\\alpha&NBSP;$\\alpha$of Þ "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&NBSP;œ &lt;i&gt; ",
+   "b": "mathrm latentoutgraph"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning  — for",
+   "b": "LEARNING  — FOR"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Привет $ ﬁvan der Aalstßİé ;&constructor; ",
+   "b": "ﬁvan der Aalstßİé ;&constructor; "
+  },
+  "output": 0.8888888888888888
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "é    Σ "
+  },
+  "output": "e sigma"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&#99999999999999999999;&#x1F600;   3Dŋİ  -  \n ο "
+  },
+  "output": "&#99999999999999999999;&#x1f600;   3dngi  -  \n  ο  "
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "ｆｕｌｌœ ﻿ϕGarcía Márquez ﻿ "
+  },
+  "output": "fulloe phi garcia marquez"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&#38;",
+   "b": "emphx"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "α<b>&unknown; $$x^2$$Deep&constructor;&unknown; &#55357; xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx﻿ "
+  },
+  "output": "α&unknown; $$x^2$$Deep&constructor;&unknown; � xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "ϕ"
+  },
+  "output": "phi"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ß K\\& &#0; "
+  },
+  "output": "ss k\\& &#0; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the for learning neural networks of Graph A Survey",
+   "b": "ŋ  <i>x</i>&nbsp;&apos; :  —  – é"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey Graph the the ? Graph A Survey Deep",
+   "b": "A Survey Graph the the ?"
+  },
+  "output": 0.92
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "< &hasOwnProperty; {the <sub>2</sub> xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+  },
+  "output": "< &hasOwnProperty; {the 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "} ",
+   "b": "e"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "e jr",
+   "b": "Ł~$\\varepsilon$"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "]]>"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ϕ Müller",
+   "b": "α"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&#0; &#99999999999999999999;& &gt;   :   $${{\\mathrm {Latent}}Out}$$"
+  },
+  "output": "&#0; &#99999999999999999999;& &gt;   :   $${{\\mathrm {Latent}}Out}$$"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF; ;é \\'eمرحبا "
+  },
+  "output": "&#xFFFFFFFFFFFFFFFFFFFF; ;é \\'eمرحبا "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&quot;&hasOwnProperty; &NBSP; ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "3D Müller",
+   "b": "😀 "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&nbsp;深層学習 😀 \\alphaο ,"
+  },
+  "output": "nbsp alpha"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Erd{\\H{o}}s ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "οÐ < ſ "
+  },
+  "output": "οÐ < ſ "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": " α&lt;i&gt; ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ｆｕｌｌ "
+  },
+  "output": "ｆｕｌｌ "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "--- &toString; ",
+   "b": "ax"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "&hasOwnProperty; œ "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of Deep learning",
+   "b": "of"
+  },
+  "output": 0.5
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "{\\\"o}&unknown;&#99999999999999999999;-  ı ı&#0; "
+  },
+  "output": "{\\\"o}&unknown;�-  ı ı\u0000 "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Deep . the the of of learning Deep",
+   "b": "Deep . the the of of learning Deep"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&unknown; "
+  },
+  "output": "&unknown; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "of $$x^2$$</b>\\&日本語 $\\varepsilon$",
+   "b": "of $$x^2$$</b>\\&日本語 $\\varepsilon$: learning for Graph for Graph of learning"
+  },
+  "output": 0.6363636363636364
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "&gt;of&#X41;"
+  },
+  "output": "gt of x41"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": ". Þ",
+   "b": "k"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": " – {\\\"o} xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 日本語Jrfor Ünï ｆｕｌｌο"
+  },
+  "output": " – {\\\"o} xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 日本語Jrfor Ünï ｆｕｌｌο"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "} ΣSmith Jr. ",
+   "b": "ıｆｕｌｌ ? "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "full",
+   "b": "﻿ "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ı Smith Jr.\\emph{x} "
+  },
+  "output": "ı Smith Jr.\\emph{x} "
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "日本語for <i>x</i>Müller 日本語"
+  },
+  "output": "日本語for <i>x</i>muller 日本語"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "oegarcia marquez",
+   "b": "日本語"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 55295
+  },
+  "output": "퟿"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "&constructor;- Erd{\\H{o}}s ",
+   "b": "&CONSTRUCTOR;- ERD{\\H{O}}S "
+  },
+  "output": 0.2857142857142857
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "<b>— &#55357;ϕlearningβ \t"
+  },
+  "output": "<b>— &#55357; phi learning beta  \t"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "é &#xFFFFFFFFFFFFFFFFFFFF;"
+  },
+  "output": "e &#xffffffffffffffffffff;"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "Ünï&: DeepAttention Is All You Need \n "
+  },
+  "output": "Ünï&: DeepAttention Is All You Need \n "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&amp;カタカナ;",
+   "tex": true
+  },
+  "output": "amp カ タ カ ナ"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "\\'e "
+  },
+  "output": "e"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "οøÐПриветمرحبا ofｆｕｌｌ learning &#x26; "
+  },
+  "output": " ο odприветمرحبا offull learning &#x26; "
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "\n ; {\\\"o} "
+  },
+  "output": "; {\\\"o}"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57344
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "\\textbf{bold} 日本語 "
+  },
+  "output": "\\textbf{bold} 日本語 "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "Ł&nbsp; ϑ </b>"
+  },
+  "output": "l theta"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "& <b> \\alpha "
+  },
+  "output": "alpha"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "~&constructor; ς&#x26;&gt;A Survey"
+  },
+  "output": "~&constructor; ς&#x26;&gt;A Survey"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "jr",
+   "b": "smith jr"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114112
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "$${{\\mathrm {Latent}}Out}$$ &A Survey﻿ "
+  },
+  "output": "mathrm latentout a survey"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning  — A Survey of of Graph for",
+   "b": "learning  — A Survey of of Graph for: learning for neural networks Deep  — learning neural networks the"
+  },
+  "output": 0.6086956521739131
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": ". <i>x</i> \\alpha "
+  },
+  "output": ". <i>x</i> \\alpha "
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "😀! ﬁ {B}ayesian]]> "
+  },
+  "output": "😀! fi {b}ayesian]]> "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "!  {B}ayesian"
+  },
+  "output": "bayesian"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&#0; A Survey ",
+   "b": "&nbsp;"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "o",
+   "b": "for unknown"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "ı ο Müller of 深層学習 ",
+   "tex": true
+  },
+  "output": "i ο muller of 深 層 学 習"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx &#99999999999999999999; Привет ",
+   "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx &#99999999999999999999; Привет : neural networks learning A Survey neural networks A Survey"
+  },
+  "output": 0.2857142857142857
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "\\'e&#0; .  &hasOwnProperty;.  $${{\\mathrm {Latent}}Out}$$&unknown; Smith Jr.ϕ日本語"
+  },
+  "output": "\\'e&#0; .  &hasownproperty;.  $${{\\mathrm {latent}}out}$$&unknown; smith jr. phi 日本語"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "Σthe&unknown;"
+  },
+  "output": "Σthe&unknown;"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Þ Graph",
+   "b": "Þ Graph: Graph A Survey  - Graph neural networks of for Deep"
+  },
+  "output": 0.92
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&nbsp;- Σ &&hasOwnProperty; é Jrمرحبا ο ---"
+  },
+  "output": "&nbsp;-  sigma  &&hasownproperty; e jrمرحبا  ο  ---"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "hasownproperty",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "—ひらがな $2020 \\emph{x} <<b>i>ﬁ &#x1F600;² "
+  },
+  "output": "—ひらがな $2020 \\emph{x} ﬁ &#x1F600;² "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx{\\\"o}the —    &hasOwnProperty; Erd{\\H{o}}s}$ ı"
+  },
+  "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx{\\\"o}the —    &hasOwnProperty; Erd{\\H{o}}s}$ ı"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "— ſ3D   {",
+   "tex": false
+  },
+  "output": "s3d"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "d",
+   "b": "<<b>i>&gt;"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "2020 Attention Is All You Need&#X41; 深層学習&#99999999999999999999; Æŋ & "
+  },
+  "output": "2020 Attention Is All You Need&#X41; 深層学習&#99999999999999999999; Æŋ & "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "García Márquez&apos;œ  "
+  },
+  "output": "García Márquez&apos;œ  "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "van der Aalst {² Attention Is All You Need Привет $${{\\mathrm {Latent}}Out}$$ "
+  },
+  "output": "van der Aalst {² Attention Is All You Need Привет $${{\\mathrm {Latent}}Out}$$ "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&hasOwnProperty; 😀   <i>x</i>",
+   "tex": false
+  },
+  "output": "hasownproperty x"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57344
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "İ&toString; "
+  },
+  "output": "i&tostring; "
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "neural networks\\alpha$${{\\mathrm {Latent}}Out}$$&#X41;<<b>i> >Ð "
+  },
+  "output": "neural networks\\alpha$${{\\mathrm {Latent}}Out}$$A<<b>i> >Ð "
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": ";theœ<![CDATA[ "
+  },
+  "output": "theoecdata"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "  van der Aalst---<i>x</i> "
+  },
+  "output": "van der aalst x"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "} "
+  },
+  "output": "}"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": " – Erd{\\H{o}}s",
+   "tex": false
+  },
+  "output": "erd h o s"
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "—>\\alpha Attention Is All You Need "
+  },
+  "output": "alpha attention is all you need"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "& $$x^2$$ , <b> ",
+   "tex": true
+  },
+  "output": "x 2 b"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "ひらがな\\'e ",
+   "tex": false
+  },
+  "output": "ひ ら か な e"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57343
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ϕﬁ é ]]> "
+  },
+  "output": "ϕﬁ é ]]> "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning the neural networks Deep A Survey of of",
+   "b": "LEARNING THE NEURAL NETWORKS DEEP A SURVEY OF OF"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": " – 日本語 ",
+   "tex": true
+  },
+  "output": "日 本 語"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "neural networks A Survey the of A Survey of the of Graph",
+   "b": "! &#x26;— > ² - García Márquezŋ - "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey for Graph neural networks learning ?",
+   "b": "&quot;Æ&amp;"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "; &#1114112; é"
+  },
+  "output": "; &#1114112; é"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "  ",
+   "b": "?  "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "<<b>i>\t",
+   "b": "Þ"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "Ð$\\varepsilon$]]> &gt; 深層学習 &#99999999999999999999; &toString;"
+  },
+  "output": "Ð$\\varepsilon$]]> > 深層学習 � &toString;"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "2020ß",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "x cdatax",
+   "b": "  neural networks"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "&unknown; Graph"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "Jr-Attention Is All You Need— œ —  <sub>2</sub> "
+  },
+  "output": "Jr-Attention Is All You Need— œ —  <sub>2</sub> "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ϑ &unknown; Müller ŋ$${{\\mathrm {Latent}}Out}$$$-- "
+  },
+  "output": "ϑ &unknown; Müller ŋ$${{\\mathrm {Latent}}Out}$$$-- "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "Müller ? Σ "
+  },
+  "output": "Müller ? Σ "
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "]]>ς ŋ &toString; &#x1F600; 😀 é"
+  },
+  "output": "]]>ς ŋ &toString; 😀 😀 é"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "</b> \\'e,ſ<<b>i> ",
+   "b": "α }<sub>2</sub>the<![CDATA[﻿"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "<<b>i> Attention Is All You Need &quot; "
+  },
+  "output": "<<b>i> Attention Is All You Need &quot; "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "ϑDeep \\& &#x26; ² α ſ"
+  },
+  "output": "ϑDeep \\& &#x26; ² α ſ"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "<b> ?  van der Aalst \\'e K$$x^2$$ é"
+  },
+  "output": " ?  van der Aalst \\'e K$$x^2$$ é"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "مرحبا \\emph{x} van der Aalst",
+   "b": "&toString; "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1051157
+  },
+  "output": "􀨕"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "Þ&quot; { İ "
+  },
+  "output": "Þ&quot; { İ "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF; – , œ  ΑΣ {B}ayesian&toString;  A Survey"
+  },
+  "output": "&#xFFFFFFFFFFFFFFFFFFFF; – , œ  ΑΣ {B}ayesian&toString;  A Survey"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the A Survey learning learning learning Graph Deep  - Deep neural networks",
+   "b": "THE A SURVEY LEARNING LEARNING LEARNING GRAPH DEEP  - DEEP NEURAL NETWORKS"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "&NBSP;"
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&#55357; &#0;ſ ø",
+   "tex": true
+  },
+  "output": "55357 0 s o"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "$ｆｕｌｌ&",
+   "tex": false
+  },
+  "output": "full"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "&#38;  <<b>i>",
+   "b": "de la cruz"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "\\alpha;Привет\t &#x1F600;</b>--- "
+  },
+  "output": "alpha x1f600 b"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&#xFFFFFFFFFFFFFFFFFFFF; ςひらがなſfor "
+  },
+  "output": "&#xFFFFFFFFFFFFFFFFFFFF; ςひらがなſfor "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "﻿ β  -  &#38; <![CDATA["
+  },
+  "output": "﻿ β  -  &#38; <![CDATA["
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "A Survey]]>&nbsp;!  }ı{B}ayesian é;{"
+  },
+  "output": "A Survey]]>&nbsp;!  }ı{B}ayesian é;{"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": " — <<b>i><<b>i>β    Σ\\alpha "
+  },
+  "output": " — <<b>i><<b>i> beta      sigma \\alpha "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": ">&quot; <![CDATA[",
+   "b": "&#38; \n ²"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "مرحبا\n –  &nbsp; Deepı &#55357;de la Cruz --"
+  },
+  "output": "مرحبا\n –  &nbsp; Deepı &#55357;de la Cruz --"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": " - &#0; for😀 2020 , Müller"
+  },
+  "output": " - &#0; for😀 2020 , Müller"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "\t García Márquez]]>  --- &#X41; ]]> &#x26;of "
+  },
+  "output": "\t García Márquez]]>  --- &#X41; ]]> &#x26;of "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&constructor; $\\alpha$ the :  ",
+   "tex": true
+  },
+  "output": "constructor alpha the"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "d unknown"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the for ? Graph the Deep A Survey neural networks of the",
+   "b": "for.  ΑΣ"
+  },
+  "output": 0.14285714285714285
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "\\& - \t-  –  ",
+   "b": "مرحبا \\'e .  &constructor;"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "$",
+   "b": "ひらがなカタカナ - "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": " Graphβ&#38; ｆｕｌｌ ",
+   "b": "\nvan der Aalst. "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ß ",
+   "b": "cdatax"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph learning",
+   "b": "Graph learning"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "ｆｕｌｌ&#38;ϑ \\&  Ł İ ;"
+  },
+  "output": "ｆｕｌｌ&ϑ \\&  Ł İ ;"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "$\\alpha$ ",
+   "b": "カタカナ"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "ςひらがな "
+  },
+  "output": " sigma ひらかな "
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "ı "
+  },
+  "output": "ı "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Deep learning learning learning for A Survey the the for",
+   "b": "&#xD800; \\& ϑ"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "ng",
+   "b": "Erd{\\H{o}}s Attention Is All You Need"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "日本語 —  "
+  },
+  "output": "日本語 —"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "<<b>i>ﬁ<b>﻿ Приветϕ ΑΣ"
+  },
+  "output": "ﬁ Приветϕ ΑΣ"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "]]> &hasOwnProperty;the深層学習K Kŋ &NBSP; "
+  },
+  "output": "]]> &hasownproperty;the深層学習k kng &nbsp; "
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": ";﻿ &#55357; "
+  },
+  "output": ";﻿ � "
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ｆｕｌｌ &#xD800;&#38; $ neural networks"
+  },
+  "output": "ｆｕｌｌ &#xD800;&#38; $ neural networks"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "﻿\nÆ &#1114112;&amp; - ſ"
+  },
+  "output": "ae 1114112 amp s"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": ";A Survey  "
+  },
+  "output": ";a survey  "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Æ $${{\\mathrm {Latent}}Out}$$ &#x26; ",
+   "b": "a survey"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "ø "
+  },
+  "output": "o"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": " —  ,\\emph{x} &quot; ",
+   "tex": true
+  },
+  "output": "x quot"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "  &#x26;ｆｕｌｌ \\&{ПриветПривет\\&&lt;i&gt;$ "
+  },
+  "output": "  &ｆｕｌｌ \\&{ПриветПривет\\&&lt;i&gt;$ "
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "\\textbf{bold}—ｆｕｌｌ ひらがな~\\&&lt;i&gt; "
+  },
+  "output": "\\textbf{bold}—full ひらかな~\\&&lt;i&gt; "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "]]>ø \t Graph \\textbf{bold}",
+   "tex": false
+  },
+  "output": "o graph textbf bold"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the A Survey learning Deep the Graph Deep A Survey",
+   "b": "THE A SURVEY LEARNING DEEP THE GRAPH DEEP A SURVEY"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Ð οſ",
+   "tex": false
+  },
+  "output": "d ο s"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "α\\emph{x} β \\textbf{bold}&toString;&quot; ſ   ",
+   "tex": true
+  },
+  "output": "alpha x beta bold tostring quot s"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "\\&&#55357; \\emph{x} 2020 $\\varepsilon$ œ Ð ß $${{\\mathrm {Latent}}Out}$$ — ",
+   "b": "\\&&#55357; \\emph{x} 2020 $\\varepsilon$ œ Ð ß $${{\\mathrm {Latent}}Out}$$ — "
+  },
+  "output": 0.875
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "\n.  <sub>2</sub>\\'e "
+  },
+  "output": "sub 2 sub e"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "$\\varepsilon$ $$x^2$$   $ Erd{\\H{o}}s <<b>i>! &unknown;\\& é ",
+   "b": "ς ø    "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": " - ;&#55357; K \\'e&#55357;of } —"
+  },
+  "output": " - ;&#55357; K \\'e&#55357;of } —"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "García Márquez",
+   "b": "&#x1F600; &NBSP; of"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "A Survey Graph neural networks neural networks for for learning Deep learning",
+   "b": "A Survey Graph neural networks neural networks for for learning"
+  },
+  "output": 0.9090909090909091
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "œ3D ß ςϕé "
+  },
+  "output": "œ3D ß ςϕé"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": ".  $<b>"
+  },
+  "output": "b"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "the<![CDATA[ K  — &apos;",
+   "tex": true
+  },
+  "output": "the cdata k apos"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "ς?  ølearning ｆｕｌｌ$$x^2$$ Привет &gt; 3D &#1114112; "
+  },
+  "output": "ς?  ølearning ｆｕｌｌ$$x^2$$ Привет &gt; 3D &#1114112; "
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "\n }ß&#1114112;   ϑ — "
+  },
+  "output": "ss 1114112 theta"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "﻿ÜnïﬁMüller$${{\\mathrm {Latent}}Out}$$Привет "
+  },
+  "output": "unifimuller latentout"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "hasownproperty",
+   "b": "e"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "{B}ayesian . }é日本語日本語 "
+  },
+  "output": "bayesian e"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "tostring",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Graph œGarcía Márquez",
+   "b": "ng"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 0
+  },
+  "output": "\u0000"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "&hasOwnProperty;Ünï<sub>2</sub>Attention Is All You Need ",
+   "tex": false
+  },
+  "output": "hasownproperty uni2attention is all you need"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "ひらがな <<b>i>"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Привет",
+   "tex": false
+  },
+  "output": "привет"
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "}of İ ﬁ&#x1F600;  -  Jr\t </b> "
+  },
+  "output": "}of İ ﬁ😀 - Jr"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": ", $${{\\mathrm {Latent}}Out}$$$\\alpha$ &hasOwnProperty;  "
+  },
+  "output": ", $${{\\mathrm {Latent}}Out}$$$\\alpha$ &hasOwnProperty;  "
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "﻿ {B}ayesianGarcía MárquezMüller-- $${{\\mathrm {Latent}}Out}$$  $${{\\mathrm {Latent}}Out}$$\\textbf{bold}"
+  },
+  "output": "﻿ {B}ayesianGarcía MárquezMüller-- $${{\\mathrm {Latent}}Out}$$  $${{\\mathrm {Latent}}Out}$$\\textbf{bold}"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "<i>x</i> &#xFFFFFFFFFFFFFFFFFFFF;  -  {\\\"o}",
+   "tex": true
+  },
+  "output": "i x i xffffffffffffffffffff o"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph for of for Deep  -",
+   "b": "GRAPH FOR OF FOR DEEP  -"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "\\& </b>ﬁÞ"
+  },
+  "output": "\\& </b>ﬁÞ"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "van der Aalst  "
+  },
+  "output": "van der Aalst  "
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "Müller&#38;{\\\"o}Müller β! Привет ΑΣMüllerϑ ",
+   "tex": false
+  },
+  "output": "muller o muller beta привет alpha sigma muller theta"
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "ϕ &apos; van der Aalst — ŋ ο"
+  },
+  "output": "ϕ &apos; van der Aalst — ŋ ο"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "<<b>i> $$x^2$$van der Aalst --\\alpha $\\varepsilon$ } Graph "
+  },
+  "output": "b i x 2van der aalst alpha epsilon graph"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "深層学習 ",
+   "b": "深層学習 "
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripCdata",
+   "a": "<![CDATA[x < y]]>"
+  },
+  "output": "x < y"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "\\emph{x} ;&toString;&#0;"
+  },
+  "output": "\\emph{x} ;&toString;&#0;"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "alpha",
+   "b": "ΑΣ-- "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "> Привет& &constructor;the ",
+   "b": "&amp; { &2020 ς ---Ł&amp; ø &#38;"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "$\\varepsilon$>   ;",
+   "tex": false
+  },
+  "output": "varepsilon"
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "<<b>i>:  the مرحبا",
+   "tex": true
+  },
+  "output": "b i the مرحبا"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "</b> {\\\"o}"
+  },
+  "output": "b o"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "full",
+   "b": "! "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "深層学習 &#xD800;~ &hasOwnProperty;{ مرحباof — &#xFFFFFFFFFFFFFFFFFFFF;Ł "
+  },
+  "output": "xd800 hasownproperty of xffffffffffffffffffff l"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "for \\textbf{bold} $${{\\mathrm {Latent}}Out}$$<"
+  },
+  "output": "for \\textbf{bold} $${{\\mathrm {latent}}out}$$<"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": " ",
+   "b": " "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "カタカナ&unknown;   "
+  },
+  "output": "カタカナunknown"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Attention Is All You Needſ ",
+   "b": "&#38;Smith Jr. "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "constructor cdatax"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "<b> "
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "Smith Jr. \\textbf{bold}"
+  },
+  "output": "smith jr textbfbold"
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "van der Aalst"
+  },
+  "output": "van der aalst"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph neural networks learning for",
+   "b": "\\emph{x}"
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "😀 &#X41; $${{\\mathrm {Latent}}Out}$$",
+   "b": "²Graph "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "Smith Jr. \t &#99999999999999999999; ",
+   "b": "o"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning the of A Survey of learning learning of",
+   "b": "  ß "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "--&#55357;ϑ Æ ---&gt;<sub>2</sub> "
+  },
+  "output": "--&#55357;ϑ Æ ---&gt;2 "
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "&#1114112; &apos; \\'e İ Graph Erd{\\H{o}}sErd{\\H{o}}s&#0; "
+  },
+  "output": "&#1114112; &apos; \\'e i graph erd{\\h{o}}serd{\\h{o}}s&#0; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "İ ",
+   "b": "İ"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "ϑ "
+  },
+  "output": "theta"
+ },
+ {
+  "input": {
+   "op": "foldText",
+   "a": "İ İ> "
+  },
+  "output": "i i> "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "e beta",
+   "b": "phi"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "normalizeTitle",
+   "a": "\t &apos;   – ",
+   "tex": true
+  },
+  "output": "apos"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "? ",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "foldName",
+   "a": "&#x1F600; "
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "textbfbold",
+   "b": "Smith Jr. "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "$\\varepsilon$ Jr Smith Jr."
+  },
+  "output": "$\\varepsilon$ Jr Smith Jr."
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1114111
+  },
+  "output": "􏿿"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "e",
+   "b": ""
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "the of A Survey for the",
+   "b": "Jr "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "neural networks the A Survey Deep",
+   "b": "ŋ &amp; <sub>2</sub>\\emph{x}&#1114112; "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "",
+   "b": "a survey"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "asciiTitle",
+   "a": "—& ,{\\\"o} ϑde la Cruz$<sub>2</sub> </b><i>x</i>"
+  },
+  "output": "o theta de la cruz sub 2 sub b i x i"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "Graph learning ?",
+   "b": "GRAPH LEARNING ?"
+  },
+  "output": 1
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "Deep "
+  },
+  "output": "Deep"
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "learning : the",
+   "b": "Привет de la Cruz "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "&unknown;οŋ カタカナ éMüller $\\varepsilon$ Attention Is All You Need:  "
+  },
+  "output": "&unknown;οŋ カタカナ éMüller $\\varepsilon$ Attention Is All You Need:  "
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "the&#38;{\\\"o} ,ｆｕｌｌ&nbsp; Σ K<![CDATA[ "
+  },
+  "output": "the&{\\\"o} ,ｆｕｌｌ&nbsp; Σ K<![CDATA[ "
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "sigma a",
+   "b": "xgarcia marquezo"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 65
+  },
+  "output": "A"
+ },
+ {
+  "input": {
+   "op": "stripTags",
+   "a": "—- 3DErd{\\H{o}}s &#99999999999999999999; &#x1F600; &#x26; "
+  },
+  "output": "—- 3DErd{\\H{o}}s &#99999999999999999999; &#x1F600; &#x26; "
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": "for the",
+   "b": "the"
+  },
+  "output": 0.6666666666666666
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 1099511627776
+  },
+  "output": "�"
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "<sub>2</sub>α",
+   "b": "learningø > "
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "カタカナ",
+   "b": "مرحبا"
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "stripMarkup",
+   "a": "ø.  α \\textbf{bold}Ł"
+  },
+  "output": "ø. α \\textbf{bold}Ł"
+ },
+ {
+  "input": {
+   "op": "numericEntities",
+   "a": "&quot; García Márquezカタカナ ſ İ &#x26; ﬁ &#1114112;$${{\\mathrm {Latent}}Out}$$García Márquez"
+  },
+  "output": "&quot; García Márquezカタカナ ſ İ & ﬁ �$${{\\mathrm {Latent}}Out}$$García Márquez"
+ },
+ {
+  "input": {
+   "op": "codePoint",
+   "n": 57344
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "similarity",
+   "a": ", \\alpha&#X41; ",
+   "b": "&constructor; β ÞSmith Jr. Привет  &#x26;\nJr "
+  },
+  "output": 0
+ },
+ {
+  "input": {
+   "op": "namesMatch",
+   "a": "~ œ  ",
+   "b": "uniمرحبا"
+  },
+  "output": false
+ }
+]

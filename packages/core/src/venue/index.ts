@@ -1,3 +1,4 @@
+export { authorNames } from './anonymity.js';
 export { detectEngine } from './arxiv.js';
 export { type AuxLabel, parseAuxLabels } from './aux-file.js';
 export { hasVenueRules, venueCheck } from './check.js';

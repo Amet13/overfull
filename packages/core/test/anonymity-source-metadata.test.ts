@@ -53,3 +53,26 @@ describe('anonymity-figure-filename', () => {
     ).toEqual([]);
   });
 });
+
+describe('source metadata: tricky inputs', () => {
+  it('ignores pdfauthor values that hold no letters or only markup', () => {
+    expect(run('\\hypersetup{pdfauthor={\\@author}}', 'anonymity-pdfauthor-source')).toHaveLength(
+      0,
+    );
+    expect(run('\\hypersetup{pdfauthor={12}}', 'anonymity-pdfauthor-source')).toHaveLength(0);
+  });
+  it('reads an unbraced pdfauthor value up to the comma', () => {
+    const p = run('\\hypersetup{pdfauthor=Jane Smith, colorlinks}', 'anonymity-pdfauthor-source');
+    expect(p).toHaveLength(1);
+    expect(p[0]?.data).toEqual({ author: 'Jane Smith' });
+  });
+  it('does not report the figure name when it only contains a name inside a longer word', () => {
+    const tex = '\\author{Jane Smith}\n\\includegraphics{blacksmithing.pdf}';
+    expect(run(tex, 'anonymity-figure-filename')).toHaveLength(0);
+  });
+  it('reports a camelCase or hyphenated file name in a folder', () => {
+    const tex =
+      '\\author{Jane Smith}\n\\includegraphics{figs/jane-ablation.png}\n\\includegraphics{SmithFig2.pdf}';
+    expect(run(tex, 'anonymity-figure-filename')).toHaveLength(2);
+  });
+});

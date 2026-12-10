@@ -2525,6 +2525,12 @@ function classifyWarning(source, message) {
 function parseLog(text3, options = {}) {
   return new Parser2(text3, options.root).run();
 }
+function sourceSkip(after, skip) {
+  const at = Math.min(skip, after.length);
+  const low = after.charCodeAt(at);
+  const high = after.charCodeAt(at - 1);
+  return at > 0 && low >= 56320 && low <= 57343 && high >= 55296 && high <= 56319 ? at + 1 : at;
+}
 var ERROR_START, FILE_LINE_ERROR, RUNAWAY, CONTEXT_BEFORE, SOURCE_LINE, TERMINAL_CONTEXT, ERROR_BOILERPLATE, BANNER, OUTPUT, BOX, MISSING_CHAR, NO_FILE, MAX_ERROR_LINES, MAX_MESSAGE_LENGTH, HAS_TEX_EXTENSION, PLAIN_MESSAGE, FileStack, Parser2;
 var init_parse2 = __esm({
   "../packages/core/src/log/parse.ts"() {
@@ -2788,7 +2794,7 @@ var init_parse2 = __esm({
             raw.push(after);
             const before = source[2] ?? "";
             error.context.push(peek, after);
-            error.source = { before, after: after.slice(Math.min(peek.length, after.length)) };
+            error.source = { before, after: after.slice(sourceSkip(after, peek.length)) };
             error.line = Number(source[1]);
             sawSourceLine = true;
             contextDone = true;
@@ -4208,6 +4214,63 @@ function stripComments2(src) {
   }
   return out.join("\n");
 }
+function commentLines(src) {
+  const out = [];
+  let block = false;
+  let verb;
+  src.split("\n").forEach((line, i) => {
+    if (block) {
+      if (/^\s*\\end\{comment\}/.test(line)) block = false;
+      else out.push({ line: i + 1, text: line });
+      return;
+    }
+    if (verb) {
+      if (line.includes(`\\end{${verb}}`)) verb = void 0;
+      return;
+    }
+    if (/^\s*\\begin\{comment\}/.test(line)) {
+      block = true;
+      return;
+    }
+    const v = /\\begin\{(verbatim\*?|lstlisting|minted|Verbatim)\}/.exec(line);
+    if (v && !line.includes(`\\end{${v[1]}}`)) verb = v[1];
+    for (let k = 0; k < line.length; k++) {
+      if (line[k] === "\\") k++;
+      else if (line[k] === "%") {
+        out.push({ line: i + 1, text: line.slice(k + 1) });
+        break;
+      }
+    }
+  });
+  return out;
+}
+function commentNameWarnings(names, sources) {
+  const needles = [
+    ...new Set(names.map((n) => n.trim().split(/\s+/).join(" ")).filter((n) => n.includes(" ")))
+  ].map((name) => ({
+    name,
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}])${name.split(" ").map(escapeRe).join("\\s+")}(?![\\p{L}\\p{N}])`,
+      "iu"
+    )
+  }));
+  const out = [];
+  const ordered2 = [...sources].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  for (const f of ordered2) {
+    const comments = commentLines(f.content);
+    for (const n of needles) {
+      const hit = comments.find((c) => n.re.test(c.text));
+      if (!hit) continue;
+      out.push({
+        rule: "comment-author-name",
+        path: f.path,
+        message: `${f.path}:${hit.line} names "${n.name}" in a comment; the archive publishes comments. Remove it or pack with --strip-comments.`
+      });
+      if (out.length >= MAX_COMMENT_WARNINGS) return out;
+    }
+  }
+  return out;
+}
 function packWarnings(o) {
   const out = [];
   const lines = o.mainText.split("\n");
@@ -4240,15 +4303,18 @@ function packWarnings(o) {
       path: names.slice().sort()[0],
       message: `${names.slice().sort().join(" and ")} differ only in letter case; they collide on case-insensitive disks.`
     });
+  if (o.names?.length && o.sources?.length) out.push(...commentNameWarnings(o.names, o.sources));
   return out;
 }
-var GENERATED, DEFAULT_MAX_FILE_BYTES, VCS;
+var GENERATED, DEFAULT_MAX_FILE_BYTES, VCS, MAX_COMMENT_WARNINGS, escapeRe;
 var init_pack = __esm({
   "../packages/core/src/pack/index.ts"() {
     "use strict";
     GENERATED = /\.(aux|bbl|bcf|blg|fdb_latexmk|fls|lof|lot|lol|log|out|toc|nav|snm|vrb|xmpi|run\.xml|synctex\.gz|xdv|glo|gls|glg|idx|ind|ilg|ist)$|-luamml-mathml\.html$/i;
     DEFAULT_MAX_FILE_BYTES = 10 * 1024 * 1024;
     VCS = /(^|\/)(\.git|\.hg|\.svn|\.overfull|node_modules|__MACOSX)(\/|$)|(^|\/)\.DS_Store$/;
+    MAX_COMMENT_WARNINGS = 10;
+    escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 });
 
@@ -5157,10 +5223,10 @@ function decodeNumericEntities(s) {
   return s.replace(/&#x([0-9a-f]+);/gi, (_m, h) => codePointText(Number.parseInt(h, 16))).replace(/&#(\d+);/g, (_m, d) => codePointText(Number(d)));
 }
 function stripMarkup(s) {
-  const decoded = decodeNumericEntities(s).replace(
-    /&([a-z]+);/gi,
-    (m, name) => ENTITIES[name.toLowerCase()] ?? m
-  );
+  const decoded = decodeNumericEntities(s).replace(/&([a-z]+);/gi, (m, name) => {
+    const key = name.toLowerCase();
+    return Object.hasOwn(ENTITIES, key) ? ENTITIES[key] : m;
+  });
   return stripTags(decoded).replace(/\s+/g, " ").trim();
 }
 function foldText(plain4) {
@@ -10145,264 +10211,6 @@ var init_markdown = __esm({
   }
 });
 
-// ../packages/core/src/venue/arxiv-texlive.ts
-function bblFormatVersion(text3) {
-  return /biblatex bbl format version (\d+(?:\.\d+)*)/.exec(text3.slice(0, 2e3))?.[1];
-}
-var ARXIV_TEXLIVE;
-var init_arxiv_texlive = __esm({
-  "../packages/core/src/venue/arxiv-texlive.ts"() {
-    "use strict";
-    ARXIV_TEXLIVE = {
-      source: [
-        "https://info.arxiv.org/help/submit_tex.html",
-        "https://info.arxiv.org/help/faq/texlive.html"
-      ],
-      checkedOn: "2026-11-17",
-      /** The TeX Live arXiv uses unless the submitter picks another one. */
-      defaultYear: 2025,
-      versions: [
-        { year: 2025, biblatex: "3.20", biber: "2.20", bblFormats: ["3.3"] },
-        { year: 2023, biblatex: "3.19", biber: "2.19", bblFormats: ["3.2", "3.3"] }
-      ],
-      /** TeX processors arXiv offers for LaTeX (besides `latex` in DVI mode). */
-      engines: ["pdflatex", "xelatex"]
-    };
-  }
-});
-
-// ../packages/core/src/venue/arxiv.ts
-function detectEngine(log) {
-  if (!log) return void 0;
-  const head = log.slice(0, 400);
-  if (/This is LuaH?B?TeX|This is LuaTeX/i.test(head)) return "lualatex";
-  if (/This is XeTeX/i.test(head)) return "xelatex";
-  if (/This is pdfTeX|This is e-pTeX/i.test(head)) return "pdflatex";
-  return void 0;
-}
-function isAbsolute(p) {
-  return /^(\/|~[/\\]|[A-Za-z]:[\\/]|\\\\)/.test(p.trim());
-}
-function dirname(p) {
-  const i = p.lastIndexOf("/");
-  return i < 0 ? "" : p.slice(0, i + 1);
-}
-function joinPath2(dir, rel2) {
-  const out = [];
-  for (const part of `${dir}${rel2}`.replace(/\\/g, "/").split("/")) {
-    if (part === "" || part === ".") continue;
-    if (part === "..") out.pop();
-    else out.push(part);
-  }
-  return out.join("/");
-}
-function bibFiles(uses, main2) {
-  const out = [];
-  for (const use of uses) {
-    if (use.name === "addbibresource") {
-      const arg = use.arg.trim();
-      if (/location\s*=\s*remote/.test(use.optional ?? "") || /^[a-z]+:\/\//i.test(arg)) continue;
-      if (arg && !isAbsolute(arg)) out.push(joinPath2(dirname(main2), arg));
-    } else if (use.name === "bibliography") {
-      for (const raw of use.arg.split(",")) {
-        const name = raw.trim();
-        if (!name || isAbsolute(name)) continue;
-        out.push(joinPath2(dirname(main2), /\.bib$/i.test(name) ? name : `${name}.bib`));
-      }
-    }
-  }
-  return [...new Set(out)];
-}
-function bblVersionProblems(bbl) {
-  const format2 = bblFormatVersion(bbl.text);
-  if (!format2) return [];
-  const { versions, defaultYear } = ARXIV_TEXLIVE;
-  const current = versions.find((v) => v.year === defaultYear);
-  if (!current || current.bblFormats.includes(format2)) return [];
-  const older = versions.find((v) => v.bblFormats.includes(format2));
-  const supported = `TeX Live ${current.year}, the default, reads format ${current.bblFormats.join(" or ")}`;
-  return [
-    {
-      rule: "arxiv-bbl-version",
-      check: "venue",
-      severity: "warning",
-      message: older ? `${bbl.path} has biblatex .bbl format ${format2}; on arXiv only TeX Live ${older.year} reads it (${supported})` : `${bbl.path} has biblatex .bbl format ${format2}, which arXiv cannot read (${supported})`,
-      location: { file: bbl.path },
-      fix: `Upload the .bib files without the .bbl, so arXiv runs Biber or BibTeX itself, or build the .bbl with TeX Live ${current.year} (biblatex ${current.biblatex}, Biber ${current.biber})${older ? `, or choose TeX Live ${older.year} when you submit` : ""}`,
-      data: {
-        format: format2,
-        arxivFormats: current.bblFormats,
-        texLive: current.year,
-        source: ARXIV_TEXLIVE.source[0],
-        checkedOn: ARXIV_TEXLIVE.checkedOn
-      }
-    }
-  ];
-}
-function arxivProblems(ctx) {
-  const problems = [];
-  const files = ctx.texFiles ?? [];
-  const uses = findCommands(files, PATH_COMMANDS);
-  for (const use of uses) {
-    for (const p of use.arg.split(",")) {
-      if (!isAbsolute(p)) continue;
-      problems.push({
-        rule: "arxiv-absolute-path",
-        check: "venue",
-        severity: "error",
-        message: `Absolute path in \\${use.name}: ${p.trim()}`,
-        location: { file: use.file, line: use.line },
-        fix: "Use a path relative to the main file (arXiv only has your uploaded files)"
-      });
-    }
-    if (/\s/.test(use.arg.trim()) && use.name !== "bibliography") {
-      problems.push({
-        rule: "arxiv-filename-space",
-        check: "venue",
-        severity: "warning",
-        message: `File name with a space in \\${use.name}: ${use.arg.trim()}`,
-        location: { file: use.file, line: use.line },
-        fix: "Rename the file without spaces (use - or _)"
-      });
-    }
-  }
-  const engine = detectEngine(ctx.log);
-  if (engine === "lualatex") {
-    problems.push({
-      rule: "arxiv-unsupported-engine",
-      check: "venue",
-      severity: "error",
-      message: "This build used LuaLaTeX, which arXiv does not offer (it compiles with pdfLaTeX or XeLaTeX)",
-      fix: "Build with pdfLaTeX (`latexmk -pdf`) or XeLaTeX (`latexmk -xelatex`) and check that log with `--log`",
-      data: { engine }
-    });
-  }
-  for (const use of uses.filter(
-    (u) => u.name === "includegraphics" && /\.e?ps$/i.test(u.arg.trim())
-  )) {
-    problems.push({
-      rule: "arxiv-eps-pdflatex",
-      check: "venue",
-      severity: "warning",
-      message: `EPS figure (arXiv compiles with pdfLaTeX, which cannot include it): ${use.arg.trim()}`,
-      location: { file: use.file, line: use.line },
-      fix: "Convert to PDF (`epstopdf figure.eps`) and include the .pdf; arXiv\u2019s pdfLaTeX will not convert it"
-    });
-  }
-  const shell = /\\usepackage(\[[^\]]*\])?\{[^}]*\b(minted|pythontex|svg|gnuplottex|shellesc)\b[^}]*\}|\\write18|\\ShellEscape|\\immediate\\write18/g;
-  for (const hit of grepTex(files, shell)) {
-    problems.push({
-      rule: "arxiv-shell-escape",
-      check: "venue",
-      severity: "warning",
-      message: `Needs shell escape, which arXiv does not allow: ${hit.match.slice(0, 60)}`,
-      location: { file: hit.file, line: hit.line },
-      fix: "Use `listings` instead of `minted`, or pre-generate the output (minted: `frozencache`) and upload it"
-    });
-  }
-  if (ctx.main && ctx.files) {
-    for (const f of ctx.files.filter((f2) => /\s/.test(f2) && !f2.startsWith("."))) {
-      problems.push({
-        rule: "arxiv-filename-space",
-        check: "venue",
-        severity: "warning",
-        message: `File name with a space: ${f}`,
-        location: { file: f },
-        fix: "Rename the file without spaces (use - or _)"
-      });
-    }
-    const has = (f) => ctx.files?.some((x) => x.toLowerCase() === f.toLowerCase());
-    const stem2 = ctx.main.replace(/\.tex$/i, "");
-    const expected = `${stem2}.bbl`;
-    const bibs = bibFiles(uses, ctx.main);
-    const usesBib = uses.some((u) => u.name === "addbibresource" || u.name === "bibliography");
-    const missingBibs = bibs.filter((b) => !has(b));
-    if (usesBib && !has(expected) && (missingBibs.length > 0 || bibs.length === 0)) {
-      const other = ctx.files.find(
-        (f) => f.toLowerCase().endsWith(".bbl") && dirname(f) === dirname(ctx.main ?? "")
-      );
-      const bibText = missingBibs.length ? missingBibs.join(", ") : "the .bib file";
-      problems.push({
-        rule: "arxiv-missing-bbl",
-        check: "venue",
-        severity: "warning",
-        message: other ? `Found ${other}, but arXiv reads ${expected} (named like ${ctx.main}), and ${bibText} is not in the project` : `Neither ${expected} nor ${bibText} is in the project; arXiv needs one of them to build the bibliography`,
-        fix: other ? `Copy ${other} to ${expected}, or add ${bibText} to the upload so arXiv builds the bibliography itself` : `Add ${bibText} to the project (arXiv runs BibTeX or Biber on it), or upload the ${expected} your build made`,
-        data: {
-          expected,
-          ...missingBibs.length ? { missingBibs } : {},
-          ...other ? { found: other } : {}
-        }
-      });
-    }
-    if (ctx.bbl && ctx.bbl.path.toLowerCase() === expected.toLowerCase()) {
-      problems.push(...bblVersionProblems(ctx.bbl));
-    }
-  }
-  const seen = /* @__PURE__ */ new Set();
-  return problems.filter((p) => {
-    const key = `${p.rule}|${p.location?.file}|${p.location?.line}|${p.message}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-var PATH_COMMANDS;
-var init_arxiv2 = __esm({
-  "../packages/core/src/venue/arxiv.ts"() {
-    "use strict";
-    init_arxiv_texlive();
-    init_tex2();
-    PATH_COMMANDS = [
-      "includegraphics",
-      "input",
-      "include",
-      "addbibresource",
-      "bibliography",
-      "subfile",
-      "includepdf",
-      "lstinputlisting",
-      "inputminted"
-    ];
-  }
-});
-
-// ../packages/core/src/venue/aux-file.ts
-function parseAuxLabels(aux) {
-  const labels = /* @__PURE__ */ new Map();
-  const re = /\\newlabel\s*\{/g;
-  for (let m = re.exec(aux); m; m = re.exec(aux)) {
-    const name = readGroup(aux, m.index + m[0].length - 1);
-    if (!name) continue;
-    let i = name.end;
-    while (aux[i] === " ") i++;
-    const body = readGroup(aux, i);
-    if (!body) continue;
-    const fields = [];
-    let j = 0;
-    while (j < body.value.length && fields.length < 2) {
-      while (body.value[j] === " ") j++;
-      const g = readGroup(body.value, j);
-      if (!g) break;
-      fields.push(g.value);
-      j = g.end;
-    }
-    if (fields.length < 2) continue;
-    labels.set(name.value, { ref: clean(fields[0] ?? ""), page: clean(fields[1] ?? "") });
-    re.lastIndex = body.end;
-  }
-  return labels;
-}
-function clean(s) {
-  return s.replace(/\\relax\s*/g, "").replace(/\\protect\s*/g, "").replace(/[{}]/g, "").trim();
-}
-var init_aux_file = __esm({
-  "../packages/core/src/venue/aux-file.ts"() {
-    "use strict";
-    init_tex2();
-  }
-});
-
 // ../packages/core/src/venue/anonymity-paths.ts
 var HOME_PATH;
 var init_anonymity_paths = __esm({
@@ -10418,7 +10226,7 @@ function isFullName(name) {
   return words2.length >= 2 && words2.every((w) => new RegExp("\\p{L}{2,}", "u").test(w));
 }
 function wordRegex(needle, notAfter = "") {
-  const body = needle.trim().split(/\s+/).map(escapeRe).join("\\s+");
+  const body = needle.trim().split(/\s+/).map(escapeRe2).join("\\s+");
   return new RegExp(`(?<![\\p{L}\\p{N}${notAfter}])${body}(?![\\p{L}\\p{N}])`, "iu");
 }
 function gitIdentityProblems(ctx) {
@@ -10465,12 +10273,12 @@ function gitIdentityProblems(ctx) {
   }
   return problems;
 }
-var MAX_REPORTED, escapeRe;
+var MAX_REPORTED, escapeRe2;
 var init_git_identity = __esm({
   "../packages/core/src/venue/git-identity.ts"() {
     "use strict";
     MAX_REPORTED = 10;
-    escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    escapeRe2 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 });
 
@@ -10943,6 +10751,264 @@ var init_anonymity = __esm({
     ACK_HEADING = /^\s*(?:(?:\d+(?:\.\d+)*|[A-Z])\.?\s+)?(?:[Aa]cknowledge?ments?|ACKNOWLEDGE?MENTS?)(?:\s*(?:[.:]\s*)?$|\s*[.:]\s+\S)/;
     NOT_A_NAME = /\\(?:thanks|footnote|email|affil|affiliation|inst|orcid|IEEEauthorblockA)\s*(?:\[[^\]]*\])?\s*\{(?:[^{}]|\{[^{}]*\})*\}/g;
     AFFILIATION = /@|\d|\b(?:Univ|University|Universit[äéà]t?|Institute|Institut|College|Department|Dept|School|Laborator(?:y|ies)|Lab|Inc|Corp(?:oration)?|Center|Centre|Research|Academy|Hospital|Google|Microsoft|Meta|DeepMind|OpenAI)\b/i;
+  }
+});
+
+// ../packages/core/src/venue/arxiv-texlive.ts
+function bblFormatVersion(text3) {
+  return /biblatex bbl format version (\d+(?:\.\d+)*)/.exec(text3.slice(0, 2e3))?.[1];
+}
+var ARXIV_TEXLIVE;
+var init_arxiv_texlive = __esm({
+  "../packages/core/src/venue/arxiv-texlive.ts"() {
+    "use strict";
+    ARXIV_TEXLIVE = {
+      source: [
+        "https://info.arxiv.org/help/submit_tex.html",
+        "https://info.arxiv.org/help/faq/texlive.html"
+      ],
+      checkedOn: "2026-11-17",
+      /** The TeX Live arXiv uses unless the submitter picks another one. */
+      defaultYear: 2025,
+      versions: [
+        { year: 2025, biblatex: "3.20", biber: "2.20", bblFormats: ["3.3"] },
+        { year: 2023, biblatex: "3.19", biber: "2.19", bblFormats: ["3.2", "3.3"] }
+      ],
+      /** TeX processors arXiv offers for LaTeX (besides `latex` in DVI mode). */
+      engines: ["pdflatex", "xelatex"]
+    };
+  }
+});
+
+// ../packages/core/src/venue/arxiv.ts
+function detectEngine(log) {
+  if (!log) return void 0;
+  const head = log.slice(0, 400);
+  if (/This is LuaH?B?TeX|This is LuaTeX/i.test(head)) return "lualatex";
+  if (/This is XeTeX/i.test(head)) return "xelatex";
+  if (/This is pdfTeX|This is e-pTeX/i.test(head)) return "pdflatex";
+  return void 0;
+}
+function isAbsolute(p) {
+  return /^(\/|~[/\\]|[A-Za-z]:[\\/]|\\\\)/.test(p.trim());
+}
+function dirname(p) {
+  const i = p.lastIndexOf("/");
+  return i < 0 ? "" : p.slice(0, i + 1);
+}
+function joinPath2(dir, rel2) {
+  const out = [];
+  for (const part of `${dir}${rel2}`.replace(/\\/g, "/").split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") out.pop();
+    else out.push(part);
+  }
+  return out.join("/");
+}
+function bibFiles(uses, main2) {
+  const out = [];
+  for (const use of uses) {
+    if (use.name === "addbibresource") {
+      const arg = use.arg.trim();
+      if (/location\s*=\s*remote/.test(use.optional ?? "") || /^[a-z]+:\/\//i.test(arg)) continue;
+      if (arg && !isAbsolute(arg)) out.push(joinPath2(dirname(main2), arg));
+    } else if (use.name === "bibliography") {
+      for (const raw of use.arg.split(",")) {
+        const name = raw.trim();
+        if (!name || isAbsolute(name)) continue;
+        out.push(joinPath2(dirname(main2), /\.bib$/i.test(name) ? name : `${name}.bib`));
+      }
+    }
+  }
+  return [...new Set(out)];
+}
+function bblVersionProblems(bbl) {
+  const format2 = bblFormatVersion(bbl.text);
+  if (!format2) return [];
+  const { versions, defaultYear } = ARXIV_TEXLIVE;
+  const current = versions.find((v) => v.year === defaultYear);
+  if (!current || current.bblFormats.includes(format2)) return [];
+  const older = versions.find((v) => v.bblFormats.includes(format2));
+  const supported = `TeX Live ${current.year}, the default, reads format ${current.bblFormats.join(" or ")}`;
+  return [
+    {
+      rule: "arxiv-bbl-version",
+      check: "venue",
+      severity: "warning",
+      message: older ? `${bbl.path} has biblatex .bbl format ${format2}; on arXiv only TeX Live ${older.year} reads it (${supported})` : `${bbl.path} has biblatex .bbl format ${format2}, which arXiv cannot read (${supported})`,
+      location: { file: bbl.path },
+      fix: `Upload the .bib files without the .bbl, so arXiv runs Biber or BibTeX itself, or build the .bbl with TeX Live ${current.year} (biblatex ${current.biblatex}, Biber ${current.biber})${older ? `, or choose TeX Live ${older.year} when you submit` : ""}`,
+      data: {
+        format: format2,
+        arxivFormats: current.bblFormats,
+        texLive: current.year,
+        source: ARXIV_TEXLIVE.source[0],
+        checkedOn: ARXIV_TEXLIVE.checkedOn
+      }
+    }
+  ];
+}
+function arxivProblems(ctx) {
+  const problems = [];
+  const files = ctx.texFiles ?? [];
+  const uses = findCommands(files, PATH_COMMANDS);
+  for (const use of uses) {
+    for (const p of use.arg.split(",")) {
+      if (!isAbsolute(p)) continue;
+      problems.push({
+        rule: "arxiv-absolute-path",
+        check: "venue",
+        severity: "error",
+        message: `Absolute path in \\${use.name}: ${p.trim()}`,
+        location: { file: use.file, line: use.line },
+        fix: "Use a path relative to the main file (arXiv only has your uploaded files)"
+      });
+    }
+    if (/\s/.test(use.arg.trim()) && use.name !== "bibliography") {
+      problems.push({
+        rule: "arxiv-filename-space",
+        check: "venue",
+        severity: "warning",
+        message: `File name with a space in \\${use.name}: ${use.arg.trim()}`,
+        location: { file: use.file, line: use.line },
+        fix: "Rename the file without spaces (use - or _)"
+      });
+    }
+  }
+  const engine = detectEngine(ctx.log);
+  if (engine === "lualatex") {
+    problems.push({
+      rule: "arxiv-unsupported-engine",
+      check: "venue",
+      severity: "error",
+      message: "This build used LuaLaTeX, which arXiv does not offer (it compiles with pdfLaTeX or XeLaTeX)",
+      fix: "Build with pdfLaTeX (`latexmk -pdf`) or XeLaTeX (`latexmk -xelatex`) and check that log with `--log`",
+      data: { engine }
+    });
+  }
+  for (const use of uses.filter(
+    (u) => u.name === "includegraphics" && /\.e?ps$/i.test(u.arg.trim())
+  )) {
+    problems.push({
+      rule: "arxiv-eps-pdflatex",
+      check: "venue",
+      severity: "warning",
+      message: `EPS figure (arXiv compiles with pdfLaTeX, which cannot include it): ${use.arg.trim()}`,
+      location: { file: use.file, line: use.line },
+      fix: "Convert to PDF (`epstopdf figure.eps`) and include the .pdf; arXiv\u2019s pdfLaTeX will not convert it"
+    });
+  }
+  const shell = /\\usepackage(\[[^\]]*\])?\{[^}]*\b(minted|pythontex|svg|gnuplottex|shellesc)\b[^}]*\}|\\write18|\\ShellEscape|\\immediate\\write18/g;
+  for (const hit of grepTex(files, shell)) {
+    problems.push({
+      rule: "arxiv-shell-escape",
+      check: "venue",
+      severity: "warning",
+      message: `Needs shell escape, which arXiv does not allow: ${hit.match.slice(0, 60)}`,
+      location: { file: hit.file, line: hit.line },
+      fix: "Use `listings` instead of `minted`, or pre-generate the output (minted: `frozencache`) and upload it"
+    });
+  }
+  if (ctx.main && ctx.files) {
+    for (const f of ctx.files.filter((f2) => /\s/.test(f2) && !f2.startsWith("."))) {
+      problems.push({
+        rule: "arxiv-filename-space",
+        check: "venue",
+        severity: "warning",
+        message: `File name with a space: ${f}`,
+        location: { file: f },
+        fix: "Rename the file without spaces (use - or _)"
+      });
+    }
+    const has = (f) => ctx.files?.some((x) => x.toLowerCase() === f.toLowerCase());
+    const stem2 = ctx.main.replace(/\.tex$/i, "");
+    const expected = `${stem2}.bbl`;
+    const bibs = bibFiles(uses, ctx.main);
+    const usesBib = uses.some((u) => u.name === "addbibresource" || u.name === "bibliography");
+    const missingBibs = bibs.filter((b) => !has(b));
+    if (usesBib && !has(expected) && (missingBibs.length > 0 || bibs.length === 0)) {
+      const other = ctx.files.find(
+        (f) => f.toLowerCase().endsWith(".bbl") && dirname(f) === dirname(ctx.main ?? "")
+      );
+      const bibText = missingBibs.length ? missingBibs.join(", ") : "the .bib file";
+      problems.push({
+        rule: "arxiv-missing-bbl",
+        check: "venue",
+        severity: "warning",
+        message: other ? `Found ${other}, but arXiv reads ${expected} (named like ${ctx.main}), and ${bibText} is not in the project` : `Neither ${expected} nor ${bibText} is in the project; arXiv needs one of them to build the bibliography`,
+        fix: other ? `Copy ${other} to ${expected}, or add ${bibText} to the upload so arXiv builds the bibliography itself` : `Add ${bibText} to the project (arXiv runs BibTeX or Biber on it), or upload the ${expected} your build made`,
+        data: {
+          expected,
+          ...missingBibs.length ? { missingBibs } : {},
+          ...other ? { found: other } : {}
+        }
+      });
+    }
+    if (ctx.bbl && ctx.bbl.path.toLowerCase() === expected.toLowerCase()) {
+      problems.push(...bblVersionProblems(ctx.bbl));
+    }
+  }
+  const seen = /* @__PURE__ */ new Set();
+  return problems.filter((p) => {
+    const key = `${p.rule}|${p.location?.file}|${p.location?.line}|${p.message}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+var PATH_COMMANDS;
+var init_arxiv2 = __esm({
+  "../packages/core/src/venue/arxiv.ts"() {
+    "use strict";
+    init_arxiv_texlive();
+    init_tex2();
+    PATH_COMMANDS = [
+      "includegraphics",
+      "input",
+      "include",
+      "addbibresource",
+      "bibliography",
+      "subfile",
+      "includepdf",
+      "lstinputlisting",
+      "inputminted"
+    ];
+  }
+});
+
+// ../packages/core/src/venue/aux-file.ts
+function parseAuxLabels(aux) {
+  const labels = /* @__PURE__ */ new Map();
+  const re = /\\newlabel\s*\{/g;
+  for (let m = re.exec(aux); m; m = re.exec(aux)) {
+    const name = readGroup(aux, m.index + m[0].length - 1);
+    if (!name) continue;
+    let i = name.end;
+    while (aux[i] === " ") i++;
+    const body = readGroup(aux, i);
+    if (!body) continue;
+    const fields = [];
+    let j = 0;
+    while (j < body.value.length && fields.length < 2) {
+      while (body.value[j] === " ") j++;
+      const g = readGroup(body.value, j);
+      if (!g) break;
+      fields.push(g.value);
+      j = g.end;
+    }
+    if (fields.length < 2) continue;
+    labels.set(name.value, { ref: clean(fields[0] ?? ""), page: clean(fields[1] ?? "") });
+    re.lastIndex = body.end;
+  }
+  return labels;
+}
+function clean(s) {
+  return s.replace(/\\relax\s*/g, "").replace(/\\protect\s*/g, "").replace(/[{}]/g, "").trim();
+}
+var init_aux_file = __esm({
+  "../packages/core/src/venue/aux-file.ts"() {
+    "use strict";
+    init_tex2();
   }
 });
 
@@ -13152,6 +13218,7 @@ var init_styles = __esm({
 var init_venue = __esm({
   "../packages/core/src/venue/index.ts"() {
     "use strict";
+    init_anonymity();
     init_check2();
     init_links();
     init_profiles();
@@ -126738,6 +126805,20 @@ async function checkArchive(dir, main2) {
     };
   }
 }
+function archiveWarnings(o) {
+  const sources = o.strip ? [] : o.plan.include.filter((f) => /\.(tex|sty|cls)$/i.test(f.path)).map((f) => ({
+    path: f.path,
+    content: readFileSync14(join15(o.root, f.from ?? f.path), "utf8")
+  }));
+  return packWarnings({
+    main: o.main,
+    mainText: readFileSync14(join15(o.root, o.main), "utf8"),
+    read: o.inputs.files,
+    files: o.files,
+    names: sources.length ? [...authorNames(sources), ...gitUserNames(o.root)] : [],
+    sources
+  });
+}
 function walk(root, dir = "", out = []) {
   for (const e of readdirSync7(join15(root, dir), { withFileTypes: true })) {
     const rel2 = dir ? `${dir}/${e.name}` : e.name;
@@ -126792,13 +126873,8 @@ async function packCommand(args, io) {
       reason: "outside-project",
       detail: "arXiv has no ../; move it into the project"
     });
-  const warnings = packWarnings({
-    main: main2,
-    mainText: readFileSync14(join15(config.root, main2), "utf8"),
-    read: inputs.files,
-    files
-  });
   const strip = Boolean(values["strip-comments"]);
+  const warnings = archiveWarnings({ root: config.root, main: main2, inputs, files, plan: plan2, strip });
   const outArg = str2(values.out) ? location2.rebase(str2(values.out)) : "overfull-pack.tar.gz";
   const archive = values.list ? void 0 : insideRootForWrite(config.root, outArg, "Archive");
   let stripped = 0;
@@ -126884,6 +126960,7 @@ var init_pack2 = __esm({
     init_args();
     init_check3();
     init_config();
+    init_git_remote();
     init_io();
     init_safety();
     init_tools();
