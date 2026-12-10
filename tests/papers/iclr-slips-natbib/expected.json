@@ -11,7 +11,5 @@
     "disclosure-missing",
     "page-limit-unchecked"
   ],
-  "extraFiles": [
-    "figures/ortiz_fig1.pdf"
-  ]
+  "extraFiles": ["figures/ortiz_fig1.pdf"]
 }
