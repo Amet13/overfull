@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `anonymity-git-identity`: in an anonymous submission, reports the name from the project's git `user.name` or the owner of its
+  git remote when it appears in the PDF metadata or page text (Refs #192).
 - The HTML report is easier to use with a keyboard and a screen reader: the check table has a caption and links each check
   to its findings, each check's findings are a labelled region, and links and disclosures show a focus outline.
 - `anonymity-pdfauthor-source` (error) and `anonymity-figure-filename` (warning): `pdfauthor` set to a name in `\hypersetup`,

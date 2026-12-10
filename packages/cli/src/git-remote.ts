@@ -100,3 +100,21 @@ export function gitRemoteOwners(root: string): string[] {
   }
   return [...owners];
 }
+
+/** `user.name` values in the repository's own config file (no git command runs). */
+export function gitUserNames(root: string): string[] {
+  const text = gitConfigText(root);
+  if (!text) return [];
+  const names: string[] = [];
+  let inUser = false;
+  for (const line of text.split(/\r?\n/)) {
+    const section = /^\s*\[([^\]]*)\]/.exec(line);
+    if (section) {
+      inUser = (section[1] as string).trim().toLowerCase() === 'user';
+      continue;
+    }
+    const m = inUser ? /^\s*name\s*=\s*"?([^"\r\n]+?)"?\s*$/i.exec(line) : null;
+    if (m?.[1] && !names.includes(m[1])) names.push(m[1]);
+  }
+  return names;
+}

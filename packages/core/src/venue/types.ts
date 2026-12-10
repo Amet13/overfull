@@ -154,6 +154,8 @@ export interface VenueContext {
    * `anonymity-link`; with owners or author names known, other people's links are not.
    */
   repoOwners?: string[];
+  /** `user.name` values from the project's git config, for anonymity-git-identity. */
+  gitUserNames?: string[];
   /** Bytes of the figure files (PNG, JPEG, PDF) in the project, for anonymity-image-metadata. */
   images?: { path: string; bytes: Uint8Array }[];
 }
