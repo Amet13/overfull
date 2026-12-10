@@ -72,3 +72,25 @@ describe('formatHtml with proposed fixes', () => {
     expect(formatHtml(report('x'), { fixes: [] })).not.toContain('Proposed fixes');
   });
 });
+
+describe('HTML report accessibility', () => {
+  it('captions the table and links each check with findings to its region', () => {
+    const html = formatHtml({
+      tool: 'overfull',
+      version: '1',
+      status: 'fail',
+      checks: [
+        {
+          check: 'build',
+          status: 'fail',
+          problems: [{ rule: 'overfull-hbox', check: 'build', severity: 'warning', message: 'm' }],
+        },
+        { check: 'output', status: 'pass', problems: [] },
+      ],
+    });
+    expect(html).toContain('<caption class="sr">');
+    expect(html).toContain('<a href="#check-build">build</a>');
+    expect(html).toContain('<section aria-labelledby="check-build"><h2 id="check-build">');
+    expect(html).not.toContain('href="#check-output"');
+  });
+});
