@@ -1,0 +1,7 @@
+{
+  "profile": "iclr-2027",
+  "problems": [
+    "disclosure-missing",
+    "page-limit-unchecked"
+  ]
+}

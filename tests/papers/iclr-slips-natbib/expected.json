@@ -1,0 +1,17 @@
+{
+  "profile": "iclr-2027",
+  "problems": [
+    "anonymity-acknowledgments main.tex:16",
+    "anonymity-author-named main.tex:5",
+    "anonymity-figure-filename main.tex:15",
+    "anonymity-link main.tex:10",
+    "anonymity-link main.tex:10",
+    "anonymity-pdfauthor-source main.tex:3",
+    "anonymity-self-reference main.tex:13",
+    "disclosure-missing",
+    "page-limit-unchecked"
+  ],
+  "extraFiles": [
+    "figures/ortiz_fig1.pdf"
+  ]
+}
