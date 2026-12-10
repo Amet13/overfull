@@ -582,3 +582,14 @@ describe('undefined citations and references without a page number', () => {
     });
   });
 });
+
+describe('source lines with characters outside the BMP', () => {
+  it('does not cut a surrogate pair when splitting the text after the error', () => {
+    // The source line is 5 units long, so the split falls between the halves of the pair.
+    const log = ['! Undefined control sequence.', 'l.4 x', 'abcd😀 bar', ''].join('\n');
+    const error = parseLog(log).errors[0];
+    const after = error?.source?.after ?? '';
+    expect(after).not.toMatch(/[\ud800-\udfff]/u);
+    expect(after.isWellFormed()).toBe(true);
+  });
+});
