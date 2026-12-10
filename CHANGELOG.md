@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `type3-font` (warning, output check): reports Type 3 fonts listed by `pdffonts`, which camera-ready portals
+  (IEEE PDF eXpress, ACM) and several ML venues reject, with the matplotlib fix (`pdf.fonttype 42`). First slice of #193.
 - `anonymity-image-metadata` (warning, double-blind profiles): reads PNG text chunks, JPEG EXIF and XMP, and the information
   and XMP of PDF figures in the project, and reports an Author, Artist, Copyright or `dc:creator` field or a
   home-directory path with a user name. Tool names alone are not reported. Second slice of #192.

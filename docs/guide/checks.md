@@ -75,6 +75,7 @@ Finds problems that reach the PDF:
 - a missing, stale or empty bibliography (`bibliography-missing`,
   `bibliography-stale`, `empty-bibliography`) and `rerun-needed` when LaTeX
   reports "Label(s) may have changed";
+- Type 3 fonts in the PDF (`type3-font`, needs `pdffonts`), which camera-ready portals reject;
 - missing figure files (`missing-figure`);
 - overfull boxes above 10pt (`overfull-box`; smaller ones are ignored);
 - duplicate labels (`duplicate-label`), font substitutions

@@ -33,6 +33,7 @@ import {
   sortProblems,
   statusOf,
   type TexFile,
+  type3FontProblems,
   UnknownProfileError,
   type VeraPdfResult,
   venueCheck,
@@ -318,7 +319,7 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
     if (wanted.has('build')) out.push(skipped('build', reason));
     if (wanted.has('output')) {
       if (inp.facts) {
-        const problems = pdfOutputProblems(inp.facts);
+        const problems = [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)];
         out.push({
           check: 'output',
           status: statusOf(problems),
@@ -337,7 +338,11 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
   const output = { ...analyzed.output, problems: attribute(analyzed.output.problems) };
   if (wanted.has('build')) out.push(build);
   if (wanted.has('output'))
-    out.push(inp.facts ? mergeOutput(output, pdfOutputProblems(inp.facts)) : output);
+    out.push(
+      inp.facts
+        ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...type3FontProblems(inp.facts)])
+        : output,
+    );
   return out;
 }
 
