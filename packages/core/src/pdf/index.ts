@@ -15,6 +15,7 @@ export {
 } from './images.js';
 export { pdfOutputProblems } from './output.js';
 export { pdfRules, type VeraPdfClauseInfo, veraPdfClauseInfo, veraPdfClauses } from './rules.js';
+export { smallTextProblems, smallTextRules } from './small-text.js';
 export { type3FontProblems, type3Rules } from './type3.js';
 export type * from './types.js';
 export { contextPage, parseVeraPdfReport } from './verapdf.js';

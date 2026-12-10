@@ -1,5 +1,11 @@
 import { logRules } from './log/index.js';
-import { imageRules, pdfRules, type3Rules, veraPdfClauseInfo } from './pdf/index.js';
+import {
+  imageRules,
+  pdfRules,
+  smallTextRules,
+  type3Rules,
+  veraPdfClauseInfo,
+} from './pdf/index.js';
 import { refsRules } from './refs/index.js';
 import type { RuleInfo } from './types.js';
 import { venueRules } from './venue/index.js';
@@ -16,6 +22,7 @@ export function allRules(): RuleInfo[] {
     ...pdfRules,
     ...type3Rules,
     ...imageRules,
+    ...smallTextRules,
     ...venueRules,
   ]) {
     if (!seen.has(r.id)) seen.set(r.id, r);

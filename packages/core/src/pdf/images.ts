@@ -1,4 +1,5 @@
 import type { Problem, RuleInfo } from '../types.js';
+import { smallTextProblems } from './small-text.js';
 import { type3FontProblems } from './type3.js';
 import type { PdfFacts, PdfImage } from './types.js';
 
@@ -41,6 +42,8 @@ export function parsePdfimages(text: string): PdfImage[] {
 export interface ImageOptions {
   /** Effective resolution below which an image is reported. Default 150. */
   minDpi?: number;
+  /** Text size in points below which text is reported (`figure-text-too-small`). Default 5. */
+  minTextPt?: number;
 }
 
 /** Images with fewer pixels than this (icons, rules, logos) are not worth reporting. */
@@ -77,7 +80,11 @@ export function lowResolutionImageProblems(facts: PdfFacts, opts: ImageOptions =
   ];
 }
 
-/** Problems from the tools run beside pdf.js (`pdffonts`, `pdfimages`): Type 3 fonts and low-resolution images. */
+/** Problems from the tools run beside pdf.js (`pdffonts`, `pdfimages`): Type 3 fonts, low-resolution images and tiny text. */
 export function measuredPdfProblems(facts: PdfFacts, opts: ImageOptions = {}): Problem[] {
-  return [...type3FontProblems(facts), ...lowResolutionImageProblems(facts, opts)];
+  return [
+    ...type3FontProblems(facts),
+    ...lowResolutionImageProblems(facts, opts),
+    ...smallTextProblems(facts, opts.minTextPt),
+  ];
 }

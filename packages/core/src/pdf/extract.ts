@@ -179,6 +179,28 @@ function textBoxOf(
   };
 }
 
+/** Text items below this size are recorded for `figure-text-too-small`. */
+const SMALL_TEXT_PT = 7;
+const SMALL_TEXT_PER_PAGE = 20;
+
+/** Items set in a font size below 7 pt (words of two or more characters), smallest first. */
+function smallTextOf(items: unknown[]): PdfPage['smallText'] {
+  const out: { sizePt: number; text: string }[] = [];
+  for (const item of items) {
+    const s = pick(item, 'str');
+    const t = pick(item, 'transform');
+    if (typeof s !== 'string' || !Array.isArray(t)) continue;
+    const text = s.trim();
+    if (text.length < 2) continue;
+    const [a = 0, b = 0, c = 0, d = 0] = t as number[];
+    const size = Math.max(Math.hypot(a, b), Math.hypot(c, d));
+    if (!Number.isFinite(size) || size <= 0.5 || size >= SMALL_TEXT_PT) continue;
+    out.push({ sizePt: Math.round(size * 10) / 10, text: text.slice(0, 40) });
+  }
+  if (!out.length) return undefined;
+  return out.sort((x, y) => x.sizePt - y.sizePt).slice(0, SMALL_TEXT_PER_PAGE);
+}
+
 function collectFigures(node: unknown, page: number, out: PdfFigure[]): void {
   if (!node || typeof node !== 'object') return;
   const n = node as PdfjsStructNode;
@@ -221,12 +243,14 @@ export async function extractPdfFacts(data: Uint8Array, pdfjs: PdfjsLike): Promi
       if ((page.rotate ?? 0) % 180 !== 0) [w, h] = [h, w];
       const content = await page.getTextContent();
       const box = (page.rotate ?? 0) % 360 === 0 ? textBoxOf(content.items, page.view) : undefined;
+      const small = smallTextOf(content.items);
       pages.push({
         number: i,
         text: pageText(content.items),
         widthMm: Math.round(w * 10) / 10,
         heightMm: Math.round(h * 10) / 10,
         ...(box ?? {}),
+        ...(small ? { smallText: small } : {}),
       });
       const tree = await page.getStructTree().catch(() => null);
       if (tree) {

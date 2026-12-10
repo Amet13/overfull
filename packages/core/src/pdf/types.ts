@@ -22,6 +22,11 @@ export interface PdfPage {
    * the source (`text-outside-block`).
    */
   textEdges?: Partial<Record<'left' | 'right' | 'top' | 'bottom', PdfTextItem>>;
+  /**
+   * Text items set below 7 pt, smallest first (at most 20 per page), for `figure-text-too-small`.
+   * Absent when the page has none.
+   */
+  smallText?: { sizePt: number; text: string }[];
 }
 
 export interface PdfTextItem {
