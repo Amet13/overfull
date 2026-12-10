@@ -378,6 +378,10 @@ working tree is never changed.
 
 Needs a build first (exit 2 otherwise). `tar` must be on the PATH.
 
+`pack` also warns (`comment-author-name`) when a name from `\author` or the git `user.name` (two or more words)
+appears in a comment of an archived `.tex`, `.sty` or `.cls` file, because the archive publishes comments. It is
+quiet with `--strip-comments`, which removes them.
+
 ## fix
 
 ```sh

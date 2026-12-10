@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `overfull pack` warns (`comment-author-name`) when an author's name, from `\author` or the git `user.name`, appears in a
+  comment of a file it archives, since arXiv and supplementary archives publish comments. Quiet with `--strip-comments`.
+  Last slice of #192.
 - `anonymity-git-identity`: in an anonymous submission, reports the name from the project's git `user.name` or the owner of its
   git remote when it appears in the PDF metadata or page text (Refs #192).
 - The HTML report is easier to use with a keyboard and a screen reader: the check table has a caption and links each check

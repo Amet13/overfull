@@ -258,4 +258,5 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   `packages/core/test/draft-leftovers.test.ts`): draft watermarks, and `lineno` for arXiv.
 - `pack` (`packages/core/src/pack/index.ts`: `parseFls`, `planPack`, `stripComments`, `packWarnings`; test
   `packages/core/test/pack.test.ts`, golden `tests/golden/pack/pack.json`): port as a module of the
-  CLI crate with the same golden file.
+  CLI crate with the same golden file. `packWarnings` also takes `names` and `sources` for `comment-author-name`
+  (author names in archived comments); its case is in the `warnings` list of the golden file.
