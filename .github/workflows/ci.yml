@@ -241,6 +241,8 @@ jobs:
       - run: node scripts/clients-fuzz.mjs --rounds 2000 --seed 1
       - run: node scripts/sparql-fuzz.mjs --rounds 2000 --seed 1
       - run: node scripts/cache-fuzz.mjs --rounds 2000 --seed 1
+      - run: node scripts/hygiene-fuzz.mjs --rounds 2000 --seed 1
+      - run: node scripts/verdict-fuzz.mjs --rounds 2000 --seed 1
 
   changes:
     name: What changed

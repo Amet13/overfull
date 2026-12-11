@@ -70,7 +70,7 @@ export function sourceName(s: RefSource): string {
   return SOURCE_NAMES[s];
 }
 
-function toMatched(r: WorkRecord): MatchedRecord {
+export function toMatched(r: WorkRecord): MatchedRecord {
   const m: MatchedRecord = {
     title: stripTags(r.title),
     authors: r.authors.map((a) => (a.given ? `${a.given} ${a.family}` : a.family)),
@@ -85,7 +85,7 @@ function toMatched(r: WorkRecord): MatchedRecord {
 }
 
 /** Evidence gathered for one entry across identifier lookups and title searches. */
-interface Evidence {
+export interface Evidence {
   assessments: Assessment[];
   searched: Set<RefSource>;
   failures: SourceFailure[];
@@ -100,12 +100,12 @@ interface Evidence {
   versionsUnchecked?: boolean;
 }
 
-function isSkipped(entry: BibEntry, ignore: Set<string>): boolean {
+export function isSkipped(entry: BibEntry, ignore: Set<string>): boolean {
   if (ignore.has(entry.key)) return true;
   return /overfull\s*:\s*skip/i.test(`${entry.fields.note ?? ''} ${entry.fields.annote ?? ''}`);
 }
 
-function fromAssessment(base: RefResult, a: Assessment, ev: Evidence): RefResult {
+export function fromAssessment(base: RefResult, a: Assessment, ev: Evidence): RefResult {
   const result: RefResult = {
     ...base,
     status: a.verdict === 'verified' ? 'verified' : 'mismatch',
@@ -402,20 +402,20 @@ async function searchByTitle(
   ev.failures.push(...outcome.failures);
 }
 
-function sourcesText(sources: RefSource[]): string {
+export function sourcesText(sources: RefSource[]): string {
   const names = sources.map(sourceName);
   if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
 /** One entry per source (its last error), in the order the sources first failed. */
-function lastFailures(failures: SourceFailure[]): SourceFailure[] {
+export function lastFailures(failures: SourceFailure[]): SourceFailure[] {
   const bySource = new Map<RefSource, SourceFailure>();
   for (const f of failures) bySource.set(f.source, f);
   return [...bySource.values()];
 }
 
-function failuresText(failures: SourceFailure[]): string {
+export function failuresText(failures: SourceFailure[]): string {
   return failures.map((f) => f.reason).join('; ');
 }
 
@@ -423,7 +423,7 @@ function failuresText(failures: SourceFailure[]): string {
  * The entry's own DOI or arXiv id did not resolve, but a title search found the work:
  * the identifier in the .bib is wrong, so the entry cannot be `verified`.
  */
-function withBrokenIds(result: RefResult, ids: Identifiers, ev: Evidence): RefResult {
+export function withBrokenIds(result: RefResult, ids: Identifiers, ev: Evidence): RefResult {
   const broken: NonNullable<RefResult['differences']> = [];
   if (ev.doiMissing && ids.doi) {
     broken.push({ field: 'doi', bib: ids.doi, record: 'does not resolve' });
@@ -443,7 +443,7 @@ function withBrokenIds(result: RefResult, ids: Identifiers, ev: Evidence): RefRe
 }
 
 /** No candidate matched: decide between not-found, unverifiable and error. */
-function noMatch(
+export function noMatch(
   ctx: Ctx,
   base: RefResult,
   entry: BibEntry,
