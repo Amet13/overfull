@@ -1,0 +1,129 @@
+{
+ "cited": [],
+ "citesAll": false,
+ "formatted": [
+  "@inproceedings{smith2021scaling,\n  author    = {Smith, J.},\n  title     = {Scaling early exits},\n  booktitle = {ICML},\n  year      = {2021},\n}\n",
+  "@article{jones2020,\n  author  = {Jones, K.},\n  title   = {Exits},\n  journal = {JMLR},\n  year    = {2020},\n}\n",
+  "@article{kaplan2020,\n  author  = {Kaplan, J.},\n  title   = {Scaling laws},\n  journal = {arXiv},\n  year    = {2020},\n}\n",
+  "@misc{anon2025,\n  author = {Anonymous},\n  title  = {Anonymous},\n  year   = {2025},\n}\n"
+ ],
+ "names": [
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Smith",
+     "given": "J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Jones",
+     "given": "K."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Kaplan",
+     "given": "J."
+    }
+   ],
+   "editor": []
+  },
+  {
+   "author": [
+    {
+     "corporate": false,
+     "family": "Anonymous",
+     "given": ""
+    }
+   ],
+   "editor": []
+  }
+ ],
+ "parsed": {
+  "entries": [
+   {
+    "fields": {
+     "author": "Smith, J.",
+     "booktitle": "ICML",
+     "title": "Scaling early exits",
+     "year": "2021"
+    },
+    "key": "smith2021scaling",
+    "line": 1,
+    "raw": "@inproceedings{smith2021scaling,title={Scaling early exits},author={Smith, J.},year={2021},booktitle={ICML}}",
+    "type": "inproceedings"
+   },
+   {
+    "fields": {
+     "author": "Jones, K.",
+     "journal": "JMLR",
+     "title": "Exits",
+     "year": "2020"
+    },
+    "key": "jones2020",
+    "line": 2,
+    "raw": "@article{jones2020,title={Exits},author={Jones, K.},year={2020},journal={JMLR}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Kaplan, J.",
+     "journal": "arXiv",
+     "title": "Scaling laws",
+     "year": "2020"
+    },
+    "key": "kaplan2020",
+    "line": 3,
+    "raw": "@article{kaplan2020,title={Scaling laws},author={Kaplan, J.},year={2020},journal={arXiv}}",
+    "type": "article"
+   },
+   {
+    "fields": {
+     "author": "Anonymous",
+     "title": "Anonymous",
+     "year": "2025"
+    },
+    "key": "anon2025",
+    "line": 4,
+    "raw": "@misc{anon2025,title={Anonymous},author={Anonymous},year={2025}}",
+    "type": "misc"
+   }
+  ],
+  "issues": []
+ },
+ "plain": [
+  {
+   "author": "Smith, J.",
+   "booktitle": "ICML",
+   "title": "Scaling early exits",
+   "year": "2021"
+  },
+  {
+   "author": "Jones, K.",
+   "journal": "JMLR",
+   "title": "Exits",
+   "year": "2020"
+  },
+  {
+   "author": "Kaplan, J.",
+   "journal": "arXiv",
+   "title": "Scaling laws",
+   "year": "2020"
+  },
+  {
+   "author": "Anonymous",
+   "title": "Anonymous",
+   "year": "2025"
+  }
+ ]
+}
