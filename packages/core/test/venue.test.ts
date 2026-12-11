@@ -618,6 +618,19 @@ describe('required sections and checklist', () => {
       expect(venueCheck(sections, { texFiles: [tex(h)] }).status).toBe('pass');
   });
 
+  it('warns when an ICML paper has no Impact Statement', async () => {
+    const { venueProfileData } = await import('../src/venue/venues.generated.js');
+    for (const id of ['icml-2026', 'icml-2027']) {
+      const prof = resolveProfile(venueProfileData[id]!);
+      const missing = venueCheck(prof, { texFiles: [tex('\\section{Intro}\nText.')] });
+      expect(missing.problems.find((p) => p.rule === 'required-section-missing')).toMatchObject({
+        severity: 'warning',
+      });
+      const ok = venueCheck(prof, { texFiles: [tex('\\section*{Impact Statement}')] });
+      expect(rules(ok)).not.toContain('required-section-missing');
+    }
+  });
+
   it('ignores a commented-out heading', () => {
     const r = venueCheck(sections, { texFiles: [tex('% \\section*{Limitations}')] });
     expect(rules(r)).toEqual(['required-section-missing']);

@@ -12728,6 +12728,14 @@ var init_venues_generated = __esm({
         },
         anonymous: true,
         disclosure: "recommended",
+        requiredSections: [
+          {
+            title: "Impact Statement",
+            match: "^impact statements?$",
+            level: "recommended",
+            note: "ICML requires a broader-impact statement at the end of the paper, before the references; it does not count toward the page limit, and position papers are exempt (ICML call for papers, read 2026-12-11)."
+          }
+        ],
         styleFiles: [
           {
             name: "icml2026.sty",
@@ -12771,6 +12779,14 @@ var init_venues_generated = __esm({
         },
         anonymous: true,
         disclosure: "required",
+        requiredSections: [
+          {
+            title: "Impact Statement",
+            match: "^impact statements?$",
+            level: "recommended",
+            note: "ICML requires a broader-impact statement at the end of the paper, before the references; it does not count toward the page limit, and position papers are exempt (ICML call for papers, read 2026-12-11)."
+          }
+        ],
         styleFiles: [
           {
             name: "icml2027.sty",
