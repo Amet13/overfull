@@ -1,6 +1,6 @@
 {
   "name": "overfull-action",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
   "description": "GitHub Action: Overfull preflight on an existing LaTeX build (log, PDF, bib).",
   "license": "MIT",
