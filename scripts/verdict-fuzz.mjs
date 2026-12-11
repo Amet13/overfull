@@ -228,7 +228,9 @@ const makeCase = () => {
     input.sources = Array.from({ length: int(5) }, () => pick(SOURCES));
   }
   if (chance(0.3)) input.ev.searched = ['crossref', pick(['dblp', 'openalex', 'semanticscholar'])];
-  if (chance(0.4)) input.ev.assessments.forEach((a) => (a.titleScore = pick([0, 0.95])));
+  if (chance(0.4)) {
+    for (const a of input.ev.assessments) a.titleScore = pick([0, 0.95]);
+  }
   return { op: 'no-match', input };
 };
 
