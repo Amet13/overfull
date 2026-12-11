@@ -146,6 +146,32 @@ describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
   });
   it.each(imagePaths)("image.yml's path filter %s starts image", (p) => {
     const file = p.replace('**', 'sub/dir/file.txt');
-    expect(started(automerge({ files: [file] }).calls), p).toContain('image.yml');
+    // .github/ changes are merged here only when Dependabot opened them.
+    const prs = [
+      {
+        number: 12,
+        headRefOid: SHA,
+        labels: [{ name: 'automerge' }],
+        isCrossRepository: false,
+        author: { login: 'app/dependabot' },
+      },
+    ];
+    expect(started(automerge({ files: [file], prs }).calls), p).toContain('image.yml');
+  });
+
+  it('never merges a bot pull request that changes .github/ or supply-chain settings', () => {
+    for (const f of [
+      '.github/workflows/ci.yml',
+      '.github/scripts/automerge.sh',
+      '.npmrc',
+      'install.sh',
+    ]) {
+      const { calls, out } = automerge({ files: ['packages/core/src/index.ts', f] });
+      expect(
+        calls.some((c) => c.startsWith('pr merge')),
+        f,
+      ).toBe(false);
+      expect(out, f).toContain('a person merges it');
+    }
   });
 });
