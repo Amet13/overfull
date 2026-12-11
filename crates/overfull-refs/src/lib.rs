@@ -1,7 +1,7 @@
 //! Reference checking, ported from `packages/core/src/refs`
 //! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
-//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdicts follow.
+//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`) follow.
 
 #![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
 
@@ -17,6 +17,7 @@ pub mod retraction;
 pub mod sources;
 pub mod sparql;
 pub mod types;
+pub mod verdict;
 
 pub use cache::{
     CacheMaxAge, MaxAgeOption, arxiv_cache_key, cache_max_age, doi_cache_key, is_fresh, sha256_hex,
@@ -45,3 +46,8 @@ pub use sparql::{
     details_from_rows, details_query, sparql_rows, sparql_url, word_hits, word_search_query,
 };
 pub use types::{RecordAuthor, RefDifference, WorkRecord};
+pub use verdict::{
+    Ambiguous, Evidence, MatchedRecord, RefResult, Retitled, SourceFailure, VerifyOptions,
+    WrongWork, failures_text, from_assessment, is_skipped, last_failures, no_match,
+    not_found_quorum, source_name, sources_text, to_matched, with_broken_ids,
+};
