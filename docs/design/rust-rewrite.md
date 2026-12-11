@@ -268,4 +268,4 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   CLI crate with the same golden file. `packWarnings` also takes `names` and `sources` for `comment-author-name`
   (author names in archived comments); its case is in the `warnings` list of the golden file.
 
-TypeScript-only rules awaiting a port (golden fixture in place): the bibliography hygiene rules of #195 in `refs/extra.ts` (`truncatesAuthors` and `unprotectedAcronyms` in `tests/golden/refs/hygiene.json`).
+Hygiene helpers ported (`truncates_authors`, `unprotected_acronyms` in `overfull-refs::hygiene`), checked by `tests/golden/refs/hygiene.json` and `scripts/hygiene-fuzz.mjs` (240,000 fuzz cases agree; the fuzz found that a backslash before an astral character skips one UTF-16 unit and no letters). The `rust-fuzz` job does not run it yet (a workflow edit needs Amet's approval); the Problem builders in `extra.ts` follow with the verdict logic.
