@@ -268,4 +268,4 @@ ported mechanically with their tests. Rules to port after the venue crate exists
   CLI crate with the same golden file. `packWarnings` also takes `names` and `sources` for `comment-author-name`
   (author names in archived comments); its case is in the `warnings` list of the golden file.
 
-TypeScript-only rules awaiting a port (golden fixture in place): the bibliography hygiene rules of #195 in `refs/extra.ts` (`truncatesAuthors` in `tests/golden/refs/hygiene.json`).
+TypeScript-only rules awaiting a port (golden fixture in place): the bibliography hygiene rules of #195 in `refs/extra.ts` (`truncatesAuthors` and `unprotectedAcronyms` in `tests/golden/refs/hygiene.json`).

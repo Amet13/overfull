@@ -10,6 +10,7 @@ import {
   retractionUncheckedProblems,
   truncatedAuthorsProblems,
   uncitedProblems,
+  unprotectedAcronymProblems,
 } from './extra.js';
 import { reviewerFlaggedProblems } from './reviewer.js';
 import type { RefResult } from './types.js';
@@ -193,6 +194,15 @@ export const refsRules: RuleInfo[] = [
     summary:
       'The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.',
     fix: 'Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself.',
+  },
+  {
+    id: 'reference-unprotected-acronym',
+    check: 'references',
+    severity: 'warning',
+    title: 'Title has capitals a bibliography style would lowercase',
+    summary:
+      'The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.',
+    fix: 'Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written.',
   },
   {
     id: 'reference-uncited',
@@ -612,6 +622,7 @@ export function refsCheck(results: RefResult[], opts: RefsCheckOptions = {}): Ch
     ...publishedVersionProblems(results, byKey),
     ...(opts.entries ? duplicateProblems(opts.entries) : []),
     ...(opts.entries ? truncatedAuthorsProblems(opts.entries) : []),
+    ...(opts.entries ? unprotectedAcronymProblems(opts.entries) : []),
     ...(opts.reviewRounds?.length && opts.entries
       ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results)
       : []),

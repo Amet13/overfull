@@ -239,3 +239,60 @@ export function truncatedAuthorsProblems(entries: BibEntry[]): Problem[] {
   }
   return problems;
 }
+
+/**
+ * Acronyms and mixed-case names (`BERT`, `GPT-4`, `ImageNet`) that sit outside braces in a
+ * `title`, so a bibliography style that sets titles in sentence case would lowercase them.
+ * Math, commands and braced text are skipped, and so is a title written in capitals.
+ */
+export function unprotectedAcronyms(title: string | undefined): string[] {
+  if (!title) return [];
+  let top = '';
+  let depth = 0;
+  let math = false;
+  for (let i = 0; i < title.length; i++) {
+    const c = title[i] as string;
+    if (c === '\\') {
+      i++;
+      while (i + 1 < title.length && /[A-Za-z]/.test(title[i + 1] as string)) i++;
+      top += ' ';
+    } else if (c === '$') math = !math;
+    else if (c === '{') depth++;
+    else if (c === '}') depth = Math.max(0, depth - 1);
+    else top += depth === 0 && !math ? c : ' ';
+  }
+  const letters = top.replace(/[^A-Za-z]/g, '');
+  if (letters.length > 3 && letters === letters.toUpperCase()) return [];
+  const found: string[] = [];
+  for (const word of top.split(/[^A-Za-z0-9]+/)) {
+    if ((word.match(/[A-Z]/g) ?? []).length >= 2 && !found.includes(word)) found.push(word);
+  }
+  return found;
+}
+
+/**
+ * `reference-unprotected-acronym`: the title has acronyms outside braces. Offline, from the
+ * .bib alone, once per entry; the entry is never edited.
+ */
+export function unprotectedAcronymProblems(entries: BibEntry[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const entry of entries) {
+    const words = unprotectedAcronyms(entry.fields.title);
+    if (!words.length) continue;
+    const location = locationOf(undefined, entry);
+    const list = words.map((w) => `\`${w}\``).join(', ');
+    problems.push({
+      rule: 'reference-unprotected-acronym',
+      check: 'references',
+      severity: 'warning',
+      message: `\`${entry.key}\` has a title with unprotected capitals: ${list}`,
+      ...(location ? { location } : {}),
+      detail:
+        'Bibliography styles that use sentence case for titles (plain, abbrv, ieeetr and many conference styles) lowercase every capital that is not inside braces, so BERT is printed as Bert.',
+      fix: `Put braces around the capitals in the title, for example \`{${words[0]}}\`. Ignore this if your style keeps titles as written.`,
+      ...(entry.raw ? { evidence: entry.raw } : {}),
+      data: { key: entry.key, words },
+    });
+  }
+  return problems;
+}
