@@ -7,6 +7,7 @@
 
 pub mod cache;
 pub mod clients;
+pub mod hygiene;
 pub mod ids;
 mod jsnum;
 pub mod kind;
@@ -22,6 +23,7 @@ pub use cache::{
     title_cache_key,
 };
 pub use clients::{from_dblp, from_europe_pmc, parse_acl_bib, parse_arxiv_feed, sparql_words};
+pub use hygiene::{truncates_authors, unprotected_acronyms};
 pub use ids::{parse_acl_id, parse_arxiv_id, parse_doi, parse_pmcid, parse_pmid};
 pub use kind::{
     EntryKind, Identifiers, entry_kind, identifiers_of, is_standard, not_indexed_reason,
