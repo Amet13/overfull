@@ -7385,7 +7385,7 @@ function retractedProblems(results, byKey) {
     const entry = byKey.get(r.key);
     const location2 = locationOf(r, entry);
     const word = n.kind === "withdrawal" ? "withdrawn" : "retracted";
-    const who = n.assertedBy ? ASSERTED_BY[n.assertedBy] ?? n.assertedBy : void 0;
+    const who = n.assertedBy ? Object.hasOwn(ASSERTED_BY, n.assertedBy) ? ASSERTED_BY[n.assertedBy] : n.assertedBy : void 0;
     const notice = n.noticeDoi ? `https://doi.org/${n.noticeDoi}` : void 0;
     problems.push({
       rule: "reference-retracted",
@@ -7642,7 +7642,7 @@ function isPreprintEntry(entry) {
 function missingVenueDoiProblems(entries) {
   const problems = [];
   for (const entry of entries) {
-    const field = VENUE_FIELD[entry.type];
+    const field = Object.hasOwn(VENUE_FIELD, entry.type) ? VENUE_FIELD[entry.type] : void 0;
     if (!field || isPreprintEntry(entry)) continue;
     const f = entry.fields;
     const missing = [];

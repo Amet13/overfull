@@ -33,7 +33,11 @@ export function retractedProblems(results: RefResult[], byKey: Map<string, BibEn
     const entry = byKey.get(r.key);
     const location = locationOf(r, entry);
     const word = n.kind === 'withdrawal' ? 'withdrawn' : 'retracted';
-    const who = n.assertedBy ? (ASSERTED_BY[n.assertedBy] ?? n.assertedBy) : undefined;
+    const who = n.assertedBy
+      ? Object.hasOwn(ASSERTED_BY, n.assertedBy)
+        ? ASSERTED_BY[n.assertedBy]
+        : n.assertedBy
+      : undefined;
     const notice = n.noticeDoi ? `https://doi.org/${n.noticeDoi}` : undefined;
     problems.push({
       rule: 'reference-retracted',
@@ -410,7 +414,7 @@ function isPreprintEntry(entry: BibEntry): boolean {
 export function missingVenueDoiProblems(entries: BibEntry[]): Problem[] {
   const problems: Problem[] = [];
   for (const entry of entries) {
-    const field = VENUE_FIELD[entry.type];
+    const field = Object.hasOwn(VENUE_FIELD, entry.type) ? VENUE_FIELD[entry.type] : undefined;
     if (!field || isPreprintEntry(entry)) continue;
     const f = entry.fields;
     const missing: string[] = [];

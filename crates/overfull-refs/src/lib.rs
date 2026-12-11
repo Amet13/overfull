@@ -1,7 +1,7 @@
 //! Reference checking, ported from `packages/core/src/refs`
 //! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
-//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`) follow.
+//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`); the Problem builders of `extra.ts` (`problems.rs`).
 
 #![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
 
@@ -13,6 +13,7 @@ mod jsnum;
 pub mod kind;
 pub mod matching;
 pub mod normalize;
+pub mod problems;
 pub mod retraction;
 pub mod sources;
 pub mod sparql;
@@ -37,6 +38,11 @@ pub use matching::{
 pub use normalize::{
     ascii_normalize_title, code_point_text, decode_numeric_entities, fold_name, fold_text,
     names_match, normalize_title, strip_cdata, strip_markup, strip_tags, title_similarity,
+};
+pub use problems::{
+    duplicate_problems, inconsistent_venue_problems, missing_venue_doi_problems,
+    published_version_problems, retracted_problems, retraction_unchecked_problems,
+    truncated_authors_problems, uncited_problems, unprotected_acronym_problems, venue_spelling,
 };
 pub use retraction::{
     RetractionNotice, TypeError, crossref_updates_url, notices_in, retraction_of,
