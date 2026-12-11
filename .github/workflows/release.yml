@@ -142,7 +142,8 @@ jobs:
         with:
           node-version: 26
           architecture: ${{ matrix.node-arch }}
-          cache: pnpm
+          # No package-manager cache: this job builds the published executables, and a cache
+          # restored from another run could carry poisoned files into them.
       - run: pnpm install --frozen-lockfile
         timeout-minutes: 5
       - run: node scripts/build-standalone.mjs --sea
