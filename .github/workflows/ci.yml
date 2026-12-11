@@ -222,7 +222,7 @@ jobs:
           -p overfull-report --example report
           -p overfull-pdf --example output --example verapdf --example accessibility
           -p overfull-venue --example venue --example tex --example checks
-          -p overfull-refs --example normalize --example kind --example matching --example sources --example clients
+          -p overfull-refs --example normalize --example kind --example matching --example sources --example clients --example sparql
       - run: node scripts/log-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/bibliography-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/bib-fuzz.mjs --rounds 200 --seed 1
@@ -239,6 +239,7 @@ jobs:
       - run: node scripts/match-fuzz.mjs --rounds 2000 --seed 1
       - run: node scripts/sources-fuzz.mjs --rounds 2000 --seed 1
       - run: node scripts/clients-fuzz.mjs --rounds 2000 --seed 1
+      - run: node scripts/sparql-fuzz.mjs --rounds 2000 --seed 1
 
   changes:
     name: What changed

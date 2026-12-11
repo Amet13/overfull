@@ -1,0 +1,60 @@
+//! The retraction reader must equal the TypeScript
+//! (`tests/golden/refs/retraction.json`, captured by `scripts/sparql-fuzz.mjs --capture`).
+
+use overfull_refs::{crossref_updates_url, notices_in, retraction_of};
+use serde_json::{Value, json};
+use std::fs;
+use std::path::PathBuf;
+
+/// JSON has no 3 versus 3.0: compare the numbers, not their spelling.
+fn same(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q))
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same(v, w)))
+        }
+        _ => a == b,
+    }
+}
+
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|s| s.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+#[test]
+fn the_captured_cases_agree() {
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/refs/retraction.json");
+    let cases: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    let cases = cases.as_array().unwrap();
+    assert!(cases.len() >= 300);
+    for case in cases {
+        let (input, expected) = (&case["input"], &case["output"]);
+        let data = &input["input"];
+        let got = match input["op"].as_str().unwrap() {
+            "retraction" => match retraction_of(data) {
+                Ok(notice) => json!({ "ok": notice }),
+                Err(_) => json!({ "error": "TypeError" }),
+            },
+            "notices" => match notices_in(data) {
+                Ok(list) => json!({ "ok": list }),
+                Err(message) => json!({ "error": message }),
+            },
+            "updates-url" => json!(crossref_updates_url(
+                &strings(&data["dois"]),
+                data["mailto"].as_str()
+            )),
+            op => panic!("unknown op {op}"),
+        };
+        assert!(same(&got, expected), "{input}: {got} != {expected}");
+    }
+}

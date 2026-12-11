@@ -63,7 +63,7 @@ export function retractionOf(work: WorkUpdates): RetractionNotice | undefined {
   return notice;
 }
 
-function crossrefUpdatesUrl(dois: string[], mailto?: string): string {
+export function crossrefUpdatesUrl(dois: string[], mailto?: string): string {
   const params = new URLSearchParams({
     filter: dois.map((d) => `doi:${d}`).join(','),
     select: 'DOI,updated-by',
@@ -88,7 +88,7 @@ export interface RetractionCheck {
 }
 
 /** The notices in one CrossRef answer, by DOI. Throws "unexpected data" for another shape. */
-function noticesIn(data: unknown): Map<string, RetractionNotice> {
+export function noticesIn(data: unknown): Map<string, RetractionNotice> {
   const host = 'api.crossref.org';
   return readAnswer(host, () => {
     // Without a work list nothing is known: no "clean" answer may be stored.

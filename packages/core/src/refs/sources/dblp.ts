@@ -148,14 +148,24 @@ interface Binding {
   type: string;
   value: string;
 }
-type Row = Record<string, Binding | undefined>;
+export type Row = Record<string, Binding | undefined>;
+
+/** The request URL of a SPARQL query. */
+export function sparqlUrl(query: string): string {
+  return `${SPARQL_URL}?${new URLSearchParams({ query: PREFIXES + query })}`;
+}
 
 async function sparql(client: HttpClient, query: string): Promise<Row[]> {
-  const url = `${SPARQL_URL}?${new URLSearchParams({ query: PREFIXES + query })}`;
+  const url = sparqlUrl(query);
   const { data } = await getJson<Record<string, unknown>>(client, url, SPARQL_ACCEPT, {
     'User-Agent': 'overfull (github.com/Amet13/overfull)',
   });
   if (!data) throw new SourceUnavailableError(SPARQL_HOST, `${SPARQL_HOST} answered HTTP 404`);
+  return sparqlRows(data);
+}
+
+/** The result rows of a SPARQL answer; throws "unexpected data" for another shape. */
+export function sparqlRows(data: Record<string, unknown>): Row[] {
   return readAnswer(SPARQL_HOST, () => {
     const results = data.results;
     if (!isObject(results)) throw unexpectedData(SPARQL_HOST);
@@ -180,12 +190,20 @@ async function wordSearch(
   words: string[],
   length: number,
 ): Promise<[string, string][]> {
-  const rows = await sparql(
-    client,
+  return wordHits(await sparql(client, wordSearchQuery(words, length)));
+}
+
+/** The query of a word search (see `wordSearch`). */
+export function wordSearchQuery(words: string[], length: number): string {
+  return (
     'SELECT ?p ?t WHERE { ?p dblp:title ?t . ?text ql:contains-entity ?t . ' +
-      `?text ql:contains-word "${literal(words.join(' '))}" } ` +
-      `ORDER BY ASC(ABS(STRLEN(?t) - ${length})) LIMIT ${WORD_SEARCH_LIMIT}`,
+    `?text ql:contains-word "${literal(words.join(' '))}" } ` +
+    `ORDER BY ASC(ABS(STRLEN(?t) - ${length})) LIMIT ${WORD_SEARCH_LIMIT}`
   );
+}
+
+/** [publication IRI, title] of each row of a word search that has both. */
+export function wordHits(rows: Row[]): [string, string][] {
   return rows.flatMap((r) => (r.p?.value && r.t?.value ? [[r.p.value, r.t.value]] : []));
 }
 
@@ -215,16 +233,24 @@ interface Details {
 
 /** Records for the given publication IRIs, in the order given. */
 async function details(client: HttpClient, iris: string[]): Promise<WorkRecord[]> {
+  return detailsFromRows(await sparql(client, detailsQuery(iris)), iris);
+}
+
+/** The query for the details of these publications. */
+export function detailsQuery(iris: string[]): string {
   const values = iris.map((iri) => `<${iri.replace(/[<>"\s]/g, '')}>`).join(' ');
-  const rows = await sparql(
-    client,
+  return (
     `SELECT ?p ?title ?year ?venue ?doi ?ee ?class ?o ?n WHERE { VALUES ?p { ${values} } ` +
-      '?p dblp:title ?title . ' +
-      'OPTIONAL { ?p dblp:yearOfPublication ?year } OPTIONAL { ?p dblp:publishedIn ?venue } ' +
-      'OPTIONAL { ?p dblp:doi ?doi } OPTIONAL { ?p dblp:primaryDocumentPage ?ee } ' +
-      'OPTIONAL { ?p a ?class } ' +
-      'OPTIONAL { ?p dblp:hasSignature ?s . ?s dblp:signatureOrdinal ?o ; dblp:signatureDblpName ?n } }',
+    '?p dblp:title ?title . ' +
+    'OPTIONAL { ?p dblp:yearOfPublication ?year } OPTIONAL { ?p dblp:publishedIn ?venue } ' +
+    'OPTIONAL { ?p dblp:doi ?doi } OPTIONAL { ?p dblp:primaryDocumentPage ?ee } ' +
+    'OPTIONAL { ?p a ?class } ' +
+    'OPTIONAL { ?p dblp:hasSignature ?s . ?s dblp:signatureOrdinal ?o ; dblp:signatureDblpName ?n } }'
   );
+}
+
+/** The records in the rows of `detailsQuery`, in the order of `iris`. */
+export function detailsFromRows(rows: Row[], iris: string[]): WorkRecord[] {
   // One row per combination of values (one per author at least): gather them per record.
   const byIri = new Map<string, Details>();
   for (const r of rows) {
