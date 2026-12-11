@@ -1,0 +1,9 @@
+{
+  "profile": "neurips-2026",
+  "problems": [
+    "anonymity-link main.tex:18",
+    "disclosure-missing",
+    "leftover-color main.tex:11",
+    "page-limit-unchecked"
+  ]
+}

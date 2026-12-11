@@ -17,6 +17,7 @@ runs them, so a false positive on `neurips-clean` or a missed slip fails the tes
 | `neurips-indirect-meta` | `neurips-2026` | `pdfauthor` set through a macro and a figure named after an author. |
 | `iclr-tikz-algo` | `iclr-2027` | Clean ICLR submission with tikz (red nodes are not leftovers), algorithm2e, natbib, an appendix and a commented-out `\iclrfinalcopy`. |
 | `iclr-slips-natbib` | `iclr-2027` | Named authors, personal GitHub links, `pdfauthor`, an author-named figure and acknowledgments in a double-blind submission. |
+| `neurips-tricky` | `neurips-2026` | Edge cases: a silenced `\todo` definition, a link to a public library, tikz red nodes, algorithm2e, `\citet` look-alikes. |
 
 To add a project: write the sources, put `{"profile": "...", "problems": []}` in
 `expected.json`, then run `CORPUS_CAPTURE=1 pnpm vitest run packages/core/test/ml-paper-corpus.test.ts`,

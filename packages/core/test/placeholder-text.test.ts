@@ -25,6 +25,13 @@ describe('placeholder-text', () => {
     expect(run('\\lipsum[1]')).toHaveLength(1);
   });
 
+  it('does not report the definition of a silenced \\todo, only its uses', () => {
+    expect(run('\\newcommand{\\todo}[1]{}\n\\renewcommand*{\\todo}[1]{}\n\\def\\todo#1{}')).toEqual(
+      [],
+    );
+    expect(run('\\newcommand{\\todo}[1]{}\n\\todo{cite}')).toHaveLength(1);
+  });
+
   it('ignores comments and look-alike macros', () => {
     expect(run('% Lorem ipsum\n% \\todo{x}\n\\todolist \\lipsumfoo')).toEqual([]);
   });
