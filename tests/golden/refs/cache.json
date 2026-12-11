@@ -1,0 +1,7538 @@
+[
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "arxiv:hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 1e+21,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7
+    },
+    "cachedAt": 1798870318262
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 0,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "arxiv:Attention is all you need"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 123456789.123
+   }
+  },
+  "output": {
+   "negative": 123456789.123,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "arxiv:v1"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1.5
+    }
+   }
+  },
+  "output": {
+   "negative": 1.5,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahep-th/9901001v12"
+   }
+  },
+  "output": "a6ae6f64c782086cd8392453e6c9048fd5e093f2f8843eb8dcd5bb9407a671fc"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "b3eff35c17c2e574688e130a03b3a9b0954fad41edd595f97d4d3142be398939"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def10.1000/ABC.def"
+   }
+  },
+  "output": "32cfcd40adb2e54916f97b891db6f3baeb6763224007a326857124e3f9abb1b6"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "arxiv:The {B}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "arxiv:"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1000/ABC.defaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "bd076fc873d0aa6fd3946e36fb72de432cab2fe32dceffce39b998d4fb7f361c"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 123456789.123
+   }
+  },
+  "output": {
+   "negative": 123456789.123,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365,
+     "positive": 1e+21
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 7
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 7
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.def",
+    "isTex": true
+   }
+  },
+  "output": "title:10 1000 abc def|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v1v2"
+   }
+  },
+  "output": "585094eed36a152d8f2e489b6867b73db260c0406ac44f33f3a22cb667a61dab"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v1v21706.03762"
+   }
+  },
+  "output": "doi:v1v21706.03762"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "vaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "052b0a2d3a5fccf6193572451733fc449aaf7000ae8728b163d7be70d89054e5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 93,
+     "positive": 1e+21
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3
+    },
+    "cachedAt": 1798250358909
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "70c67caecd7f4976756e7f51786238ee9191447a24a0da82d35f26230ab68cd5"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach",
+    "year": 2020,
+    "isTex": false
+   }
+  },
+  "output": "title:the b ayesian alpha approach|2020"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "3f29eacb856f5b609a098aafea53e4668a930f394a8a303410442d8a2d21ca9d"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762",
+    "isTex": true
+   }
+  },
+  "output": "title:1706 03762|"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "doi:x1v٣"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 365,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3
+    },
+    "cachedAt": 1796597446122
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2v1v2"
+   }
+  },
+  "output": "911d1f32c4fd63d935d0b05b4ddabb4cc95ba9bf1633845799b2d96d6e04b97e"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.3330701Attention is all you need"
+   }
+  },
+  "output": "doi:10.1145/3292500.3330701attention is all you need"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣",
+    "year": 2020.5,
+    "isTex": false
+   }
+  },
+  "output": "title:x1v٣|2020.5"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "doi:"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1e-7
+    }
+   }
+  },
+  "output": {
+   "negative": 1e-7,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "doi:1706.03762"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {}
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v1v210.1145/3292500.3330701",
+    "year": -1
+   }
+  },
+  "output": "title:v1v210 1145 3292500 3330701|-1"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7,
+     "positive": -3
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {},
+    "cachedAt": 1797217272025
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "70c67caecd7f4976756e7f51786238ee9191447a24a0da82d35f26230ab68cd5"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1,
+    "cachedAt": 1799614666238
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12Attention is all you need"
+   }
+  },
+  "output": "be8ec89ec3924c84e559e05e332b3cd070b2e5de6b1a22fc3414b20036927b18"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachx1v٣"
+   }
+  },
+  "output": "b8660aee5ee46fb4c548b1a55ddfc4265eeeecb216a1bee660ba7483c90f105f"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "5416f9d71fb3ef58b7495c262839af06ba8df4e4f7d76d89967a03a481d8f42a"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136v"
+   }
+  },
+  "output": "adc9f84100d6fbf30a73db5d2968829eb868cda14c6ef7b941adfc6e731bf40b"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "92f5b0389b9f6a5f6f068e7365e0a7a29e810d9cbf6e0958958f5a4b89c3f0bb"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1796950551977
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "arxiv:x1v٣"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 6
+    },
+    "cachedAt": 1798773007249
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v51706.03762"
+   }
+  },
+  "output": "15800dfcba6e40e8a848876ac35c1c8bc4a71198a640a795997cf8c8c8aac574"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "doi:1706.03762"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "arxiv:hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 123456789.123
+    },
+    "cachedAt": 1798012652457
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:Ünïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1798773013310
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "vv",
+    "year": 2017
+   }
+  },
+  "output": "title:vv|2017"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 365,
+    "cachedAt": 1798730947046
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1797660500314
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 123456789.123
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "arxiv:Attention is all you need"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.33307011706.03762v5"
+   }
+  },
+  "output": "doi:10.1145/3292500.33307011706.03762v5"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 123456789.123,
+     "positive": 2
+    }
+   }
+  },
+  "output": {
+   "negative": 123456789.123,
+   "positive": 2
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 1.5,
+    "cachedAt": 1797461029686
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "doi:日本語 😀"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "afa20446c7759feb4211ab12a17586a5d835b774e3da27b1c66ad93309f8c79a"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 365,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>12"
+   }
+  },
+  "output": "606bc8d0cfc8ac4580253b790c128100ecfe0e94b5d534dca6e6cef17b1a79f1"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "975f7d42d3a4de2fd3a1eadbae2580e2dd9211799b6ec146f8b3652416bc1340"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": -3
+   }
+  },
+  "output": {
+   "negative": -3,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1.5,
+    "cachedAt": 1796929020511
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0
+    },
+    "cachedAt": 1798606623827
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1799549506776
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "92f5b0389b9f6a5f6f068e7365e0a7a29e810d9cbf6e0958958f5a4b89c3f0bb"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1.5,
+     "positive": -3
+    }
+   }
+  },
+  "output": {
+   "negative": 1.5,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "975f7d42d3a4de2fd3a1eadbae2580e2dd9211799b6ec146f8b3652416bc1340"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach日本語 😀"
+   }
+  },
+  "output": "doi:the {b}ayesian $\\alpha$ approach日本語 😀"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "Müller & <Gödel>",
+    "isTex": false
+   }
+  },
+  "output": "title:muller|"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1.5,
+    "cachedAt": 1797245698202
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e-7,
+     "positive": 365
+    },
+    "cachedAt": 1797746105851
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12Attention is all you need"
+   }
+  },
+  "output": "be8ec89ec3924c84e559e05e332b3cd070b2e5de6b1a22fc3414b20036927b18"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "doi:x1v٣"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "doi:v1v2"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12"
+   }
+  },
+  "output": "eb8fccf99345bafc10650fd3f7e8d4f7f8b97f64d3dfaaf4a193cea45383ac99"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1
+    },
+    "cachedAt": 1798189166679
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "doi:attention is all you need"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1.5
+    },
+    "cachedAt": 1796738766238
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.def",
+    "year": -1,
+    "isTex": true
+   }
+  },
+  "output": "title:10 1000 abc def|-1"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "title:|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136v"
+   }
+  },
+  "output": "2e682a64edd08a9240e2e1b699d41d1908dcc4a04d90c14a1435e0dce3d92812"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣv1v2"
+   }
+  },
+  "output": "doi:ünïcödé i̇stanbul σασv1v2"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you need"
+   }
+  },
+  "output": "7329f317a8a425987b8ca8595df61710c9011f73c813728e3040d5ab2029dbc7"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣"
+   }
+  },
+  "output": "3077079b7a4d3f3ff0548e62595205d86b675a7f33f9cf108e767ad6b774ba2e"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1,
+     "positive": 1
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 1
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {},
+    "cachedAt": 1797113876403
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2,
+     "positive": 0.5
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2,
+     "positive": 0
+    },
+    "cachedAt": 1799175976526
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 365
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "975f7d42d3a4de2fd3a1eadbae2580e2dd9211799b6ec146f8b3652416bc1340"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "doi:ünïcödé i̇stanbul σας"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": -3
+   }
+  },
+  "output": {
+   "negative": -3,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 7
+   }
+  },
+  "output": {
+   "negative": 7,
+   "positive": 7
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3,
+     "positive": 2
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 123456789.123,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0
+    },
+    "cachedAt": 1798165836501
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2,
+     "positive": 2
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 1.5
+   }
+  },
+  "output": {
+   "negative": 1.5,
+   "positive": 1.5
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "arxiv:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0.5,
+     "positive": 30
+    },
+    "cachedAt": 1797976570571
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 365
+   }
+  },
+  "output": {
+   "negative": 365,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 365
+   }
+  },
+  "output": {
+   "negative": 365,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "d1462f6c8548b609b9403833215842d16d790d7a370e3e75be0f5f713553519c"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "5416f9d71fb3ef58b7495c262839af06ba8df4e4f7d76d89967a03a481d8f42a"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "70c67caecd7f4976756e7f51786238ee9191447a24a0da82d35f26230ab68cd5"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "year": 0
+   }
+  },
+  "output": "title:1706 03762aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|0"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "doi:ünïcödé i̇stanbul σασünïcödé i̇stanbul σας"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Müller & <Gödel>The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "doi:müller & <gödel>the {b}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 365,
+     "positive": 123456789.123
+    }
+   }
+  },
+  "output": {
+   "negative": 365,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2,
+     "positive": 24
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 24
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "5c32d7cad1c6a91362d21de0b56d8e7a2bdff6306ccf897e5f3b8c1b37d44f89"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:v10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v1v2日本語 😀"
+   }
+  },
+  "output": "arxiv:v1v2日本語 😀"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 0
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.3330701Attention is all you need"
+   }
+  },
+  "output": "doi:10.1145/3292500.3330701attention is all you need"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣",
+    "year": -1,
+    "isTex": false
+   }
+  },
+  "output": "title:x1v٣|-1"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1798110360036
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "12v"
+   }
+  },
+  "output": "8ec2fb3886911fde2887d972064bd5ebecf7b80c1ba054ac56a7dc63375e8d81"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 2
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "doi:12"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5",
+    "year": 1999
+   }
+  },
+  "output": "title:1706 03762v5|1999"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "doi:v"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "d1462f6c8548b609b9403833215842d16d790d7a370e3e75be0f5f713553519c"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "doi:the {b}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach",
+    "year": 0,
+    "isTex": false
+   }
+  },
+  "output": "title:the b ayesian alpha approach|0"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2,
+     "positive": 7
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 7
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "year": 1e-7
+   }
+  },
+  "output": "title:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|1e-7"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "title:12|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 0.5
+   }
+  },
+  "output": {
+   "negative": 0.5,
+   "positive": 0.5
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "doi:1706.03762"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1,
+     "positive": -3
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "1ae50f1752e9126e64d7a6c7503f94575cf28c5fe7b59f9fc032cfba4a0dbf8e"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "doi:"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 99,
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "4d21dde662555b99cb697061c3b5041108dedb8825a4bc5858737afbf640e492"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "doi:1706.03762"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 0,
+    "cachedAt": 1799366075132
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 0,
+    "cachedAt": 1799896500189
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:Ünïcödé İSTANBUL ΣΑΣ10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "doi:math.gt/0309136v"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣The {B}ayesian $\\alpha$ approachx1v٣"
+   }
+  },
+  "output": "845acf43ba06342f19fcd8555e1526adbf2e09208c239cbd4a63e4ca69934d37"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v日本語 😀",
+    "isTex": false
+   }
+  },
+  "output": "title:v 日 本 語|"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 30,
+     "positive": 1e+21
+    }
+   }
+  },
+  "output": {
+   "negative": 30,
+   "positive": 1e+21
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0.5
+    },
+    "cachedAt": 1798587937254
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "12Attention is all you need"
+   }
+  },
+  "output": "a64379fccc2ba272cd523912c8f4af28e1e28066e57b161afdfd5369b14fc6ab"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1796607015549
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v10.1145/3292500.3330701"
+   }
+  },
+  "output": "1a5b39d6819c16ef4e1a97b822c64ff40f4e2f1ba9028e249d707ade142d287d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "afa20446c7759feb4211ab12a17586a5d835b774e3da27b1c66ad93309f8c79a"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v51706.03762v5",
+    "year": 1e+21,
+    "isTex": false
+   }
+  },
+  "output": "title:1706 03762v51706 03762v5|1e+21"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 123456789.123
+    },
+    "cachedAt": 1798481807680
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v12",
+    "year": 2020,
+    "isTex": false
+   }
+  },
+  "output": "title:hep th 9901001v12|2020"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "日本語 😀v"
+   }
+  },
+  "output": "arxiv:日本語 😀v"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Müller & <Gödel>10.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:müller & <gödel>10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 0.5,
+    "cachedAt": 1798278283010
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e-7,
+     "positive": 1e+21
+    },
+    "cachedAt": 1797781747815
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30
+    },
+    "cachedAt": 1797007766083
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 0,
+     "positive": 123456789.123
+    }
+   }
+  },
+  "output": {
+   "negative": 0,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach日本語 😀",
+    "year": 1e-7
+   }
+  },
+  "output": "title:the bayesian alpha approach 日 本 語|1e-7"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3,
+     "positive": 1
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "arxiv:x1v٣"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "doi:ünïcödé i̇stanbul σας"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 1.5
+   }
+  },
+  "output": {
+   "negative": 1.5,
+   "positive": 1.5
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1799316061749
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1.5,
+     "positive": -3
+    },
+    "cachedAt": 1798899762829
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "arxiv:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀"
+   }
+  },
+  "output": "2ae3b5ddc006bb8ae8125bdfdd14742992f16e71ba9444c21dc259f04eefd486"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 123456789.123,
+     "positive": 365
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 30
+    },
+    "cachedAt": 1799017830957
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 7,
+     "positive": 365
+    }
+   }
+  },
+  "output": {
+   "negative": 7,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def1706.03762v5"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def1706.03762"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "doi:attention is all you need"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 1
+    },
+    "cachedAt": 1797000867093
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "4d21dde662555b99cb697061c3b5041108dedb8825a4bc5858737afbf640e492"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v1v210.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:v1v210.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0.5,
+     "positive": 1e+21
+    },
+    "cachedAt": 1799099482411
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 1.5,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0.5
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 123456789.123,
+     "positive": 71
+    }
+   }
+  },
+  "output": {
+   "negative": 123456789.123,
+   "positive": 71
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you needThe {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "doi:attention is all you needthe {b}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "arxiv:12"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7
+    },
+    "cachedAt": 1797119006936
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 30,
+    "cachedAt": 1799259302915
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": -3
+    },
+    "cachedAt": 1797389434867
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1796621238962
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachMüller & <Gödel>"
+   }
+  },
+  "output": "title:the bayesian alpha approachmuller godel|"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "arxiv:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach",
+    "year": 1e+21,
+    "isTex": true
+   }
+  },
+  "output": "title:the bayesian alpha approach|1e+21"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you need"
+   }
+  },
+  "output": "f6fa125bb74ff88eae588b692813f82495bff383038ef0bc9c5aff5931362a2a"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0.5
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 365,
+    "cachedAt": 1799201987998
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 365
+   }
+  },
+  "output": {
+   "negative": 365,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v1210.1145/3292500.3330701hep-th/9901001v12"
+   }
+  },
+  "output": "bc99d7f1e8587c67ce8510c0aea025e747315672c3c43850339e4098b3661dd5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1797807438239
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.defmath.GT/0309136v"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.defmath.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "hep-th/9901001v12Müller & <Gödel>"
+   }
+  },
+  "output": "doi:hep-th/9901001v12müller & <gödel>"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "title:日 本 語|"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣMüller & <Gödel>Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "1d3bc84c0272b19b6a299da5db0e63c157c974aed04f9b1e0c270f7ac84637c0"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5Müller & <Gödel>",
+    "year": 2020,
+    "isTex": false
+   }
+  },
+  "output": "title:1706 03762v5muller|2020"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "日本語 😀",
+    "year": 2020.5
+   }
+  },
+  "output": "title:日 本 語|2020.5"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 79,
+     "positive": 365
+    }
+   }
+  },
+  "output": {
+   "negative": 79,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2Attention is all you need"
+   }
+  },
+  "output": "e83690de9f2acc5369fc4bea7932444255b912cd9b7eb02530ed92d938095810"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "1706.03762v5Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:1706.03762v5Ünïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v",
+    "year": 2020.5,
+    "isTex": false
+   }
+  },
+  "output": "title:v|2020.5"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "doi:müller & <gödel>"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v12v1v2"
+   }
+  },
+  "output": "title:hep th 9901001v12v1v2|"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e+21
+    },
+    "cachedAt": 1799905738161
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "92f5b0389b9f6a5f6f068e7365e0a7a29e810d9cbf6e0958958f5a4b89c3f0bb"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "doi:attention is all you need"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "title:10 1145 3292500 3330701|"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 1.5
+   }
+  },
+  "output": {
+   "negative": 1.5,
+   "positive": 1.5
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5Müller & <Gödel>"
+   }
+  },
+  "output": "61d045097fa5d2f9776209b64dfd7758e34ef4007b9458a86771c003486ba8b4"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136vMüller & <Gödel>"
+   }
+  },
+  "output": "50809d8e93a835e3bd755442dc408e905bd9672ceb8b3733a063c757e73559f5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 365,
+    "cachedAt": 1798608409265
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": -3
+   }
+  },
+  "output": {
+   "negative": -3,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "arxiv:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "f93aa976471c13f44b22d1d6099b7c41c9c104f65a856df20f4d4b0841ee342e"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "arxiv:hep-th/9901001"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "5416f9d71fb3ef58b7495c262839af06ba8df4e4f7d76d89967a03a481d8f42a"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v51706.03762v5"
+   }
+  },
+  "output": "4d6a3f3d68253391929b355b865c044e45a1836102f080c5bf5aace8746fa254"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:Ünïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 30
+   }
+  },
+  "output": {
+   "negative": 30,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "121212121212121212121212121212121212121212121212121212121212"
+   }
+  },
+  "output": "e518879b61ffe5fd417f43890e9b8db76951887796a222baa336f886628e90d8"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "d1462f6c8548b609b9403833215842d16d790d7a370e3e75be0f5f713553519c"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5",
+    "year": 2017
+   }
+  },
+  "output": "title:1706 03762v5|2017"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "arxiv:12"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachv1v2"
+   }
+  },
+  "output": "bc402466c26546ae78419da90d28a30281ce922652b7895ed1bb78d8f32a729b"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e-7,
+     "positive": 66
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "Attention is all you need",
+    "year": 1999,
+    "isTex": false
+   }
+  },
+  "output": "title:attention is all you need|1999"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 123456789.123,
+     "positive": 1e+21
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "doi:müller & <gödel>"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>"
+   }
+  },
+  "output": "f53344cbc8ffa8c23855fcc68ea76293388a92e7511c64beec92bebd06d3eec4"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "doi:attention is all you need"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "doi:v1v2"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0,
+     "positive": 123456789.123
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "arxiv:x1v٣"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 1
+    },
+    "cachedAt": 1799001511246
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣÜnïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "ad574e876bd9e5b514182a51686451cc9c329365c6c445ba18faad7c5d9a1857"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "doi:math.gt/0309136v"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "12",
+    "isTex": true
+   }
+  },
+  "output": "title:12|"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "arxiv:Müller & <Gödel>"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "doi:1706.03762"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaamath.GT/0309136v"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaamath.gt/0309136v"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 365,
+     "positive": 365
+    }
+   }
+  },
+  "output": {
+   "negative": 365,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365,
+     "positive": 1e+21
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "",
+    "year": 1e-7
+   }
+  },
+  "output": "title:|1e-7"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3,
+     "positive": 1.5
+    },
+    "cachedAt": 1798115969021
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "arxiv:v1"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v1212",
+    "year": 2020
+   }
+  },
+  "output": "title:hep th 9901001v1212|2020"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "arxiv:The {B}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "doi:日本語 😀"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1e+21,
+     "positive": 0.5
+    }
+   }
+  },
+  "output": {
+   "negative": 1e+21,
+   "positive": 0.5
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0,
+     "positive": 365
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "975f7d42d3a4de2fd3a1eadbae2580e2dd9211799b6ec146f8b3652416bc1340"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "4d21dde662555b99cb697061c3b5041108dedb8825a4bc5858737afbf640e492"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": -3,
+    "cachedAt": 1798864379175
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e+21,
+     "positive": 0.5
+    },
+    "cachedAt": 1799132000614
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0
+    },
+    "cachedAt": 1797303063168
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "doi:attention is all you need"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762v5Attention is all you need"
+   }
+  },
+  "output": "doi:1706.03762v5attention is all you need"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.def",
+    "year": 2020.5
+   }
+  },
+  "output": "title:10 1000 abc def|2020.5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 62,
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "12Müller & <Gödel>"
+   }
+  },
+  "output": "arxiv:12Müller & <Gödel>"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3,
+     "positive": 74
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1799611383957
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1.5,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "92f5b0389b9f6a5f6f068e7365e0a7a29e810d9cbf6e0958958f5a4b89c3f0bb"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣x1v٣x1v٣x1v٣x1v٣"
+   }
+  },
+  "output": "25535b3b47b6740cbd2a3294f7c73e318152b7b3f871bf5ae8722a63e2454230"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": -3
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 55,
+    "cachedAt": 1799203134346
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "Attention is all you need",
+    "year": 1e-7,
+    "isTex": true
+   }
+  },
+  "output": "title:attention is all you need|1e-7"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "doi:"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>"
+   }
+  },
+  "output": "6cea82f46affd80017782c22a451ed01ecf848f85b5a88b0dcf809d62dfc55c0"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1,
+     "positive": 7
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.333070110.1000/ABC.def"
+   }
+  },
+  "output": "doi:10.1145/3292500.333070110.1000/abc.def"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.def",
+    "year": 1999,
+    "isTex": false
+   }
+  },
+  "output": "title:10 1000 abc def|1999"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣Attention is all you need"
+   }
+  },
+  "output": "doi:x1v٣attention is all you need"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you needAttention is all you need"
+   }
+  },
+  "output": "27699211609805d72177881bacb26262ee5ced2c64804ceff71328d9dbf3ce77"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "arxiv:Attention is all you need"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7,
+     "positive": 1.5
+    },
+    "cachedAt": 1798194158250
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "d1462f6c8548b609b9403833215842d16d790d7a370e3e75be0f5f713553519c"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1,
+     "positive": 2
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "doi:"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1e-7,
+    "cachedAt": 1799565940507
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1e+21,
+     "positive": -3
+    }
+   }
+  },
+  "output": {
+   "negative": 1e+21,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.3330701"
+   }
+  },
+  "output": "c7b4bf7e38bab71c45065d9307cc53a0512893f01610ca56dc9124dc3031bcf9"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1e-7,
+     "positive": 30
+    }
+   }
+  },
+  "output": {
+   "negative": 1e-7,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.defThe {B}ayesian $\\alpha$ approach10.1000/ABC.def"
+   }
+  },
+  "output": "22b1a4ce88a9d2b12f65ea5b17cc6713cdd25b2fef571f423deb4ebf55e7b6ae"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 28,
+    "cachedAt": 1798390717800
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaThe {B}ayesian $\\alpha$ approach",
+    "year": 2020,
+    "isTex": false
+   }
+  },
+  "output": "title:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaathe b ayesian alpha approach|2020"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach",
+    "year": 1e-7,
+    "isTex": true
+   }
+  },
+  "output": "title:the bayesian alpha approach|1e-7"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1799764284939
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣",
+    "year": 2020,
+    "isTex": true
+   }
+  },
+  "output": "title:x1v٣|2020"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachThe {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "doi:the {b}ayesian $\\alpha$ approachthe {b}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701hep-th/9901001v12"
+   }
+  },
+  "output": "e7b4cdea42e0617b44ea0dcdff45de3ff3565a92441ff863f003d93b1c02390f"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "doi:v1v2"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 0.5
+    }
+   }
+  },
+  "output": {
+   "negative": 0.5,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>"
+   }
+  },
+  "output": "03fec35fff1cab6b1a3c2ff2f502b9bfd7e0538eee7498f2b9a5e13663afc423"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "doi:10.1000/abc.def"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {},
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 1e-7
+    },
+    "cachedAt": 1798262157435
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v1v2Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:v1v2Ünïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "doi:1706.03762v5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2,
+     "positive": 0.5
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 1
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 1
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 30
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "doi:1706.03762"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 1,
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "70c67caecd7f4976756e7f51786238ee9191447a24a0da82d35f26230ab68cd5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 93
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "title:the bayesian alpha approach|"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": -3
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": -3
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "arxiv:x1v٣"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365,
+     "positive": 1.5
+    },
+    "cachedAt": 1799836716568
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2,
+     "positive": 30
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "math.GT/0309136v",
+    "year": 0
+   }
+  },
+  "output": "title:math gt 0309136v|0"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 47
+   }
+  },
+  "output": {
+   "negative": 47,
+   "positive": 47
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "日本語 😀",
+    "isTex": true
+   }
+  },
+  "output": "title:日 本 語|"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "121706.03762v5"
+   }
+  },
+  "output": "doi:121706.03762v5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1798808465242
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "arxiv:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1796747219983
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365,
+     "positive": 1.5
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 98
+    }
+   }
+  },
+  "output": {
+   "negative": 98,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "12",
+    "year": 1999
+   }
+  },
+  "output": "title:12|1999"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 2,
+    "cachedAt": 1797242115617
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 123456789.123
+   }
+  },
+  "output": {
+   "negative": 123456789.123,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 0.5
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 0.5
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 1
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 1
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachhep-th/9901001v12"
+   }
+  },
+  "output": "2548b4dca3baf7e4eaa16c735e3dc2c41597749e183e6dc84b9c2a2a32e6c91d"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0.5
+    },
+    "cachedAt": 1798022392252
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def1706.03762v5"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def1706.03762"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v1v21706.03762v5",
+    "year": -1,
+    "isTex": true
+   }
+  },
+  "output": "title:v1v21706 03762v5|-1"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 1.5
+    },
+    "cachedAt": 1797652149155
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e-7,
+     "positive": 70
+    },
+    "cachedAt": 1799491111176
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "doi:v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 1
+    },
+    "cachedAt": 1797108706927
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1799950191646
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0,
+     "positive": 30
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "f59839e6e5129c39bf1d08329ccf37f8a74d1499bc73c1ccfe5b9eb238e399cb"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7,
+     "positive": 1e-7
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>math.GT/0309136v"
+   }
+  },
+  "output": "c6349e5c03bdf9089fd619e785c8da6e16e8f0793c84a120462decec5b3a3d54"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762",
+    "year": 1999,
+    "isTex": true
+   }
+  },
+  "output": "title:1706 03762|1999"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣",
+    "year": 2017
+   }
+  },
+  "output": "title:x1v٣|2017"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:Ünïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1798301113649
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "hep-th/9901001v12Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:hep-th/9901001v12Ünïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {},
+    "cachedAt": 1799536410518
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 30,
+     "positive": 2
+    }
+   }
+  },
+  "output": {
+   "negative": 30,
+   "positive": 2
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "arxiv:10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need10.1000/ABC.def"
+   }
+  },
+  "output": "caa2909c608d383a9702bf7400622ed333f9cdf8d727cd489a0acbc501dff732"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachx1v٣"
+   }
+  },
+  "output": "doi:the {b}ayesian $\\alpha$ approachx1v٣"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "",
+    "year": -1,
+    "isTex": true
+   }
+  },
+  "output": "title:|-1"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "title:math gt 0309136v|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "5416f9d71fb3ef58b7495c262839af06ba8df4e4f7d76d89967a03a481d8f42a"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 7
+    },
+    "cachedAt": 1799606942821
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 1e-7
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "doi:hep-th/9901001v12"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v51706.037621706.03762v5"
+   }
+  },
+  "output": "425eb8d25e9001e467c34f7d22b13fdbcce1a4404ab3f0518b344baa2646a8bf"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5",
+    "year": 0,
+    "isTex": false
+   }
+  },
+  "output": "title:1706 03762v5|0"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "title:日 本 語|"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 30
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0,
+     "positive": 0.5
+    },
+    "cachedAt": 1798210088416
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2,
+     "positive": 1.5
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 1.5
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>10.1145/3292500.3330701"
+   }
+  },
+  "output": "ebe8f320bae0ac160827a1edf3f2124b0a3bf360a4b3faea91bd29c447d6b783"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": -3,
+     "positive": 59
+    }
+   }
+  },
+  "output": {
+   "negative": -3,
+   "positive": 59
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Müller & <Gödel>1706.03762"
+   }
+  },
+  "output": "arxiv:Müller & <Gödel>1706.03762"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 7,
+     "positive": 123456789.123
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 7,
+    "cachedAt": 1797634071592
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v1v2",
+    "year": 0,
+    "isTex": false
+   }
+  },
+  "output": "title:v1v2|0"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "arxiv:v"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "975f7d42d3a4de2fd3a1eadbae2580e2dd9211799b6ec146f8b3652416bc1340"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": -3,
+    "cachedAt": 1799305505704
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.037621706.037621706.037621706.037621706.037621706.037621706.037621706.037621706.037621706.037621706.037621706.037621706.03762"
+   }
+  },
+  "output": "4bfd50fee82cba01b03e015cdcd252568ab8cf02dbd4d50f18c5983d3fd46f68"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0.5
+    },
+    "cachedAt": 1797206847719
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1798000052468
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1.5,
+     "positive": 30
+    },
+    "cachedAt": 1797554631991
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "日本語 😀10.1000/ABC.def"
+   }
+  },
+  "output": "doi:日本語 😀10.1000/abc.def"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 7
+    },
+    "cachedAt": 1797171797193
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "日本語 😀Müller & <Gödel>"
+   }
+  },
+  "output": "arxiv:日本語 😀Müller & <Gödel>"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+   }
+  },
+  "output": "fef0353b0247ff3e4284880c95cba5883ccf7fe611a7edc4264b774d2b77e05d"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1145/3292500.3330701",
+    "year": 2020.5
+   }
+  },
+  "output": "title:10 1145 3292500 3330701|2020.5"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 123456789.123
+    },
+    "cachedAt": 1796742959485
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1.5
+    },
+    "cachedAt": 1798446968387
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1145/3292500.33307011706.03762"
+   }
+  },
+  "output": "doi:10.1145/3292500.33307011706.03762"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>12Müller & <Gödel>12Müller & <Gödel>12Müller & <Gödel>12Müller & <Gödel>12Müller & <Gödel>12"
+   }
+  },
+  "output": "95394b07314dc83609db50d609c80e7f7c5581dc67970eb609a6d65d41ac4140"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 123456789.123,
+    "cachedAt": 1799729088401
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v",
+    "isTex": true
+   }
+  },
+  "output": "title:v|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5",
+    "year": 2017,
+    "isTex": false
+   }
+  },
+  "output": "title:1706 03762v5|2017"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ1706.03762v5Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "b5dd70a4b78ee893011298cc8883f091f16e6a5392adcc8ef24bc7d7420c501c"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "5416f9d71fb3ef58b7495c262839af06ba8df4e4f7d76d89967a03a481d8f42a"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 123456789.123,
+     "positive": 2
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "doi:math.gt/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2
+    },
+    "cachedAt": 1796868732063
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 1e-7
+   }
+  },
+  "output": {
+   "negative": 1e-7,
+   "positive": 1e-7
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e-7,
+     "positive": 123456789.123
+    },
+    "cachedAt": 1798600717998
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3,
+     "positive": 365
+    },
+    "cachedAt": 1796949288074
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you needmath.GT/0309136v"
+   }
+  },
+  "output": "arxiv:Attention is all you needmath.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {},
+    "cachedAt": 1798866643695
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 2,
+     "positive": 0.5
+    }
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 0.5
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1.5,
+     "positive": 30
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "doi:x1v٣"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "92f5b0389b9f6a5f6f068e7365e0a7a29e810d9cbf6e0958958f5a4b89c3f0bb"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣx1v٣"
+   }
+  },
+  "output": "1693036b518ea74fa53273de0a045c3b11acbc7b16bf02ca630d7a99de5a15e4"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212v1v212"
+   }
+  },
+  "output": "7c8bb6b5416fda289fd14988c7eb9648dd0bd9f783ba51303dbaf79d2792f96d"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1,
+    "cachedAt": 1796794219063
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣",
+    "year": 1e-7,
+    "isTex": false
+   }
+  },
+  "output": "title:x1v٣|1e-7"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you needÜnïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "doi:attention is all you needünïcödé i̇stanbul σας"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e-7,
+     "positive": 2
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 24,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12v"
+   }
+  },
+  "output": "8e549d4d72b315ca93f2ed1a9638e7afd8eae048e14985c53355799b3142f69f"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v12math.GT/0309136v",
+    "year": -1,
+    "isTex": false
+   }
+  },
+  "output": "title:hep th 9901001v12math gt 0309136v|-1"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "doi:"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1210.1145/3292500.3330701"
+   }
+  },
+  "output": "7a95dc1c450c1caac4882867c015289a8e1504422e4dc23b3371e88d973e73b6"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 23,
+    "cachedAt": 1798864063174
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.defThe {B}ayesian $\\alpha$ approach",
+    "isTex": true
+   }
+  },
+  "output": "title:10 1000 abc defthe bayesian alpha approach|"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "",
+    "year": 1e+21
+   }
+  },
+  "output": "title:|1e+21"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1798923123475
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "12Müller & <Gödel>"
+   }
+  },
+  "output": "010ed87ff6c58e492b7639db74f8d803c3bffa56b9b66b1504d2e9c348b91bb0"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "d1462f6c8548b609b9403833215842d16d790d7a370e3e75be0f5f713553519c"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1,
+     "positive": 2
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 2
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀日本語 😀"
+   }
+  },
+  "output": "635cc587a5fff685d705746a0481ba1c4a51c2bebf63650f581a435e5d1f4997"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need12"
+   }
+  },
+  "output": "f8cce1506e3d4b1387a06dd78c4381f4134611f71597125298000aa574384238"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 0.5
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 123456789.123
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 123456789.123
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0
+    },
+    "cachedAt": 1799528743587
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": -3
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "12v"
+   }
+  },
+  "output": "8ec2fb3886911fde2887d972064bd5ebecf7b80c1ba054ac56a7dc63375e8d81"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136vThe {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "arxiv:math.GT/0309136vThe {B}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣hep-th/9901001v12",
+    "year": 1e+21,
+    "isTex": true
+   }
+  },
+  "output": "title:x1v٣hep th 9901001v12|1e+21"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "arxiv:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "doi:hep-th/9901001v12"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v12v1v2",
+    "year": 1e-7
+   }
+  },
+  "output": "title:hep th 9901001v12v1v2|1e-7"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "70c67caecd7f4976756e7f51786238ee9191447a24a0da82d35f26230ab68cd5"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣hep-th/9901001v12"
+   }
+  },
+  "output": "doi:x1v٣hep-th/9901001v12"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach",
+    "year": 2017
+   }
+  },
+  "output": "title:the bayesian alpha approach|2017"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 30
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "doi:math.gt/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1.5
+    },
+    "cachedAt": 1799674318050
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 1
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136vhep-th/9901001v12"
+   }
+  },
+  "output": "doi:math.gt/0309136vhep-th/9901001v12"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 7,
+     "positive": 1
+    }
+   }
+  },
+  "output": {
+   "negative": 7,
+   "positive": 1
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣v1v2",
+    "year": 1999,
+    "isTex": false
+   }
+  },
+  "output": "title:x1v٣v1v2|1999"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "year": 2017
+   }
+  },
+  "output": "title:1706 03762v5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|2017"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 1e-7
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 1e-7
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 4,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v121706.03762"
+   }
+  },
+  "output": "360b237267e3d93de51df32460dcbf6e2cb4d87381877054f07d1fd255a557ed"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "arxiv:Müller & <Gödel>"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 365,
+     "positive": 0
+    }
+   }
+  },
+  "output": {
+   "negative": 365,
+   "positive": 0
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "doi:the {b}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v1v2",
+    "year": 1e-7,
+    "isTex": true
+   }
+  },
+  "output": "title:v1v2|1e-7"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 46,
+     "positive": 1
+    }
+   }
+  },
+  "output": {
+   "negative": 46,
+   "positive": 1
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 30,
+     "positive": 123456789.123
+    },
+    "cachedAt": 1798735975715
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0.5,
+     "positive": 1e+21
+    },
+    "cachedAt": 1796622184143
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "math.GT/0309136vv1v2"
+   }
+  },
+  "output": "arxiv:math.GT/0309136vv1"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 1
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 1
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "arxiv:Attention is all you need"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "arxiv:Attention is all you need"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365
+    },
+    "cachedAt": 1796868744140
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": 365
+    },
+    "cachedAt": 1797673809427
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "",
+    "year": 2020.5
+   }
+  },
+  "output": "title:|2020.5"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "doi:日本語 😀"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0.5,
+     "positive": 123456789.123
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 7,
+    "cachedAt": 1796805036218
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 1e+21,
+     "positive": 365
+    }
+   }
+  },
+  "output": {
+   "negative": 1e+21,
+   "positive": 365
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "x1v٣1706.03762v5",
+    "year": 2020.5,
+    "isTex": true
+   }
+  },
+  "output": "title:x1v٣1706 03762v5|2020.5"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "arxiv:12"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "arxiv:Attention is all you need"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v1v2",
+    "year": 0
+   }
+  },
+  "output": "title:v1v2|0"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5",
+    "year": 2017,
+    "isTex": true
+   }
+  },
+  "output": "title:1706 03762v5|2017"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "doi:ünïcödé i̇stanbul σας"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1,
+     "positive": 30
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 365
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.def",
+    "year": 1e+21
+   }
+  },
+  "output": "title:10 1000 abc def|1e+21"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "5c32d7cad1c6a91362d21de0b56d8e7a2bdff6306ccf897e5f3b8c1b37d44f89"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v1v2math.GT/0309136v"
+   }
+  },
+  "output": "arxiv:v1v2math.GT/0309136v"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1,
+     "positive": 365
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "afa20446c7759feb4211ab12a17586a5d835b774e3da27b1c66ad93309f8c79a"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1000/ABC.defaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "bd076fc873d0aa6fd3946e36fb72de432cab2fe32dceffce39b998d4fb7f361c"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 91,
+     "positive": -3
+    },
+    "cachedAt": 1799400972725
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v10.1000/ABC.def"
+   }
+  },
+  "output": "986f45e2b9bf909130e58660c3d9b229c482454fc9a299451a206485695d9da7"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "positive": 0
+    }
+   }
+  },
+  "output": {
+   "negative": 1,
+   "positive": 0
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "vÜnïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "arxiv:vÜnïcödé İSTANBUL ΣΑΣ"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1e+21
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ日本語 😀",
+    "year": 2017,
+    "isTex": true
+   }
+  },
+  "output": "title:unicode istanbul sigma alpha sigma 日 本 語|2017"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 0,
+    "cachedAt": 1797307730216
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "title:hep th 9901001v12|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "12",
+    "isTex": false
+   }
+  },
+  "output": "title:12|"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 123456789.123,
+    "cachedAt": 1798566181013
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "title:1706 03762v5|"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0,
+     "positive": -3
+    },
+    "cachedAt": 1799013409441
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "arxiv:1706.03762"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "",
+    "year": 2020,
+    "isTex": false
+   }
+  },
+  "output": "title:|2020"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ",
+    "year": 1e+21
+   }
+  },
+  "output": "title:unicode istanbul sigma alpha sigma|1e+21"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 1e-7,
+    "cachedAt": 1797170888753
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 30,
+    "cachedAt": 1798322292062
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "975f7d42d3a4de2fd3a1eadbae2580e2dd9211799b6ec146f8b3652416bc1340"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "日本語 😀hep-th/9901001v12",
+    "year": 2020,
+    "isTex": true
+   }
+  },
+  "output": "title:日 本 語 hep th 9901001v12|2020"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "10.1000/ABC.def12"
+   }
+  },
+  "output": "title:10 1000 abc def12|"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "1706.03762hep-th/9901001v12",
+    "year": 1e+21
+   }
+  },
+  "output": "title:1706 03762hep th 9901001v12|1e+21"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "Müller & <Gödel>",
+    "year": 0,
+    "isTex": false
+   }
+  },
+  "output": "title:muller|0"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "10.1000/ABC.def"
+   }
+  },
+  "output": "doi:10.1000/abc.def"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "hep-th/9901001v12The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "doi:hep-th/9901001v12the {b}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1797088507137
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": 2
+   }
+  },
+  "output": {
+   "negative": 2,
+   "positive": 2
+  }
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1797835434160
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": -3
+    }
+   }
+  },
+  "output": {
+   "negative": -3,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "year": 2020,
+    "isTex": true
+   }
+  },
+  "output": "title:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|2020"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": 1796594850976
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "positive": -3
+    },
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": 1797284328816
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "arxiv:The {B}ayesian $\\alpha$ approach"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "doi:x1v٣"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "doi:math.gt/0309136v"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {}
+  },
+  "output": {
+   "negative": 1,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "arxiv:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>"
+   }
+  },
+  "output": "92f5b0389b9f6a5f6f068e7365e0a7a29e810d9cbf6e0958958f5a4b89c3f0bb"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "positive": 0.5
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "v",
+    "isTex": false
+   }
+  },
+  "output": "title:v|"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "doi:ünïcödé i̇stanbul σας"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "doi:x1v٣"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "v"
+   }
+  },
+  "output": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "hep-th/9901001v121706.03762"
+   }
+  },
+  "output": "arxiv:hep-th/9901001v121706.03762"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.3330701"
+   }
+  },
+  "output": "0f26e97ea7f4d1d1be28a53b8741c8c44b7ce6e6077ece51dd6c9992ded75634"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "10.1000/ABC.def1706.03762v5"
+   }
+  },
+  "output": "arxiv:10.1000/ABC.def1706.03762"
+ },
+ {
+  "input": {
+   "op": "max-age",
+   "input": {
+    "option": {
+     "negative": 0
+    }
+   }
+  },
+  "output": {
+   "negative": 0,
+   "positive": 30
+  }
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v1210.1000/ABC.def",
+    "year": 1999,
+    "isTex": false
+   }
+  },
+  "output": "title:hep th 9901001v1210 1000 abc def|1999"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>Müller & <Gödel>"
+   }
+  },
+  "output": "ddbe580d800631b1743ee35917dfa088091a3333226ac1a97f6d47960d44fd11"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "121212121212121212121212121212121212121212121212121212121212121212121212121212"
+   }
+  },
+  "output": "ae949fbb98ed4b8cdb67aee36b75bad3f3c4e0189e05795fc5a947e4d6af354b"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0
+    },
+    "cachedAt": 1799468573977
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachhep-th/9901001v12"
+   }
+  },
+  "output": "2548b4dca3baf7e4eaa16c735e3dc2c41597749e183e6dc84b9c2a2a32e6c91d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12hep-th/9901001v12"
+   }
+  },
+  "output": "3389521f3c045ac0f753f2bd3b416461002b336289f47100c0688922c72db381"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12x1v٣"
+   }
+  },
+  "output": "76e3ac19c88f34a6f9ef2d63cfc0712e9c3ac26ec5d4144504965df37c2bae5e"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "hep-th/9901001v12"
+   }
+  },
+  "output": "cf7a4ccf276643249c68e97cf83f1920f6d4b1e4d389f6662f48934578047752"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "arxiv:"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v121706.03762hep-th/9901001v12"
+   }
+  },
+  "output": "980f3905b0cb7f0fc8f0791d3d3ac35af1cd0018a00a87843ae6f8340ef605a3"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": 0,
+    "cachedAt": 1797623311990
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": 123456789.123,
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "year": 0,
+    "isTex": false
+   }
+  },
+  "output": "title:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|0"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "cachedAt": "x"
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "math.GT/0309136v",
+    "year": 1999
+   }
+  },
+  "output": "title:math gt 0309136v|1999"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 2,
+     "positive": 30
+    },
+    "cachedAt": "x"
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "math.GT/0309136v1706.03762v5"
+   }
+  },
+  "output": "doi:math.gt/0309136v1706.03762v5"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "year": 1e-7,
+    "isTex": true
+   }
+  },
+  "output": "title:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|1e-7"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "hep-th/9901001v1210.1145/3292500.3330701",
+    "isTex": false
+   }
+  },
+  "output": "title:hep th 9901001v1210 1145 3292500 3330701|"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "doi:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣"
+   }
+  },
+  "output": "doi:x1v٣"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136vmath.GT/0309136v"
+   }
+  },
+  "output": "fab2f54c64f8a75f9b692225e65f997e6c9db6c7efc1242e96a37d751c839099"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1,
+     "positive": 0
+    },
+    "cachedAt": 1798680180028
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 1,
+     "positive": 1e-7
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "title:the bayesian alpha approach|"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "Attention is all you need"
+   }
+  },
+  "output": "doi:attention is all you need"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "doi:1706.03762v5"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "isTex": true
+   }
+  },
+  "output": "title:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "x1v٣10.1145/3292500.3330701"
+   }
+  },
+  "output": "doi:x1v٣10.1145/3292500.3330701"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approach"
+   }
+  },
+  "output": "028ce2e0575db5f6132d1300ab0a302087f21a558eaf733cbe476db26af8cc7d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "fde211ca1a740f4758ae554eb97eca48c2aa74cdf8b656adfa31266d72b6106c"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "5c32d7cad1c6a91362d21de0b56d8e7a2bdff6306ccf897e5f3b8c1b37d44f89"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "10.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.333070110.1145/3292500.3330701"
+   }
+  },
+  "output": "55e55b5752ba4a5c4f6387fb309242f33ef1f437fd9b703077ae4fcd472c4aec"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "1706.03762"
+   }
+  },
+  "output": "arxiv:1706.03762"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": false,
+    "now": 1800000000000,
+    "option": {
+     "negative": 0,
+     "positive": 30
+    },
+    "cachedAt": null
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "cachedAt": null
+   }
+  },
+  "output": false
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": ""
+   }
+  },
+  "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "The {B}ayesian $\\alpha$ approachx1v٣"
+   }
+  },
+  "output": "doi:the {b}ayesian $\\alpha$ approachx1v٣"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "Ünïcödé İSTANBUL ΣΑΣ"
+   }
+  },
+  "output": "03c9ec58daa3d3349a26c736b349523651f35aa34d8d52c11a55930045248f7d"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  "output": "c2a908d98f5df987ade41b5fce213067efbcc21ef2240212a41e54b5e7c28ae5"
+ },
+ {
+  "input": {
+   "op": "arxiv",
+   "input": {
+    "a": "v1v2"
+   }
+  },
+  "output": "arxiv:v1"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "日本語 😀"
+   }
+  },
+  "output": "doi:日本語 😀"
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣x1v٣"
+   }
+  },
+  "output": "05775ed4e52293ed15d0c78ef94af685632dffce68db3d4dba415438fe6cbf65"
+ },
+ {
+  "input": {
+   "op": "doi",
+   "input": {
+    "a": "12"
+   }
+  },
+  "output": "doi:12"
+ },
+ {
+  "input": {
+   "op": "fresh",
+   "input": {
+    "negative": true,
+    "now": 1800000000000,
+    "option": {
+     "negative": 83
+    },
+    "cachedAt": 1799458918883
+   }
+  },
+  "output": true
+ },
+ {
+  "input": {
+   "op": "sha256",
+   "input": {
+    "a": "1706.03762v5"
+   }
+  },
+  "output": "5416f9d71fb3ef58b7495c262839af06ba8df4e4f7d76d89967a03a481d8f42a"
+ },
+ {
+  "input": {
+   "op": "title",
+   "input": {
+    "a": "math.GT/0309136v"
+   }
+  },
+  "output": "title:math gt 0309136v|"
+ }
+]
