@@ -15,6 +15,9 @@ You need Node 22 or newer (CI runs 22, 24 and 26) and pnpm 12 (`corepack enable`
 `npm install -g pnpm@12`). Docker is needed for anything that
 compiles LaTeX (corpus, templates, end-to-end tests).
 
+No local toolchain? Open the repository in a dev container (VS Code "Reopen in
+Container", or GitHub Codespaces); it installs, builds and is ready for `pnpm test`.
+
 ## Where things live
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short: checks live in

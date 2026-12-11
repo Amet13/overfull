@@ -1,0 +1,11 @@
+{
+  "name": "overfull",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile && pnpm build",
+  "customizations": {
+    "vscode": {
+      "extensions": ["biomejs.biome"],
+      "settings": { "editor.defaultFormatter": "biomejs.biome" }
+    }
+  }
+}
