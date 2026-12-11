@@ -182,6 +182,7 @@ Seven more rules look at the entries themselves:
 | `reviewer-flagged-reference` | warning | proofback placed a note that is still open (`open` or `discuss`) on a line that cites the reference, or on its `.bib` entry, and the reference differs from its record, was not found or could not be verified. Reads `.proofback/rounds/`; never prints reviewer text. Run `proofback show` to read the note. |
 | `reference-truncated-authors` | info | The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry names only some of its authors. Works offline; the `.bib` is never edited. |
 | `reference-unprotected-acronym` | warning | The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces, which sentence-case styles print in lowercase. Works offline; the `.bib` is never edited. |
+| `reference-inconsistent-venue` | info | The same venue (NeurIPS, ICML, ICLR, CVPR, ACL and similar) is spelled two or more ways in `booktitle` or `journal`. Works offline; the message names the most common spelling. Findings and workshops are not compared. The `.bib` is never edited. |
 | `reference-uncited` | info | No `\cite` uses the entry. Off by default: set `references.reportUncited: true`. Needs the cited keys from the `.aux`, `.bcf` or sources. |
 | `reference-retraction-unchecked` | info | CrossRef could not be asked about some matched works (a request failed). The ones it answered for were checked; the message names the reason and the entries. |
 

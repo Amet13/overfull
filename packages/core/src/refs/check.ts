@@ -5,6 +5,7 @@ import type { TexFile } from '../venue/types.js';
 import { isAuthorProvided } from './entry.js';
 import {
   duplicateProblems,
+  inconsistentVenueProblems,
   publishedVersionProblems,
   retractedProblems,
   retractionUncheckedProblems,
@@ -203,6 +204,15 @@ export const refsRules: RuleInfo[] = [
     summary:
       'The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.',
     fix: 'Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written.',
+  },
+  {
+    id: 'reference-inconsistent-venue',
+    check: 'references',
+    severity: 'info',
+    title: 'One venue spelled several ways',
+    summary:
+      'Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.',
+    fix: 'Use one spelling in every entry, the most common one the message names.',
   },
   {
     id: 'reference-uncited',
@@ -623,6 +633,7 @@ export function refsCheck(results: RefResult[], opts: RefsCheckOptions = {}): Ch
     ...(opts.entries ? duplicateProblems(opts.entries) : []),
     ...(opts.entries ? truncatedAuthorsProblems(opts.entries) : []),
     ...(opts.entries ? unprotectedAcronymProblems(opts.entries) : []),
+    ...(opts.entries ? inconsistentVenueProblems(opts.entries) : []),
     ...(opts.reviewRounds?.length && opts.entries
       ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results)
       : []),

@@ -22,5 +22,15 @@
     { "title": "Attention is all you need", "words": [] },
     { "title": "\\😀APre-training", "words": ["APre"] },
     { "title": "", "words": [] }
+  ],
+  "venueSpellings": [
+    { "name": "NeurIPS", "family": "NeurIPS", "spelling": "neurips" },
+    { "name": "{NIPS} 2017", "family": "NeurIPS", "spelling": "nips" },
+    { "name": "Advances in Neural Information Processing Systems", "family": "NeurIPS", "spelling": "advances in neural information processing systems" },
+    { "name": "Proceedings of the 37th International Conference on Machine Learning", "family": "ICML", "spelling": "international conference on machine learning" },
+    { "name": "Findings of EMNLP" },
+    { "name": "Workshop on ICML" },
+    { "name": "Journal of Machine Learning Research" },
+    { "name": "" }
   ]
 }
