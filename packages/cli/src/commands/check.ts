@@ -63,6 +63,10 @@ Options:
   --synctex file      SyncTeX file for source lines of PDF findings (default <jobname>.synctex.gz)
   --bib a.bib,b.bib   Bibliography files (default from overfull.yml or main.tex)
   --mailto address    Contact address for CrossRef's polite pool
+  --supplement path   Also check a supplementary folder or zip: forbidden entries (.git,
+                      caches), README, author names, emails and home paths in its files
+  --supplement-max-mb N   Size limit of the supplement in MB (from the venue call)
+  --supplement-author a,b  Author names to look for (git user names are added)
   --no-verapdf        Do not run veraPDF even if installed
   --engine e          Where veraPDF/pdffonts run if not installed: auto (default: the
                       Overfull image when Docker already has it), docker, or local
@@ -83,6 +87,29 @@ interface FileArgs {
   aux?: string;
   bib: string[];
   onlyBib: boolean;
+}
+
+/** `--supplement`, `--supplement-max-mb` and `--supplement-author` as check options. */
+function supplementOptions(values: Record<string, unknown>): {
+  supplement?: string;
+  supplementMaxMb?: number;
+  supplementAuthors?: string[];
+} {
+  const path = str(values.supplement);
+  if (!path) return {};
+  const mbText = str(values['supplement-max-mb']);
+  const mb = mbText === undefined ? undefined : Number(mbText);
+  if (mb !== undefined && !(mb > 0))
+    throw new UsageError(`--supplement-max-mb takes a number above 0, got "${mbText}"`);
+  const authors = ((values['supplement-author'] as string[] | undefined) ?? [])
+    .flatMap((a) => a.split(','))
+    .map((a) => a.trim())
+    .filter(Boolean);
+  return {
+    supplement: path,
+    ...(mb !== undefined ? { supplementMaxMb: mb } : {}),
+    ...(authors.length ? { supplementAuthors: authors } : {}),
+  };
 }
 
 /** Sorts positional files by extension and merges them with the --main/--pdf/--log/--aux/--bib flags. */
@@ -236,6 +263,9 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       bib: { type: 'string' },
       mailto: { type: 'string' },
       'no-verapdf': { type: 'boolean' },
+      supplement: { type: 'string' },
+      'supplement-max-mb': { type: 'string' },
+      'supplement-author': { type: 'string', multiple: true },
       engine: { type: 'string' },
       image: { type: 'string' },
       config: { type: 'string' },
@@ -281,6 +311,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
   const progress = machine || isCI(io.env) ? undefined : progressLine(io, 'references');
   // check --watch keeps each entry's last answer, so an offline re-run does not forget them.
   const refsMemo = values.watch ? new Map<string, RefResult>() : undefined;
+  const supplement = supplementOptions(values);
   const runOnce = async (offline: boolean) => {
     const report = await runCheck({
       ...(refsMemo ? { refsMemo } : {}),
@@ -301,6 +332,7 @@ export async function checkCommand(args: string[], io: Io): Promise<number> {
       ...(values.refresh ? { refresh: true } : {}),
       ...(values['project-cache'] ? { projectCache: true } : {}),
       ...(progress ? { progress } : {}),
+      ...supplement,
       verapdf: values['no-verapdf'] !== true,
       engine: engine as 'auto' | 'local' | 'docker',
       ...(str(values.image) ? { image: str(values.image) } : {}),

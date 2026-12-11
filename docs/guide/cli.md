@@ -17,7 +17,7 @@ overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offlin
                [--max-problems N] [--rule id]
                [--verbose] [--write format=file ...]
                [--pdf file] [--log file] [--aux file] [--synctex file] [--bib a.bib,b.bib]
-               [--mailto address] [--no-verapdf] [--engine auto|local|docker] [--image name]
+               [--mailto address] [--supplement path] [--supplement-max-mb N] [--supplement-author a,b] [--no-verapdf] [--engine auto|local|docker] [--image name]
                [--config file]
 overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title"> [--bib file] [--key k]
               [--author name] [--year yyyy] [--dry-run] [--json] [--mailto addr] [--config file]
@@ -215,6 +215,9 @@ those files. Any other extension is a usage error (exit 2).
 | `--synctex file` | SyncTeX file (default `<jobname>.synctex.gz` next to the PDF). With it and proofback installed, findings from the PDF also get the source file and line. |
 | `--bib a.bib,b.bib` | Bibliography files (default: `bib` in `overfull.yml`, else the files named in `main.tex`). |
 | `--mailto address` | Contact address for CrossRef's polite pool. |
+| `--supplement path` | Also check a supplementary folder or zip: forbidden entries, README, author names, emails and home paths. See [Venues](venues.md). |
+| `--supplement-max-mb N` | Size limit of the supplement in MB, from the venue call. |
+| `--supplement-author a,b` | Author names to look for in the supplement (git user names are added). |
 | `--no-verapdf` | Do not run veraPDF, even if it is installed. |
 | `--engine e` | Where veraPDF and `pdffonts` run when they are not installed: `auto` (the Overfull image, when Docker already has it), `docker` or `local`. |
 | `--image name` | Docker image for veraPDF and `pdffonts`. Default: `$OVERFULL_IMAGE`, else `ghcr.io/amet13/overfull:4-slim`. |

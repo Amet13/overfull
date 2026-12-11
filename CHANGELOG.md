@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `overfull check --supplement <folder|zip>` (with `--supplement-max-mb` and `--supplement-author`): checks the supplementary
+  archive for oversize, `.git` and cache entries, a missing README, and author names, emails or home paths in its files. Nothing
+  changes without the flag. Closes #295.
 - `reference-missing-venue-doi` (info, offline): reports an `article`, `inproceedings`, `conference` or `incollection` entry with no
   venue, or with no `doi` or `url`; preprint entries are skipped. Fourth slice of #195.
 

@@ -7,6 +7,7 @@ import {
   veraPdfClauseInfo,
 } from './pdf/index.js';
 import { refsRules } from './refs/index.js';
+import { supplementRules } from './supplement/index.js';
 import type { RuleInfo } from './types.js';
 import { venueRules } from './venue/index.js';
 
@@ -24,6 +25,7 @@ export function allRules(): RuleInfo[] {
     ...imageRules,
     ...smallTextRules,
     ...venueRules,
+    ...supplementRules,
   ]) {
     if (!seen.has(r.id)) seen.set(r.id, r);
   }
