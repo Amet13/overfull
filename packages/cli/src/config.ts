@@ -102,6 +102,7 @@ const VENUE_KEYS = [
   'reviewRecords',
   'leftoversAllow',
   'leftovers',
+  'figures',
   'checks',
   'name',
   'description',
@@ -209,6 +210,26 @@ function validateVenue(v: unknown, file: string): InlineProfile {
     if (!['warn', 'error', 'off'].includes(String(v.leftovers)))
       throw new ConfigError(file, '`venue.leftovers` must be warn, error or off');
     out.leftovers = v.leftovers as 'warn' | 'error' | 'off';
+  }
+  if (v.figures !== undefined) {
+    const f = v.figures as Record<string, unknown> | null;
+    const num = (x: unknown, max: number) =>
+      typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= max;
+    if (typeof f !== 'object' || f === null || Array.isArray(f))
+      throw new ConfigError(file, '`venue.figures` must be a mapping: minDpi, minTextPt, severity');
+    const o: NonNullable<typeof out.figures> = {};
+    for (const [k, x] of Object.entries(f)) {
+      if (k === 'minDpi' && num(x, 2400)) o.minDpi = x as number;
+      else if (k === 'minTextPt' && num(x, 100)) o.minTextPt = x as number;
+      else if (k === 'severity' && ['warn', 'error', 'off'].includes(String(x)))
+        o.severity = x as 'warn' | 'error' | 'off';
+      else
+        throw new ConfigError(
+          file,
+          `\`venue.figures.${k}\` is not valid: minDpi (1-2400), minTextPt (1-100) or severity (warn, error, off)`,
+        );
+    }
+    out.figures = o;
   }
   if (v.leftoversAllow !== undefined) {
     const a = v.leftoversAllow;

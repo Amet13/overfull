@@ -3,6 +3,7 @@ import { basename, isAbsolute, join, relative } from 'node:path';
 import {
   analyzeLog,
   type CheckResult,
+  figureOptions,
   formatHuman,
   formatJson,
   measuredPdfProblems,
@@ -529,7 +530,10 @@ export async function buildCommand(args: string[], io: Io): Promise<number> {
   if (existsSync(pdfPath)) {
     try {
       const facts = await readPdfFacts(pdfPath);
-      checks[1] = mergeOutput(output, [...pdfOutputProblems(facts), ...measuredPdfProblems(facts)]);
+      checks[1] = mergeOutput(output, [
+        ...pdfOutputProblems(facts),
+        ...measuredPdfProblems(facts, figureOptions(config.profile)),
+      ]);
     } catch {
       /* unreadable PDF: the log check still stands */
     }

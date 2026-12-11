@@ -8,6 +8,7 @@ export {
 export { extractPdfFacts } from './extract.js';
 export { parsePdffonts } from './fonts.js';
 export {
+  figureOptions,
   imageRules,
   lowResolutionImageProblems,
   measuredPdfProblems,

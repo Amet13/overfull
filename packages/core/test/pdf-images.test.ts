@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  figureOptions,
   getRule,
   lowResolutionImageProblems,
   measuredPdfProblems,
@@ -74,6 +75,16 @@ describe('lowResolutionImageProblems', () => {
     const facts = { ...base, images: parsePdfimages(SAMPLE) };
     expect(measuredPdfProblems(facts).map((p) => p.rule)).toEqual(['low-resolution-image']);
     expect(getRule('low-resolution-image')?.fix).toContain('pdfimages');
+  });
+
+  it('applies profile figure settings: threshold, error severity, off', () => {
+    const facts = { ...base, images: parsePdfimages(SAMPLE) };
+    const opts = figureOptions({ figures: { minDpi: 200, severity: 'error' } });
+    const p = measuredPdfProblems(facts, opts);
+    expect(p[0]?.severity).toBe('error');
+    expect(p[0]?.message).toContain('below 200 dpi');
+    expect(measuredPdfProblems(facts, figureOptions({ figures: { severity: 'off' } }))).toEqual([]);
+    expect(figureOptions(undefined)).toEqual({});
   });
 
   it('matches the golden file (oracle for the Rust port)', () => {

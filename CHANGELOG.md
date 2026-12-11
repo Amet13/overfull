@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Venue profiles and `overfull.yml` (`venue.figures`) can set `minDpi`, `minTextPt` and `severity` (`warn`, `error`, `off`)
+  for `low-resolution-image` and `figure-text-too-small`. Last slice of #193.
 - `figure-text-too-small` (warning, output check): reports a PDF with three or more text items set below 5 pt,
   usually figure labels scaled down to the column width, with the smallest size and its page. Third slice of #193.
 - `low-resolution-image` (warning, output check): reports raster figures that print below 150 dpi, read from
