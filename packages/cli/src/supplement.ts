@@ -1,4 +1,12 @@
-import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import type { Problem, SupplementEntry } from '@overfull/core';
@@ -18,6 +26,21 @@ const unreadable = (path: string, why: string): Problem => ({
   message: `Cannot open the supplement ${path}: ${why}`,
   fix: 'Check the path and re-create the zip.',
 });
+
+/** A regular file's bytes, read through one descriptor so the file cannot change between check and read. */
+function readRegular(path: string, maxBytes: number): { size: number; data?: Buffer } | undefined {
+  let fd: number | undefined;
+  try {
+    fd = openSync(path, 'r');
+    const st = fstatSync(fd);
+    if (!st.isFile()) return undefined;
+    return st.size <= maxBytes ? { size: st.size, data: readFileSync(fd) } : { size: st.size };
+  } catch {
+    return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
 
 function looksText(buf: Buffer): boolean {
   return !buf.subarray(0, 4096).includes(0);
@@ -40,11 +63,10 @@ function walk(root: string): SupplementEntry[] {
         }
         visit(full, path);
       } else if (st.isFile()) {
-        const entry: SupplementEntry = { path, size: st.size };
-        if (st.size <= MAX_TEXT_BYTES && TEXT_EXT.test(path)) {
-          const buf = readFileSync(full);
-          if (looksText(buf)) entry.text = buf.toString('utf8');
-        }
+        const file = readRegular(full, TEXT_EXT.test(path) ? MAX_TEXT_BYTES : -1);
+        if (!file) continue;
+        const entry: SupplementEntry = { path, size: file.size };
+        if (file.data && looksText(file.data)) entry.text = file.data.toString('utf8');
         out.push(entry);
       }
     }
@@ -106,7 +128,10 @@ export function readSupplement(
     if (!st.isFile()) return { problem: unreadable(path, 'not a folder or a zip file') };
     if (st.size > MAX_ZIP_BYTES)
       return { problem: unreadable(path, 'zip file is too large to read') };
-    return { entries: readZip(readFileSync(path)) };
+    const zip = readRegular(path, MAX_ZIP_BYTES);
+    if (!zip) return { problem: unreadable(path, 'not a folder or a zip file') };
+    if (!zip.data) return { problem: unreadable(path, 'zip file is too large to read') };
+    return { entries: readZip(zip.data) };
   } catch (err) {
     return { problem: unreadable(path, err instanceof Error ? err.message : String(err)) };
   }

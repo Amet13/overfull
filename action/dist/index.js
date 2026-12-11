@@ -10544,6 +10544,20 @@ var init_anonymity_paths = __esm({
 });
 
 // ../packages/core/src/supplement/index.ts
+function emailsIn(text3) {
+  const out = [];
+  if (text3.length > MAX_SCAN_LINE) return out;
+  for (let at = text3.indexOf("@"); at >= 0; at = text3.indexOf("@", at + 1)) {
+    let start = at;
+    while (start > 0 && LOCAL_CHAR.test(text3[start - 1])) start--;
+    let end = at + 1;
+    while (end < text3.length && DOMAIN_CHAR.test(text3[end])) end++;
+    const domain = text3.slice(at + 1, end).replace(/\.+$/, "");
+    if (start < at && /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(domain))
+      out.push(`${text3.slice(start, at)}@${domain}`);
+  }
+  return out;
+}
 function escapeRe2(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -10608,7 +10622,7 @@ function anonymityProblems(entries, authors) {
       const text3 = lines[i];
       const home = HOME_PATH.exec(text3);
       const name = nameRe?.exec(text3);
-      const email = [...text3.matchAll(EMAIL)].map((x) => x[0]).find((x) => !HARMLESS_EMAIL.test(x));
+      const email = emailsIn(text3).find((x) => !HARMLESS_EMAIL.test(x));
       const hit = name ? ["Author name", name[0]] : email ? ["Email address", email] : home ? ["Home-directory path", home[0]] : void 0;
       if (!hit) continue;
       add(e.path, i + 1, hit[0], hit[1]);
@@ -10645,7 +10659,7 @@ function supplementProblems(entries, opts = {}) {
   problems.push(...anonymityProblems(entries, opts.authors ?? []));
   return problems;
 }
-var FORBIDDEN_DIRS, FORBIDDEN_FILE, README, EMAIL, HARMLESS_EMAIL, supplementRules;
+var FORBIDDEN_DIRS, FORBIDDEN_FILE, README, LOCAL_CHAR, DOMAIN_CHAR, MAX_SCAN_LINE, HARMLESS_EMAIL, supplementRules;
 var init_supplement = __esm({
   "../packages/core/src/supplement/index.ts"() {
     "use strict";
@@ -10664,7 +10678,9 @@ var init_supplement = __esm({
     ];
     FORBIDDEN_FILE = /(?:^|\/)(?:\.DS_Store|Thumbs\.db|\.env)$|\.(?:pyc|pyo|swp)$/;
     README = /(?:^|\/)readme(?:\.[a-z]+)?$/i;
-    EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+    LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
+    DOMAIN_CHAR = /[A-Za-z0-9.-]/;
+    MAX_SCAN_LINE = 4e3;
     HARMLESS_EMAIL = /@(?:example\.(?:com|org|net)|users\.noreply\.github\.com)$|^noreply@/i;
     supplementRules = [
       {
@@ -124348,9 +124364,30 @@ var init_pdf3 = __esm({
 });
 
 // ../packages/cli/src/supplement.ts
-import { existsSync as existsSync7, lstatSync as lstatSync4, readdirSync as readdirSync5, readFileSync as readFileSync8 } from "node:fs";
+import {
+  closeSync as closeSync6,
+  existsSync as existsSync7,
+  fstatSync as fstatSync5,
+  lstatSync as lstatSync4,
+  openSync as openSync6,
+  readdirSync as readdirSync5,
+  readFileSync as readFileSync8
+} from "node:fs";
 import { join as join8 } from "node:path";
 import { inflateRawSync } from "node:zlib";
+function readRegular(path, maxBytes) {
+  let fd;
+  try {
+    fd = openSync6(path, "r");
+    const st = fstatSync5(fd);
+    if (!st.isFile()) return void 0;
+    return st.size <= maxBytes ? { size: st.size, data: readFileSync8(fd) } : { size: st.size };
+  } catch {
+    return void 0;
+  } finally {
+    if (fd !== void 0) closeSync6(fd);
+  }
+}
 function looksText(buf) {
   return !buf.subarray(0, 4096).includes(0);
 }
@@ -124370,11 +124407,10 @@ function walk(root) {
         }
         visit(full, path);
       } else if (st.isFile()) {
-        const entry = { path, size: st.size };
-        if (st.size <= MAX_TEXT_BYTES && TEXT_EXT.test(path)) {
-          const buf = readFileSync8(full);
-          if (looksText(buf)) entry.text = buf.toString("utf8");
-        }
+        const file = readRegular(full, TEXT_EXT.test(path) ? MAX_TEXT_BYTES : -1);
+        if (!file) continue;
+        const entry = { path, size: file.size };
+        if (file.data && looksText(file.data)) entry.text = file.data.toString("utf8");
         out.push(entry);
       }
     }
@@ -124429,7 +124465,10 @@ function readSupplement(path) {
     if (!st.isFile()) return { problem: unreadable(path, "not a folder or a zip file") };
     if (st.size > MAX_ZIP_BYTES)
       return { problem: unreadable(path, "zip file is too large to read") };
-    return { entries: readZip(readFileSync8(path)) };
+    const zip = readRegular(path, MAX_ZIP_BYTES);
+    if (!zip) return { problem: unreadable(path, "not a folder or a zip file") };
+    if (!zip.data) return { problem: unreadable(path, "zip file is too large to read") };
+    return { entries: readZip(zip.data) };
   } catch (err) {
     return { problem: unreadable(path, err instanceof Error ? err.message : String(err)) };
   }
@@ -126055,11 +126094,11 @@ __export(fix_exports, {
   proposeFor: () => proposeFor
 });
 import {
-  closeSync as closeSync6,
+  closeSync as closeSync7,
   constants as constants5,
   existsSync as existsSync11,
-  fstatSync as fstatSync5,
-  openSync as openSync6,
+  fstatSync as fstatSync6,
+  openSync as openSync7,
   readFileSync as readFileSync12,
   writeFileSync as writeFileSync6
 } from "node:fs";
@@ -126067,12 +126106,12 @@ function readSource(root, file) {
   let fd;
   try {
     const abs = insideRoot(root, file, "File");
-    fd = openSync6(abs, constants5.O_RDONLY | (constants5.O_NOFOLLOW ?? 0));
-    return fstatSync5(fd).isFile() ? readFileSync12(fd, "utf8") : void 0;
+    fd = openSync7(abs, constants5.O_RDONLY | (constants5.O_NOFOLLOW ?? 0));
+    return fstatSync6(fd).isFile() ? readFileSync12(fd, "utf8") : void 0;
   } catch {
     return void 0;
   } finally {
-    if (fd !== void 0) closeSync6(fd);
+    if (fd !== void 0) closeSync7(fd);
   }
 }
 function proposeFor(root, problems) {
@@ -126996,7 +127035,7 @@ __export(pages_exports, {
   parseRange: () => parseRange,
   pngSize: () => pngSize
 });
-import { closeSync as closeSync7, existsSync as existsSync12, mkdirSync as mkdirSync6, openSync as openSync7, readFileSync as readFileSync14, readSync } from "node:fs";
+import { closeSync as closeSync8, existsSync as existsSync12, mkdirSync as mkdirSync6, openSync as openSync8, readFileSync as readFileSync14, readSync } from "node:fs";
 import { join as join13, relative as relative13 } from "node:path";
 function parseRange(spec, max) {
   const pages2 = /* @__PURE__ */ new Set();
@@ -127029,7 +127068,7 @@ function expectedPixels(view, rotate, dpi) {
 function pngSize(file) {
   let fd;
   try {
-    fd = openSync7(file, "r");
+    fd = openSync8(file, "r");
     const head = Buffer.alloc(24);
     if (readSync(fd, head, 0, 24, 0) < 24) return void 0;
     if (head.readUInt32BE(0) !== 2303741511 || head.subarray(12, 16).toString() !== "IHDR")
@@ -127038,7 +127077,7 @@ function pngSize(file) {
   } catch {
     return void 0;
   } finally {
-    if (fd !== void 0) closeSync7(fd);
+    if (fd !== void 0) closeSync8(fd);
   }
 }
 async function plan(pdf, spec, dpi) {
@@ -128015,7 +128054,7 @@ var init_entries = __esm({
 });
 
 // ../packages/cli/src/guard/hook.ts
-import { closeSync as closeSync8, fstatSync as fstatSync6, openSync as openSync8, readFileSync as readFileSync16 } from "node:fs";
+import { closeSync as closeSync9, fstatSync as fstatSync7, openSync as openSync9, readFileSync as readFileSync16 } from "node:fs";
 import { dirname as dirname12, extname, isAbsolute as isAbsolute8, resolve as resolve8 } from "node:path";
 function applyEdits2(before, edits) {
   let text3 = before;
@@ -128243,16 +128282,16 @@ var init_hook = __esm({
       read(path) {
         let fd;
         try {
-          fd = openSync8(path, "r");
+          fd = openSync9(path, "r");
         } catch (err) {
           if (err.code === "ENOENT") return void 0;
           throw err;
         }
         try {
-          if (fstatSync6(fd).size > MAX_BIB_BYTES) throw new Error("too large");
+          if (fstatSync7(fd).size > MAX_BIB_BYTES) throw new Error("too large");
           return readFileSync16(fd, "utf8");
         } finally {
-          closeSync8(fd);
+          closeSync9(fd);
         }
       },
       inProject: (dir) => findConfigFile(dir) !== void 0
@@ -128383,11 +128422,11 @@ var init_staged = __esm({
 // ../packages/cli/src/guard/watch.ts
 import { createHash as createHash2 } from "node:crypto";
 import {
-  closeSync as closeSync9,
+  closeSync as closeSync10,
   constants as constants6,
-  fstatSync as fstatSync7,
+  fstatSync as fstatSync8,
   mkdirSync as mkdirSync9,
-  openSync as openSync9,
+  openSync as openSync10,
   readdirSync as readdirSync9,
   readFileSync as readFileSync17,
   renameSync as renameSync2,
@@ -128416,12 +128455,12 @@ function bibFiles2(root) {
 function readBib(path) {
   let fd;
   try {
-    fd = openSync9(path, constants6.O_RDONLY | (constants6.O_NOFOLLOW ?? 0));
+    fd = openSync10(path, constants6.O_RDONLY | (constants6.O_NOFOLLOW ?? 0));
   } catch {
     return void 0;
   }
   try {
-    const st = fstatSync7(fd);
+    const st = fstatSync8(fd);
     if (!st.isFile()) return void 0;
     return {
       size: st.size,
@@ -128429,7 +128468,7 @@ function readBib(path) {
       ...st.size <= MAX_BIB_BYTES2 ? { text: readFileSync17(fd, "utf8") } : {}
     };
   } finally {
-    closeSync9(fd);
+    closeSync10(fd);
   }
 }
 function bibChanges(root, previous) {
@@ -128870,7 +128909,7 @@ var init_paging = __esm({
 });
 
 // ../packages/cli/src/mcp/tools.ts
-import { closeSync as closeSync10, constants as constants7, openSync as openSync10, readSync as readSync2 } from "node:fs";
+import { closeSync as closeSync11, constants as constants7, openSync as openSync11, readSync as readSync2 } from "node:fs";
 import { basename as basename6, resolve as resolve10 } from "node:path";
 function toolList(tools) {
   return tools.map(({ run: _run, ...def }) => ({ ...def }));
@@ -128989,7 +129028,7 @@ function readPng(cwd, file, limit) {
   try {
     if (!/^page-\d+\.png$/.test(basename6(file))) return void 0;
     const abs = insideRoot(cwd, resolve10(cwd, file), "page image");
-    const fd = openSync10(abs, constants7.O_RDONLY | (constants7.O_NOFOLLOW ?? 0));
+    const fd = openSync11(abs, constants7.O_RDONLY | (constants7.O_NOFOLLOW ?? 0));
     try {
       const buf = Buffer.alloc(limit + 1);
       let n = 0;
@@ -129001,7 +129040,7 @@ function readPng(cwd, file, limit) {
       }
       return buf.subarray(0, n);
     } finally {
-      closeSync10(fd);
+      closeSync11(fd);
     }
   } catch {
     return void 0;

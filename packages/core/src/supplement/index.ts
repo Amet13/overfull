@@ -36,7 +36,9 @@ const FORBIDDEN_DIRS = [
 ];
 const FORBIDDEN_FILE = /(?:^|\/)(?:\.DS_Store|Thumbs\.db|\.env)$|\.(?:pyc|pyo|swp)$/;
 const README = /(?:^|\/)readme(?:\.[a-z]+)?$/i;
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+const LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
+const DOMAIN_CHAR = /[A-Za-z0-9.-]/;
+const MAX_SCAN_LINE = 4000;
 const HARMLESS_EMAIL = /@(?:example\.(?:com|org|net)|users\.noreply\.github\.com)$|^noreply@/i;
 
 export const supplementRules: RuleInfo[] = [
@@ -86,6 +88,22 @@ export const supplementRules: RuleInfo[] = [
     fix: 'Check the path and re-create the zip.',
   },
 ];
+
+/** Email addresses in a line, found around each `@` in linear time (no backtracking regex). */
+function emailsIn(text: string): string[] {
+  const out: string[] = [];
+  if (text.length > MAX_SCAN_LINE) return out;
+  for (let at = text.indexOf('@'); at >= 0; at = text.indexOf('@', at + 1)) {
+    let start = at;
+    while (start > 0 && LOCAL_CHAR.test(text[start - 1] as string)) start--;
+    let end = at + 1;
+    while (end < text.length && DOMAIN_CHAR.test(text[end] as string)) end++;
+    const domain = text.slice(at + 1, end).replace(/\.+$/, '');
+    if (start < at && /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(domain))
+      out.push(`${text.slice(start, at)}@${domain}`);
+  }
+  return out;
+}
 
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -158,7 +176,7 @@ function anonymityProblems(entries: SupplementEntry[], authors: string[]): Probl
       const text = lines[i] as string;
       const home = HOME_PATH.exec(text);
       const name = nameRe?.exec(text);
-      const email = [...text.matchAll(EMAIL)].map((x) => x[0]).find((x) => !HARMLESS_EMAIL.test(x));
+      const email = emailsIn(text).find((x) => !HARMLESS_EMAIL.test(x));
       const hit = name
         ? ['Author name', name[0]]
         : email
