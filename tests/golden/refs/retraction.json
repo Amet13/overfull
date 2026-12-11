@@ -1,0 +1,10142 @@
+[
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "correction",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "İX",
+      "updated": "x"
+     },
+     {
+      "type": "x",
+      "DOI": 5,
+      "source": "publisher",
+      "updated": {
+       "date-parts": "abc"
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "retraction-watch"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/ü",
+     "10.1/ü"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F%C3%BC&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "İX",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        null
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": 5
+     },
+     {
+      "type": 5
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": "publisher"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1e+21,
+         1e-7,
+         123456789.123
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": [
+       "x"
+      ],
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "correction",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/n",
+    "date": "1999-12-01",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     null,
+     {
+      "type": "x"
+     },
+     {
+      "type": 5,
+      "DOI": ""
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        5
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice",
+    "date": "2020-17",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "x",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "correction",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "İX",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": []
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": "retraction-watch"
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "date": "2020-05",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        ""
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": 0,
+      "updated": {
+       "date-parts": [
+        [
+         1e+21,
+         1e-7,
+         123456789.123
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice",
+    "date": "1e+21-1e-7-123456789.123"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "x",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         5,
+         5,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul",
+    "date": "0005-05-05"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a,b"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=2&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "publisher"
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         -3,
+         -4,
+         12345
+        ]
+       ]
+      }
+     },
+     false,
+     {
+      "type": "retraction"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "00-3--4-12345"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/*-._~"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        []
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": null,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         "2020",
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "date": "0005",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": true,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE",
+      "source": null
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     -3,
+     {
+      "type": 5,
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/*-._~",
+     "10.1/a+b%20",
+     "10.1/a,b"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "",
+         "source": "publisher",
+         "updated": {
+          "date-parts": []
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b",
+     "10.1/B c"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=2&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a,b",
+     "10.1/*-._~",
+     "10.1/a+b%20"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=4&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": [
+     {
+      "type": "retraction",
+      "updated": []
+     },
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/ü"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2F%C3%BC&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/B c"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=2&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b",
+     "10.1/B c"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "source": "",
+      "updated": {
+       "date-parts": {
+        "0": [
+         2020,
+         1
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc",
+    "date": "2020-01"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "",
+      "source": 1,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/😀",
+     "10.1/ü"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F%C3%BC&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "date": "2020-05"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": null,
+      "updated": []
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/*-._~",
+     "10.1/a,b",
+     "10.1/*-._~"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=4&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a+b%20",
+     "10.1/a"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "x"
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": {
+       "a": 1
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": ""
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/n",
+         "source": "publisher",
+         "updated": {
+          "date-parts": 5
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/b",
+     {
+      "kind": "withdrawal",
+      "doi": "10.2/b"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": ""
+        },
+        {
+         "type": "correction",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": "correction",
+         "DOI": "10.1/n"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/ABC",
+       "updated-by": [
+        {
+         "type": "correction",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/n",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/abc",
+     {
+      "kind": "withdrawal",
+      "doi": "10.1/abc"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/B c",
+     "10.1/B c",
+     "10.1/a+b%20"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=4"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "source": "retraction-watch",
+      "updated": null
+     },
+     {
+      "type": "withdrawal",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.2/z",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "10.1/n",
+         "source": "publisher"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/a",
+     {
+      "kind": "retraction",
+      "doi": "10.1/a",
+      "date": "1999-12-01"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/😀",
+     "10.1/*-._~"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        []
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a+b%20",
+     "10.1/😀"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=2&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": [
+       "x"
+      ]
+     },
+     {
+      "type": "withdrawal",
+      "DOI": null,
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "DOI": "10.1/NOTICE",
+      "source": "publisher"
+     },
+     {
+      "type": 5,
+      "DOI": null,
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "date": "2020-17",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "İX",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            "2020",
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "source": "publisher",
+         "updated": {
+          "date-parts": []
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": 1
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "publisher"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "DOI": ""
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "source": 1
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "source": null,
+         "updated": {
+          "date-parts": [
+           [
+            "2020",
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/b",
+     {
+      "kind": "retraction",
+      "doi": "10.2/b",
+      "assertedBy": 1
+     }
+    ],
+    [
+     "10.1/a",
+     {
+      "kind": "retraction",
+      "doi": "10.1/a",
+      "noticeDoi": "10.1/notice",
+      "date": "0005"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         5,
+         5,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/z",
+       "updated-by": []
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": [
+          "x"
+         ],
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "10.1/NOTICE",
+         "source": "publisher",
+         "updated": {
+          "date-parts": []
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": 5,
+         "updated": {
+          "date-parts": {}
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/B c",
+     "10.1/a,b",
+     "10.1/😀",
+     "10.1/a,b"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2FB+c%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=4&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        {}
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": null,
+      "source": {
+       "a": 1
+      },
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "updated": []
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": true,
+      "source": "publisher"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/*-._~",
+     "10.1/a,b",
+     "10.1/😀",
+     "10.1/B c"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=4"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "correction",
+      "updated": {
+       "date-parts": []
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "",
+      "source": "publisher"
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/notice",
+    "date": "2020"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         null
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/notice",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/ü",
+     "10.1/😀"
+    ],
+    "mailto": "me@example.org"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=3&mailto=me%40example.org"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": "retraction-watch"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/n",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": {}
+      }
+     },
+     {
+      "type": 5,
+      "DOI": null,
+      "source": null,
+      "updated": {
+       "date-parts": [
+        ""
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/notice",
+    "date": "2020-05"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/ABC",
+       "updated-by": []
+      },
+      {
+       "DOI": "10.1/ABC",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/NOTICE",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        },
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            null,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": 5,
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/abc",
+     {
+      "kind": "withdrawal",
+      "doi": "10.1/abc",
+      "noticeDoi": "10.1/notice",
+      "date": "2020-17"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": 5,
+      "source": "publisher",
+      "updated": null
+     },
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         -3,
+         -4,
+         12345
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "2020",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a+b%20",
+     "10.1/*-._~"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/B c"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": ""
+     },
+     {
+      "type": 5,
+      "DOI": "",
+      "source": 0,
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": 7,
+       "updated-by": [
+        {
+         "type": 5,
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": "withdrawal",
+         "source": "x"
+        },
+        {
+         "type": "correction",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           [
+            null
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/ABC"
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/😀",
+     "10.1/a"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=3&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "10.1/NOTICE",
+         "source": "publisher"
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": 5,
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            null,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/z",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/NOTICE",
+         "updated": "x"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/NOTICE",
+         "source": "retraction-watch"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/z",
+     {
+      "kind": "withdrawal",
+      "doi": "10.2/z",
+      "noticeDoi": "10.1/notice"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": null,
+      "source": "publisher",
+      "updated": {
+       "date-parts": {
+        "0": [
+         2020,
+         1
+        ]
+       }
+      }
+     },
+     {
+      "type": "correction",
+      "source": 0,
+      "updated": {
+       "date-parts": [
+        5
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/notice",
+    "date": "1999-12-01",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": []
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "",
+         "source": "x",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/n",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": "retraction",
+         "DOI": "10.1/n"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/abc",
+     {
+      "kind": "retraction",
+      "doi": "10.1/abc",
+      "noticeDoi": "10.1/n"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": ""
+     },
+     {
+      "type": "retraction",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/NOTICE",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/ABC",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/n",
+         "updated": true
+        },
+        {
+         "type": "correction",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "correction",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/z",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc"
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/z",
+     {
+      "kind": "retraction",
+      "doi": "10.2/z",
+      "date": "2020-05-17"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/n"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "x",
+      "updated": {
+       "date-parts": {}
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": "x"
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": 5,
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": ""
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": [
+       "x"
+      ],
+      "source": "retraction-watch"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "date": "1999-12-01"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a+b%20",
+     "10.1/😀"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=3&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "DOI": "10.1/NOTICE",
+      "source": "publisher"
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": null,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": true,
+      "updated": {
+       "date-parts": [
+        [
+         5,
+         5,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "İX",
+      "source": "retraction-watch",
+      "updated": null
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        []
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": 5,
+      "source": true,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        {}
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/n",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": 5
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/notice",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/a",
+     "10.1/B c",
+     "10.1/a"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2Fa%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=4&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": null,
+         "source": ""
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/a,b",
+     "10.1/a+b%20"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=3&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/*-._~"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "İX",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": true,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         1e+21,
+         1e-7,
+         123456789.123
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "İX",
+      "source": "publisher"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "source": {
+       "a": 1
+      },
+      "updated": {
+       "date-parts": [
+        [
+         1e+21,
+         1e-7,
+         123456789.123
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "",
+      "source": 1,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/n",
+    "date": "2020"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": 5,
+      "source": "retraction-watch"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": true,
+         "source": ""
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "correction",
+         "updated": {
+          "date-parts": {
+           "0": [
+            2020,
+            1
+           ]
+          }
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "10.1/NOTICE",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        },
+        {
+         "type": "retraction",
+         "DOI": "10.1/n",
+         "source": null,
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        },
+        {
+         "type": "x",
+         "DOI": true,
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            null,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        []
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": {
+        "0": [
+         2020,
+         1
+        ]
+       }
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         {
+          "x": 1
+         },
+         5,
+         6
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "2020-01",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/B c"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=1&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": null
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "source": 0,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           {}
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "",
+         "source": "retraction-watch"
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "",
+         "source": 1,
+         "updated": {
+          "date-parts": [
+           [
+            1e+21,
+            1e-7,
+            123456789.123
+           ]
+          ]
+         }
+        },
+        {
+         "type": 5,
+         "DOI": "",
+         "source": 0
+        },
+        {
+         "type": "withdrawal"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/b",
+     {
+      "kind": "retraction",
+      "doi": "10.2/b",
+      "date": "2020-05-17",
+      "assertedBy": "publisher"
+     }
+    ],
+    [
+     "i̇stanbul",
+     {
+      "kind": "retraction",
+      "doi": "i̇stanbul",
+      "date": "1e+21-1e-7-123456789.123",
+      "assertedBy": 1
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": [
+     {
+      "type": "correction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "",
+      "updated": {
+       "date-parts": ""
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "updated": "x"
+     },
+     {
+      "type": "correction",
+      "source": {
+       "a": 1
+      },
+      "updated": {
+       "date-parts": 5
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/*-._~",
+     "10.1/a+b%20",
+     "10.1/a+b%20"
+    ],
+    "mailto": "me@example.org"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=4&mailto=me%40example.org"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": {}
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a+b%20"
+    ],
+    "mailto": "me@example.org"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=1&mailto=me%40example.org"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "date": "1999-12-01"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE"
+     },
+     {
+      "type": "correction",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": null,
+      "updated": 5
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "",
+      "updated": {
+       "date-parts": {}
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": null,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc",
+    "date": "2020-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/notice",
+    "date": "1999-12-01"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "",
+      "source": "retraction-watch"
+     },
+     {
+      "type": "retraction",
+      "source": "",
+      "updated": []
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/B c",
+     "10.1/😀",
+     "10.1/*-._~"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2FB+c%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul",
+    "date": "2020-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        true
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        true
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/B c"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=1&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        [
+         -3,
+         -4,
+         12345
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "source": "retraction-watch",
+      "updated": null
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        5
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "date": "00-3--4-12345",
+    "assertedBy": true
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": {
+     "a": 1
+    },
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "",
+         "source": ""
+        },
+        {
+         "type": 5,
+         "DOI": "10.1/n",
+         "source": 0,
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": "withdrawal",
+         "source": true,
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/z",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": [
+          "x"
+         ],
+         "source": 0,
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        },
+        {
+         "type": 5,
+         "DOI": "",
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": {
+           "0": [
+            2020,
+            1
+           ]
+          }
+         }
+        },
+        {
+         "type": "x",
+         "DOI": "",
+         "source": {
+          "a": 1
+         },
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            null,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b",
+     "10.1/a",
+     "10.1/a+b%20",
+     "10.1/a"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2Fa%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=4"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": "x"
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "correction",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal"
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction"
+     },
+     {
+      "type": "x"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": true,
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": {
+     "a": 1
+    },
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "source": null,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        true
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE"
+     },
+     {
+      "type": "correction",
+      "DOI": 5,
+      "source": "",
+      "updated": {
+       "date-parts": [
+        ""
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/notice"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/abc",
+       "updated-by": []
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=1&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/NOTICE",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            null,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/z",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/n"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/z",
+     {
+      "kind": "withdrawal",
+      "doi": "10.2/z",
+      "date": "2020-05-17"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/B c",
+     "10.1/a,b",
+     "10.1/*-._~"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=4"
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/a"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "date": "2020-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null,
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a+b%20",
+     "10.1/😀",
+     "10.1/😀"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=4"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         null
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": ""
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         "2020",
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": [
+       "x"
+      ]
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice",
+    "date": "2020-05-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null,
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "",
+      "source": 0,
+      "updated": "x"
+     },
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a+b%20"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=1&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "correction",
+      "updated": "x"
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "",
+         "source": "publisher"
+        },
+        {
+         "type": "x",
+         "DOI": "10.1/n",
+         "source": "publisher",
+         "updated": {
+          "date-parts": 5
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/😀",
+     "10.1/B c",
+     "10.1/😀"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=4&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "publisher"
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": "x"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b",
+     "10.1/a+b%20",
+     "10.1/ü"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2F%C3%BC&select=DOI%2Cupdated-by&rows=3&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null,
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": "x"
+     },
+     {
+      "type": "x",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": {
+        "0": [
+         2020,
+         1
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        []
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "0005-06"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/B c",
+     "10.1/B c",
+     "10.1/a,b"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2FB+c%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=3&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "10.1/NOTICE"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "",
+      "source": "publisher"
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": ""
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": {}
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/notice"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/*-._~"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/z",
+       "updated-by": []
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "source": "retraction-watch"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/b",
+     {
+      "kind": "retraction",
+      "doi": "10.2/b",
+      "assertedBy": "retraction-watch"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a+b%20",
+     "10.1/😀",
+     "10.1/😀"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F%F0%9F%98%80&select=DOI%2Cupdated-by&rows=4"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a+b%20",
+     "10.1/a+b%20"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/z",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           [
+            true,
+            5,
+            6
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "source": "retraction-watch"
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           {}
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/a",
+     {
+      "kind": "withdrawal",
+      "doi": "10.1/a",
+      "assertedBy": "retraction-watch"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": [
+     {
+      "type": "x",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": null,
+      "updated": {
+       "date-parts": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        {}
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/*-._~",
+     "10.1/😀",
+     "10.1/a+b%20"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=4&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        {}
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": ""
+     },
+     {
+      "type": "x",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "",
+      "source": "publisher"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     ""
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/a,b",
+     "10.1/*-._~"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=3&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           {}
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "x",
+         "source": true,
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        ""
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": null,
+      "source": "retraction-watch"
+     },
+     {},
+     {
+      "type": "retraction",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         null
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a+b%20",
+     "10.1/a"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Bb%2520%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=2&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": 1,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "",
+      "source": "retraction-watch"
+     },
+     {
+      "type": 5,
+      "source": null
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": true
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/notice",
+    "assertedBy": true
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/n",
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/z",
+       "updated-by": []
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/a",
+     {
+      "kind": "retraction",
+      "doi": "10.1/a",
+      "noticeDoi": "10.1/n",
+      "date": "2020-05-17",
+      "assertedBy": "retraction-watch"
+     }
+    ],
+    [
+     "10.2/b",
+     {
+      "kind": "retraction",
+      "doi": "10.2/b",
+      "noticeDoi": "10.1/notice",
+      "date": "2020-05"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         {
+          "x": 1
+         },
+         5,
+         6
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "source": "x",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.2/z",
+    "date": "2020-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         5,
+         5,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice",
+    "date": "1999-12-01"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": {
+     "a": 1
+    }
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE"
+     },
+     {
+      "type": "retraction",
+      "source": "publisher",
+      "updated": null
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         5,
+         5,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": null,
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {},
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice",
+    "date": "2020-05-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": 2020.5
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "İX",
+      "updated": "x"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "i̇x"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "İX",
+      "source": true,
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         1e+21,
+         1e-7,
+         123456789.123
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "date": "2020-05-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/a"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a"
+    ],
+    "mailto": ""
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "correction",
+         "updated": {
+          "date-parts": [
+           [
+            2020.5,
+            3
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "İX",
+         "updated": {
+          "date-parts": [
+           [
+            true,
+            5,
+            6
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": true,
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "source": 1,
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         "2020",
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "",
+       "updated-by": []
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher"
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/n"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": 2020
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b",
+     "10.1/a,b"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb%2Cdoi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         "2020",
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "10.1/abc",
+    "date": "2020-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/ABC",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           [
+            1e+21,
+            1e-7,
+            123456789.123
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": [
+          "x"
+         ],
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           [
+            true,
+            5,
+            6
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "retraction-watch"
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "source": null,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": true,
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "source": "publisher",
+      "updated": {
+       "date-parts": {}
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/😀",
+     "10.1/*-._~",
+     "10.1/*-._~"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%F0%9F%98%80%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "DOI": "10.1/n",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": ""
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": []
+      },
+      {
+       "DOI": 7
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/a",
+     {
+      "kind": "withdrawal",
+      "doi": "10.1/a",
+      "date": "2020",
+      "assertedBy": "publisher"
+     }
+    ],
+    [
+     "10.2/b",
+     {
+      "kind": "withdrawal",
+      "doi": "10.2/b"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": 1,
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "10.1/NOTICE",
+         "source": "retraction-watch",
+         "updated": null
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/n",
+         "updated": "x"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "10.1/n",
+         "source": "publisher"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/a",
+     {
+      "kind": "withdrawal",
+      "doi": "10.1/a",
+      "date": "2020-05-17",
+      "assertedBy": 1
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "x",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/n",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        ""
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/n",
+    "date": "2020"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "",
+      "source": {
+       "a": 1
+      },
+      "updated": {
+       "date-parts": [
+        [
+         null
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "1999-12-01"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "İX"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "updated": []
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/abc",
+     {
+      "kind": "retraction",
+      "doi": "10.1/abc",
+      "noticeDoi": "i̇x"
+     }
+    ],
+    [
+     "10.1/a",
+     {
+      "kind": "retraction",
+      "doi": "10.1/a",
+      "noticeDoi": "10.1/notice"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "correction",
+         "DOI": "",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "",
+         "source": "",
+         "updated": {
+          "date-parts": {}
+         }
+        },
+        2020.5,
+        {
+         "type": "retraction",
+         "DOI": "",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.1/abc",
+     {
+      "kind": "retraction",
+      "doi": "10.1/abc",
+      "date": "2020",
+      "assertedBy": "publisher"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/z",
+       "updated-by": []
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/n",
+         "source": {
+          "a": 1
+         },
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        },
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/NOTICE",
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           null
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": [
+          "x"
+         ],
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "i̇stanbul",
+     {
+      "kind": "retraction",
+      "doi": "i̇stanbul",
+      "noticeDoi": "10.1/n",
+      "date": "2020",
+      "assertedBy": {
+       "a": 1
+      }
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "source": ""
+        }
+       ]
+      },
+      "x",
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        },
+        {
+         "type": "x",
+         "DOI": "",
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/b",
+     {
+      "kind": "retraction",
+      "doi": "10.2/b"
+     }
+    ],
+    [
+     "10.1/abc",
+     {
+      "kind": "withdrawal",
+      "doi": "10.1/abc",
+      "date": "2020-05-17",
+      "assertedBy": "retraction-watch"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": null,
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/n",
+         "updated": {
+          "date-parts": [
+           [
+            1999,
+            12,
+            1
+           ]
+          ]
+         }
+        },
+        {
+         "type": 5,
+         "DOI": "",
+         "source": "retraction-watch",
+         "updated": true
+        },
+        {
+         "type": "x",
+         "DOI": "",
+         "source": "retraction-watch"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": 5,
+         "DOI": "10.1/n",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "10.2/b",
+     {
+      "kind": "withdrawal",
+      "doi": "10.2/b",
+      "noticeDoi": "10.1/notice",
+      "date": "1999-12-01"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC&select=DOI%2Cupdated-by&rows=1"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/B c"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=2&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "source": "retraction-watch"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": 7,
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "",
+      "updated": "x"
+     },
+     {
+      "type": 5,
+      "source": ""
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "source": "publisher",
+      "updated": "x"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": null
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "retraction"
+     },
+     {
+      "type": "correction",
+      "DOI": true,
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/*-._~",
+     "10.1/ü"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2F%C3%BC&select=DOI%2Cupdated-by&rows=2"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        true
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.2/b",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "updated": {
+          "date-parts": [
+           [
+            5,
+            5,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/ABC",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "updated": {
+          "date-parts": [
+           5
+          ]
+         }
+        },
+        {
+         "type": "withdrawal",
+         "DOI": "10.1/n"
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/abc",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        },
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        },
+        {
+         "type": "retraction",
+         "DOI": "10.1/n",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher"
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "2020-05-17",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        {}
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "source": "publisher",
+      "updated": []
+     },
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        5
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": []
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": null
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": 1
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/notice",
+    "assertedBy": 1
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": true
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": []
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         true,
+         5,
+         6
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         null
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {}
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        []
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "date": "2020-17",
+    "assertedBy": "retraction-watch"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "source": "retraction-watch",
+      "updated": 5
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "source": "",
+      "updated": "x"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "2020-05-17",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "withdrawal",
+      "DOI": true,
+      "source": "retraction-watch",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "error": "TypeError"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/a+b%20"
+    ],
+    "mailto": "ü@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=2&mailto=%C3%BC%40x.y"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        null
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "withdrawal",
+    "doi": "i̇stanbul",
+    "noticeDoi": "10.1/notice",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": "abc"
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "source": "publisher"
+     },
+     {
+      "type": 5,
+      "updated": true
+     },
+     {
+      "type": "retraction",
+      "DOI": null,
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         0,
+         1,
+         2
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": []
+    }
+   }
+  },
+  "output": {
+   "ok": []
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a,b"
+    ],
+    "mailto": "a b@x.y"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cb&select=DOI%2Cupdated-by&rows=1&mailto=a+b%40x.y"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "source": ""
+     },
+     {
+      "type": "withdrawal",
+      "source": "retraction-watch"
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "source": "publisher",
+      "updated": null
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.2/z",
+    "noticeDoi": "10.1/notice",
+    "assertedBy": "publisher"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {}
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/*-._~",
+     "10.1/*-._~",
+     "10.1/B c"
+    ],
+    "mailto": "me@example.org"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2FB+c&select=DOI%2Cupdated-by&rows=4&mailto=me%40example.org"
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/*-._~",
+     "10.1/a",
+     "10.1/a+b%20"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F*-._%7E%2Cdoi%3A10.1%2Fa%2Cdoi%3A10.1%2Fa%2Bb%2520&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "correction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "publisher",
+      "updated": {
+       "date-parts": [
+        [
+         5,
+         5,
+         5
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "date": "2020"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/ü",
+     "10.1/*-._~"
+    ],
+    "mailto": "me@example.org"
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2F%C3%BC%2Cdoi%3A10.1%2F*-._%7E&select=DOI%2Cupdated-by&rows=2&mailto=me%40example.org"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": "10.1/a",
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "DOI": "",
+         "source": {
+          "a": 1
+         },
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": true,
+       "updated-by": [
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "source": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5
+           ]
+          ]
+         }
+        },
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "source": {
+          "a": 1
+         },
+         "updated": {
+          "date-parts": [
+           [
+            2020
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "retraction",
+         "updated": {
+          "date-parts": [
+           [
+            0,
+            1,
+            2
+           ]
+          ]
+         }
+        },
+        {
+         "type": "retraction",
+         "DOI": "10.1/NOTICE",
+         "updated": {
+          "date-parts": ""
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.2/z"
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": []
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "updates-url",
+   "input": {
+    "dois": [
+     "10.1/a",
+     "10.1/B c",
+     "10.1/a"
+    ]
+   }
+  },
+  "output": "https://api.crossref.org/works?filter=doi%3A10.1%2Fa%2Cdoi%3A10.1%2FB+c%2Cdoi%3A10.1%2Fa&select=DOI%2Cupdated-by&rows=3"
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": {}
+    }
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "İSTANBUL",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "updated": {
+       "date-parts": [
+        [
+         {
+          "x": 1
+         },
+         5,
+         6
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "i̇stanbul",
+    "date": "0005-06"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/ABC",
+    "updated-by": [
+     {
+      "type": "retraction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         "2020",
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "withdrawal",
+      "DOI": "",
+      "source": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         null,
+         17
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "date": "0005"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {}
+   }
+  },
+  "output": {
+   "error": "api.crossref.org returned unexpected data"
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "10.1/NOTICE",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5,
+         17
+        ]
+       ]
+      }
+     },
+     {
+      "type": "retraction",
+      "DOI": "",
+      "source": "publisher"
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": {
+    "kind": "retraction",
+    "doi": "10.1/abc",
+    "noticeDoi": "10.1/notice",
+    "date": "2020-05-17"
+   }
+  }
+ },
+ {
+  "input": {
+   "op": "notices",
+   "input": {
+    "message": {
+     "items": [
+      {
+       "DOI": null,
+       "updated-by": [
+        {
+         "type": "withdrawal",
+         "source": "publisher",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            null,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": "10.1/n",
+         "source": "retraction-watch",
+         "updated": "x"
+        },
+        {
+         "type": "retraction",
+         "DOI": "",
+         "updated": {
+          "date-parts": [
+           [
+            2020,
+            5,
+            17
+           ]
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "10.1/A",
+       "updated-by": [
+        {
+         "type": "x",
+         "DOI": null,
+         "source": "retraction-watch",
+         "updated": {
+          "date-parts": [
+           {}
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "DOI": "İSTANBUL",
+       "updated-by": []
+      }
+     ]
+    }
+   }
+  },
+  "output": {
+   "ok": [
+    [
+     "i̇stanbul",
+     {
+      "kind": "retraction",
+      "doi": "i̇stanbul",
+      "date": "2020-05-17"
+     }
+    ]
+   ]
+  }
+ },
+ {
+  "input": {
+   "op": "retraction",
+   "input": {
+    "DOI": "10.1/abc",
+    "updated-by": [
+     {
+      "type": 5,
+      "DOI": "10.1/n",
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "type": "correction",
+      "DOI": "",
+      "updated": {
+       "date-parts": [
+        [
+         2020,
+         5
+        ]
+       ]
+      }
+     },
+     {
+      "type": "x",
+      "DOI": "10.1/NOTICE",
+      "source": 1,
+      "updated": {
+       "date-parts": [
+        [
+         1999,
+         12,
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "output": {
+   "ok": null
+  }
+ }
+]

@@ -1,16 +1,19 @@
 //! Reference checking, ported from `packages/core/src/refs`
 //! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
-//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); the verdicts follow.
+//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the verdicts follow.
 
 #![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
 
 pub mod clients;
 pub mod ids;
+mod jsnum;
 pub mod kind;
 pub mod matching;
 pub mod normalize;
+pub mod retraction;
 pub mod sources;
+pub mod sparql;
 pub mod types;
 
 pub use clients::{from_dblp, from_europe_pmc, parse_acl_bib, parse_arxiv_feed, sparql_words};
@@ -27,5 +30,11 @@ pub use normalize::{
     ascii_normalize_title, code_point_text, decode_numeric_entities, fold_name, fold_text,
     names_match, normalize_title, strip_cdata, strip_markup, strip_tags, title_similarity,
 };
+pub use retraction::{
+    RetractionNotice, TypeError, crossref_updates_url, notices_in, retraction_of,
+};
 pub use sources::{from_csl, from_open_alex, from_semantic_scholar};
+pub use sparql::{
+    details_from_rows, details_query, sparql_rows, sparql_url, word_hits, word_search_query,
+};
 pub use types::{RecordAuthor, RefDifference, WorkRecord};

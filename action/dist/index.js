@@ -7735,12 +7735,18 @@ function sparqlWords(title) {
   const words2 = title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 && /^[a-z0-9]+$/.test(w) && !STOP_WORDS.has(w));
   return [...new Set(words2)].sort((a, b) => b.length - a.length);
 }
+function sparqlUrl(query3) {
+  return `${SPARQL_URL}?${new URLSearchParams({ query: PREFIXES + query3 })}`;
+}
 async function sparql(client, query3) {
-  const url = `${SPARQL_URL}?${new URLSearchParams({ query: PREFIXES + query3 })}`;
+  const url = sparqlUrl(query3);
   const { data } = await getJson(client, url, SPARQL_ACCEPT, {
     "User-Agent": "overfull (github.com/Amet13/overfull)"
   });
   if (!data) throw new SourceUnavailableError(SPARQL_HOST, `${SPARQL_HOST} answered HTTP 404`);
+  return sparqlRows(data);
+}
+function sparqlRows(data) {
   return readAnswer(SPARQL_HOST, () => {
     const results = data.results;
     if (!isObject(results)) throw unexpectedData(SPARQL_HOST);
@@ -7754,18 +7760,22 @@ function literal(s) {
   return s.replace(/[\\"]/g, "");
 }
 async function wordSearch(client, words2, length) {
-  const rows = await sparql(
-    client,
-    `SELECT ?p ?t WHERE { ?p dblp:title ?t . ?text ql:contains-entity ?t . ?text ql:contains-word "${literal(words2.join(" "))}" } ORDER BY ASC(ABS(STRLEN(?t) - ${length})) LIMIT ${WORD_SEARCH_LIMIT}`
-  );
+  return wordHits(await sparql(client, wordSearchQuery(words2, length)));
+}
+function wordSearchQuery(words2, length) {
+  return `SELECT ?p ?t WHERE { ?p dblp:title ?t . ?text ql:contains-entity ?t . ?text ql:contains-word "${literal(words2.join(" "))}" } ORDER BY ASC(ABS(STRLEN(?t) - ${length})) LIMIT ${WORD_SEARCH_LIMIT}`;
+}
+function wordHits(rows) {
   return rows.flatMap((r) => r.p?.value && r.t?.value ? [[r.p.value, r.t.value]] : []);
 }
 async function details(client, iris) {
+  return detailsFromRows(await sparql(client, detailsQuery(iris)), iris);
+}
+function detailsQuery(iris) {
   const values = iris.map((iri) => `<${iri.replace(/[<>"\s]/g, "")}>`).join(" ");
-  const rows = await sparql(
-    client,
-    `SELECT ?p ?title ?year ?venue ?doi ?ee ?class ?o ?n WHERE { VALUES ?p { ${values} } ?p dblp:title ?title . OPTIONAL { ?p dblp:yearOfPublication ?year } OPTIONAL { ?p dblp:publishedIn ?venue } OPTIONAL { ?p dblp:doi ?doi } OPTIONAL { ?p dblp:primaryDocumentPage ?ee } OPTIONAL { ?p a ?class } OPTIONAL { ?p dblp:hasSignature ?s . ?s dblp:signatureOrdinal ?o ; dblp:signatureDblpName ?n } }`
-  );
+  return `SELECT ?p ?title ?year ?venue ?doi ?ee ?class ?o ?n WHERE { VALUES ?p { ${values} } ?p dblp:title ?title . OPTIONAL { ?p dblp:yearOfPublication ?year } OPTIONAL { ?p dblp:publishedIn ?venue } OPTIONAL { ?p dblp:doi ?doi } OPTIONAL { ?p dblp:primaryDocumentPage ?ee } OPTIONAL { ?p a ?class } OPTIONAL { ?p dblp:hasSignature ?s . ?s dblp:signatureOrdinal ?o ; dblp:signatureDblpName ?n } }`;
+}
+function detailsFromRows(rows, iris) {
   const byIri = /* @__PURE__ */ new Map();
   for (const r of rows) {
     const iri = r.p?.value;
