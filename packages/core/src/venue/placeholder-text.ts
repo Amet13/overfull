@@ -16,7 +16,9 @@ import type { VenueContext } from './types.js';
 
 const LOREM = /\blorem\s+ipsum\b/i;
 const LIPSUM = /\\lipsum(?![A-Za-z@])/;
-const TODO_NOTE = /\\(?:todo|missingfigure)(?![A-Za-z@])/;
+// Not a note when the command is being (re)defined: `\newcommand{\todo}[1]{}` silences it.
+const TODO_NOTE =
+  /(?<!\\(?:(?:re|provide)?newcommand|DeclareRobustCommand|def|let)\*?\s*\{?)\\(?:todo|missingfigure)(?![A-Za-z@])/;
 
 const TODO_WORD =
   /(?<![A-Za-z\\@])(?:TODO|FIXME|XXX)(?![A-Za-z@])|\\(?:TODO|FIXME|XXX)(?![A-Za-z@])/;

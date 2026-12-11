@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{booktabs,amsmath,amssymb,graphicx,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage[numbers]{natbib}
+\newcommand{\todo}[1]{}  % silent in the submission
+\newcommand{\todoc}{\color{red}}
+\title{Calibrated Early Exits for Language Models}
+\author{Anonymous Author(s)}
+\begin{document}
+\maketitle
+\begin{abstract}
+We calibrate early exits in language models. We use the public
+implementation at \url{https://github.com/huggingface/transformers}, and on
+\citet{smith2021scaling}, who study the same question.
+\end{abstract}
+\section{Introduction}
+\citet{smith2021scaling} show that exits help. Smith et al.~\cite{smith2021scaling}
+and Jones~\cite{jones2020} agree. We follow the protocol of~\citep{kaplan2020}.
+In earlier work~\cite{anon2025}, the authors of a related submission
+(``Anonymous, 2025'') show the same effect.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \node[draw, text=red] (a) {Exit};
+  \node[draw, fill=red!20, right=of a] (b) {Final};
+  \draw[->] (a) -- (b);
+\end{tikzpicture}
+\caption{Early exit. Red marks the gate.}\label{fig:exit}
+\end{figure}
+\section{Method}
+\begin{algorithm}[t]
+\caption{Confidence-gated exit}
+\KwIn{hidden state $h$, threshold $\tau$}
+\KwOut{prediction $y$}
+\uIf{$\max \mathrm{softmax}(h) > \tau$}{\Return{$y$}}
+\Else{continue to the next layer\;}
+\end{algorithm}
+\begin{table}[t]\caption{Results.}\label{tab:r}
+\centering\begin{tabular}{lc}\toprule Model & Acc \\ \midrule Base & 71.0 \\ Ours & 73.2 \\ \bottomrule\end{tabular}
+\end{table}
+See Figure~\ref{fig:exit} and Table~\ref{tab:r}.
+\section{Limitations}
+We only test English. Compute budgets are small.
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+\appendix
+\section{Proofs}
+\begin{proof}Trivial.\end{proof}
+\section*{NeurIPS Paper Checklist}
+\begin{enumerate}
+\item {\bf Claims}\\ Answer: \answerYes{} 
+\end{enumerate}
+\end{document}
