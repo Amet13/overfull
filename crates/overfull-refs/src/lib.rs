@@ -1,10 +1,11 @@
 //! Reference checking, ported from `packages/core/src/refs`
 //! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
-//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the verdicts follow.
+//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdicts follow.
 
 #![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
 
+pub mod cache;
 pub mod clients;
 pub mod ids;
 mod jsnum;
@@ -16,6 +17,10 @@ pub mod sources;
 pub mod sparql;
 pub mod types;
 
+pub use cache::{
+    CacheMaxAge, MaxAgeOption, arxiv_cache_key, cache_max_age, doi_cache_key, is_fresh, sha256_hex,
+    title_cache_key,
+};
 pub use clients::{from_dblp, from_europe_pmc, parse_acl_bib, parse_arxiv_feed, sparql_words};
 pub use ids::{parse_acl_id, parse_arxiv_id, parse_doi, parse_pmcid, parse_pmid};
 pub use kind::{
