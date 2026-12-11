@@ -222,7 +222,7 @@ jobs:
           -p overfull-report --example report
           -p overfull-pdf --example output --example verapdf --example accessibility
           -p overfull-venue --example venue --example tex --example checks
-          -p overfull-refs --example normalize --example kind --example matching --example sources --example clients --example sparql --example cache
+          -p overfull-refs --example normalize --example kind --example matching --example sources --example clients --example sparql --example cache --example hygiene --example verdict
       - run: node scripts/log-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/bibliography-fuzz.mjs --rounds 100 --seed 1
       - run: node scripts/bib-fuzz.mjs --rounds 200 --seed 1
