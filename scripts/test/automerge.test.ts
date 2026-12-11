@@ -52,6 +52,16 @@ function automerge(o: Options = {}, env: Record<string, string> = {}) {
       match: '^api repos/owner/repo/pulls/12/files',
       out: (o.files ?? ['packages/core/src/index.ts']).map((filename) => ({ filename })),
     },
+    {
+      match: '^api repos/owner/repo/pulls/12/commits',
+      out: [
+        {
+          author: { login: 'dependabot[bot]' },
+          committer: { login: 'dependabot[bot]' },
+          commit: { verification: { verified: true } },
+        },
+      ],
+    },
     { match: '^issue list', out: [] },
   ];
   const gh = fakeGh(routes);
