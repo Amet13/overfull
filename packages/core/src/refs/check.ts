@@ -6,6 +6,7 @@ import { isAuthorProvided } from './entry.js';
 import {
   duplicateProblems,
   inconsistentVenueProblems,
+  missingVenueDoiProblems,
   publishedVersionProblems,
   retractedProblems,
   retractionUncheckedProblems,
@@ -213,6 +214,15 @@ export const refsRules: RuleInfo[] = [
     summary:
       'Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.',
     fix: 'Use one spelling in every entry, the most common one the message names.',
+  },
+  {
+    id: 'reference-missing-venue-doi',
+    check: 'references',
+    severity: 'info',
+    title: 'Published entry without venue or DOI',
+    summary:
+      'An `article`, `inproceedings`, `conference` or `incollection` entry has no `journal` or `booktitle`, or has no `doi` or `url`. Preprint entries are skipped. Checked offline, from the .bib file alone. Overfull never edits the .bib.',
+    fix: 'Add the missing fields from the publisher page, or run `overfull cite <doi>`.',
   },
   {
     id: 'reference-uncited',
@@ -634,6 +644,7 @@ export function refsCheck(results: RefResult[], opts: RefsCheckOptions = {}): Ch
     ...(opts.entries ? truncatedAuthorsProblems(opts.entries) : []),
     ...(opts.entries ? unprotectedAcronymProblems(opts.entries) : []),
     ...(opts.entries ? inconsistentVenueProblems(opts.entries) : []),
+    ...(opts.entries ? missingVenueDoiProblems(opts.entries) : []),
     ...(opts.reviewRounds?.length && opts.entries
       ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results)
       : []),

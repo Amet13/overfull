@@ -7633,7 +7633,38 @@ function inconsistentVenueProblems(entries) {
   }
   return problems;
 }
-var ASSERTED_BY, WHAT, VENUE_FAMILIES;
+function isPreprintEntry(entry) {
+  const f = entry.fields;
+  if (f.eprint || f.archiveprefix || f.eprinttype) return true;
+  const venue2 = f.journal ?? f.booktitle ?? f.howpublished ?? "";
+  return /\b(arxiv|corr|openreview|ssrn|biorxiv|medrxiv|preprint)\b/i.test(venue2);
+}
+function missingVenueDoiProblems(entries) {
+  const problems = [];
+  for (const entry of entries) {
+    const field = VENUE_FIELD[entry.type];
+    if (!field || isPreprintEntry(entry)) continue;
+    const f = entry.fields;
+    const missing = [];
+    if (!f[field]?.trim()) missing.push(field);
+    if (!f.doi?.trim() && !f.url?.trim()) missing.push("doi");
+    if (missing.length === 0) continue;
+    const location2 = locationOf(void 0, entry);
+    problems.push({
+      rule: "reference-missing-venue-doi",
+      check: "references",
+      severity: "info",
+      message: `\`${entry.key}\` has no ${missing.join(" and no ")}`,
+      ...location2 ? { location: location2 } : {},
+      detail: `An \`@${entry.type}\` entry is expected to name where it was published (\`${field}\`) and to give a \`doi\` or \`url\`. Without them a reader and a lookup cannot find the paper, and reviewers often ask for them.`,
+      fix: "Add the missing fields from the publisher page, or run `overfull cite <doi>` to get a complete entry.",
+      ...entry.raw ? { evidence: entry.raw } : {},
+      data: { key: entry.key, missing }
+    });
+  }
+  return problems;
+}
+var ASSERTED_BY, WHAT, VENUE_FAMILIES, VENUE_FIELD;
 var init_extra = __esm({
   "../packages/core/src/refs/extra.ts"() {
     "use strict";
@@ -7664,6 +7695,12 @@ var init_extra = __esm({
       { family: "AISTATS", re: /artificial intelligence and statistics|\baistats\b/ },
       { family: "KDD", re: /knowledge discovery and data mining|\bkdd\b/ }
     ];
+    VENUE_FIELD = {
+      article: "journal",
+      inproceedings: "booktitle",
+      conference: "booktitle",
+      incollection: "booktitle"
+    };
   }
 });
 
@@ -9357,6 +9394,7 @@ function refsCheck(results, opts = {}) {
     ...opts.entries ? truncatedAuthorsProblems(opts.entries) : [],
     ...opts.entries ? unprotectedAcronymProblems(opts.entries) : [],
     ...opts.entries ? inconsistentVenueProblems(opts.entries) : [],
+    ...opts.entries ? missingVenueDoiProblems(opts.entries) : [],
     ...opts.reviewRounds?.length && opts.entries ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results) : [],
     ...opts.reportUncited && opts.entries && opts.citedKeys ? uncitedProblems(opts.entries, opts.citedKeys) : []
   ];
@@ -9579,6 +9617,14 @@ var init_check = __esm({
         title: "One venue spelled several ways",
         summary: "Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.",
         fix: "Use one spelling in every entry, the most common one the message names."
+      },
+      {
+        id: "reference-missing-venue-doi",
+        check: "references",
+        severity: "info",
+        title: "Published entry without venue or DOI",
+        summary: "An `article`, `inproceedings`, `conference` or `incollection` entry has no `journal` or `booktitle`, or has no `doi` or `url`. Preprint entries are skipped. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+        fix: "Add the missing fields from the publisher page, or run `overfull cite <doi>`."
       },
       {
         id: "reference-uncited",

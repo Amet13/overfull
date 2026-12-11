@@ -176,3 +176,33 @@ describe('reference-inconsistent-venue', () => {
     ).toEqual([]);
   });
 });
+
+describe('reference-missing-venue-doi', () => {
+  const rule = 'reference-missing-venue-doi';
+
+  it('reports a missing venue and a missing doi once per entry', () => {
+    const p = ruled(
+      rule,
+      '@article{a, title={One}, author={X Y}, year={2020}}\n' +
+        '@inproceedings{b, title={Two}, booktitle={ICML}, doi={10.1/x}}\n' +
+        '@inproceedings{c, title={Three}, booktitle={ICML}}\n',
+    );
+    expect(p).toHaveLength(2);
+    expect(p[0]?.data).toMatchObject({ key: 'a', missing: ['journal', 'doi'] });
+    expect(p[1]?.data).toMatchObject({ key: 'c', missing: ['doi'] });
+    expect(p[0]).toMatchObject({ severity: 'info', check: 'references', location: { line: 1 } });
+  });
+
+  it('skips preprints, a url, and other entry types', () => {
+    expect(
+      ruled(
+        rule,
+        '@article{a, title={One}, journal={arXiv preprint arXiv:1706.03762}}\n' +
+          '@article{b, title={Two}, eprint={1706.03762}, archiveprefix={arXiv}}\n' +
+          '@article{c, title={Three}, journal={JMLR}, url={https://jmlr.org/x}}\n' +
+          '@misc{d, title={Four}}\n' +
+          '@book{e, title={Five}}\n',
+      ),
+    ).toEqual([]);
+  });
+});
