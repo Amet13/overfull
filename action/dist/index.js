@@ -7585,7 +7585,55 @@ function unprotectedAcronymProblems(entries) {
   }
   return problems;
 }
-var ASSERTED_BY, WHAT;
+function venueSpelling(name) {
+  if (!name) return void 0;
+  const spelling = name.replace(/\\[a-zA-Z@]+\*?/g, " ").replace(/[{}~\\]/g, " ").toLowerCase().replace(/\b\d+(?:st|nd|rd|th)?\b/g, " ").replace(/[^a-z]+/g, " ").replace(/^\s*(?:in\s+)?proceedings\s+of\s+(?:the\s+)?/, "").replace(/\s+/g, " ").trim();
+  if (!spelling || /\b(?:findings|workshops?|companion|tutorials?|demos?|demonstrations?)\b/.test(spelling))
+    return void 0;
+  const hit = VENUE_FAMILIES.find((f) => f.re.test(spelling));
+  return hit ? { family: hit.family, spelling } : void 0;
+}
+function inconsistentVenueProblems(entries) {
+  const families = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const raw = entry.fields.booktitle ?? entry.fields.journal;
+    const v = venueSpelling(raw);
+    if (!v || !raw) continue;
+    const spellings = families.get(v.family) ?? /* @__PURE__ */ new Map();
+    const group = spellings.get(v.spelling) ?? { name: raw.replace(/[{}]/g, "").trim(), keys: [] };
+    group.keys.push(entry);
+    spellings.set(v.spelling, group);
+    families.set(v.family, spellings);
+  }
+  const problems = [];
+  for (const [family, spellings] of families) {
+    if (spellings.size < 2) continue;
+    const groups = [...spellings.values()];
+    let main2 = groups[0];
+    for (const g of groups) if (g.keys.length > main2.keys.length) main2 = g;
+    const others = groups.filter((g) => g !== main2);
+    const odd = others.flatMap((g) => g.keys).sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
+    const first3 = odd[0];
+    const location2 = locationOf(void 0, first3);
+    const list5 = groups.map((g) => `"${g.name}" (${g.keys.length})`).join(", ");
+    problems.push({
+      rule: "reference-inconsistent-venue",
+      check: "references",
+      severity: "info",
+      message: `${family} is spelled ${groups.length} different ways in the bibliography`,
+      ...location2 ? { location: location2 } : {},
+      detail: `Spellings found: ${list5}. The most common is "${main2.name}". Entries that differ: ${odd.map((e) => `\`${e.key}\``).join(", ")}.`,
+      fix: `Use one spelling in every entry, for example "${main2.name}". Many venues ask for a consistent form, and a style that abbreviates venue names works best when the names match.`,
+      ...first3.raw ? { evidence: first3.raw } : {},
+      data: {
+        family,
+        spellings: groups.map((g) => ({ name: g.name, keys: g.keys.map((e) => e.key) }))
+      }
+    });
+  }
+  return problems;
+}
+var ASSERTED_BY, WHAT, VENUE_FAMILIES;
 var init_extra = __esm({
   "../packages/core/src/refs/extra.ts"() {
     "use strict";
@@ -7601,6 +7649,21 @@ var init_extra = __esm({
       arxiv: "the same arXiv id",
       title: "the same title and year"
     };
+    VENUE_FAMILIES = [
+      { family: "NeurIPS", re: /neural information processing systems|\bneurips\b|\bnips\b/ },
+      { family: "ICML", re: /international conference on machine learning|\bicml\b/ },
+      { family: "ICLR", re: /international conference on learning representations|\biclr\b/ },
+      { family: "CVPR", re: /computer vision and pattern recognition|\bcvpr\b/ },
+      { family: "ICCV", re: /international conference on computer vision|\biccv\b/ },
+      { family: "ECCV", re: /european conference on computer vision|\beccv\b/ },
+      { family: "ACL", re: /annual meeting of the association for computational linguistics|\bacl\b/ },
+      { family: "EMNLP", re: /empirical methods in natural language processing|\bemnlp\b/ },
+      { family: "NAACL", re: /north american chapter of the association|\bnaacl\b/ },
+      { family: "AAAI", re: /aaai conference on artificial intelligence|\baaai\b/ },
+      { family: "IJCAI", re: /joint conference on artificial intelligence|\bijcai\b/ },
+      { family: "AISTATS", re: /artificial intelligence and statistics|\baistats\b/ },
+      { family: "KDD", re: /knowledge discovery and data mining|\bkdd\b/ }
+    ];
   }
 });
 
@@ -9293,6 +9356,7 @@ function refsCheck(results, opts = {}) {
     ...opts.entries ? duplicateProblems(opts.entries) : [],
     ...opts.entries ? truncatedAuthorsProblems(opts.entries) : [],
     ...opts.entries ? unprotectedAcronymProblems(opts.entries) : [],
+    ...opts.entries ? inconsistentVenueProblems(opts.entries) : [],
     ...opts.reviewRounds?.length && opts.entries ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results) : [],
     ...opts.reportUncited && opts.entries && opts.citedKeys ? uncitedProblems(opts.entries, opts.citedKeys) : []
   ];
@@ -9507,6 +9571,14 @@ var init_check = __esm({
         title: "Title has capitals a bibliography style would lowercase",
         summary: "The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
         fix: "Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written."
+      },
+      {
+        id: "reference-inconsistent-venue",
+        check: "references",
+        severity: "info",
+        title: "One venue spelled several ways",
+        summary: "Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.",
+        fix: "Use one spelling in every entry, the most common one the message names."
       },
       {
         id: "reference-uncited",

@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `reference-inconsistent-venue` (info, offline): reports one venue spelled several ways across entries (`NeurIPS`, `NIPS`,
+  `Advances in Neural Information Processing Systems`) for the common ML and NLP venues, and names the most common spelling.
+  Third slice of #195.
 - `reference-unprotected-acronym` (warning, offline): reports a `.bib` title with acronyms or mixed-case names such as `BERT` or
   `ImageNet` outside braces, which sentence-case bibliography styles lowercase. Second slice of #195.
 - `reference-truncated-authors` (info, offline): reports an entry whose `author` field ends with `and others`, `et al.` or an

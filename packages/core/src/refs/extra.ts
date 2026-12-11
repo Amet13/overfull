@@ -296,3 +296,93 @@ export function unprotectedAcronymProblems(entries: BibEntry[]): Problem[] {
   }
   return problems;
 }
+
+/** Venue families whose spelling authors mix: one regex per family, matched on the plain name. */
+const VENUE_FAMILIES: { family: string; re: RegExp }[] = [
+  { family: 'NeurIPS', re: /neural information processing systems|\bneurips\b|\bnips\b/ },
+  { family: 'ICML', re: /international conference on machine learning|\bicml\b/ },
+  { family: 'ICLR', re: /international conference on learning representations|\biclr\b/ },
+  { family: 'CVPR', re: /computer vision and pattern recognition|\bcvpr\b/ },
+  { family: 'ICCV', re: /international conference on computer vision|\biccv\b/ },
+  { family: 'ECCV', re: /european conference on computer vision|\beccv\b/ },
+  { family: 'ACL', re: /annual meeting of the association for computational linguistics|\bacl\b/ },
+  { family: 'EMNLP', re: /empirical methods in natural language processing|\bemnlp\b/ },
+  { family: 'NAACL', re: /north american chapter of the association|\bnaacl\b/ },
+  { family: 'AAAI', re: /aaai conference on artificial intelligence|\baaai\b/ },
+  { family: 'IJCAI', re: /joint conference on artificial intelligence|\bijcai\b/ },
+  { family: 'AISTATS', re: /artificial intelligence and statistics|\baistats\b/ },
+  { family: 'KDD', re: /knowledge discovery and data mining|\bkdd\b/ },
+];
+
+/**
+ * The venue a `booktitle` or `journal` names and how it is spelled: the family (`NeurIPS`) and
+ * the spelling with markup, years, ordinals and a leading `Proceedings of the` removed, so
+ * `NeurIPS 2023` and `{NeurIPS}` agree. Findings, workshops and companions are not matched.
+ */
+export function venueSpelling(
+  name: string | undefined,
+): { family: string; spelling: string } | undefined {
+  if (!name) return undefined;
+  const spelling = name
+    .replace(/\\[a-zA-Z@]+\*?/g, ' ')
+    .replace(/[{}~\\]/g, ' ')
+    .toLowerCase()
+    .replace(/\b\d+(?:st|nd|rd|th)?\b/g, ' ')
+    .replace(/[^a-z]+/g, ' ')
+    .replace(/^\s*(?:in\s+)?proceedings\s+of\s+(?:the\s+)?/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (
+    !spelling ||
+    /\b(?:findings|workshops?|companion|tutorials?|demos?|demonstrations?)\b/.test(spelling)
+  )
+    return undefined;
+  const hit = VENUE_FAMILIES.find((f) => f.re.test(spelling));
+  return hit ? { family: hit.family, spelling } : undefined;
+}
+
+/**
+ * `reference-inconsistent-venue`: one venue spelled two or more ways across entries
+ * (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Offline. Reported
+ * once per venue, at the first entry that departs from the most common spelling.
+ */
+export function inconsistentVenueProblems(entries: BibEntry[]): Problem[] {
+  const families = new Map<string, Map<string, { name: string; keys: BibEntry[] }>>();
+  for (const entry of entries) {
+    const raw = entry.fields.booktitle ?? entry.fields.journal;
+    const v = venueSpelling(raw);
+    if (!v || !raw) continue;
+    const spellings = families.get(v.family) ?? new Map();
+    const group = spellings.get(v.spelling) ?? { name: raw.replace(/[{}]/g, '').trim(), keys: [] };
+    group.keys.push(entry);
+    spellings.set(v.spelling, group);
+    families.set(v.family, spellings);
+  }
+  const problems: Problem[] = [];
+  for (const [family, spellings] of families) {
+    if (spellings.size < 2) continue;
+    const groups = [...spellings.values()];
+    let main = groups[0] as (typeof groups)[number];
+    for (const g of groups) if (g.keys.length > main.keys.length) main = g;
+    const others = groups.filter((g) => g !== main);
+    const odd = others.flatMap((g) => g.keys).sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
+    const first = odd[0] as BibEntry;
+    const location = locationOf(undefined, first);
+    const list = groups.map((g) => `"${g.name}" (${g.keys.length})`).join(', ');
+    problems.push({
+      rule: 'reference-inconsistent-venue',
+      check: 'references',
+      severity: 'info',
+      message: `${family} is spelled ${groups.length} different ways in the bibliography`,
+      ...(location ? { location } : {}),
+      detail: `Spellings found: ${list}. The most common is "${main.name}". Entries that differ: ${odd.map((e) => `\`${e.key}\``).join(', ')}.`,
+      fix: `Use one spelling in every entry, for example "${main.name}". Many venues ask for a consistent form, and a style that abbreviates venue names works best when the names match.`,
+      ...(first.raw ? { evidence: first.raw } : {}),
+      data: {
+        family,
+        spellings: groups.map((g) => ({ name: g.name, keys: g.keys.map((e) => e.key) })),
+      },
+    });
+  }
+  return problems;
+}
