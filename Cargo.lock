@@ -303,6 +303,7 @@ name = "overfull-refs"
 version = "0.1.0"
 dependencies = [
  "overfull-bib",
+ "overfull-model",
  "regex",
  "serde",
  "serde_json",
