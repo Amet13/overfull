@@ -7,6 +7,7 @@ export * from './pdf/index.js';
 export * from './refs/index.js';
 export * from './report/index.js';
 export * from './rules.js';
+export * from './supplement/index.js';
 export * from './types.js';
 export * from './venue/index.js';
 

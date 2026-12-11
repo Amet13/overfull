@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `overfull check --supplement <folder|zip>` (with `--supplement-max-mb` and `--supplement-author`): checks the supplementary
+  archive for oversize, `.git` and cache entries, a missing README, and author names, emails or home paths in its files. Nothing
+  changes without the flag. Closes #295.
+
 ## [v4.3.0] - 2026-12-11
 
 Changes merged since v4.2.0, each after the full test suite and the template

@@ -10543,13 +10543,181 @@ var init_anonymity_paths = __esm({
   }
 });
 
+// ../packages/core/src/supplement/index.ts
+function escapeRe2(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function forbiddenDir(path) {
+  const parts = path.split("/");
+  return parts.slice(0, -1).find((p) => FORBIDDEN_DIRS.includes(p));
+}
+function forbiddenProblems(entries) {
+  const out = [];
+  const seenDirs = /* @__PURE__ */ new Set();
+  for (const e of entries) {
+    const dir = forbiddenDir(e.path);
+    let what;
+    let file = e.path;
+    if (dir) {
+      const parts = e.path.split("/");
+      file = `${parts.slice(0, parts.indexOf(dir) + 1).join("/")}/`;
+      if (seenDirs.has(file)) continue;
+      seenDirs.add(file);
+      what = `The \`${dir}\` folder`;
+    } else if (FORBIDDEN_FILE.test(e.path)) {
+      what = `\`${e.path}\``;
+    }
+    if (!what) continue;
+    out.push({
+      rule: "supplement-forbidden-entry",
+      check: "venue",
+      severity: "warning",
+      message: `${what} is in the supplement`,
+      location: { file },
+      detail: "Version control history, caches and system files carry author names, paths and size nobody needs.",
+      fix: "Build the archive from a clean export (`git archive`), or delete it before zipping.",
+      data: { path: file }
+    });
+  }
+  return out;
+}
+function anonymityProblems(entries, authors) {
+  const names = authors.map((a) => a.trim()).filter((a) => a.length >= 3);
+  const nameRe = names.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.map(escapeRe2).join("|")})(?![\\p{L}\\p{N}])`, "iu") : void 0;
+  const out = [];
+  const add = (path, line, what, found) => {
+    out.push({
+      rule: "supplement-anonymity",
+      check: "venue",
+      severity: "error",
+      message: `${what} in the supplement: ${found}`,
+      location: { file: path, ...line ? { line } : {} },
+      detail: "Reviewers open the supplement, so anything that names the authors breaks a double-blind review.",
+      fix: "Replace it with `Anonymous` or a relative path, and rebuild the archive.",
+      data: { path, what }
+    });
+  };
+  for (const e of entries) {
+    if (forbiddenDir(e.path)) continue;
+    const m = nameRe?.exec(e.path);
+    if (m) add(e.path, void 0, "Author name in a file name", m[0]);
+    if (e.text === void 0) continue;
+    const lines = e.text.split(/\r?\n/);
+    let reported = 0;
+    for (let i = 0; i < lines.length && reported < 5; i++) {
+      const text3 = lines[i];
+      const home = HOME_PATH.exec(text3);
+      const name = nameRe?.exec(text3);
+      const email = [...text3.matchAll(EMAIL)].map((x) => x[0]).find((x) => !HARMLESS_EMAIL.test(x));
+      const hit = name ? ["Author name", name[0]] : email ? ["Email address", email] : home ? ["Home-directory path", home[0]] : void 0;
+      if (!hit) continue;
+      add(e.path, i + 1, hit[0], hit[1]);
+      reported++;
+    }
+  }
+  return out;
+}
+function supplementProblems(entries, opts = {}) {
+  const problems = [];
+  const total = entries.reduce((n, e) => n + e.size, 0);
+  if (opts.maxBytes !== void 0 && total > opts.maxBytes) {
+    const mb = (n) => (n / 1e6).toFixed(1);
+    problems.push({
+      rule: "supplement-too-large",
+      check: "venue",
+      severity: "error",
+      message: `The supplement is ${mb(total)} MB, over the ${mb(opts.maxBytes)} MB limit`,
+      detail: "Counted as the uncompressed size of all files.",
+      fix: "Remove checkpoints, data sets and build output, or host large files elsewhere and link them anonymously.",
+      data: { bytes: total, limit: opts.maxBytes }
+    });
+  }
+  problems.push(...forbiddenProblems(entries));
+  if (entries.length && !entries.some((e) => README.test(e.path) && e.path.split("/").length <= 2)) {
+    problems.push({
+      rule: "supplement-no-readme",
+      check: "venue",
+      severity: "info",
+      message: "The supplement has no README at its top",
+      fix: "Add a short README: what is in the archive and how to run it."
+    });
+  }
+  problems.push(...anonymityProblems(entries, opts.authors ?? []));
+  return problems;
+}
+var FORBIDDEN_DIRS, FORBIDDEN_FILE, README, EMAIL, HARMLESS_EMAIL, supplementRules;
+var init_supplement = __esm({
+  "../packages/core/src/supplement/index.ts"() {
+    "use strict";
+    init_anonymity_paths();
+    FORBIDDEN_DIRS = [
+      ".git",
+      ".hg",
+      ".svn",
+      "__MACOSX",
+      "__pycache__",
+      ".ipynb_checkpoints",
+      ".idea",
+      ".vscode",
+      "node_modules",
+      ".venv"
+    ];
+    FORBIDDEN_FILE = /(?:^|\/)(?:\.DS_Store|Thumbs\.db|\.env)$|\.(?:pyc|pyo|swp)$/;
+    README = /(?:^|\/)readme(?:\.[a-z]+)?$/i;
+    EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+    HARMLESS_EMAIL = /@(?:example\.(?:com|org|net)|users\.noreply\.github\.com)$|^noreply@/i;
+    supplementRules = [
+      {
+        id: "supplement-too-large",
+        check: "venue",
+        severity: "error",
+        title: "Supplementary archive over the size limit",
+        summary: "The supplementary files add up to more than the limit given with `--supplement-max-mb`. Take the limit from the venue call.",
+        fix: "Remove checkpoints, data sets and build output, or host large files elsewhere and link them anonymously."
+      },
+      {
+        id: "supplement-forbidden-entry",
+        check: "venue",
+        severity: "warning",
+        title: "Version control, cache or system file in the supplement",
+        summary: "The supplement holds a `.git` folder, a cache (`__pycache__`, `.ipynb_checkpoints`), an editor folder or a system file (`.DS_Store`, `.env`). They leak history and author names and add size.",
+        fix: "Build the archive from a clean export (`git archive`), or delete these entries before zipping."
+      },
+      {
+        id: "supplement-no-readme",
+        check: "venue",
+        severity: "info",
+        title: "Supplement without a README",
+        summary: "No `README` file at the top of the supplement. Reviewers open the code with only that file as a guide.",
+        fix: "Add a short README: what is in the archive and how to run it."
+      },
+      {
+        id: "supplement-anonymity",
+        check: "venue",
+        severity: "error",
+        title: "Author name, email or home path in the supplement",
+        summary: "A file name or text file holds an author name, an email address or a home-directory path (`/home/<user>/`). Reviewers see it, and a double-blind venue can desk-reject for it.",
+        fix: "Replace it with `Anonymous` or a relative path, and rebuild the archive."
+      },
+      {
+        id: "supplement-unreadable",
+        check: "venue",
+        severity: "error",
+        title: "Supplement cannot be opened",
+        summary: "The supplement path is missing, is not a folder or a zip file, or the zip is damaged.",
+        fix: "Check the path and re-create the zip."
+      }
+    ];
+  }
+});
+
 // ../packages/core/src/venue/git-identity.ts
 function isFullName(name) {
   const words2 = name.trim().split(/\s+/);
   return words2.length >= 2 && words2.every((w) => new RegExp("\\p{L}{2,}", "u").test(w));
 }
 function wordRegex(needle, notAfter = "") {
-  const body = needle.trim().split(/\s+/).map(escapeRe2).join("\\s+");
+  const body = needle.trim().split(/\s+/).map(escapeRe3).join("\\s+");
   return new RegExp(`(?<![\\p{L}\\p{N}${notAfter}])${body}(?![\\p{L}\\p{N}])`, "iu");
 }
 function gitIdentityProblems(ctx) {
@@ -10596,12 +10764,12 @@ function gitIdentityProblems(ctx) {
   }
   return problems;
 }
-var MAX_REPORTED, escapeRe2;
+var MAX_REPORTED, escapeRe3;
 var init_git_identity = __esm({
   "../packages/core/src/venue/git-identity.ts"() {
     "use strict";
     MAX_REPORTED = 10;
-    escapeRe2 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    escapeRe3 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 });
 
@@ -11009,7 +11177,7 @@ function authorFix(profile, cls) {
   }
   return "Use `\\author{Anonymous}` or the venue class\u2019s review/anonymous option";
 }
-function anonymityProblems(ctx, profile) {
+function anonymityProblems2(ctx, profile) {
   const problems = [];
   const pdfAuthor = ctx.facts?.info.author ?? ctx.facts?.xmp.creators?.join(", ");
   if (pdfAuthor && !ANON3.test(pdfAuthor)) {
@@ -12509,7 +12677,7 @@ function venueCheck(profile, ctx) {
   const problems = [
     ...pastEditionLimits(profile, now, pageLimitProblems(profile, ctx)),
     ...paperSizeProblems(profile, ctx),
-    ...profile.anonymous ? [...anonymityProblems(ctx, profile), ...anonymityLinkProblems(ctx)] : [],
+    ...profile.anonymous ? [...anonymityProblems2(ctx, profile), ...anonymityLinkProblems(ctx)] : [],
     ...styleFileProblems(profile, ctx.texFiles ?? []),
     ...layoutProblems(profile, ctx),
     ...marginProblems(profile, ctx),
@@ -13578,7 +13746,8 @@ function allRules() {
     ...type3Rules,
     ...imageRules,
     ...smallTextRules,
-    ...venueRules
+    ...venueRules,
+    ...supplementRules
   ]) {
     if (!seen.has(r.id)) seen.set(r.id, r);
   }
@@ -13613,6 +13782,7 @@ var init_rules4 = __esm({
     init_log();
     init_pdf();
     init_refs();
+    init_supplement();
     init_venue();
   }
 });
@@ -13748,6 +13918,7 @@ var init_src = __esm({
     init_refs();
     init_report();
     init_rules4();
+    init_supplement();
     init_types();
     init_venue();
   }
@@ -22229,17 +22400,17 @@ function agentKit() {
       const root = templatesDir();
       const src = root ? join3(root, name) : void 0;
       if (!src || !existsSync5(src)) continue;
-      const walk2 = (dir) => {
+      const walk3 = (dir) => {
         for (const entry of readdirSync3(dir, { withFileTypes: true })) {
           const full = join3(dir, entry.name);
-          if (entry.isDirectory()) walk2(full);
+          if (entry.isDirectory()) walk3(full);
           else if (entry.isFile()) {
             const rel2 = relative4(src, full).split(sep4).join("/");
             if (isAgentKitFile(rel2)) files.push({ path: rel2, content: readFileSync3(full) });
           }
         }
       };
-      walk2(src);
+      walk3(src);
     }
     if (files.some((f) => f.path === "AGENTS.md"))
       return files.sort((a, b) => a.path.localeCompare(b.path));
@@ -32845,7 +33016,7 @@ var init_pdf_worker = __esm({
       var defineProperty = Object.defineProperty;
       var stringSlice = uncurryThis("".slice);
       var replace = uncurryThis("".replace);
-      var join18 = uncurryThis([].join);
+      var join19 = uncurryThis([].join);
       var CONFIGURABLE_LENGTH = DESCRIPTORS && !fails(function() {
         return defineProperty(function() {
         }, "length", { value: 8 }).length !== 8;
@@ -32872,7 +33043,7 @@ var init_pdf_worker = __esm({
         }
         var state = enforceInternalState(value);
         if (!hasOwn(state, "source")) {
-          state.source = join18(TEMPLATE, typeof name == "string" ? name : "");
+          state.source = join19(TEMPLATE, typeof name == "string" ? name : "");
         }
         return value;
       };
@@ -34880,7 +35051,7 @@ var init_pdf_worker = __esm({
       var charAt = uncurryThis("".charAt);
       var Uint8Array2 = globalThis2.Uint8Array;
       var $Array = globalThis2.Array;
-      var join18 = uncurryThis([].join);
+      var join19 = uncurryThis([].join);
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toBase64 || !(function() {
         try {
           var target2 = new Uint8Array2();
@@ -34926,7 +35097,7 @@ var init_pdf_worker = __esm({
               result[written++] = "=";
             }
           }
-          return join18(result, "");
+          return join19(result, "");
         }
       });
     });
@@ -34937,7 +35108,7 @@ var init_pdf_worker = __esm({
       var anUint8Array = an_uint8_array_namespaceFn();
       var notDetached = array_buffer_not_detached_namespaceFn();
       var numberToString = uncurryThis(1.1.toString);
-      var join18 = uncurryThis([].join);
+      var join19 = uncurryThis([].join);
       var $Array = Array;
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toHex || !(function() {
@@ -34957,7 +35128,7 @@ var init_pdf_worker = __esm({
             var hex = numberToString(this[i], 16);
             result[i] = hex.length === 1 ? "0" + hex : hex;
           }
-          return join18(result, "");
+          return join19(result, "");
         }
       });
     });
@@ -49273,7 +49444,7 @@ var init_pdf_worker = __esm({
         let predefined = false;
         let format2, i, ii;
         let raw = null;
-        function readSupplement() {
+        function readSupplement2() {
           const supplementsCount = bytes2[pos++];
           for (i = 0; i < supplementsCount; i++) {
             const code3 = bytes2[pos++];
@@ -49318,7 +49489,7 @@ var init_pdf_worker = __esm({
           const dataEnd = pos;
           if (format2 & 128) {
             bytes2[dataStart] &= 127;
-            readSupplement();
+            readSupplement2();
           }
           raw = bytes2.subarray(dataStart, dataEnd);
         }
@@ -68301,7 +68472,7 @@ var init_pdf_worker = __esm({
         if (!this.#elementsByPage) {
           const elementsByPage = new RefMap();
           const visited = /* @__PURE__ */ new Set();
-          const walk2 = (dict, level) => {
+          const walk3 = (dict, level) => {
             if (!(dict instanceof Dict) || visited.has(dict)) {
               return;
             }
@@ -68318,7 +68489,7 @@ var init_pdf_worker = __esm({
               if (kid instanceof Dict) {
                 const type = kid.get("Type");
                 if (!isName(type, "MCR") && !isName(type, "OBJR")) {
-                  walk2(kid, level + 1);
+                  walk3(kid, level + 1);
                   continue;
                 }
                 const kidPageRef = kid.getRaw("Pg");
@@ -68339,7 +68510,7 @@ var init_pdf_worker = __esm({
           };
           const kids = this.dict.get("K");
           for (const kid of Array.isArray(kids) ? kids : [kids]) {
-            walk2(this.xref.fetchIfRef(kid), 0);
+            walk3(this.xref.fetchIfRef(kid), 0);
           }
           this.#elementsByPage = elementsByPage;
         }
@@ -94443,7 +94614,7 @@ var init_pdf2 = __esm({
       var defineProperty = Object.defineProperty;
       var stringSlice = uncurryThis("".slice);
       var replace = uncurryThis("".replace);
-      var join18 = uncurryThis([].join);
+      var join19 = uncurryThis([].join);
       var CONFIGURABLE_LENGTH = DESCRIPTORS && !fails(function() {
         return defineProperty(function() {
         }, "length", { value: 8 }).length !== 8;
@@ -94470,7 +94641,7 @@ var init_pdf2 = __esm({
         }
         var state = enforceInternalState(value);
         if (!hasOwn(state, "source")) {
-          state.source = join18(TEMPLATE, typeof name == "string" ? name : "");
+          state.source = join19(TEMPLATE, typeof name == "string" ? name : "");
         }
         return value;
       };
@@ -96851,7 +97022,7 @@ var init_pdf2 = __esm({
       var charAt = uncurryThis("".charAt);
       var Uint8Array2 = globalThis2.Uint8Array;
       var $Array = globalThis2.Array;
-      var join18 = uncurryThis([].join);
+      var join19 = uncurryThis([].join);
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toBase64 || !(function() {
         try {
           var target2 = new Uint8Array2();
@@ -96897,7 +97068,7 @@ var init_pdf2 = __esm({
               result[written++] = "=";
             }
           }
-          return join18(result, "");
+          return join19(result, "");
         }
       });
     });
@@ -96908,7 +97079,7 @@ var init_pdf2 = __esm({
       var anUint8Array = an_uint8_array_namespaceFn2();
       var notDetached = array_buffer_not_detached_namespaceFn2();
       var numberToString = uncurryThis(1.1.toString);
-      var join18 = uncurryThis([].join);
+      var join19 = uncurryThis([].join);
       var $Array = Array;
       var Uint8Array2 = globalThis2.Uint8Array;
       var INCORRECT_BEHAVIOR_OR_DOESNT_EXISTS = !Uint8Array2 || !Uint8Array2.prototype.toHex || !(function() {
@@ -96928,7 +97099,7 @@ var init_pdf2 = __esm({
             var hex = numberToString(this[i], 16);
             result[i] = hex.length === 1 ? "0" + hex : hex;
           }
-          return join18(result, "");
+          return join19(result, "");
         }
       });
     });
@@ -97775,7 +97946,7 @@ var init_pdf2 = __esm({
           items,
           styles: /* @__PURE__ */ Object.create(null)
         };
-        function walk2(node) {
+        function walk3(node) {
           if (!node) {
             return;
           }
@@ -97799,10 +97970,10 @@ var init_pdf2 = __esm({
             return;
           }
           for (const child of node.children) {
-            walk2(child);
+            walk3(child);
           }
         }
-        walk2(xfa);
+        walk3(xfa);
         return output;
       }
       static shouldBuildText(name) {
@@ -124176,6 +124347,113 @@ var init_pdf3 = __esm({
   }
 });
 
+// ../packages/cli/src/supplement.ts
+import { existsSync as existsSync7, lstatSync as lstatSync4, readdirSync as readdirSync5, readFileSync as readFileSync8 } from "node:fs";
+import { join as join8 } from "node:path";
+import { inflateRawSync } from "node:zlib";
+function looksText(buf) {
+  return !buf.subarray(0, 4096).includes(0);
+}
+function walk(root) {
+  const out = [];
+  const visit = (dir, rel2) => {
+    for (const name of readdirSync5(dir)) {
+      if (out.length >= MAX_ENTRIES2) throw new SupplementError(`more than ${MAX_ENTRIES2} files`);
+      const full = join8(dir, name);
+      const path = rel2 ? `${rel2}/${name}` : name;
+      const st = lstatSync4(full);
+      if (st.isSymbolicLink()) continue;
+      if (st.isDirectory()) {
+        if ([".git", ".hg", ".svn", "node_modules", ".venv"].includes(name)) {
+          out.push({ path: `${path}/`, size: 0 });
+          continue;
+        }
+        visit(full, path);
+      } else if (st.isFile()) {
+        const entry = { path, size: st.size };
+        if (st.size <= MAX_TEXT_BYTES && TEXT_EXT.test(path)) {
+          const buf = readFileSync8(full);
+          if (looksText(buf)) entry.text = buf.toString("utf8");
+        }
+        out.push(entry);
+      }
+    }
+  };
+  visit(root, "");
+  return out;
+}
+function readZip(buf) {
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) {
+    if (buf.readUInt32LE(i) === 101010256) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new SupplementError("not a zip file (no end-of-archive record)");
+  const count = buf.readUInt16LE(eocd + 10);
+  let p = buf.readUInt32LE(eocd + 16);
+  const out = [];
+  for (let n = 0; n < count; n++) {
+    if (p + 46 > buf.length || buf.readUInt32LE(p) !== 33639248)
+      throw new SupplementError("damaged zip (bad central directory)");
+    const method = buf.readUInt16LE(p + 10);
+    const csize = buf.readUInt32LE(p + 20);
+    const size = buf.readUInt32LE(p + 24);
+    const nlen = buf.readUInt16LE(p + 28);
+    const xlen = buf.readUInt16LE(p + 30);
+    const clen = buf.readUInt16LE(p + 32);
+    const local = buf.readUInt32LE(p + 42);
+    const path = buf.toString("utf8", p + 46, p + 46 + nlen).replace(/\\/g, "/");
+    p += 46 + nlen + xlen + clen;
+    if (out.length >= MAX_ENTRIES2) throw new SupplementError(`more than ${MAX_ENTRIES2} files`);
+    const entry = { path, size };
+    if (!path.endsWith("/") && size <= MAX_TEXT_BYTES && TEXT_EXT.test(path)) {
+      try {
+        const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+        const data = buf.subarray(start, start + csize);
+        const raw = method === 0 ? data : method === 8 ? inflateRawSync(data) : void 0;
+        if (raw && looksText(raw)) entry.text = raw.toString("utf8");
+      } catch {
+      }
+    }
+    out.push(entry);
+  }
+  return out;
+}
+function readSupplement(path) {
+  if (!existsSync7(path)) return { problem: unreadable(path, "no such file or folder") };
+  try {
+    const st = lstatSync4(path);
+    if (st.isDirectory()) return { entries: walk(path) };
+    if (!st.isFile()) return { problem: unreadable(path, "not a folder or a zip file") };
+    if (st.size > MAX_ZIP_BYTES)
+      return { problem: unreadable(path, "zip file is too large to read") };
+    return { entries: readZip(readFileSync8(path)) };
+  } catch (err) {
+    return { problem: unreadable(path, err instanceof Error ? err.message : String(err)) };
+  }
+}
+var MAX_ENTRIES2, MAX_TEXT_BYTES, MAX_ZIP_BYTES, TEXT_EXT, SupplementError, unreadable;
+var init_supplement2 = __esm({
+  "../packages/cli/src/supplement.ts"() {
+    "use strict";
+    MAX_ENTRIES2 = 2e4;
+    MAX_TEXT_BYTES = 2e5;
+    MAX_ZIP_BYTES = 2e9;
+    TEXT_EXT = /\.(?:py|ipynb|md|markdown|txt|rst|cfg|ini|toml|ya?ml|json|sh|bash|r|jl|m|c|cc|cpp|h|hpp|cu|java|js|ts|rs|go|tex|bib|csv|tsv|html|xml|bat|ps1)$|(?:^|\/)(?:readme|license|makefile|dockerfile|requirements\.txt)[^/]*$/i;
+    SupplementError = class extends Error {
+    };
+    unreadable = (path, why) => ({
+      rule: "supplement-unreadable",
+      check: "venue",
+      severity: "error",
+      message: `Cannot open the supplement ${path}: ${why}`,
+      fix: "Check the path and re-create the zip."
+    });
+  }
+});
+
 // ../packages/cli/src/verapdf.ts
 import { relative as relative7 } from "node:path";
 function verapdfFlavour(pdfuaPart) {
@@ -124236,8 +124514,8 @@ var init_verapdf2 = __esm({
 });
 
 // ../packages/cli/src/check.ts
-import { existsSync as existsSync7, readFileSync as readFileSync8, statSync as statSync3 } from "node:fs";
-import { join as join8, posix, relative as relative8, resolve as resolve6 } from "node:path";
+import { existsSync as existsSync8, readFileSync as readFileSync9, statSync as statSync3 } from "node:fs";
+import { join as join9, posix, relative as relative8, resolve as resolve6 } from "node:path";
 function sourcesOf(inp) {
   if (!inp.sources) {
     const { files, truncated } = listProjectFiles(inp.root);
@@ -124251,7 +124529,7 @@ function missingInputError(what, given, config) {
   let hint = "";
   if (what !== "bib") {
     const dir = what === "pdf" ? config.build.outDir : config.build.auxDir;
-    const expected = join8(dir, `${config.jobname}.${what}`).split("\\").join("/");
+    const expected = join9(dir, `${config.jobname}.${what}`).split("\\").join("/");
     hint = ` The jobname is "${config.jobname}" (from ${config.jobnameSource}), so the build writes ${expected}. Check the path and the jobname (\`jobname:\` in overfull.yml, \`$jobname\` in .latexmkrc), or build the document before this step.`;
   } else hint = " Check the path (relative to the project directory).";
   return new UsageError(`${label} not found: ${given} (given as \`${what}\`).${hint}`);
@@ -124276,14 +124554,14 @@ async function gather(opts, config, needPdf) {
   const root = config.root;
   const out = config.build.outDir;
   const aux = config.build.auxDir;
-  const logAbs = opts.log ? insideRoot(root, opts.log, "Log file") : insideRoot(root, join8(aux, `${config.jobname}.log`), "Log file");
-  const pdfAbs = opts.pdf ? insideRoot(root, opts.pdf, "PDF") : insideRoot(root, join8(out, `${config.jobname}.pdf`), "PDF");
-  if (opts.pdf && needPdf && !existsSync7(pdfAbs)) throw missingInputError("pdf", opts.pdf, config);
-  if (opts.log && !existsSync7(logAbs)) throw missingInputError("log", opts.log, config);
-  if (opts.aux && !existsSync7(insideRoot(root, opts.aux, "Aux file")))
+  const logAbs = opts.log ? insideRoot(root, opts.log, "Log file") : insideRoot(root, join9(aux, `${config.jobname}.log`), "Log file");
+  const pdfAbs = opts.pdf ? insideRoot(root, opts.pdf, "PDF") : insideRoot(root, join9(out, `${config.jobname}.pdf`), "PDF");
+  if (opts.pdf && needPdf && !existsSync8(pdfAbs)) throw missingInputError("pdf", opts.pdf, config);
+  if (opts.log && !existsSync8(logAbs)) throw missingInputError("log", opts.log, config);
+  if (opts.aux && !existsSync8(insideRoot(root, opts.aux, "Aux file")))
     throw missingInputError("aux", opts.aux, config);
   for (const b of opts.bib ?? []) {
-    if (!existsSync7(insideRoot(root, b, "Bibliography file")))
+    if (!existsSync8(insideRoot(root, b, "Bibliography file")))
       throw missingInputError("bib", b, config);
   }
   const inputs = {
@@ -124297,10 +124575,10 @@ async function gather(opts, config, needPdf) {
   if (log !== void 0) inputs.log = log;
   const auxText = opts.aux ? readIfExists(insideRoot(root, opts.aux, "Aux file")) : readAux(root, config.jobname, aux);
   if (auxText !== void 0) inputs.aux = auxText;
-  const bcf = readIfExists(insideRoot(root, join8(aux, `${config.jobname}.bcf`), "Bcf file"));
+  const bcf = readIfExists(insideRoot(root, join9(aux, `${config.jobname}.bcf`), "Bcf file"));
   if (bcf !== void 0) inputs.bcf = bcf;
-  if (needPdf && existsSync7(pdfAbs)) requireRegularFile(pdfAbs);
-  if (needPdf && existsSync7(pdfAbs)) {
+  if (needPdf && existsSync8(pdfAbs)) requireRegularFile(pdfAbs);
+  if (needPdf && existsSync8(pdfAbs)) {
     if (opts.verapdf !== false && (opts.checks ?? config.checks).includes("accessibility"))
       inputs.docker = await dockerTools(opts, config);
     try {
@@ -124322,7 +124600,7 @@ function missingPdfReason(inp) {
 }
 function bibliographyAttribution(config, bib = config.bib, texFiles) {
   const root = config.root;
-  const bblRel = join8(config.build.auxDir, `${config.jobname}.bbl`).split("\\").join("/");
+  const bblRel = join9(config.build.auxDir, `${config.jobname}.bbl`).split("\\").join("/");
   const bblAbs = insideRootOrUndefined(root, bblRel);
   let bblText;
   try {
@@ -124479,7 +124757,7 @@ async function references(inp, opts) {
     const link = project ? symlinkOnPath(root, path) : void 0;
     if (project && isCI(env)) {
       cache2 = new MemoryCache();
-      if (existsSync7(path) || link) {
+      if (existsSync8(path) || link) {
         extra.push({
           rule: "refs-cache-ignored",
           check: "references",
@@ -124574,7 +124852,7 @@ async function accessibility(inp, opts, results) {
   if (!inp.facts) return skipped2("accessibility", missingPdfReason(inp));
   let verapdf;
   if (opts.verapdf !== false)
-    verapdf = await runVeraPdf(join8(inp.root, inp.pdfPath), opts.env, {
+    verapdf = await runVeraPdf(join9(inp.root, inp.pdfPath), opts.env, {
       ...inp.facts.pdfua !== void 0 ? { pdfuaPart: inp.facts.pdfua } : {},
       ...inp.docker ? { docker: inp.docker } : {}
     });
@@ -124620,7 +124898,7 @@ function reviewRoundsFor(inp) {
 }
 function venue(inp) {
   const { config } = inp;
-  if (!inp.facts && !existsSync7(join8(config.root, config.main)))
+  if (!inp.facts && !existsSync8(join9(config.root, config.main)))
     return skipped2("venue", missingPdfReason(inp));
   const { files, truncated, texFiles, skipped: skippedFiles } = sourcesOf(inp);
   const result = venueCheck(config.profile, {
@@ -124659,6 +124937,24 @@ function venue(inp) {
   }
   return result;
 }
+function addSupplement(results, root, opts) {
+  const read = readSupplement(resolve6(opts.cwd ?? process.cwd(), opts.supplement));
+  const problems = "problem" in read ? [read.problem] : supplementProblems(read.entries, {
+    ...opts.supplementMaxMb !== void 0 ? { maxBytes: opts.supplementMaxMb * 1e6 } : {},
+    authors: [...opts.supplementAuthors ?? [], ...gitUserNames(root)]
+  });
+  let result = results.find((r) => r.check === "venue");
+  if (!result) {
+    result = { check: "venue", status: "pass", problems: [] };
+    results.push(result);
+  }
+  if (result.status === "skipped") {
+    delete result.skippedReason;
+    result.status = "pass";
+  }
+  result.problems.push(...problems);
+  result.status = statusOf(result.problems);
+}
 function truncatedProblem() {
   return {
     rule: "project-files-truncated",
@@ -124688,7 +124984,7 @@ async function locateSources(inp, results, opts, cwd) {
     });
   };
   const synctexAbs = insideRootOrUndefined(inp.root, synctexRel);
-  if (!synctexAbs || !existsSync7(synctexAbs)) {
+  if (!synctexAbs || !existsSync8(synctexAbs)) {
     note(
       `no SyncTeX file (${synctexRel})`,
       "Build with `overfull build` (it passes `-synctex=1`), or pass `--synctex <file>`."
@@ -124696,8 +124992,8 @@ async function locateSources(inp, results, opts, cwd) {
     return;
   }
   try {
-    const pdf = new Uint8Array(readFileSync8(join8(inp.root, inp.pdfPath)));
-    const synctex = new Uint8Array(readFileSync8(synctexAbs));
+    const pdf = new Uint8Array(readFileSync9(join9(inp.root, inp.pdfPath)));
+    const synctex = new Uint8Array(readFileSync9(synctexAbs));
     const sources = Object.fromEntries(sourcesOf(inp).texFiles.map((f) => [f.path, f.content]));
     const make = opts.locator ?? (async (p, s, src) => {
       const pb = await loadProofback();
@@ -124750,11 +125046,12 @@ async function runCheck(opts = {}) {
   if (wanted.has("accessibility"))
     results.push(await accessibility(inp, { ...opts, env }, results));
   if (wanted.has("venue")) results.push(venue(inp));
+  if (opts.supplement) addSupplement(results, config.root, opts);
   results.sort((a, b) => CHECK_IDS.indexOf(a.check) - CHECK_IDS.indexOf(b.check));
   mergeDuplicateFindings(results);
   await locateSources(inp, results, opts, cwd);
   for (const r of results) r.problems = sortProblems(r.problems);
-  const target2 = existsSync7(join8(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
+  const target2 = existsSync8(join9(config.root, inp.pdfPath)) ? inp.pdfPath : config.main;
   return {
     tool: "overfull",
     version: VERSION,
@@ -124776,7 +125073,7 @@ async function runCheck(opts = {}) {
 function sarifFallbackFile(cwd, env, configPath, main2) {
   try {
     const cfg = loadConfig(cwd, configPath, env, main2 ? { main: main2 } : {});
-    return existsSync7(join8(cfg.root, cfg.main)) ? cfg.main : void 0;
+    return existsSync8(join9(cfg.root, cfg.main)) ? cfg.main : void 0;
   } catch {
     return void 0;
   }
@@ -124802,6 +125099,7 @@ var init_check3 = __esm({
     init_pdf3();
     init_project();
     init_safety();
+    init_supplement2();
     init_tools();
     init_verapdf2();
     init_version();
@@ -124866,8 +125164,8 @@ __export(init_exports, {
   offerMailto: () => offerMailto,
   withMailto: () => withMailto
 });
-import { existsSync as existsSync8, readdirSync as readdirSync5, readFileSync as readFileSync9, writeFileSync as writeFileSync5 } from "node:fs";
-import { dirname as dirname9, isAbsolute as isAbsolute6, join as join9, relative as relative9, resolve as resolve7 } from "node:path";
+import { existsSync as existsSync9, readdirSync as readdirSync6, readFileSync as readFileSync10, writeFileSync as writeFileSync5 } from "node:fs";
+import { dirname as dirname9, isAbsolute as isAbsolute6, join as join10, relative as relative9, resolve as resolve7 } from "node:path";
 async function initGit(target2, template, env) {
   if (!which("git", env)) return void 0;
   const opts = { cwd: target2, env, timeoutMs: 2e4 };
@@ -124898,7 +125196,7 @@ function withMailto(config, email) {
 async function offerMailto(configPath, io, ask = io.ask ?? askYesNo) {
   let config;
   try {
-    config = readFileSync9(configPath, "utf8");
+    config = readFileSync10(configPath, "utf8");
   } catch {
     return void 0;
   }
@@ -124978,8 +125276,8 @@ async function initCommand(args, ioIn) {
   }
   const embedded = hasEmbeddedTemplate(template);
   const root = embedded ? void 0 : templatesDir();
-  const src = root ? join9(root, template) : void 0;
-  if (!embedded && (!src || !existsSync8(src)))
+  const src = root ? join10(root, template) : void 0;
+  if (!embedded && (!src || !existsSync9(src)))
     throw new UsageError(`Template "${template}" is not bundled with this overfull install.`);
   const target2 = resolve7(io.cwd, dir ?? template);
   const rel2 = relative9(io.cwd, target2);
@@ -124987,7 +125285,7 @@ async function initCommand(args, ioIn) {
     insideRootForWrite(io.cwd, target2, "Target directory");
   else if (isDanglingSymlink(target2))
     throw new UsageError(`Target directory "${dir}" is a dangling symlink.`);
-  if (existsSync8(target2) && readdirSync5(target2).length > 0 && values.force !== true) {
+  if (existsSync9(target2) && readdirSync6(target2).length > 0 && values.force !== true) {
     throw new UsageError(
       `${relative9(io.cwd, target2) || "."} is not empty. Choose another directory or pass --force.`
     );
@@ -125000,7 +125298,7 @@ async function initCommand(args, ioIn) {
     io.stdout(jsonOut({ template, dir: shown, git: gitNote ?? null }));
     return 0;
   }
-  const mailtoNote = await offerMailto(join9(target2, "overfull.yml"), io);
+  const mailtoNote = await offerMailto(join10(target2, "overfull.yml"), io);
   const cd = shown === "." ? "" : `  cd ${shown}
 `;
   io.stdout(
@@ -125137,7 +125435,7 @@ async function adoptHere(values, positionals, io) {
       `  ${gitHook.line}`
     );
   if (!dryRun && result.written.some((w) => w.path === "overfull.yml")) {
-    const mailtoNote = await offerMailto(join9(root, "overfull.yml"), io);
+    const mailtoNote = await offerMailto(join10(root, "overfull.yml"), io);
     if (mailtoNote) lines.push("", mailtoNote);
   }
   if (!flagged && !asking)
@@ -125248,10 +125546,10 @@ __export(build_exports, {
   rolloverYear: () => rolloverYear,
   upToDate: () => upToDate
 });
-import { existsSync as existsSync9, readFileSync as readFileSync10, statSync as statSync4 } from "node:fs";
-import { basename as basename4, isAbsolute as isAbsolute7, join as join10, relative as relative10 } from "node:path";
+import { existsSync as existsSync10, readFileSync as readFileSync11, statSync as statSync4 } from "node:fs";
+import { basename as basename4, isAbsolute as isAbsolute7, join as join11, relative as relative10 } from "node:path";
 function latexmkArgs(config, main2) {
-  const rc = existsSync9(join10(config.root, ".latexmkrc")) || existsSync9(join10(config.root, "latexmkrc"));
+  const rc = existsSync10(join11(config.root, ".latexmkrc")) || existsSync10(join11(config.root, "latexmkrc"));
   const { outDir, auxDir, outDirFromConfig } = config.build;
   const dirs = outDirFromConfig || !rc ? [
     `-outdir=${safeRelPath(outDir, "build.outDir")}`,
@@ -125292,17 +125590,17 @@ async function resolveEngine(engine, env, platform = process.platform) {
 }
 function upToDate(config, main2) {
   const root = config.root;
-  const pdf = join10(root, config.build.outDir, `${config.jobname}.pdf`);
-  const fls = [config.build.auxDir, config.build.outDir].map((d) => join10(root, d, `${config.jobname}.fls`)).find((p) => existsSync9(p));
-  const logPath = join10(root, config.build.auxDir, `${config.jobname}.log`);
-  if (!fls || !existsSync9(pdf) || !existsSync9(logPath)) return false;
+  const pdf = join11(root, config.build.outDir, `${config.jobname}.pdf`);
+  const fls = [config.build.auxDir, config.build.outDir].map((d) => join11(root, d, `${config.jobname}.fls`)).find((p) => existsSync10(p));
+  const logPath = join11(root, config.build.auxDir, `${config.jobname}.log`);
+  if (!fls || !existsSync10(pdf) || !existsSync10(logPath)) return false;
   let pdfTime;
   let flsText;
   let log;
   try {
     pdfTime = statSync4(pdf).mtimeMs;
-    flsText = readFileSync10(fls, "utf8");
-    log = readFileSync10(logPath, "utf8");
+    flsText = readFileSync11(fls, "utf8");
+    log = readFileSync11(logPath, "utf8");
   } catch {
     return false;
   }
@@ -125322,7 +125620,7 @@ function upToDate(config, main2) {
     if (!GENERATED2.test(p)) inputs.add(p);
   }
   for (const p of inputs) {
-    const abs = join10(root, p);
+    const abs = join11(root, p);
     if (abs === pdf) continue;
     try {
       if (statSync4(abs).mtimeMs > pdfTime) return false;
@@ -125514,7 +125812,7 @@ Run \`overfull build --help\` for usage.`
       config.jobname = safeJobname(main2.replace(/^.*\//, "").replace(/\.tex$/i, ""));
   }
   insideRoot(config.root, main2, "Main file");
-  if (!existsSync9(join10(config.root, main2))) throw mainNotFound(config, main2, given !== void 0);
+  if (!existsSync10(join11(config.root, main2))) throw mainNotFound(config, main2, given !== void 0);
   const engineArg = str2(values.engine) ?? config.build.engine;
   if (!["auto", "local", "docker"].includes(engineArg))
     throw new UsageError("--engine must be auto, local or docker");
@@ -125536,7 +125834,7 @@ Run \`overfull build --help\` for usage.`
     if (result.code !== 0) result = await installOnDemand(engine, result);
   }
   async function installOnDemand(engine, first3) {
-    const readLog = () => readIfExists(join10(config.root, config.build.auxDir, `${config.jobname}.log`));
+    const readLog = () => readIfExists(join11(config.root, config.build.auxDir, `${config.jobname}.log`));
     const rebuildArgs = ["-g", ...latexmkArgs(config, main2)];
     const common = { result: first3, readLog, root: config.root, stderr: io.stderr };
     if (engine === "local") {
@@ -125605,9 +125903,9 @@ Run \`overfull build --help\` for usage.`
     }
     return result2;
   }
-  const auxDir = join10(config.root, config.build.auxDir);
-  const outDir = join10(config.root, config.build.outDir);
-  const logText = readIfExists(join10(auxDir, `${config.jobname}.log`));
+  const auxDir = join11(config.root, config.build.auxDir);
+  const outDir = join11(config.root, config.build.outDir);
+  const logText = readIfExists(join11(auxDir, `${config.jobname}.log`));
   if (logText === void 0) {
     io.stderr(`${(result.stderr || result.stdout).trim().split("\n").slice(-15).join("\n")}
 `);
@@ -125623,9 +125921,9 @@ Run \`overfull build --help\` for usage.`
   const build2 = { ...analyzed.build, problems: attribute(analyzed.build.problems) };
   const output = { ...analyzed.output, problems: attribute(analyzed.output.problems) };
   const checks = [build2, output];
-  const pdfPath = join10(outDir, `${config.jobname}.pdf`);
-  const pdfRel = join10(config.build.outDir, `${config.jobname}.pdf`).split("\\").join("/");
-  if (existsSync9(pdfPath)) {
+  const pdfPath = join11(outDir, `${config.jobname}.pdf`);
+  const pdfRel = join11(config.build.outDir, `${config.jobname}.pdf`).split("\\").join("/");
+  if (existsSync10(pdfPath)) {
     try {
       const facts = await readPdfFacts(pdfPath);
       checks[1] = mergeOutput(output, [
@@ -125636,11 +125934,11 @@ Run \`overfull build --help\` for usage.`
     }
   }
   for (const c of checks) c.problems = sortProblems(c.problems);
-  const failed = result.code !== 0 || build2.status === "fail" || !existsSync9(pdfPath);
+  const failed = result.code !== 0 || build2.status === "fail" || !existsSync10(pdfPath);
   const report = {
     tool: "overfull",
     version: VERSION,
-    target: existsSync9(pdfPath) ? pdfRel : main2,
+    target: existsSync10(pdfPath) ? pdfRel : main2,
     status: failed ? "fail" : reportStatus(checks),
     checks
   };
@@ -125759,10 +126057,10 @@ __export(fix_exports, {
 import {
   closeSync as closeSync6,
   constants as constants5,
-  existsSync as existsSync10,
+  existsSync as existsSync11,
   fstatSync as fstatSync5,
   openSync as openSync6,
-  readFileSync as readFileSync11,
+  readFileSync as readFileSync12,
   writeFileSync as writeFileSync6
 } from "node:fs";
 function readSource(root, file) {
@@ -125770,7 +126068,7 @@ function readSource(root, file) {
   try {
     const abs = insideRoot(root, file, "File");
     fd = openSync6(abs, constants5.O_RDONLY | (constants5.O_NOFOLLOW ?? 0));
-    return fstatSync5(fd).isFile() ? readFileSync11(fd, "utf8") : void 0;
+    return fstatSync5(fd).isFile() ? readFileSync12(fd, "utf8") : void 0;
   } catch {
     return void 0;
   } finally {
@@ -125803,7 +126101,7 @@ function writeEdits(root, edits, keepCopy) {
     const text3 = was === void 0 ? void 0 : applyEdits(was, list5);
     if (was === void 0 || text3 === void 0)
       throw new UsageError(`${file} changed since the build log was written; build again.`);
-    if (keepCopy && existsSync10(insideRoot(root, `${file}.orig`, "File")))
+    if (keepCopy && existsSync11(insideRoot(root, `${file}.orig`, "File")))
       throw new UsageError(`${file}.orig exists; move it away or put the project under git.`);
     plan2.push({ abs: insideRoot(root, file, "File"), text: text3, was, file });
   }
@@ -125951,8 +126249,22 @@ __export(check_exports, {
   fullReportOf: () => fullReportOf,
   watchedState: () => watchedState
 });
-import { readdirSync as readdirSync6, statSync as statSync5 } from "node:fs";
-import { join as join11, relative as relative11 } from "node:path";
+import { readdirSync as readdirSync7, statSync as statSync5 } from "node:fs";
+import { join as join12, relative as relative11 } from "node:path";
+function supplementOptions(values) {
+  const path = str2(values.supplement);
+  if (!path) return {};
+  const mbText = str2(values["supplement-max-mb"]);
+  const mb = mbText === void 0 ? void 0 : Number(mbText);
+  if (mb !== void 0 && !(mb > 0))
+    throw new UsageError(`--supplement-max-mb takes a number above 0, got "${mbText}"`);
+  const authors = (values["supplement-author"] ?? []).flatMap((a) => a.split(",")).map((a) => a.trim()).filter(Boolean);
+  return {
+    supplement: path,
+    ...mb !== void 0 ? { supplementMaxMb: mb } : {},
+    ...authors.length ? { supplementAuthors: authors } : {}
+  };
+}
 function classifyFiles(positionals, values, rebase = (p) => p) {
   const out = {
     bib: (list2(values.bib) ?? []).map(rebase),
@@ -126058,6 +126370,9 @@ async function checkCommand(args, io) {
       bib: { type: "string" },
       mailto: { type: "string" },
       "no-verapdf": { type: "boolean" },
+      supplement: { type: "string" },
+      "supplement-max-mb": { type: "string" },
+      "supplement-author": { type: "string", multiple: true },
       engine: { type: "string" },
       image: { type: "string" },
       config: { type: "string" }
@@ -126097,6 +126412,7 @@ async function checkCommand(args, io) {
     );
   const progress2 = machine || isCI(io.env) ? void 0 : progressLine(io, "references");
   const refsMemo = values.watch ? /* @__PURE__ */ new Map() : void 0;
+  const supplement = supplementOptions(values);
   const runOnce = async (offline2) => {
     const report = await runCheck({
       ...refsMemo ? { refsMemo } : {},
@@ -126117,6 +126433,7 @@ async function checkCommand(args, io) {
       ...values.refresh ? { refresh: true } : {},
       ...values["project-cache"] ? { projectCache: true } : {},
       ...progress2 ? { progress: progress2 } : {},
+      ...supplement,
       verapdf: values["no-verapdf"] !== true,
       engine,
       ...str2(values.image) ? { image: str2(values.image) } : {}
@@ -126171,18 +126488,18 @@ async function checkCommand(args, io) {
 }
 function watchedState(root, dirs = []) {
   const out = /* @__PURE__ */ new Map();
-  const walk2 = (dir, depth) => {
+  const walk3 = (dir, depth) => {
     let entries;
     try {
-      entries = readdirSync6(dir, { withFileTypes: true });
+      entries = readdirSync7(dir, { withFileTypes: true });
     } catch {
       return;
     }
     for (const e of entries) {
       if (e.name.startsWith(".") || e.name === "node_modules") continue;
-      const p = join11(dir, e.name);
+      const p = join12(dir, e.name);
       if (e.isDirectory()) {
-        if (depth < 3) walk2(p, depth + 1);
+        if (depth < 3) walk3(p, depth + 1);
       } else if (e.isFile() && WATCHED.test(e.name)) {
         try {
           const st = statSync5(p);
@@ -126192,9 +126509,9 @@ function watchedState(root, dirs = []) {
       }
     }
   };
-  walk2(root, 0);
+  walk3(root, 0);
   for (const d of new Set(dirs)) {
-    if (d !== "." && d.split("/").some((part) => part.startsWith("."))) walk2(join11(root, d), 0);
+    if (d !== "." && d.split("/").some((part) => part.startsWith("."))) walk3(join12(root, d), 0);
   }
   return out;
 }
@@ -126309,6 +126626,10 @@ Options:
   --synctex file      SyncTeX file for source lines of PDF findings (default <jobname>.synctex.gz)
   --bib a.bib,b.bib   Bibliography files (default from overfull.yml or main.tex)
   --mailto address    Contact address for CrossRef's polite pool
+  --supplement path   Also check a supplementary folder or zip: forbidden entries (.git,
+                      caches), README, author names, emails and home paths in its files
+  --supplement-max-mb N   Size limit of the supplement in MB (from the venue call)
+  --supplement-author a,b  Author names to look for (git user names are added)
   --no-verapdf        Do not run veraPDF even if installed
   --engine e          Where veraPDF/pdffonts run if not installed: auto (default: the
                       Overfull image when Docker already has it), docker, or local
@@ -126333,7 +126654,7 @@ __export(cite_exports, {
   citeCommand: () => citeCommand,
   sanitizeKey: () => sanitizeKey
 });
-import { readFileSync as readFileSync12, writeFileSync as writeFileSync7 } from "node:fs";
+import { readFileSync as readFileSync13, writeFileSync as writeFileSync7 } from "node:fs";
 import { relative as relative12 } from "node:path";
 function doiOf(e) {
   const d = e.fields.doi && unescapeTexId(e.fields.doi);
@@ -126405,7 +126726,7 @@ async function citeCommand(args, io, lookup3 = lookup) {
   const bibRel = location2.above ? relative12(io.cwd, bibPath).split("\\").join("/") : bibInRoot;
   let text3 = "";
   try {
-    text3 = readFileSync12(bibPath, "utf8");
+    text3 = readFileSync13(bibPath, "utf8");
   } catch (err) {
     if (err.code !== "ENOENT") throw err;
   }
@@ -126675,8 +126996,8 @@ __export(pages_exports, {
   parseRange: () => parseRange,
   pngSize: () => pngSize
 });
-import { closeSync as closeSync7, existsSync as existsSync11, mkdirSync as mkdirSync6, openSync as openSync7, readFileSync as readFileSync13, readSync } from "node:fs";
-import { join as join12, relative as relative13 } from "node:path";
+import { closeSync as closeSync7, existsSync as existsSync12, mkdirSync as mkdirSync6, openSync as openSync7, readFileSync as readFileSync14, readSync } from "node:fs";
+import { join as join13, relative as relative13 } from "node:path";
 function parseRange(spec, max) {
   const pages2 = /* @__PURE__ */ new Set();
   for (const raw of spec.split(",")) {
@@ -126723,7 +127044,7 @@ function pngSize(file) {
 async function plan(pdf, spec, dpi) {
   const pdfjs = await loadPdfjs();
   const task = pdfjs.getDocument({
-    data: new Uint8Array(readFileSync13(pdf)),
+    data: new Uint8Array(readFileSync14(pdf)),
     verbosity: 0,
     isEvalSupported: false
   });
@@ -126777,9 +127098,9 @@ async function pagesCommand(args, io) {
   });
   const pdfArg = str2(values.pdf);
   if (!pdfArg) requireMain(config);
-  const pdfRel = pdfArg ? location2.rebase(pdfArg) : join12(config.build.outDir, `${config.jobname}.pdf`).split("\\").join("/");
+  const pdfRel = pdfArg ? location2.rebase(pdfArg) : join13(config.build.outDir, `${config.jobname}.pdf`).split("\\").join("/");
   const pdfAtRoot = insideRoot(config.root, pdfRel, "PDF");
-  if (!existsSync11(pdfAtRoot))
+  if (!existsSync12(pdfAtRoot))
     throw new UsageError(
       pdfArg ? `${pdfArg} not found.` : `${pdfRel} not found. Build first (\`overfull build\`) or pass --pdf.`
     );
@@ -126787,7 +127108,7 @@ async function pagesCommand(args, io) {
   const outArg = str2(values.out);
   const outDir = insideRootForWrite(
     config.root,
-    outArg ? location2.rebase(outArg) : join12(".overfull", "pages"),
+    outArg ? location2.rebase(outArg) : join13(".overfull", "pages"),
     "Output directory"
   );
   mkdirSync6(outDir, { recursive: true });
@@ -126799,7 +127120,7 @@ async function pagesCommand(args, io) {
   }
   const written = [];
   for (const { page: p, size } of pages2) {
-    const prefix = join12(outDir, `page-${p}`);
+    const prefix = join13(outDir, `page-${p}`);
     let r;
     if (local) {
       r = await run("pdftoppm", [
@@ -126888,8 +127209,8 @@ __export(diff_exports, {
   defaultBase: () => defaultBase,
   diffCommand: () => diffCommand
 });
-import { existsSync as existsSync12, mkdirSync as mkdirSync7, renameSync, rmSync } from "node:fs";
-import { basename as basename5, dirname as dirname10, join as join13, relative as relative14 } from "node:path";
+import { existsSync as existsSync13, mkdirSync as mkdirSync7, renameSync, rmSync } from "node:fs";
+import { basename as basename5, dirname as dirname10, join as join14, relative as relative14 } from "node:path";
 async function git(args, cwd) {
   const r = await run("git", args, { cwd, timeoutMs: 2e4 });
   return r.code === 0 ? r.stdout.trim() : void 0;
@@ -126939,7 +127260,7 @@ async function diffCommand(args, io) {
   if (!mainArg) requireMain(config);
   const main2 = safeRelPath(mainArg ? location2.rebase(mainArg) : config.main);
   insideRoot(config.root, main2, "Main file");
-  if (!existsSync12(join13(config.root, main2))) throw new UsageError(`${main2} not found. Pass --main.`);
+  if (!existsSync13(join14(config.root, main2))) throw new UsageError(`${main2} not found. Pass --main.`);
   const top = await git(["rev-parse", "--show-toplevel"], config.root);
   if (!top)
     throw new UsageError("Not a git repository: `overfull diff` compares against a git revision.");
@@ -126983,7 +127304,7 @@ async function diffCommand(args, io) {
     })
   ) : run(cmd[0], cmd.slice(1), { cwd: config.root });
   const stem2 = basename5(main2).replace(/\.tex$/i, "");
-  const diffTex = join13(dirname10(main2), `${stem2}-diff${sha}.tex`).split("\\").join("/");
+  const diffTex = join14(dirname10(main2), `${stem2}-diff${sha}.tex`).split("\\").join("/");
   const outArg = str2(values.out);
   const outPdf = outArg ? location2.rebase(outArg) : "overfull-diff.pdf";
   const outAbs = insideRootForWrite(config.root, outPdf, "Output PDF");
@@ -126997,7 +127318,7 @@ async function diffCommand(args, io) {
       imageUnavailable(r.stderr) ? imageUnavailableMessage(config.build.image) : `Docker could not start ${config.build.image}. Check --image, OVERFULL_IMAGE or build.image in overfull.yml.`
     );
   };
-  const cleanup = () => rmSync(join13(config.root, diffTex), { force: true });
+  const cleanup = () => rmSync(join14(config.root, diffTex), { force: true });
   const runAttempts = async () => {
     io.stderr(
       `Comparing ${main2} with ${baseRef === sha || /^[0-9a-f]{40}$/.test(baseRef) ? sha : `${baseRef} (${sha})`}${useDocker ? ` in ${config.build.image}` : ""}\u2026
@@ -127016,14 +127337,14 @@ async function diffCommand(args, io) {
         main2
       ]);
       dockerFailed(ld);
-      if (ld.code !== 0 || !existsSync12(join13(config.root, diffTex))) {
+      if (ld.code !== 0 || !existsSync13(join14(config.root, diffTex))) {
         lastError = (ld.error ?? ld.stderr).trim().split("\n").slice(-8).join("\n");
         continue;
       }
-      mkdirSync7(join13(config.root, DIFF_DIR), { recursive: true });
-      const produced = join13(config.root, DIFF_DIR, `${jobname}.pdf`);
+      mkdirSync7(join14(config.root, DIFF_DIR), { recursive: true });
+      const produced = join14(config.root, DIFF_DIR, `${jobname}.pdf`);
       rmSync(produced, { force: true });
-      const rc = existsSync12(join13(config.root, ".latexmkrc"));
+      const rc = existsSync13(join14(config.root, ".latexmkrc"));
       const lmk = await exec([
         "latexmk",
         ...rc ? [] : ["-lualatex"],
@@ -127034,7 +127355,7 @@ async function diffCommand(args, io) {
         safeRelPath(diffTex)
       ]);
       dockerFailed(lmk);
-      if (existsSync12(produced) && (lmk.code === 0 || extra === ATTEMPTS[ATTEMPTS.length - 1])) {
+      if (existsSync13(produced) && (lmk.code === 0 || extra === ATTEMPTS[ATTEMPTS.length - 1])) {
         mkdirSync7(dirname10(outAbs), { recursive: true });
         renameSync(produced, outAbs);
         if (lmk.code !== 0)
@@ -127095,17 +127416,17 @@ Options:
   -h, --help      Show this help
 `;
     ATTEMPTS = [[], ["--math-markup=0"], ["--math-markup=0", "--type=CFONT"]];
-    DIFF_DIR = join13(".overfull", "diff");
+    DIFF_DIR = join14(".overfull", "diff");
   }
 });
 
 // ../packages/cli/src/commands/pack-verify.ts
-import { existsSync as existsSync13, mkdtempSync, rmSync as rmSync2 } from "node:fs";
+import { existsSync as existsSync14, mkdtempSync, rmSync as rmSync2 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join as join14 } from "node:path";
+import { join as join15 } from "node:path";
 async function verifyArchive(archive, main2, env, timeoutMs = 3e5, afterBuild) {
   const command = `pdflatex ${main2}`;
-  const dir = mkdtempSync(join14(tmpdir(), "overfull-verify-"));
+  const dir = mkdtempSync(join15(tmpdir(), "overfull-verify-"));
   try {
     const x = await run("tar", ["-xzf", archive, "-C", dir], { cwd: dir });
     if (x.code !== 0)
@@ -127122,7 +127443,7 @@ async function verifyArchive(archive, main2, env, timeoutMs = 3e5, afterBuild) {
 ${r.stderr}`;
       if (r.code !== 0 || r.error) return { ok: false, command, passes: pass, tail: tailOf(last) };
     }
-    if (!existsSync13(join14(dir, pdf)))
+    if (!existsSync14(join15(dir, pdf)))
       return { ok: false, command, passes: PASSES, tail: `${pdf} was not produced` };
     const check2 = afterBuild ? await afterBuild(dir, main2) : void 0;
     return { ok: true, command, passes: PASSES, ...check2 ? { check: check2 } : {} };
@@ -127152,17 +127473,17 @@ __export(pack_exports, {
 });
 import {
   copyFileSync,
-  existsSync as existsSync14,
-  lstatSync as lstatSync4,
+  existsSync as existsSync15,
+  lstatSync as lstatSync5,
   mkdirSync as mkdirSync8,
   mkdtempSync as mkdtempSync2,
-  readdirSync as readdirSync7,
-  readFileSync as readFileSync14,
+  readdirSync as readdirSync8,
+  readFileSync as readFileSync15,
   rmSync as rmSync3,
   writeFileSync as writeFileSync8
 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
-import { dirname as dirname11, join as join15, relative as relative15 } from "node:path";
+import { dirname as dirname11, join as join16, relative as relative15 } from "node:path";
 async function checkArchive(dir, main2) {
   try {
     const report = await runCheck({
@@ -127195,23 +127516,23 @@ async function checkArchive(dir, main2) {
 function archiveWarnings(o) {
   const sources = o.strip ? [] : o.plan.include.filter((f) => /\.(tex|sty|cls)$/i.test(f.path)).map((f) => ({
     path: f.path,
-    content: readFileSync14(join15(o.root, f.from ?? f.path), "utf8")
+    content: readFileSync15(join16(o.root, f.from ?? f.path), "utf8")
   }));
   return packWarnings({
     main: o.main,
-    mainText: readFileSync14(join15(o.root, o.main), "utf8"),
+    mainText: readFileSync15(join16(o.root, o.main), "utf8"),
     read: o.inputs.files,
     files: o.files,
     names: sources.length ? [...authorNames(sources), ...gitUserNames(o.root)] : [],
     sources
   });
 }
-function walk(root, dir = "", out = []) {
-  for (const e of readdirSync7(join15(root, dir), { withFileTypes: true })) {
+function walk2(root, dir = "", out = []) {
+  for (const e of readdirSync8(join16(root, dir), { withFileTypes: true })) {
     const rel2 = dir ? `${dir}/${e.name}` : e.name;
     if (PRUNE.has(e.name)) continue;
-    if (e.isDirectory()) walk(root, rel2, out);
-    else if (e.isFile()) out.push({ path: rel2, size: lstatSync4(join15(root, rel2)).size });
+    if (e.isDirectory()) walk2(root, rel2, out);
+    else if (e.isFile()) out.push({ path: rel2, size: lstatSync5(join16(root, rel2)).size });
   }
   return out;
 }
@@ -127240,19 +127561,19 @@ async function packCommand(args, io) {
   if (!mainArg) requireMain(config);
   const main2 = safeRelPath(mainArg ? location2.rebase(mainArg) : config.main);
   insideRoot(config.root, main2, "Main file");
-  if (!existsSync14(join15(config.root, main2))) throw new UsageError(`${main2} not found. Pass --main.`);
+  if (!existsSync15(join16(config.root, main2))) throw new UsageError(`${main2} not found. Pass --main.`);
   const dirs = [config.build.auxDir, config.build.outDir];
-  const fls = dirs.map((d) => join15(config.root, d, `${config.jobname}.fls`)).find(existsSync14);
+  const fls = dirs.map((d) => join16(config.root, d, `${config.jobname}.fls`)).find(existsSync15);
   if (!fls)
     throw new UsageError(
       `No ${config.jobname}.fls recorder file found. Run \`overfull build\` first: the archive holds the files that build read.`
     );
-  const inputs = parseFls(readFileSync14(fls, "utf8"));
-  const bblAbs = dirs.map((d) => join15(config.root, d, `${config.jobname}.bbl`)).find(existsSync14);
+  const inputs = parseFls(readFileSync15(fls, "utf8"));
+  const bblAbs = dirs.map((d) => join16(config.root, d, `${config.jobname}.bbl`)).find(existsSync15);
   const bbl = bblAbs ? relative15(config.root, bblAbs).split("\\").join("/") : void 0;
-  const files = walk(config.root);
+  const files = walk2(config.root);
   if (bbl && !files.some((f) => f.path === bbl))
-    files.push({ path: bbl, size: lstatSync4(bblAbs).size });
+    files.push({ path: bbl, size: lstatSync5(bblAbs).size });
   const plan2 = planPack({ main: main2, read: inputs.files, files, ...bbl ? { bbl } : {} });
   for (const p of inputs.outside)
     plan2.exclude.push({
@@ -127266,14 +127587,14 @@ async function packCommand(args, io) {
   const archive = values.list ? void 0 : insideRootForWrite(config.root, outArg, "Archive");
   let stripped = 0;
   if (archive) {
-    const stage = mkdtempSync2(join15(tmpdir2(), "overfull-pack-"));
+    const stage = mkdtempSync2(join16(tmpdir2(), "overfull-pack-"));
     try {
       for (const f of plan2.include) {
-        const src = join15(config.root, f.from ?? f.path);
-        const dst = join15(stage, f.path);
+        const src = join16(config.root, f.from ?? f.path);
+        const dst = join16(stage, f.path);
         mkdirSync8(dirname11(dst), { recursive: true });
         if (strip && /\.(tex|sty|cls)$/i.test(f.path)) {
-          const text3 = readFileSync14(src, "utf8");
+          const text3 = readFileSync15(src, "utf8");
           const next = stripComments2(text3);
           if (next !== text3) stripped++;
           writeFileSync8(dst, next);
@@ -127694,7 +128015,7 @@ var init_entries = __esm({
 });
 
 // ../packages/cli/src/guard/hook.ts
-import { closeSync as closeSync8, fstatSync as fstatSync6, openSync as openSync8, readFileSync as readFileSync15 } from "node:fs";
+import { closeSync as closeSync8, fstatSync as fstatSync6, openSync as openSync8, readFileSync as readFileSync16 } from "node:fs";
 import { dirname as dirname12, extname, isAbsolute as isAbsolute8, resolve as resolve8 } from "node:path";
 function applyEdits2(before, edits) {
   let text3 = before;
@@ -127929,7 +128250,7 @@ var init_hook = __esm({
         }
         try {
           if (fstatSync6(fd).size > MAX_BIB_BYTES) throw new Error("too large");
-          return readFileSync15(fd, "utf8");
+          return readFileSync16(fd, "utf8");
         } finally {
           closeSync8(fd);
         }
@@ -128067,15 +128388,15 @@ import {
   fstatSync as fstatSync7,
   mkdirSync as mkdirSync9,
   openSync as openSync9,
-  readdirSync as readdirSync8,
-  readFileSync as readFileSync16,
+  readdirSync as readdirSync9,
+  readFileSync as readFileSync17,
   renameSync as renameSync2,
   writeFileSync as writeFileSync9
 } from "node:fs";
-import { dirname as dirname13, isAbsolute as isAbsolute9, join as join16, relative as relative17, resolve as resolve9 } from "node:path";
+import { dirname as dirname13, isAbsolute as isAbsolute9, join as join17, relative as relative17, resolve as resolve9 } from "node:path";
 function snapshotPath(root, env) {
   const key = createHash2("sha256").update(resolve9(root)).digest("hex").slice(0, 16);
-  return join16(userCacheDir(env), key, "guard-bib.json");
+  return join17(userCacheDir(env), key, "guard-bib.json");
 }
 function bibFiles2(root) {
   const files = /* @__PURE__ */ new Set();
@@ -128084,7 +128405,7 @@ function bibFiles2(root) {
   } catch {
   }
   try {
-    for (const e of readdirSync8(root, { withFileTypes: true }))
+    for (const e of readdirSync9(root, { withFileTypes: true }))
       if (e.isFile() && /\.bib$/i.test(e.name)) files.add(e.name);
   } catch {
   }
@@ -128105,7 +128426,7 @@ function readBib(path) {
     return {
       size: st.size,
       mtimeMs: st.mtimeMs,
-      ...st.size <= MAX_BIB_BYTES2 ? { text: readFileSync16(fd, "utf8") } : {}
+      ...st.size <= MAX_BIB_BYTES2 ? { text: readFileSync17(fd, "utf8") } : {}
     };
   } finally {
     closeSync9(fd);
@@ -128115,7 +128436,7 @@ function bibChanges(root, previous) {
   const snapshot = { version: 1, files: {} };
   const added = [];
   for (const file of bibFiles2(root)) {
-    const read = readBib(join16(root, file));
+    const read = readBib(join17(root, file));
     if (!read) continue;
     const before = previous?.files[file];
     if (before && before.size === read.size && before.mtimeMs === read.mtimeMs) {
@@ -128135,7 +128456,7 @@ function bibChanges(root, previous) {
 }
 function readSnapshot(path) {
   try {
-    const data = JSON.parse(readFileSync16(path, "utf8"));
+    const data = JSON.parse(readFileSync17(path, "utf8"));
     return data?.version === 1 && typeof data.files === "object" ? data : void 0;
   } catch {
     return void 0;
@@ -129602,7 +129923,7 @@ init_version();
 // src/main.ts
 import { appendFileSync, mkdtempSync as mkdtempSync3, writeFileSync as writeFileSync10 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
-import { join as join17, relative as relative18, resolve as resolve13 } from "node:path";
+import { join as join18, relative as relative18, resolve as resolve13 } from "node:path";
 
 // src/inputs.ts
 import { isAbsolute as isAbsolute10, resolve as resolve12 } from "node:path";
@@ -129690,8 +130011,8 @@ async function run3(env, write) {
   const render = { cwd, env, root: relative18(workspace, cwd) || "." };
   if (inputs.annotations)
     write(renderReport(report, "annotations", { ...render, annotationLimit: 50 }));
-  const reportDir = env.RUNNER_TEMP ?? mkdtempSync3(join17(tmpdir3(), "overfull-"));
-  const reportPath = join17(reportDir, "overfull-report.json");
+  const reportDir = env.RUNNER_TEMP ?? mkdtempSync3(join18(tmpdir3(), "overfull-"));
+  const reportPath = join18(reportDir, "overfull-report.json");
   writeFileSync10(reportPath, renderReport(report, "json", render));
   if (inputs.summary && env.GITHUB_STEP_SUMMARY) {
     const fullReport = "Every item is in the JSON report named by this step's `report` output; upload it with `actions/upload-artifact` to keep it.";

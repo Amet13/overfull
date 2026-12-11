@@ -222,6 +222,18 @@ know your venue's rules, and some venues allow some of these. It runs only for
 profiles that set a page limit or name a style file, never for `generic` or
 `thesis`. Class files and the style files the profile names are not scanned.
 
+## Supplementary archive
+
+`overfull check --supplement <folder|zip>` also checks the supplement you upload with the paper. Nothing changes without the flag.
+
+- the total size, against `--supplement-max-mb N` (take N from the venue call; Overfull does not guess it) (`supplement-too-large`, error);
+- `.git` and other version control folders, caches (`__pycache__`, `.ipynb_checkpoints`), editor folders and system files (`.DS_Store`, `.env`) (`supplement-forbidden-entry`, warning);
+- no README at the top (`supplement-no-readme`, info);
+- an author name (from `--supplement-author a,b` and the git `user.name`), an email address or a home-directory path in a file name or text file, with file and line (`supplement-anonymity`, error);
+- a path that is missing or a damaged zip (`supplement-unreadable`, error).
+
+Findings appear in the venue check. Files over 200 KB and binaries are not read for text.
+
 ## Anonymity
 
 With `anonymous: true` (or the `double-blind` profile), Overfull checks:

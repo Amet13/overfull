@@ -34,6 +34,7 @@ import {
   resolveProfile,
   sortProblems,
   statusOf,
+  supplementProblems,
   type TexFile,
   UnknownProfileError,
   type VeraPdfResult,
@@ -58,6 +59,7 @@ import {
   requireRegularFile,
 } from './project.js';
 import { insideRoot, insideRootOrUndefined, isCI, safeImage } from './safety.js';
+import { readSupplement } from './supplement.js';
 import { dockerAvailable, dockerImagePresent, which } from './tools.js';
 import { type DockerTools, runVeraPdf } from './verapdf.js';
 import { VERSION } from './version.js';
@@ -102,6 +104,12 @@ export interface CheckOptions {
   projectCache?: boolean;
   /** Skip cached reference answers and ask the indexes again; fresh answers are still stored (`--refresh`). */
   refresh?: boolean;
+  /** A supplementary folder or zip to check too (`--supplement`). */
+  supplement?: string;
+  /** Size limit of the supplement in MB (`--supplement-max-mb`). */
+  supplementMaxMb?: number;
+  /** Author names to look for in the supplement (`--supplement-author`); git user names are added. */
+  supplementAuthors?: string[];
   /**
    * Reference answers kept between runs (`check --watch`), by entry text. An entry
    * whose text has not changed takes its last answer instead of a lookup, even
@@ -712,6 +720,31 @@ function venue(inp: Inputs): CheckResult {
   return result;
 }
 
+/** Adds the supplement findings to the venue result (creating it when the venue check did not run). */
+function addSupplement(results: CheckResult[], root: string, opts: CheckOptions): void {
+  const read = readSupplement(resolve(opts.cwd ?? process.cwd(), opts.supplement as string));
+  const problems =
+    'problem' in read
+      ? [read.problem]
+      : supplementProblems(read.entries, {
+          ...(opts.supplementMaxMb !== undefined
+            ? { maxBytes: opts.supplementMaxMb * 1_000_000 }
+            : {}),
+          authors: [...(opts.supplementAuthors ?? []), ...gitUserNames(root)],
+        });
+  let result = results.find((r) => r.check === 'venue');
+  if (!result) {
+    result = { check: 'venue', status: 'pass', problems: [] };
+    results.push(result);
+  }
+  if (result.status === 'skipped') {
+    delete result.skippedReason;
+    result.status = 'pass';
+  }
+  result.problems.push(...problems);
+  result.status = statusOf(result.problems);
+}
+
 /** The project walk stopped early: say so, never pass on a partial read in silence. */
 function truncatedProblem(): Problem {
   return {
@@ -832,6 +865,7 @@ export async function runCheck(opts: CheckOptions = {}): Promise<Report> {
   if (wanted.has('accessibility'))
     results.push(await accessibility(inp, { ...opts, env }, results));
   if (wanted.has('venue')) results.push(venue(inp));
+  if (opts.supplement) addSupplement(results, config.root, opts);
   results.sort((a, b) => CHECK_IDS.indexOf(a.check) - CHECK_IDS.indexOf(b.check));
   mergeDuplicateFindings(results);
   await locateSources(inp, results, opts, cwd);
