@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `reference-missing-venue-doi` (info, offline): reports an `article`, `inproceedings`, `conference` or `incollection` entry with no
+  venue, or with no `doi` or `url`; preprint entries are skipped. Fourth slice of #195.
+
 ## [v4.3.0] - 2026-12-11
 
 Changes merged since v4.2.0, each after the full test suite and the template
@@ -13,8 +18,6 @@ builds passed. Released automatically by autorelease.yml.
 
 ### Added
 
-- `reference-missing-venue-doi` (info, offline): reports an `article`, `inproceedings`, `conference` or `incollection` entry with no
-  venue, or with no `doi` or `url`; preprint entries are skipped. Fourth slice of #195.
 - `reference-inconsistent-venue` (info, offline): reports one venue spelled several ways across entries (`NeurIPS`, `NIPS`,
   `Advances in Neural Information Processing Systems`) for the common ML and NLP venues, and names the most common spelling.
   Third slice of #195.
