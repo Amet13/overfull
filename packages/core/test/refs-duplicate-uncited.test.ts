@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseBib } from '../src/bib/index.js';
-import { truncatesAuthors } from '../src/refs/extra.js';
+import { truncatesAuthors, unprotectedAcronyms } from '../src/refs/extra.js';
 import { refsCheck } from '../src/refs/index.js';
 import type { RefResult } from '../src/refs/types.js';
 
@@ -116,5 +116,27 @@ describe('reference-truncated-authors', () => {
     expect(p.map((x) => (x.data as { key: string }).key)).toEqual(['a', 'c']);
     expect(p[0]).toMatchObject({ severity: 'info', check: 'references', location: { line: 1 } });
     expect(p[0]?.fix).toContain('overfull cite');
+  });
+});
+
+describe('reference-unprotected-acronym', () => {
+  const golden = JSON.parse(
+    readFileSync(new URL('../../../tests/golden/refs/hygiene.json', import.meta.url), 'utf8'),
+  ) as { unprotectedAcronyms: { title: string; words: string[] }[] };
+
+  it.each(golden.unprotectedAcronyms)('title "$title"', ({ title, words }) => {
+    expect(unprotectedAcronyms(title)).toEqual(words);
+  });
+
+  it('reports an entry once, offline, naming the words, and never edits it', () => {
+    const p = ruled(
+      'reference-unprotected-acronym',
+      '@article{a, title={BERT and GPT for text}, author={Smith, Jo}}\n' +
+        '@article{b, title={{BERT} and {GPT} for text}, author={Smith, Jo}}\n',
+    );
+    expect(p.map((x) => (x.data as { key: string }).key)).toEqual(['a']);
+    expect(p[0]).toMatchObject({ severity: 'warning', check: 'references', location: { line: 1 } });
+    expect(p[0]?.data).toMatchObject({ words: ['BERT', 'GPT'] });
+    expect(p[0]?.fix).toContain('{BERT}');
   });
 });

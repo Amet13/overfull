@@ -7540,6 +7540,51 @@ function truncatedAuthorsProblems(entries) {
   }
   return problems;
 }
+function unprotectedAcronyms(title) {
+  if (!title) return [];
+  let top = "";
+  let depth = 0;
+  let math = false;
+  for (let i = 0; i < title.length; i++) {
+    const c = title[i];
+    if (c === "\\") {
+      i++;
+      while (i + 1 < title.length && /[A-Za-z]/.test(title[i + 1])) i++;
+      top += " ";
+    } else if (c === "$") math = !math;
+    else if (c === "{") depth++;
+    else if (c === "}") depth = Math.max(0, depth - 1);
+    else top += depth === 0 && !math ? c : " ";
+  }
+  const letters2 = top.replace(/[^A-Za-z]/g, "");
+  if (letters2.length > 3 && letters2 === letters2.toUpperCase()) return [];
+  const found = [];
+  for (const word of top.split(/[^A-Za-z0-9]+/)) {
+    if ((word.match(/[A-Z]/g) ?? []).length >= 2 && !found.includes(word)) found.push(word);
+  }
+  return found;
+}
+function unprotectedAcronymProblems(entries) {
+  const problems = [];
+  for (const entry of entries) {
+    const words2 = unprotectedAcronyms(entry.fields.title);
+    if (!words2.length) continue;
+    const location2 = locationOf(void 0, entry);
+    const list5 = words2.map((w) => `\`${w}\``).join(", ");
+    problems.push({
+      rule: "reference-unprotected-acronym",
+      check: "references",
+      severity: "warning",
+      message: `\`${entry.key}\` has a title with unprotected capitals: ${list5}`,
+      ...location2 ? { location: location2 } : {},
+      detail: "Bibliography styles that use sentence case for titles (plain, abbrv, ieeetr and many conference styles) lowercase every capital that is not inside braces, so BERT is printed as Bert.",
+      fix: `Put braces around the capitals in the title, for example \`{${words2[0]}}\`. Ignore this if your style keeps titles as written.`,
+      ...entry.raw ? { evidence: entry.raw } : {},
+      data: { key: entry.key, words: words2 }
+    });
+  }
+  return problems;
+}
 var ASSERTED_BY, WHAT;
 var init_extra = __esm({
   "../packages/core/src/refs/extra.ts"() {
@@ -9247,6 +9292,7 @@ function refsCheck(results, opts = {}) {
     ...publishedVersionProblems(results, byKey),
     ...opts.entries ? duplicateProblems(opts.entries) : [],
     ...opts.entries ? truncatedAuthorsProblems(opts.entries) : [],
+    ...opts.entries ? unprotectedAcronymProblems(opts.entries) : [],
     ...opts.reviewRounds?.length && opts.entries ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results) : [],
     ...opts.reportUncited && opts.entries && opts.citedKeys ? uncitedProblems(opts.entries, opts.citedKeys) : []
   ];
@@ -9453,6 +9499,14 @@ var init_check = __esm({
         title: "Entry lists only some of its authors",
         summary: "The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
         fix: "Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself."
+      },
+      {
+        id: "reference-unprotected-acronym",
+        check: "references",
+        severity: "warning",
+        title: "Title has capitals a bibliography style would lowercase",
+        summary: "The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+        fix: "Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written."
       },
       {
         id: "reference-uncited",

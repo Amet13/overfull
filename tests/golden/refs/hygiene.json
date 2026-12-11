@@ -11,5 +11,15 @@
     { "author": "{The others} and Smith, Jo", "truncated": false },
     { "author": "Mothers, Ann", "truncated": false },
     { "author": "", "truncated": false }
+  ],
+  "unprotectedAcronyms": [
+    { "title": "BERT: Pre-training of Deep Bidirectional Transformers", "words": ["BERT"] },
+    { "title": "Language Models are Few-Shot Learners with GPT-4 and LSTM", "words": ["GPT", "LSTM"] },
+    { "title": "{BERT}: Pre-training of Deep Transformers", "words": [] },
+    { "title": "ImageNet classification with deep CNNs", "words": ["ImageNet", "CNNs"] },
+    { "title": "Scaling $O(N)$ attention with \\textsc{Fast} kernels", "words": [] },
+    { "title": "A STUDY OF ATTENTION", "words": [] },
+    { "title": "Attention is all you need", "words": [] },
+    { "title": "", "words": [] }
   ]
 }
