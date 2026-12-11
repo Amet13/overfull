@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseBib } from '../src/bib/index.js';
-import { truncatesAuthors, unprotectedAcronyms } from '../src/refs/extra.js';
+import { truncatesAuthors, unprotectedAcronyms, venueSpelling } from '../src/refs/extra.js';
 import { refsCheck } from '../src/refs/index.js';
 import type { RefResult } from '../src/refs/types.js';
 
@@ -138,5 +138,41 @@ describe('reference-unprotected-acronym', () => {
     expect(p[0]).toMatchObject({ severity: 'warning', check: 'references', location: { line: 1 } });
     expect(p[0]?.data).toMatchObject({ words: ['BERT', 'GPT'] });
     expect(p[0]?.fix).toContain('{BERT}');
+  });
+});
+
+describe('reference-inconsistent-venue', () => {
+  const golden = JSON.parse(
+    readFileSync(new URL('../../../tests/golden/refs/hygiene.json', import.meta.url), 'utf8'),
+  ) as { venueSpellings: { name: string; family?: string; spelling?: string }[] };
+
+  it.each(golden.venueSpellings)('venue "$name"', ({ name, family, spelling }) => {
+    expect(venueSpelling(name)).toEqual(family ? { family, spelling } : undefined);
+  });
+
+  it('reports one venue spelled two ways once, at the entry that departs, and never edits', () => {
+    const p = ruled(
+      'reference-inconsistent-venue',
+      '@inproceedings{a, title={One}, booktitle={Advances in Neural Information Processing Systems}}\n' +
+        '@inproceedings{b, title={Two}, booktitle={NeurIPS}}\n' +
+        '@inproceedings{c, title={Three}, booktitle={Advances in {Neural} Information Processing Systems, 2020}}\n' +
+        '@inproceedings{d, title={Four}, booktitle={International Conference on Machine Learning}}\n',
+    );
+    expect(p).toHaveLength(1);
+    expect(p[0]).toMatchObject({ severity: 'info', check: 'references', location: { line: 2 } });
+    expect(p[0]?.data).toMatchObject({ family: 'NeurIPS' });
+    expect(p[0]?.fix).toContain('Advances in Neural Information Processing Systems');
+  });
+
+  it('stays quiet for one spelling, Findings and workshops', () => {
+    expect(
+      ruled(
+        'reference-inconsistent-venue',
+        '@inproceedings{a, title={One}, booktitle={Proceedings of ICML 2023}}\n' +
+          '@inproceedings{b, title={Two}, booktitle={ICML}}\n' +
+          '@inproceedings{c, title={Three}, booktitle={Findings of EMNLP}}\n' +
+          '@inproceedings{d, title={Four}, booktitle={EMNLP}}\n',
+      ),
+    ).toEqual([]);
   });
 });
