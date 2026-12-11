@@ -11,6 +11,7 @@ import {
   type CheckResult,
   citedKeys,
   citesAll,
+  figureOptions,
   hasVenueRules,
   isReviewRoundFile,
   type Locator,
@@ -319,7 +320,10 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
     if (wanted.has('build')) out.push(skipped('build', reason));
     if (wanted.has('output')) {
       if (inp.facts) {
-        const problems = [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)];
+        const problems = [
+          ...pdfOutputProblems(inp.facts),
+          ...measuredPdfProblems(inp.facts, figureOptions(inp.config.profile)),
+        ];
         out.push({
           check: 'output',
           status: statusOf(problems),
@@ -340,7 +344,10 @@ function buildAndOutput(inp: Inputs, wanted: Set<CheckId>): CheckResult[] {
   if (wanted.has('output'))
     out.push(
       inp.facts
-        ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)])
+        ? mergeOutput(output, [
+            ...pdfOutputProblems(inp.facts),
+            ...measuredPdfProblems(inp.facts, figureOptions(inp.config.profile)),
+          ])
         : output,
     );
   return out;

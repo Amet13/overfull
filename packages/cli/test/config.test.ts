@@ -55,6 +55,8 @@ describe('loadConfig', () => {
     ['profile: neurips', /Unknown profile "neurips"/],
     ['checks: [build, spelling]', /unknown check "spelling"/],
     ['venue:\n  disclosure: maybe', /venue.disclosure` must be required, recommended or off/],
+    ['venue:\n  figures: { minDpi: low }', /venue.figures.minDpi` is not valid/],
+    ['venue:\n  figures: { severity: loud }', /venue.figures.severity` is not valid/],
     ['venue:\n  pageLimit: { max: nine }', /venue.pageLimit` must be/],
     ['build:\n  engine: podman', /build.engine` must be auto, local or docker/],
     ['main: [a, b', /invalid YAML/],

@@ -5134,6 +5134,14 @@ function parsePdfimages(text3) {
   }
   return images;
 }
+function figureOptions(profile) {
+  const f = profile?.figures;
+  const o = {};
+  if (f?.minDpi !== void 0) o.minDpi = f.minDpi;
+  if (f?.minTextPt !== void 0) o.minTextPt = f.minTextPt;
+  if (f?.severity !== void 0) o.severity = f.severity;
+  return o;
+}
 function lowResolutionImageProblems(facts, opts = {}) {
   const minDpi = opts.minDpi ?? 150;
   const low = (facts.images ?? []).filter((i) => i.kind === "image" && i.width * i.height >= MIN_PIXELS).map((i) => ({ ...i, dpi: Math.min(i.xPpi, i.yPpi) })).filter((i) => i.dpi < minDpi);
@@ -5157,10 +5165,14 @@ function lowResolutionImageProblems(facts, opts = {}) {
   ];
 }
 function measuredPdfProblems(facts, opts = {}) {
-  return [
-    ...type3FontProblems(facts),
+  const mode = opts.severity ?? "warn";
+  const figures = [
     ...lowResolutionImageProblems(facts, opts),
     ...smallTextProblems(facts, opts.minTextPt)
+  ];
+  return [
+    ...type3FontProblems(facts),
+    ...mode === "off" ? [] : figures.map((p) => mode === "error" ? { ...p, severity: "error" } : p)
   ];
 }
 var imageRules, MIN_PIXELS;
@@ -21499,6 +21511,25 @@ function validateVenue(v, file) {
       throw new ConfigError(file, "`venue.leftovers` must be warn, error or off");
     out.leftovers = v.leftovers;
   }
+  if (v.figures !== void 0) {
+    const f = v.figures;
+    const num3 = (x, max) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= max;
+    if (typeof f !== "object" || f === null || Array.isArray(f))
+      throw new ConfigError(file, "`venue.figures` must be a mapping: minDpi, minTextPt, severity");
+    const o = {};
+    for (const [k, x] of Object.entries(f)) {
+      if (k === "minDpi" && num3(x, 2400)) o.minDpi = x;
+      else if (k === "minTextPt" && num3(x, 100)) o.minTextPt = x;
+      else if (k === "severity" && ["warn", "error", "off"].includes(String(x)))
+        o.severity = x;
+      else
+        throw new ConfigError(
+          file,
+          `\`venue.figures.${k}\` is not valid: minDpi (1-2400), minTextPt (1-100) or severity (warn, error, off)`
+        );
+    }
+    out.figures = o;
+  }
   if (v.leftoversAllow !== void 0) {
     const a = v.leftoversAllow;
     if (!Array.isArray(a) || a.length > 100 || !a.every((x) => typeof x === "string" && /^\\?[A-Za-z@]{1,60}$/.test(x)))
@@ -21737,6 +21768,7 @@ var init_config = __esm({
       "reviewRecords",
       "leftoversAllow",
       "leftovers",
+      "figures",
       "checks",
       "name",
       "description",
@@ -124141,7 +124173,10 @@ function buildAndOutput(inp, wanted) {
     if (wanted.has("build")) out.push(skipped2("build", reason));
     if (wanted.has("output")) {
       if (inp.facts) {
-        const problems = [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)];
+        const problems = [
+          ...pdfOutputProblems(inp.facts),
+          ...measuredPdfProblems(inp.facts, figureOptions(inp.config.profile))
+        ];
         out.push({
           check: "output",
           status: statusOf(problems),
@@ -124159,7 +124194,10 @@ function buildAndOutput(inp, wanted) {
   if (wanted.has("build")) out.push(build2);
   if (wanted.has("output"))
     out.push(
-      inp.facts ? mergeOutput(output, [...pdfOutputProblems(inp.facts), ...measuredPdfProblems(inp.facts)]) : output
+      inp.facts ? mergeOutput(output, [
+        ...pdfOutputProblems(inp.facts),
+        ...measuredPdfProblems(inp.facts, figureOptions(inp.config.profile))
+      ]) : output
     );
   return out;
 }
@@ -125412,7 +125450,10 @@ Run \`overfull build --help\` for usage.`
   if (existsSync9(pdfPath)) {
     try {
       const facts = await readPdfFacts(pdfPath);
-      checks[1] = mergeOutput(output, [...pdfOutputProblems(facts), ...measuredPdfProblems(facts)]);
+      checks[1] = mergeOutput(output, [
+        ...pdfOutputProblems(facts),
+        ...measuredPdfProblems(facts, figureOptions(config.profile))
+      ]);
     } catch {
     }
   }

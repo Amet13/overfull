@@ -1,4 +1,5 @@
 import type { Problem, RuleInfo } from '../types.js';
+import type { FigureSettings } from '../venue/types.js';
 import { smallTextProblems } from './small-text.js';
 import { type3FontProblems } from './type3.js';
 import type { PdfFacts, PdfImage } from './types.js';
@@ -44,6 +45,18 @@ export interface ImageOptions {
   minDpi?: number;
   /** Text size in points below which text is reported (`figure-text-too-small`). Default 5. */
   minTextPt?: number;
+  /** `error` makes `low-resolution-image` and `figure-text-too-small` errors; `off` drops them. Default `warn`. */
+  severity?: 'warn' | 'error' | 'off';
+}
+
+/** Thresholds and severity from a profile's `figures` setting (venue YAML or `venue.figures`). */
+export function figureOptions(profile?: { figures?: FigureSettings }): ImageOptions {
+  const f = profile?.figures;
+  const o: ImageOptions = {};
+  if (f?.minDpi !== undefined) o.minDpi = f.minDpi;
+  if (f?.minTextPt !== undefined) o.minTextPt = f.minTextPt;
+  if (f?.severity !== undefined) o.severity = f.severity;
+  return o;
 }
 
 /** Images with fewer pixels than this (icons, rules, logos) are not worth reporting. */
@@ -82,9 +95,15 @@ export function lowResolutionImageProblems(facts: PdfFacts, opts: ImageOptions =
 
 /** Problems from the tools run beside pdf.js (`pdffonts`, `pdfimages`): Type 3 fonts, low-resolution images and tiny text. */
 export function measuredPdfProblems(facts: PdfFacts, opts: ImageOptions = {}): Problem[] {
-  return [
-    ...type3FontProblems(facts),
+  const mode = opts.severity ?? 'warn';
+  const figures = [
     ...lowResolutionImageProblems(facts, opts),
     ...smallTextProblems(facts, opts.minTextPt),
+  ];
+  return [
+    ...type3FontProblems(facts),
+    ...(mode === 'off'
+      ? []
+      : figures.map((p) => (mode === 'error' ? { ...p, severity: 'error' as const } : p))),
   ];
 }

@@ -70,6 +70,7 @@ Each file records where its values came from, so you can check them:
 | `anonymous` | Double-blind review. |
 | `disclosure`, `accessibility` | `required`, `recommended` or `off`. |
 | `styleFiles` | Required style or class file names, each with an optional `sha256` of the official file. |
+| `figures` | Thresholds and severity for `low-resolution-image` and `figure-text-too-small`: `minDpi`, `minTextPt`, `severity` (`warn`, `error`, `off`). Set only from a venue's stated figure requirements. |
 | `textBlock` | The text block from the official style file, in millimetres: `widthMm`, and optionally `heightMm`, `leftMm`, `topMm`. Without `leftMm` the block is centred; without `topMm` and `heightMm` only the width is checked. |
 | `anonymizedByClass` | The class or style that prints "Anonymous" itself in review mode: `package`, and optionally `withOptions` (review mode needs one of them), `unlessOptions` and `unlessCommands` (these turn it off). While it is in review mode, names in `\author` are not reported. |
 | `notes` | Free text. |

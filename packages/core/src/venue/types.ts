@@ -33,6 +33,8 @@ export interface VenueProfile {
    * `off`. Default: `error` for arXiv profiles, `warn` for the rest (overfull.yml: `venue.leftovers`).
    */
   leftovers?: 'warn' | 'error' | 'off';
+  /** Thresholds and severity of `low-resolution-image` and `figure-text-too-small`. */
+  figures?: FigureSettings;
   /** Checks this profile runs by default. */
   checks?: CheckId[];
   /** Venue year, or `rolling` for venues without a yearly call. Set by profiles from `venues/`. */
@@ -62,6 +64,15 @@ export interface VenueProfile {
   anonymizedByClass?: AnonymizedByClass;
   /** Free-text notes shown in the docs. */
   notes?: string;
+}
+
+export interface FigureSettings {
+  /** Effective resolution (pixels per inch) below which an image is reported. Default 150. */
+  minDpi?: number;
+  /** Text size in points below which figure text is reported. Default 5. */
+  minTextPt?: number;
+  /** `warn` (default), `error` or `off`. */
+  severity?: 'warn' | 'error' | 'off';
 }
 
 export interface RequiredSection {

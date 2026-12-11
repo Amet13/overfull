@@ -37,6 +37,10 @@ textBlock:                  # from the official style file, in millimetres (opti
   widthMm: 139.7            # \textwidth
   heightMm: 228.6           # \textheight (with topMm: also checks top and bottom)
   topMm: 25.4               # distance from the top edge of the page
+figures:                    # optional: thresholds for low-resolution-image and figure-text-too-small
+  minDpi: 300
+  minTextPt: 6
+  severity: error           # warn (default) | error | off
 anonymizedByClass:          # the class prints "Anonymous" itself in review mode (optional)
   package: example_2027     # class or package name, without .sty/.cls
   withOptions: [review]     # review mode needs one of these options (leave out if it is the default)

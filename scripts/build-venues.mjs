@@ -52,6 +52,7 @@ const KEYS = [
   'checklist',
   'styleFiles',
   'textBlock',
+  'figures',
   'anonymizedByClass',
   'notes',
 ];
@@ -250,6 +251,25 @@ export function validateProfile(raw, file) {
         }
       }
       data.textBlock = o;
+    }
+  }
+  if (raw.figures !== undefined) {
+    const f = raw.figures;
+    if (!isObj(f) || Object.keys(f).length === 0) {
+      err('"figures" must be a mapping with minDpi, minTextPt or severity');
+    } else {
+      const o = {};
+      for (const [k, x] of Object.entries(f)) {
+        const inRange = (max) => typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= max;
+        if (k === 'minDpi' && inRange(2400)) o.minDpi = x;
+        else if (k === 'minTextPt' && inRange(100)) o.minTextPt = x;
+        else if (k === 'severity' && ['warn', 'error', 'off'].includes(x)) o.severity = x;
+        else
+          err(
+            `"figures.${k}" is not valid: minDpi (1-2400), minTextPt (1-100), severity (warn, error, off)`,
+          );
+      }
+      data.figures = o;
     }
   }
   if (raw.anonymizedByClass !== undefined) {
