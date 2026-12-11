@@ -183,6 +183,7 @@ Seven more rules look at the entries themselves:
 | `reference-truncated-authors` | info | The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry names only some of its authors. Works offline; the `.bib` is never edited. |
 | `reference-unprotected-acronym` | warning | The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces, which sentence-case styles print in lowercase. Works offline; the `.bib` is never edited. |
 | `reference-inconsistent-venue` | info | The same venue (NeurIPS, ICML, ICLR, CVPR, ACL and similar) is spelled two or more ways in `booktitle` or `journal`. Works offline; the message names the most common spelling. Findings and workshops are not compared. The `.bib` is never edited. |
+| `reference-missing-venue-doi` | info | An `article`, `inproceedings`, `conference` or `incollection` entry has no `journal` or `booktitle`, or has no `doi` or `url`. Preprint entries (with `eprint`, or an arXiv venue) are skipped. Works offline. The `.bib` is never edited. |
 | `reference-uncited` | info | No `\cite` uses the entry. Off by default: set `references.reportUncited: true`. Needs the cited keys from the `.aux`, `.bcf` or sources. |
 | `reference-retraction-unchecked` | info | CrossRef could not be asked about some matched works (a request failed). The ones it answered for were checked; the message names the reason and the entries. |
 

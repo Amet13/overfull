@@ -386,3 +386,49 @@ export function inconsistentVenueProblems(entries: BibEntry[]): Problem[] {
   }
   return problems;
 }
+
+const VENUE_FIELD: Record<string, 'journal' | 'booktitle'> = {
+  article: 'journal',
+  inproceedings: 'booktitle',
+  conference: 'booktitle',
+  incollection: 'booktitle',
+};
+
+/** True for a preprint entry: it has an eprint id, or its journal is a preprint server. */
+function isPreprintEntry(entry: BibEntry): boolean {
+  const f = entry.fields;
+  if (f.eprint || f.archiveprefix || f.eprinttype) return true;
+  const venue = f.journal ?? f.booktitle ?? f.howpublished ?? '';
+  return /\b(arxiv|corr|openreview|ssrn|biorxiv|medrxiv|preprint)\b/i.test(venue);
+}
+
+/**
+ * `reference-missing-venue-doi`: a published-looking `article`, `inproceedings`, `conference` or
+ * `incollection` entry with no venue (`journal` or `booktitle`), or with a venue but no `doi`, `url`
+ * or `eprint`. Offline. Preprint entries are skipped. Reported once per entry; never edited.
+ */
+export function missingVenueDoiProblems(entries: BibEntry[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const entry of entries) {
+    const field = VENUE_FIELD[entry.type];
+    if (!field || isPreprintEntry(entry)) continue;
+    const f = entry.fields;
+    const missing: string[] = [];
+    if (!f[field]?.trim()) missing.push(field);
+    if (!f.doi?.trim() && !f.url?.trim()) missing.push('doi');
+    if (missing.length === 0) continue;
+    const location = locationOf(undefined, entry);
+    problems.push({
+      rule: 'reference-missing-venue-doi',
+      check: 'references',
+      severity: 'info',
+      message: `\`${entry.key}\` has no ${missing.join(' and no ')}`,
+      ...(location ? { location } : {}),
+      detail: `An \`@${entry.type}\` entry is expected to name where it was published (\`${field}\`) and to give a \`doi\` or \`url\`. Without them a reader and a lookup cannot find the paper, and reviewers often ask for them.`,
+      fix: 'Add the missing fields from the publisher page, or run `overfull cite <doi>` to get a complete entry.',
+      ...(entry.raw ? { evidence: entry.raw } : {}),
+      data: { key: entry.key, missing },
+    });
+  }
+  return problems;
+}
