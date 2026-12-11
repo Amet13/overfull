@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v4.3.0] - 2026-12-11
+
+Changes merged since v4.2.0, each after the full test suite and the template
+builds passed. Released automatically by autorelease.yml.
+
 ### Added
 
 - `reference-inconsistent-venue` (info, offline): reports one venue spelled several ways across entries (`NeurIPS`, `NIPS`,
@@ -86,6 +91,93 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - `venue.leftoversAllow` in `overfull.yml`: macros (`\todo`, `\hl`) and words (`XXX`, `red`) kept on
   purpose, so `placeholder-text`, `leftover-color` and `draft-leftovers` skip them. Sixth slice of
   the leftover-marks idea.
+
+### Changed
+
+- Add reference-inconsistent-venue: one venue spelled several ways (Refs #195) (#327)
+- Rust: port reference hygiene helpers (truncated authors, unprotected acronyms) with differential fuzz (#326)
+- Rust: port refs cache keys, freshness and SHA-256 (phase 4 slice 7) (#325)
+- Add reference-unprotected-acronym: title capitals a sentence-case style would lowercase (Refs #195) (#324)
+- Rust: port dblp SPARQL rows and CrossRef retraction reader (phase 4 slice 6) (#323)
+- Add reference-truncated-authors: author list ends with others or et al (Refs #195) (#322)
+- Tests: resolveDoi status handling, fetchDoiBibtex, malformed .aux labels (#321)
+- docs: add Reports in CI guide page (#320)
+- Rust phase 4: overfull-refs client readers (arxiv, europepmc, dblp, acl) with golden and fuzz (#319)
+- Let venue profiles and overfull.yml set figure thresholds and severity (Refs #193) (#318)
+- Add dev container for one-click contributor setup (#317)
+- Warn when an ICML paper has no Impact Statement (#316)
+- Rust phase 4: overfull-refs record readers (csl, openalex, semanticscholar) with golden and fuzz (#315)
+- Fold the Missing $ closed by \include into its root error (#314)
+- Rust phase 4: overfull-refs matcher (match.ts) with golden and fuzz (#313)
+- Add figure-text-too-small: text below 5 pt from the PDF (Refs #193) (#312)
+- automerge: leave claude/* PR heads to push-started CI (dispatch runs don't satisfy the required check) (#311)
+- Add low-resolution-image check from pdfimages (Refs #193) (#301)
+- Rust phase 4: overfull-refs identifier parsers and entry kinds (#305)
+- automerge: merge as soon as a PR is opened or labelled after green CI (#303)
+- Override css-what to 8.1.0 to clear three Dependabot alerts (#286)
+- corpus: two ICLR paper projects (clean and anonymity slips) (#302)
+- automerge: dispatch CI for heads that no workflow ran on (#299)
+- log: never split a surrogate pair after the error position (#300)
+- Tests: CLI io helpers and source-metadata edge cases (#292)
+- Rust phase 4: overfull-refs text normalization and similarity (#282)
+- pack: warn about author names in archived comments (Refs #192) (#298)
+- test: action.yml inputs are read and outputs are set (#297)
+- anonymity: git user name and remote owner in PDF (Refs #192) (#294)
+- HTML report: keyboard and screen-reader navigation (#291)
+- anonymity: pdfauthor in sources and author names in figure file names (Refs #192) (#289)
+- Fix main CI: ML paper corpus test uses forward-slash paths on Windows (#288)
+- Add type3-font output rule (Refs #193) (#283)
+- label-agent: protect all of .github/, pin merged head (#285)
+- Recorder: open no pull request when recordings shrink or the refs tests fail
+- automerge: label the owner's claude/* pull requests once CI passed
+- Restore the reference recordings from before the bad refresh (1c118b9)
+- ml-paper-corpus test: portable path (fails on Windows)
+- Refresh recorded reference-source answers
+- automerge test: codeql.yml now has push path filters
+- CI: run on branch pushes, not pull_request, so bot-opened PRs need no approval
+- Rust phase 3: figure-missing-alt source scan in overfull-venue
+- install-nightly: verify the downloaded install.sh by hash before running it (code scanning #101) (#277)
+- Mirror open code-scanning alerts into an issue the agents can read
+- Log parser: undefined citations without a page number (biblatex) (#271)
+- automerge: sweep green labelled PRs every 3 hours (#267)
+- Rust phase 3: anonymity-link check in overfull-venue (#263)
+- anonymity-image-metadata: names and paths in figure metadata (Refs #192) (#261)
+- AGENTS.md: rules for keeping parallel agent PRs conflict-free (#264)
+- Add ML paper corpus and fix three false positives (#262)
+- ci: cut billed minutes (#256)
+- Package manifests for v4.2.0 (#254)
+- Rust phase 3: layout-tampering check in overfull-venue
+- pdf-fuzz: feed well-formed UTF-16 to both sides (lone surrogates crashed the Rust harness) (#255)
+- Rust phase 3: arXiv packaging checks in overfull-venue (#253)
+- Rust phase 3: anonymity checks in overfull-venue (#252)
+- Rust phase 3: stale profile and past-edition limit checks in overfull-venue (#251)
+- Rust phase 3: required sections, checklist and review-records checks in overfull-venue (#250)
+- Rust phase 3: draft-leftovers and AI-use disclosure checks in overfull-venue (#248)
+- Rust phase 3: page limit, paper size and text block checks in overfull-venue (#247)
+- Rust phase 3: leftover, placeholder, aux and main-end checks (#246)
+- docs: list the icml-2027 venue profile in the venues guide and start-paper skill (#245)
+- Rust phase 3: LaTeX scanning layer in overfull-venue (#244)
+- Rust phase 3: overfull-venue profiles, resolution and venue guess (#238)
+- anonymity-pdf-path: home-directory user names in PDF metadata and text (Refs #192)
+- Test the overfull mcp command: arguments, project lookup, serving a stream (#240)
+- JSON Schema for the check --json report, validated against the CLI goldens (#239)
+- pack: MCP tool and Action inputs (Refs #191) (#237)
+- Rust phase 3: accessibility check in overfull-pdf (#231)
+- pack: warn about \pdfoutput placement and letter-case problems (Refs #191) (#236)
+- pack --verify: run check --profile arxiv on the rebuilt archive (Refs #191) (#234)
+- Venue watcher: skip the next-edition prompt when that profile already exists (Refs #172) (#232)
+- pack --verify: compile the archive in a clean temp dir (Refs #191) (#230)
+- Add overfull pack: arXiv/camera-ready source archive (Refs #191) (#229)
+- Add required sections and checklist checks for venue profiles (Refs #194) (#227)
+- Add venue.leftovers to set the severity of the leftover rules (Refs #190) (#225)
+- Fix clippy empty-assert lint in veraPDF test
+- Add venue.leftoversAllow to keep chosen macros and words out of the leftover rules (#224)
+- Port the veraPDF report parser to Rust (overfull-pdf)
+- Port the PDF text checks to Rust (overfull-pdf) (#220)
+- placeholder-text: name the PDF page where filler shows (Refs #190)
+- Add draft-leftovers rule: draft watermarks and lineno for arXiv (#219)
+- Run the Rust differential fuzz scripts in CI (#218)
+- Report an automation pull request that is not mergeable instead of failing ci
 
 ### Fixed
 
