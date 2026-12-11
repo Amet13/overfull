@@ -67,7 +67,9 @@ export function fromSemanticScholar(p: S2Paper): WorkRecord | null {
   if (doi) record.doi = doi.toLowerCase();
   if (arxivId) record.arxivId = arxivId.replace(/v\d+$/, '');
   if (p.paperId) record.url = `https://www.semanticscholar.org/paper/${p.paperId}`;
-  const kind = (p.publicationTypes ?? []).map((t) => TYPES[t]).find((t) => t !== undefined);
+  const kind = (p.publicationTypes ?? [])
+    .map((t) => (Object.hasOwn(TYPES, t) ? TYPES[t] : undefined))
+    .find((t) => t !== undefined);
   if (isPreprint && arxivId) record.type = 'preprint';
   else if (kind) record.type = kind;
   if (typeof p.citationCount === 'number') record.citations = p.citationCount;
