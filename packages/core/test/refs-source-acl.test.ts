@@ -185,4 +185,12 @@ describe('overfull cite and lookup with ACL ids', () => {
     const { o } = opts();
     expect(await lookup('2020.acl-main.99999', o)).toBeNull();
   });
+
+  it('reads an entry type named like an Object.prototype key as no type', () => {
+    for (const type of ['__proto__', 'constructor', 'toString']) {
+      const record = parseAclBib(`@${type}{k, title = {A title}, year = {2020}}`);
+      expect(record?.title).toBe('A title');
+      expect(record?.type).toBeUndefined();
+    }
+  });
 });

@@ -107,7 +107,7 @@ function authorsOf(r: EpmcResult): WorkRecord['authors'] {
     .map((family) => ({ family }));
 }
 
-function fromEuropePmc(r: EpmcResult): WorkRecord | null {
+export function fromEuropePmc(r: EpmcResult): WorkRecord | null {
   const trimmed = r.title?.trim();
   const title = trimmed?.endsWith('.') ? trimmed.slice(0, -1).trimEnd() : trimmed;
   if (!title) return null;

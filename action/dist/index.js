@@ -6703,7 +6703,8 @@ function parseAclBib(bib) {
   if (venue2) record.venue = texToPlain(venue2).replace(/\s+/g, " ").trim();
   if (f.doi) record.doi = f.doi.toLowerCase();
   if (f.url) record.url = f.url;
-  const type = TYPES[entry.type.toLowerCase()];
+  const typeName = entry.type.toLowerCase();
+  const type = Object.hasOwn(TYPES, typeName) ? TYPES[typeName] : void 0;
   if (type) record.type = type;
   return record;
 }
