@@ -192,3 +192,50 @@ export function uncitedProblems(entries: BibEntry[], cited: string[]): Problem[]
       };
     });
 }
+
+/**
+ * True when an `author` field ends the list with `and others`, `et al.` or an ellipsis, so the
+ * entry names only part of the authors. Braced names (`{Open et al Team}`) are left alone.
+ */
+export function truncatesAuthors(author: string | undefined): boolean {
+  if (!author) return false;
+  let top = '';
+  let depth = 0;
+  for (const c of author) {
+    if (c === '{') depth++;
+    else if (c === '}') depth = Math.max(0, depth - 1);
+    else if (depth === 0) top += c;
+  }
+  const t = top.trim();
+  return (
+    /(?:^|\s)and\s+others$/i.test(t) ||
+    /(?:^|[\s,])et\.?\s+al\.?$/i.test(t) ||
+    /(?:\.{3}|…)$/.test(t)
+  );
+}
+
+/**
+ * `reference-truncated-authors`: the `author` field ends with `and others`, `et al.` or `...`.
+ * Offline, from the .bib alone. Reported once per entry; the entry is never edited.
+ */
+export function truncatedAuthorsProblems(entries: BibEntry[]): Problem[] {
+  const problems: Problem[] = [];
+  for (const entry of entries) {
+    const author = entry.fields.author;
+    if (!truncatesAuthors(author)) continue;
+    const location = locationOf(undefined, entry);
+    problems.push({
+      rule: 'reference-truncated-authors',
+      check: 'references',
+      severity: 'info',
+      message: `\`${entry.key}\` lists only some of its authors (the author field ends with an abbreviation)`,
+      ...(location ? { location } : {}),
+      detail:
+        'The author field ends with `and others`, `et al.` or an ellipsis, so the reference list cannot show every author, and a lookup cannot tell which authors you meant. Many exports from Google Scholar and arXiv do this.',
+      fix: 'Replace the abbreviated list with the full author list from the publisher page, or run `overfull cite <doi>` to add a complete entry. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself.',
+      ...(entry.raw ? { evidence: entry.raw } : {}),
+      data: { key: entry.key },
+    });
+  }
+  return problems;
+}

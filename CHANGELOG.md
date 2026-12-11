@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `reference-truncated-authors` (info, offline): reports an entry whose `author` field ends with `and others`, `et al.` or an
+  ellipsis, with the fix to use the full list or `overfull cite`. First slice of #195.
 - Venue profiles and `overfull.yml` (`venue.figures`) can set `minDpi`, `minTextPt` and `severity` (`warn`, `error`, `off`)
   for `low-resolution-image` and `figure-text-too-small`. Last slice of #193.
 - `figure-text-too-small` (warning, output check): reports a PDF with three or more text items set below 5 pt,

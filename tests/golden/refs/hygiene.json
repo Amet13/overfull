@@ -1,0 +1,15 @@
+{
+  "truncatesAuthors": [
+    { "author": "Vaswani, Ashish and Shazeer, Noam and others", "truncated": true },
+    { "author": "Vaswani, Ashish and Shazeer, Noam and Others", "truncated": true },
+    { "author": "Devlin, Jacob et al.", "truncated": true },
+    { "author": "Devlin, Jacob, et al", "truncated": true },
+    { "author": "Brown, Tom and Mann, Benjamin and ...", "truncated": true },
+    { "author": "Brown, Tom and Mann, Benjamin and …", "truncated": true },
+    { "author": "Vaswani, Ashish and Shazeer, Noam", "truncated": false },
+    { "author": "{OpenAI et al. Team}", "truncated": false },
+    { "author": "{The others} and Smith, Jo", "truncated": false },
+    { "author": "Mothers, Ann", "truncated": false },
+    { "author": "", "truncated": false }
+  ]
+}

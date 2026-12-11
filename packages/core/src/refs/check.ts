@@ -8,6 +8,7 @@ import {
   publishedVersionProblems,
   retractedProblems,
   retractionUncheckedProblems,
+  truncatedAuthorsProblems,
   uncitedProblems,
 } from './extra.js';
 import { reviewerFlaggedProblems } from './reviewer.js';
@@ -183,6 +184,15 @@ export const refsRules: RuleInfo[] = [
     summary:
       'proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.',
     fix: 'Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`.',
+  },
+  {
+    id: 'reference-truncated-authors',
+    check: 'references',
+    severity: 'info',
+    title: 'Entry lists only some of its authors',
+    summary:
+      'The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.',
+    fix: 'Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself.',
   },
   {
     id: 'reference-uncited',
@@ -601,6 +611,7 @@ export function refsCheck(results: RefResult[], opts: RefsCheckOptions = {}): Ch
     ...retractionUncheckedProblems(results),
     ...publishedVersionProblems(results, byKey),
     ...(opts.entries ? duplicateProblems(opts.entries) : []),
+    ...(opts.entries ? truncatedAuthorsProblems(opts.entries) : []),
     ...(opts.reviewRounds?.length && opts.entries
       ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results)
       : []),
