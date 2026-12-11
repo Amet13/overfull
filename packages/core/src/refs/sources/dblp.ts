@@ -57,7 +57,7 @@ function arxivIdOf(info: DblpInfo): string | undefined {
   return undefined;
 }
 
-function fromDblp(info: DblpInfo): WorkRecord | null {
+export function fromDblp(info: DblpInfo): WorkRecord | null {
   if (!info.title) return null;
   const authorField = info.authors?.author;
   const authors = (Array.isArray(authorField) ? authorField : authorField ? [authorField] : [])

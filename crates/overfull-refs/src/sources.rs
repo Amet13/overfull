@@ -30,7 +30,7 @@ fn first(v: Option<&Value>) -> Option<String> {
 }
 
 /// `Number(value)` for a JSON value of a CSL date part; `None` is NaN.
-fn js_number(v: &Value) -> Option<f64> {
+pub(crate) fn js_number(v: &Value) -> Option<f64> {
     match v {
         Value::Null => Some(0.0),
         Value::Bool(b) => Some(f64::from(u8::from(*b))),
@@ -65,7 +65,7 @@ fn year_of(date: Option<&Value>) -> Option<f64> {
     (y.fract() == 0.0 && y > 0.0).then_some(y)
 }
 
-fn nonempty(v: Option<&Value>) -> Option<&str> {
+pub(crate) fn nonempty(v: Option<&Value>) -> Option<&str> {
     v.and_then(Value::as_str).filter(|s| !s.is_empty())
 }
 
@@ -140,7 +140,7 @@ pub fn from_csl(item: &Value, source: &str) -> Option<WorkRecord> {
 }
 
 /// The first name of a display name, as an index record author.
-fn person(name: &str) -> Option<RecordAuthor> {
+pub(crate) fn person(name: &str) -> Option<RecordAuthor> {
     let n = parse_names(Some(name)).into_iter().next()?;
     Some(RecordAuthor {
         given: (!n.given.is_empty()).then_some(n.given),
