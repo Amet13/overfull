@@ -52,6 +52,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
   `checklist-unfinished` (leftover `\answerTODO`, `\justificationTODO` or instruction block).
   `acl-rolling-review` and `emnlp-2026` require a Limitations section; `neurips-2026`
   requires the paper checklist.
+- `icml-2026` and `icml-2027` warn (`required-section-missing`) when the paper has no Impact Statement
+  section; the ICML call requires it at the end of the paper and exempts position papers.
 - `venue.leftovers: warn | error | off` sets the severity of the leftover rules (`placeholder-text`,
   `leftover-color`, `draft-leftovers`). They are errors under arXiv profiles and warnings
   elsewhere by default (Refs #190).

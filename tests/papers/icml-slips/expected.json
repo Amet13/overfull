@@ -11,6 +11,7 @@
     "page-limit-unchecked",
     "placeholder-text main.tex:24",
     "placeholder-text main.tex:28",
+    "required-section-missing",
     "venue-profile-stale"
   ]
 }
