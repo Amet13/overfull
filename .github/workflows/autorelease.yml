@@ -1,6 +1,7 @@
 # Releases on its own:
-#   - monthly, when shipped files changed since the last release (dependency, TeX Live
-#     and tool updates merged by automerge.yml), it opens a "Release vX.Y.Z+1" pull request
+#   - every Monday (cadence in RELEASING.md: a patch release at least 7 days, a minor one at
+#     least 14 days after the last), when shipped files changed since the last release
+#     (features, fixes, dependency, TeX Live and tool updates merged by automerge.yml), it opens a "Release vX.Y.Z+1" pull request
 #     (version bump, CHANGELOG section from the commit subjects, rebuilt action/dist);
 #     automerge.yml merges it when CI passes;
 #   - daily, when the version in package.json has no tag yet and ci passed on main's head,
@@ -9,7 +10,7 @@ name: autorelease
 
 on:
   schedule:
-    - cron: "53 6 1 * *"
+    - cron: "53 6 * * 1"
     - cron: "29 7 * * *"
   workflow_dispatch:
     inputs:
@@ -28,7 +29,7 @@ concurrency:
 
 jobs:
   propose:
-    if: github.event.schedule == '53 6 1 * *' || inputs.step == 'propose'
+    if: github.event.schedule == '53 6 * * 1' || inputs.step == 'propose'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -49,6 +50,16 @@ jobs:
           fi
           if git diff --quiet "v$v" HEAD -- packages templates skills shared docker action action.yml venues scripts package.json pnpm-lock.yaml; then
             echo "Nothing shipped changed since v$v."; echo "due=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Cadence (RELEASING.md): patch >= 7 days after the last release, minor >= 14 days.
+          # A run started by hand skips this wait.
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            age=$(( ( $(date +%s) - $(git log -1 --format=%ct "v$v") ) / 86400 ))
+            need=7
+            if awk '/^## \[Unreleased\]/{on=1; next} /^## /{on=0} on' CHANGELOG.md | grep -q '^### Added'; then need=14; fi
+            if [ "$age" -lt "$need" ]; then
+              echo "v$v is $age days old; the next release waits until it is $need days old."; echo "due=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
           fi
           echo "due=true" >> "$GITHUB_OUTPUT"
       - if: steps.need.outputs.due == 'true'
@@ -75,7 +86,7 @@ jobs:
           NEXT: ${{ steps.bump.outputs.next }}
         run: |
           {
-            echo "Monthly maintenance release v$NEXT. After this merges, the daily publish step"
+            echo "Scheduled release v$NEXT (RELEASING.md). After this merges, the daily publish step"
             echo "tags v$NEXT and runs release.yml (executables, template PDFs, images)."
           } > "$RUNNER_TEMP/body.md"
           bash .github/scripts/automation-pr.sh release "Release v$NEXT" "$RUNNER_TEMP/body.md"

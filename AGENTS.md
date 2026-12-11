@@ -16,6 +16,8 @@ Instructions for agents working on the Overfull repository itself. The
   `packages/core/src/venue/venues.generated.ts` (never edit it by hand).
 - `docs/guide/`: the user documentation; `CHANGELOG.md`: add a line under
   `## [Unreleased]` for every user-visible change.
+- Releases need no approval: `RELEASING.md` is the process (cadence, goals, checklists, gates). When its
+  entry checklist is a GO and `main` is green, release; fix failed release jobs yourself.
 
 ## Before you commit
 
