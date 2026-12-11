@@ -181,6 +181,7 @@ builds passed. Released automatically by autorelease.yml.
 
 ### Fixed
 
+- `placeholder-text` no longer reports the definition of a silenced `\todo` (`\newcommand{\todo}[1]{}`); its uses are still reported.
 - The second `Missing $` that TeX prints when `\include`, `\clearpage` or a sectioning command closes a math mode opened by a stray `_` in an included file is folded into the first error instead of being reported as a separate error at the `\include` line (found with real pdfLaTeX logs).
 - A log error whose source line is followed by text with an emoji or other character outside the Basic Multilingual Plane no longer
   gets a half character in `source.after` (found by the TypeScript and Rust differential fuzzer).

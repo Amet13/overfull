@@ -16,8 +16,8 @@ is still yours.
 | Sundays | `ci.yml` | The full CI on `main`, macOS included, so a change outside the repository (runner images, registries) is noticed without a commit. | A change to the runner images or the registries would break CI unnoticed until the next commit. |
 | Tuesdays | `codeql.yml` | CodeQL analysis of the TypeScript and the workflows on `main`. | A new CodeQL query would find nothing until the next push. |
 | Mondays | `scorecard.yml` | OpenSSF Scorecard of the repository settings and workflows. | A weakened setting (branch rules, token permissions) would go unnoticed. |
-| 1st of the month | `autorelease.yml` (propose) | When shipped files changed since the last release, opens "Release vX.Y.Z": a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump (never a major one); a dated CHANGELOG section from `[Unreleased]` plus the commit subjects (dependency bumps folded into one line); rebuilt `action/dist`. | Shipped fixes would wait for a person to cut a release. |
-| Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with executables, Homebrew and Scoop files, and the two images (`-slim`, `-check`). Everything is built first (the images too, when `main` has none for that commit); the publishing job runs in the `release` environment, so it waits for your approval once you add a reviewer (see below), then tags the images and creates the release. | A version bump merged without a tag would never reach users. |
+| Mondays | `autorelease.yml` (propose) | When shipped files changed since the last release and the last release is old enough (7 days, 14 when `[Unreleased]` has `### Added` entries, see [RELEASING.md](RELEASING.md)), opens "Release vX.Y.Z": a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump (never a major one); a dated CHANGELOG section from `[Unreleased]` plus the commit subjects (dependency bumps folded into one line); rebuilt `action/dist`. | Shipped fixes would wait for a person to cut a release. |
+| Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with executables, Homebrew and Scoop files, and the two images (`-slim`, `-check`). Everything is built first (the images too, when `main` has none for that commit); the publishing job runs in the `release` environment, so it runs without an approval (the environment has no reviewer), then tags the images and creates the release. | A version bump merged without a tag would never reach users. |
 | After each release | `release.yml` (package-manifests) | Writes `Formula/overfull.rb` (Homebrew), `bucket/overfull.json` (Scoop), `flake.nix` (Nix) and `server.json` (MCP Registry) from the release's `SHA256SUMS` with `packaging/generate.mjs`, and opens an automation pull request (`automation/packaging`). This repository is itself the tap, the bucket and the flake, so no other repository or token is needed. | Homebrew, Scoop, Nix and the MCP Registry would keep pointing at the previous release. |
 | Daily | `mcp-registry.yml` | When the version in `server.json` on `main` is not in the official [MCP Registry](https://registry.modelcontextprotocol.io/) yet (it answers 404 for that version), checks that the version is released and that its check image carries the `io.modelcontextprotocol.server.name` label, then publishes `server.json`, signed in with the workflow's GitHub OIDC token: no account, no secret. Otherwise it does nothing. A run started by hand is a dry run unless "dry-run" is unticked. | MCP clients that read the registry would offer an old version, or none. |
 | 1st of the month | `maintenance.yml` (usage) | Records public usage counts in `metrics/usage.json`, one entry per month, and opens a pull request: downloads of each release file, stars, forks, and code-search counts of public workflows using `amet13/overfull@` and public `.bib` files with the `x-overfull` marker. Only public numbers that GitHub already shows; Overfull itself sends nothing anywhere. ghcr pull counts are not in the API without a sign-in, so they are not recorded. | Without numbers, nobody knows whether the Action, the images or the templates are used. |
@@ -59,15 +59,17 @@ executables before every release. Nothing is merged on a red or missing check.
 
 ## Release policy
 
-- **At most one minor release a month.** `autorelease.yml` proposes one on the 1st:
-  a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump. Its
-  notes are the CHANGELOG entries each pull request adds by hand, not generated text.
-- **No major release before 2027-06.** The automation never proposes one.
-- **The v4 contract takes additions only:** rule ids, check ids, commands, exit codes,
+The whole process (cadence, goals, checklists, gates) is in [RELEASING.md](RELEASING.md).
+Patch, minor, hotfix and major releases are made by workflows and agents, with no approval.
+
+- **Cadence.** A patch release at most weekly, a minor one at most every two weeks;
+  a hotfix at once; a major one when its milestone has no open issue, after a release
+  candidate has been out for 7 days.
+- **The v4 contract takes additions only** until a major release: rule ids, check ids, commands, exit codes,
   the JSON report's fields, MCP tool names and arguments, and the Action's inputs and
   outputs. `packages/cli/test/contract-v4.test.ts` fails when an item of
   `packages/cli/test/fixtures/contract-v4.json` (written at 4.1.0) disappears. A rule
-  that is retired stays as an alias that `overfull explain` resolves until v5. Never
+  that is retired stays as an alias that `overfull explain` resolves until the next major version. Never
   remove an item from that file to make the test pass.
 
 ## Repository settings this needs
@@ -94,12 +96,7 @@ Set these once; the workflows cannot set them:
    approval; approving it is not needed, and its jobs are skipped if you do.
 3. **Packages:** make `ghcr.io/amet13/overfull` public (Package settings → Change
    visibility), so anyone can pull the images.
-4. **Release approval:** Settings → Environments → `release` (created by the first
-   release run) → Required reviewers → add yourself. The job that tags the images,
-   creates the tag and the GitHub release and moves `v4` then waits until you
-   approve it, so a
-   compromised dependency cannot reach a release with no person involved. Without
-   a reviewer the environment does nothing and releases run on their own.
+4. **Release environment:** `release` must have no required reviewers, so releases need no approval.
 5. **Release tags (recommended):** Settings → Rules → Rulesets → New tag
    ruleset, target `v*`, restrict creations, updates and deletions. In the bypass
    list put only you (the Repository admin role) and the GitHub Actions app,

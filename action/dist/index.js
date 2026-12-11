@@ -12207,7 +12207,7 @@ var init_placeholder_text = __esm({
     init_tex2();
     LOREM = /\blorem\s+ipsum\b/i;
     LIPSUM = /\\lipsum(?![A-Za-z@])/;
-    TODO_NOTE = /\\(?:todo|missingfigure)(?![A-Za-z@])/;
+    TODO_NOTE = /(?<!\\(?:(?:re|provide)?newcommand|DeclareRobustCommand|def|let)\*?\s*\{?)\\(?:todo|missingfigure)(?![A-Za-z@])/;
     TODO_WORD = /(?<![A-Za-z\\@])(?:TODO|FIXME|XXX)(?![A-Za-z@])|\\(?:TODO|FIXME|XXX)(?![A-Za-z@])/;
     KINDS2 = [
       {

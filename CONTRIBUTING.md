@@ -116,8 +116,9 @@ The weekly `sources-health` maintenance job runs it and reports a failure in its
 Overfull ships as a Docker image, GitHub Release downloads and the Action. It is
 not published to npm.
 
-Releases normally happen on their own: `autorelease.yml` proposes a release every
-month and publishes it once merged (see [MAINTAINING.md](MAINTAINING.md)).
+Releases happen on their own, with no approval: `autorelease.yml` proposes one every
+Monday when the cadence allows and publishes it once merged (see [RELEASING.md](RELEASING.md)
+and [MAINTAINING.md](MAINTAINING.md)).
 `scripts/release-notes.mjs` moves the `[Unreleased]` section into the new, dated
 version section, merges the commit subjects into its `### Changed` list and folds
 dependency bumps into one line. The version is a minor bump when the section has
@@ -138,7 +139,7 @@ dependency bumps into one line. The version is a minor bump when the section has
      released yet;
    - builds the executables, `overfull.cjs`, template PDFs, `SHA256SUMS` and
      the signed provenance, and makes sure the commit's images exist;
-   - after the `release` environment's approval, publishes
+   - in the `release` environment (no approval needed), publishes
      `ghcr.io/amet13/overfull:X.Y.Z`, `X.Y` and `X`, then creates the `vX.Y.Z`
      tag and GitHub release;
    - moves the Action's major tag (`vX`).
