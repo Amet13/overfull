@@ -2409,7 +2409,7 @@ function isFullWidth(line, engine) {
   const bytes2 = utf8Bytes(line);
   return bytes2 >= MAX_PRINT_LINE - 3 && bytes2 <= MAX_PRINT_LINE + 2 || line.endsWith("\uFFFD");
 }
-var MAX_PRINT_LINE, STARTS_FRESH, SPACED_FILE_LINE, LineReader;
+var MAX_PRINT_LINE, STARTS_FRESH, SPACED_FILE_LINE, PATH_FRAGMENT, LineReader;
 var init_lines = __esm({
   "../packages/core/src/log/lines.ts"() {
     "use strict";
@@ -2417,6 +2417,7 @@ var init_lines = __esm({
     MAX_PRINT_LINE = 79;
     STARTS_FRESH = /^(?:! |(?:[A-Za-z]:[\\/])?[^\s:()]+\.[A-Za-z0-9]+:\d+: |(?:LaTeX|LaTeX3|Package|Class|Module) .*?(?:Warning|Error|Info)|LaTeX Font |Package: |File: |Document Class: |Overfull \\|Underfull \\|Missing character: |Runaway |\([\w@.-]+\) {2,}|l\.\d+ |No file |Output written on |No pages of output|\\[A-Za-z@]+=\\)/;
     SPACED_FILE_LINE = new RegExp(`^${SPACED_PATH_SOURCE}:\\d+: `, "i");
+    PATH_FRAGMENT = /^(?:\.{1,2}\/|\/|~\/|[A-Za-z]:[\\/])[^:]*$/;
     LineReader = class {
       lines;
       engine;
@@ -2447,7 +2448,8 @@ var init_lines = __esm({
             this.index++;
             break;
           }
-          if (STARTS_FRESH.test(following) || SPACED_FILE_LINE.test(following)) break;
+          if (!PATH_FRAGMENT.test(text3) && (STARTS_FRESH.test(following) || SPACED_FILE_LINE.test(following)))
+            break;
           text3 += following;
           segment = following;
           this.index++;

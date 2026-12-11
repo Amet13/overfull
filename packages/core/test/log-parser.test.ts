@@ -161,6 +161,33 @@ describe('errors', () => {
     });
   });
 
+  it('joins a -file-line-error path that TeX wrapped in the middle of the file name', () => {
+    // Real LuaTeX log (80-column wrap): the second physical line looks like a fresh
+    // `file:line:` message but is the rest of the path.
+    const parsed = parseLog(
+      [
+        'This is LuaHBTeX, Version 1.17.0 (TeX Live 2023/Debian)',
+        '(./main.tex',
+        '("./a long directory name with spaces/another quite long subdirectory name here',
+        '/final/chapter-with-very-long-name.tex"',
+        './a long directory name with spaces/another quite long subdirectory name here/fi',
+        'nal/chapter-with-very-long-name.tex:1: Undefined control sequence.',
+        'l.1 Chapter \\undefinedhere',
+        '                         text',
+        '',
+        ')',
+        '',
+      ].join('\n'),
+    );
+    expect(parsed.errors.map((e) => [e.file, e.line, e.message])).toEqual([
+      [
+        'a long directory name with spaces/another quite long subdirectory name here/final/chapter-with-very-long-name.tex',
+        1,
+        'Undefined control sequence.',
+      ],
+    ]);
+  });
+
   it('reads -file-line-error messages and file names with spaces', () => {
     // Shape of a real TeX Live 2026 log for `\input{sub dir/intro}` with -file-line-error.
     const parsed = parseLog(
