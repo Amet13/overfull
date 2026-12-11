@@ -2,7 +2,7 @@ import { parseNames } from '../../bib/names.js';
 import { getJson, type HttpClient, listIn, readAnswer } from '../http.js';
 import type { WorkRecord } from '../types.js';
 
-interface OpenAlexWork {
+export interface OpenAlexWork {
   display_name?: string;
   title?: string;
   publication_year?: number;
@@ -43,7 +43,7 @@ function openalexDoiUrl(doi: string, apiKey?: string, mailto?: string): string {
   return `https://${HOST}/works/doi:${path}?${params}`;
 }
 
-function fromOpenAlex(w: OpenAlexWork): WorkRecord | null {
+export function fromOpenAlex(w: OpenAlexWork): WorkRecord | null {
   const title = w.display_name ?? w.title;
   if (!title) return null;
   const authors = (w.authorships ?? [])
