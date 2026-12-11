@@ -31,6 +31,10 @@ static STARTS_FRESH: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
+/// A full-width line that is only the front of a `-file-line-error` message: a path with no
+/// `:line:` yet. Its continuation looks like a fresh message but is the rest of the path.
+static PATH_FRAGMENT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(?:\.{1,2}/|/|~/|[A-Za-z]:[\\/])[^:]*$").unwrap());
 static LUATEX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^This is (?:Lua(?:HB|HBJIT|JIT)?TeX)").unwrap());
 static PDFTEX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^This is (?:pdf|e-|)TeX").unwrap());
@@ -141,7 +145,9 @@ impl LineReader {
                 self.index += 1;
                 break;
             }
-            if STARTS_FRESH.is_match(&following) || is_spaced_file_line(&following) {
+            if !PATH_FRAGMENT.is_match(&text)
+                && (STARTS_FRESH.is_match(&following) || is_spaced_file_line(&following))
+            {
                 break;
             }
             text.push_str(&following);
@@ -149,5 +155,26 @@ impl LineReader {
             self.index += 1;
         }
         LogicalLine { text, start }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn joins_a_file_line_error_path_wrapped_mid_name() {
+        let text = [
+            "This is LuaHBTeX, Version 1.17.0 (TeX Live 2023/Debian)",
+            "./a long directory name with spaces/another quite long subdirectory name here/fi",
+            "nal/chapter-with-very-long-name.tex:1: Undefined control sequence.",
+        ]
+        .join("\n");
+        let mut reader = LineReader::new(&text);
+        reader.next_line();
+        assert_eq!(
+            reader.next_line().text,
+            "./a long directory name with spaces/another quite long subdirectory name here/final/chapter-with-very-long-name.tex:1: Undefined control sequence."
+        );
     }
 }

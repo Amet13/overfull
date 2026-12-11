@@ -14,6 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - `reference-missing-venue-doi` (info, offline): reports an `article`, `inproceedings`, `conference` or `incollection` entry with no
   venue, or with no `doi` or `url`; preprint entries are skipped. Fourth slice of #195.
 
+### Fixed
+
+- Log parsing: with `-file-line-error`, a file path that TeX wrapped in the middle of a long directory name was cut off, so the
+  error was attributed to a truncated file name. The wrapped path is joined again.
+
 ## [v4.3.0] - 2026-12-11
 
 Changes merged since v4.2.0, each after the full test suite and the template

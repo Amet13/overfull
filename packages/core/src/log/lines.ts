@@ -20,6 +20,13 @@ const STARTS_FRESH =
 /** A `-file-line-error` line whose path contains spaces (`./sub dir/a.tex:4: …`). */
 const SPACED_FILE_LINE = new RegExp(`^${SPACED_PATH_SOURCE}:\\d+: `, 'i');
 
+/**
+ * A full-width line that is only the front of a `-file-line-error` message: a path with no
+ * `:line:` yet. Its continuation (`nal/x.tex:1: Undefined …`) looks like a fresh message,
+ * but is the rest of the path.
+ */
+const PATH_FRAGMENT = /^(?:\.{1,2}\/|\/|~\/|[A-Za-z]:[\\/])[^:]*$/;
+
 function engineFamily(firstLine: string): EngineFamily {
   if (/^This is (?:Lua(?:HB|HBJIT|JIT)?TeX)/.test(firstLine)) return 'luatex';
   if (/^This is XeTeX/.test(firstLine)) return 'xetex';
@@ -105,7 +112,11 @@ export class LineReader {
         this.index++;
         break;
       }
-      if (STARTS_FRESH.test(following) || SPACED_FILE_LINE.test(following)) break;
+      if (
+        !PATH_FRAGMENT.test(text) &&
+        (STARTS_FRESH.test(following) || SPACED_FILE_LINE.test(following))
+      )
+        break;
       text += following;
       segment = following;
       this.index++;
