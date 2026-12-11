@@ -1,6 +1,8 @@
 /** reference-duplicate and reference-uncited: offline checks over the parsed entries. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseBib } from '../src/bib/index.js';
+import { truncatesAuthors } from '../src/refs/extra.js';
 import { refsCheck } from '../src/refs/index.js';
 import type { RefResult } from '../src/refs/types.js';
 
@@ -92,5 +94,27 @@ describe('reference-uncited', () => {
   it('is off by default and says nothing without the cited keys', () => {
     expect(ruled('reference-uncited', bib, { citedKeys: ['used'] })).toEqual([]);
     expect(ruled('reference-uncited', bib, { reportUncited: true })).toEqual([]);
+  });
+});
+
+describe('reference-truncated-authors', () => {
+  const golden = JSON.parse(
+    readFileSync(new URL('../../../tests/golden/refs/hygiene.json', import.meta.url), 'utf8'),
+  ) as { truncatesAuthors: { author: string; truncated: boolean }[] };
+
+  it.each(golden.truncatesAuthors)('author "$author"', ({ author, truncated }) => {
+    expect(truncatesAuthors(author)).toBe(truncated);
+  });
+
+  it('reports an entry once, offline, with its location and never edits it', () => {
+    const p = ruled(
+      'reference-truncated-authors',
+      '@article{a, title={One}, author={Smith, Jo and others}}\n' +
+        '@article{b, title={Two}, author={Smith, Jo and Lee, Kim}}\n' +
+        '@article{c, title={Three}, author={Lee, Kim et al.}}\n',
+    );
+    expect(p.map((x) => (x.data as { key: string }).key)).toEqual(['a', 'c']);
+    expect(p[0]).toMatchObject({ severity: 'info', check: 'references', location: { line: 1 } });
+    expect(p[0]?.fix).toContain('overfull cite');
   });
 });

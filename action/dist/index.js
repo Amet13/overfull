@@ -7508,6 +7508,38 @@ function uncitedProblems(entries, cited) {
     };
   });
 }
+function truncatesAuthors(author) {
+  if (!author) return false;
+  let top = "";
+  let depth = 0;
+  for (const c of author) {
+    if (c === "{") depth++;
+    else if (c === "}") depth = Math.max(0, depth - 1);
+    else if (depth === 0) top += c;
+  }
+  const t = top.trim();
+  return /(?:^|\s)and\s+others$/i.test(t) || /(?:^|[\s,])et\.?\s+al\.?$/i.test(t) || /(?:\.{3}|…)$/.test(t);
+}
+function truncatedAuthorsProblems(entries) {
+  const problems = [];
+  for (const entry of entries) {
+    const author = entry.fields.author;
+    if (!truncatesAuthors(author)) continue;
+    const location2 = locationOf(void 0, entry);
+    problems.push({
+      rule: "reference-truncated-authors",
+      check: "references",
+      severity: "info",
+      message: `\`${entry.key}\` lists only some of its authors (the author field ends with an abbreviation)`,
+      ...location2 ? { location: location2 } : {},
+      detail: "The author field ends with `and others`, `et al.` or an ellipsis, so the reference list cannot show every author, and a lookup cannot tell which authors you meant. Many exports from Google Scholar and arXiv do this.",
+      fix: "Replace the abbreviated list with the full author list from the publisher page, or run `overfull cite <doi>` to add a complete entry. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself.",
+      ...entry.raw ? { evidence: entry.raw } : {},
+      data: { key: entry.key }
+    });
+  }
+  return problems;
+}
 var ASSERTED_BY, WHAT;
 var init_extra = __esm({
   "../packages/core/src/refs/extra.ts"() {
@@ -9204,6 +9236,7 @@ function refsCheck(results, opts = {}) {
     ...retractionUncheckedProblems(results),
     ...publishedVersionProblems(results, byKey),
     ...opts.entries ? duplicateProblems(opts.entries) : [],
+    ...opts.entries ? truncatedAuthorsProblems(opts.entries) : [],
     ...opts.reviewRounds?.length && opts.entries ? reviewerFlaggedProblems(opts.reviewRounds, opts.texFiles ?? [], opts.entries, results) : [],
     ...opts.reportUncited && opts.entries && opts.citedKeys ? uncitedProblems(opts.entries, opts.citedKeys) : []
   ];
@@ -9402,6 +9435,14 @@ var init_check = __esm({
         title: "Open reviewer note on a reference that could not be confirmed",
         summary: "proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.",
         fix: "Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`."
+      },
+      {
+        id: "reference-truncated-authors",
+        check: "references",
+        severity: "info",
+        title: "Entry lists only some of its authors",
+        summary: "The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+        fix: "Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself."
       },
       {
         id: "reference-uncited",
