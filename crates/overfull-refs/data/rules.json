@@ -1,202 +1,202 @@
 [
- {
-  "id": "bib-file-missing",
-  "check": "references",
-  "severity": "error",
-  "title": "Bibliography file not found",
-  "summary": "A .bib file named in overfull.yml (`bib:`) or in `\\addbibresource`/`\\bibliography` does not exist, so its entries cannot be checked and LaTeX cannot use them.",
-  "fix": "Fix the path in `bib:` (overfull.yml) or in `\\addbibresource`, relative to the project root."
- },
- {
-  "id": "refs-no-contact",
-  "check": "references",
-  "severity": "info",
-  "title": "Reference lookups in CI without a contact address",
-  "summary": "In CI, the indexes were asked with no contact e-mail (`mailto`) and no OpenAlex key. CrossRef answers such requests from its public pool, which is slower and rate-limits shared runners (HTTP 429); a lookup that is refused or times out leaves its entry unchecked.",
-  "fix": "Set `OVERFULL_MAILTO` from a repository variable (the template workflows already pass `vars.OVERFULL_MAILTO`), `mailto:` on the Action, or `references.mailto` in overfull.yml. For OpenAlex title search, add `OPENALEX_API_KEY` as a secret."
- },
- {
-  "id": "refs-cache-ignored",
-  "check": "references",
-  "severity": "info",
-  "title": "Project reference cache ignored",
-  "summary": "With `--project-cache` (or `OVERFULL_REFS_CACHE=project`), lookups are cached in `.overfull/cache/refs.json` inside the project. That file is repository content: in CI (any provider, with or without a .git directory) it is never read, and anywhere a cache reached through a symlink is not used, because it could mark references as verified that were never looked up. `references.cache: project` in the project's own overfull.yml is ignored for the same reason. Every reference is looked up again.",
-  "fix": "Keep `.overfull/` out of git (add it to .gitignore) and make sure it is a real directory, not a symlink. To keep the cache in the project, pass `--project-cache` or set `OVERFULL_REFS_CACHE=project` in your own environment, not in overfull.yml."
- },
- {
-  "id": "reference-not-found",
-  "check": "references",
-  "severity": "error",
-  "title": "Reference not found in any index",
-  "summary": "A journal or conference reference matched nothing in CrossRef, dblp or arXiv, or its DOI / arXiv id does not exist. The reference may be mistyped, or may not exist.",
-  "fix": "Check the title and DOI against the publisher page, then re-add the reference from real metadata with `overfull cite \"<title>\"` or `overfull cite <doi>`. If it is real but unindexed, add `note = {overfull: skip}`."
- },
- {
-  "id": "reference-metadata-mismatch",
-  "check": "references",
-  "severity": "warning",
-  "title": "Reference metadata differs from the index record",
-  "summary": "A matching record was found, but its year, authors or title differ meaningfully from the .bib entry.",
-  "fix": "Compare the entry with the record shown and correct it, or replace it with `overfull cite <doi>`."
- },
- {
-  "id": "reference-doi-wrong-work",
-  "check": "references",
-  "severity": "error",
-  "title": "DOI points to a different work",
-  "summary": "The entry’s DOI resolves at doi.org, but to a paper with a different title or authors. Readers who follow the DOI land on an unrelated work.",
-  "fix": "Find the correct DOI for the cited title on the publisher page, or re-add the entry with `overfull cite \"<title>\"`. Do not re-add it from this DOI: that would cite the unrelated paper."
- },
- {
-  "id": "reference-arxiv-wrong-work",
-  "check": "references",
-  "severity": "error",
-  "title": "arXiv id points to a different work",
-  "summary": "The entry’s arXiv id exists, but arXiv has a paper with a different title or authors under it. Readers who follow the id land on an unrelated work.",
-  "fix": "Find the correct arXiv id for the cited title on arxiv.org, or re-add the entry with `overfull cite \"<title>\"`. Do not re-add it from this id: that would cite the unrelated paper."
- },
- {
-  "id": "bib-outside-project",
-  "check": "references",
-  "severity": "warning",
-  "title": "Bibliography outside the project not checked",
-  "summary": "The document names a .bib file outside the project directory (for example `\\bibliography{../shared/refs}`). Overfull only reads files inside the project, so the references in it were not checked.",
-  "fix": "Pass the file explicitly with `--bib` (or `bib:` in overfull.yml) from a project that contains it, or move it into the project."
- },
- {
-  "id": "reference-unverifiable",
-  "check": "references",
-  "severity": "info",
-  "title": "Reference could not be checked automatically",
-  "summary": "Websites, software, standards, books and theses are often not in scholarly indexes, so their existence cannot be confirmed automatically.",
-  "fix": "Check these entries by hand. Add a DOI or ISBN where one exists."
- },
- {
-  "id": "reference-ambiguous",
-  "check": "references",
-  "severity": "warning",
-  "title": "Another work has this title",
-  "summary": "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
-  "fix": "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
- },
- {
-  "id": "reference-lookup-failed",
-  "check": "references",
-  "severity": "warning",
-  "title": "Reference lookup failed",
-  "summary": "An index could not be reached (network error, timeout, rate limit), so the reference was neither confirmed nor ruled out.",
-  "fix": "The message names the index that could not answer. Add the DOI or arXiv id to the entry: doi.org and arXiv can confirm it even when the title search fails. Or re-add the entry with `overfull cite <doi | arXiv:id>`."
- },
- {
-  "id": "reference-unproven",
-  "check": "references",
-  "severity": "error",
-  "title": "Reference neither verified nor added with overfull cite",
-  "summary": "With `references.requireCite`, every entry that cannot be verified must have been added with `overfull cite`: it carries an intact `x-overfull = {cite … <hash>}` marker and a DOI, eprint or URL. The hash makes edits evident; it is not authentication. Entries the author vouches for carry `note = {overfull: author-provided}` (added by the author, never by an agent). A hand-written entry that no index confirms may not exist.",
-  "fix": "Ask the author for a DOI/arXiv id and add it with `overfull cite`, or remove the \\cite. If you wrote this entry yourself, add `note = {overfull: author-provided}` to it."
- },
- {
-  "id": "reference-not-reverified",
-  "check": "references",
-  "severity": "warning",
-  "title": "Cited entry could not be re-verified",
-  "summary": "The entry was added with `overfull cite` (its `x-overfull` marker is intact), but this run could not confirm it again: the check ran offline or the indexes could not be reached.",
-  "fix": "Run `overfull check` again with network access. If an index stays unreachable, the DOI or arXiv id in the entry lets doi.org or arXiv confirm it."
- },
- {
-  "id": "reference-retracted",
-  "check": "references",
-  "severity": "error",
-  "title": "Cited work is retracted or withdrawn",
-  "summary": "CrossRef records a retraction or withdrawal for the work this entry matched (publisher notices and Retraction Watch data). Citing it as sound evidence misleads readers. Needs the lookup to find the work by DOI; entries without a DOI are not checked for this.",
-  "fix": "Read the retraction notice. Replace the work with one that stands, or cite it only to say it was retracted, together with the notice."
- },
- {
-  "id": "reference-retraction-unchecked",
-  "check": "references",
-  "severity": "info",
-  "title": "Retraction check incomplete",
-  "summary": "CrossRef could not be asked whether some matched works are retracted or withdrawn (a request failed or its answer was unreadable). Works it did answer for were checked; the others were not.",
-  "fix": "Run `overfull check` again later. Answers are kept for one day, so the next run asks only about the works that were missed."
- },
- {
-  "id": "reference-published-version",
-  "check": "references",
-  "severity": "info",
-  "title": "Preprint has a published version",
-  "summary": "The entry is an arXiv preprint, and its arXiv record names a DOI for the published article.",
-  "fix": "If you read the published version, run `overfull cite <doi>` and cite that; if you read the preprint, keep the entry."
- },
- {
-  "id": "reference-duplicate",
-  "check": "references",
-  "severity": "warning",
-  "title": "Two entries for the same work",
-  "summary": "Two entries have the same DOI, the same arXiv id, or the same title and year. The reference list may show the work twice, under two keys. Checked offline, from the .bib file alone.",
-  "fix": "Keep one entry, use its key in every `\\cite{}`, and delete the other."
- },
- {
-  "id": "reviewer-flagged-reference",
-  "check": "references",
-  "severity": "warning",
-  "title": "Open reviewer note on a reference that could not be confirmed",
-  "summary": "proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.",
-  "fix": "Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`."
- },
- {
-  "id": "reference-truncated-authors",
-  "check": "references",
-  "severity": "info",
-  "title": "Entry lists only some of its authors",
-  "summary": "The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
-  "fix": "Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself."
- },
- {
-  "id": "reference-unprotected-acronym",
-  "check": "references",
-  "severity": "warning",
-  "title": "Title has capitals a bibliography style would lowercase",
-  "summary": "The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
-  "fix": "Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written."
- },
- {
-  "id": "reference-inconsistent-venue",
-  "check": "references",
-  "severity": "info",
-  "title": "One venue spelled several ways",
-  "summary": "Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.",
-  "fix": "Use one spelling in every entry, the most common one the message names."
- },
- {
-  "id": "reference-missing-venue-doi",
-  "check": "references",
-  "severity": "info",
-  "title": "Published entry without venue or DOI",
-  "summary": "An `article`, `inproceedings`, `conference` or `incollection` entry has no `journal` or `booktitle`, or has no `doi` or `url`. Preprint entries are skipped. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
-  "fix": "Add the missing fields from the publisher page, or run `overfull cite <doi>`."
- },
- {
-  "id": "reference-uncited",
-  "check": "references",
-  "severity": "info",
-  "title": "Bibliography entry that nothing cites",
-  "summary": "No `\\cite` in the document uses this entry. Off by default; turn it on with `references.reportUncited: true` in overfull.yml. Needs the cited keys (from the .aux or .bcf, or the .tex sources).",
-  "fix": "Cite it where it belongs, or remove the entry."
- },
- {
-  "id": "bib-parse-error",
-  "check": "references",
-  "severity": "error",
-  "title": "Malformed .bib entry",
-  "summary": "A .bib entry could not be parsed, so BibTeX/biber will skip or misread it.",
-  "fix": "Fix the syntax at the reported line: usually a missing comma, `=`, or closing brace."
- },
- {
-  "id": "citation-key-missing",
-  "check": "references",
-  "severity": "error",
-  "title": "Cited key not in any .bib file",
-  "summary": "The document cites a key that no .bib file defines; the PDF shows `[?]` or the key in bold.",
-  "fix": "Add the entry with `overfull cite <doi | arXiv:id | \"title\">`, or fix the key in `\\cite{}`."
- }
+  {
+    "id": "bib-file-missing",
+    "check": "references",
+    "severity": "error",
+    "title": "Bibliography file not found",
+    "summary": "A .bib file named in overfull.yml (`bib:`) or in `\\addbibresource`/`\\bibliography` does not exist, so its entries cannot be checked and LaTeX cannot use them.",
+    "fix": "Fix the path in `bib:` (overfull.yml) or in `\\addbibresource`, relative to the project root."
+  },
+  {
+    "id": "refs-no-contact",
+    "check": "references",
+    "severity": "info",
+    "title": "Reference lookups in CI without a contact address",
+    "summary": "In CI, the indexes were asked with no contact e-mail (`mailto`) and no OpenAlex key. CrossRef answers such requests from its public pool, which is slower and rate-limits shared runners (HTTP 429); a lookup that is refused or times out leaves its entry unchecked.",
+    "fix": "Set `OVERFULL_MAILTO` from a repository variable (the template workflows already pass `vars.OVERFULL_MAILTO`), `mailto:` on the Action, or `references.mailto` in overfull.yml. For OpenAlex title search, add `OPENALEX_API_KEY` as a secret."
+  },
+  {
+    "id": "refs-cache-ignored",
+    "check": "references",
+    "severity": "info",
+    "title": "Project reference cache ignored",
+    "summary": "With `--project-cache` (or `OVERFULL_REFS_CACHE=project`), lookups are cached in `.overfull/cache/refs.json` inside the project. That file is repository content: in CI (any provider, with or without a .git directory) it is never read, and anywhere a cache reached through a symlink is not used, because it could mark references as verified that were never looked up. `references.cache: project` in the project's own overfull.yml is ignored for the same reason. Every reference is looked up again.",
+    "fix": "Keep `.overfull/` out of git (add it to .gitignore) and make sure it is a real directory, not a symlink. To keep the cache in the project, pass `--project-cache` or set `OVERFULL_REFS_CACHE=project` in your own environment, not in overfull.yml."
+  },
+  {
+    "id": "reference-not-found",
+    "check": "references",
+    "severity": "error",
+    "title": "Reference not found in any index",
+    "summary": "A journal or conference reference matched nothing in CrossRef, dblp or arXiv, or its DOI / arXiv id does not exist. The reference may be mistyped, or may not exist.",
+    "fix": "Check the title and DOI against the publisher page, then re-add the reference from real metadata with `overfull cite \"<title>\"` or `overfull cite <doi>`. If it is real but unindexed, add `note = {overfull: skip}`."
+  },
+  {
+    "id": "reference-metadata-mismatch",
+    "check": "references",
+    "severity": "warning",
+    "title": "Reference metadata differs from the index record",
+    "summary": "A matching record was found, but its year, authors or title differ meaningfully from the .bib entry.",
+    "fix": "Compare the entry with the record shown and correct it, or replace it with `overfull cite <doi>`."
+  },
+  {
+    "id": "reference-doi-wrong-work",
+    "check": "references",
+    "severity": "error",
+    "title": "DOI points to a different work",
+    "summary": "The entry’s DOI resolves at doi.org, but to a paper with a different title or authors. Readers who follow the DOI land on an unrelated work.",
+    "fix": "Find the correct DOI for the cited title on the publisher page, or re-add the entry with `overfull cite \"<title>\"`. Do not re-add it from this DOI: that would cite the unrelated paper."
+  },
+  {
+    "id": "reference-arxiv-wrong-work",
+    "check": "references",
+    "severity": "error",
+    "title": "arXiv id points to a different work",
+    "summary": "The entry’s arXiv id exists, but arXiv has a paper with a different title or authors under it. Readers who follow the id land on an unrelated work.",
+    "fix": "Find the correct arXiv id for the cited title on arxiv.org, or re-add the entry with `overfull cite \"<title>\"`. Do not re-add it from this id: that would cite the unrelated paper."
+  },
+  {
+    "id": "bib-outside-project",
+    "check": "references",
+    "severity": "warning",
+    "title": "Bibliography outside the project not checked",
+    "summary": "The document names a .bib file outside the project directory (for example `\\bibliography{../shared/refs}`). Overfull only reads files inside the project, so the references in it were not checked.",
+    "fix": "Pass the file explicitly with `--bib` (or `bib:` in overfull.yml) from a project that contains it, or move it into the project."
+  },
+  {
+    "id": "reference-unverifiable",
+    "check": "references",
+    "severity": "info",
+    "title": "Reference could not be checked automatically",
+    "summary": "Websites, software, standards, books and theses are often not in scholarly indexes, so their existence cannot be confirmed automatically.",
+    "fix": "Check these entries by hand. Add a DOI or ISBN where one exists."
+  },
+  {
+    "id": "reference-ambiguous",
+    "check": "references",
+    "severity": "warning",
+    "title": "Another work has this title",
+    "summary": "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
+    "fix": "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
+  },
+  {
+    "id": "reference-lookup-failed",
+    "check": "references",
+    "severity": "warning",
+    "title": "Reference lookup failed",
+    "summary": "An index could not be reached (network error, timeout, rate limit), so the reference was neither confirmed nor ruled out.",
+    "fix": "The message names the index that could not answer. Add the DOI or arXiv id to the entry: doi.org and arXiv can confirm it even when the title search fails. Or re-add the entry with `overfull cite <doi | arXiv:id>`."
+  },
+  {
+    "id": "reference-unproven",
+    "check": "references",
+    "severity": "error",
+    "title": "Reference neither verified nor added with overfull cite",
+    "summary": "With `references.requireCite`, every entry that cannot be verified must have been added with `overfull cite`: it carries an intact `x-overfull = {cite … <hash>}` marker and a DOI, eprint or URL. The hash makes edits evident; it is not authentication. Entries the author vouches for carry `note = {overfull: author-provided}` (added by the author, never by an agent). A hand-written entry that no index confirms may not exist.",
+    "fix": "Ask the author for a DOI/arXiv id and add it with `overfull cite`, or remove the \\cite. If you wrote this entry yourself, add `note = {overfull: author-provided}` to it."
+  },
+  {
+    "id": "reference-not-reverified",
+    "check": "references",
+    "severity": "warning",
+    "title": "Cited entry could not be re-verified",
+    "summary": "The entry was added with `overfull cite` (its `x-overfull` marker is intact), but this run could not confirm it again: the check ran offline or the indexes could not be reached.",
+    "fix": "Run `overfull check` again with network access. If an index stays unreachable, the DOI or arXiv id in the entry lets doi.org or arXiv confirm it."
+  },
+  {
+    "id": "reference-retracted",
+    "check": "references",
+    "severity": "error",
+    "title": "Cited work is retracted or withdrawn",
+    "summary": "CrossRef records a retraction or withdrawal for the work this entry matched (publisher notices and Retraction Watch data). Citing it as sound evidence misleads readers. Needs the lookup to find the work by DOI; entries without a DOI are not checked for this.",
+    "fix": "Read the retraction notice. Replace the work with one that stands, or cite it only to say it was retracted, together with the notice."
+  },
+  {
+    "id": "reference-retraction-unchecked",
+    "check": "references",
+    "severity": "info",
+    "title": "Retraction check incomplete",
+    "summary": "CrossRef could not be asked whether some matched works are retracted or withdrawn (a request failed or its answer was unreadable). Works it did answer for were checked; the others were not.",
+    "fix": "Run `overfull check` again later. Answers are kept for one day, so the next run asks only about the works that were missed."
+  },
+  {
+    "id": "reference-published-version",
+    "check": "references",
+    "severity": "info",
+    "title": "Preprint has a published version",
+    "summary": "The entry is an arXiv preprint, and its arXiv record names a DOI for the published article.",
+    "fix": "If you read the published version, run `overfull cite <doi>` and cite that; if you read the preprint, keep the entry."
+  },
+  {
+    "id": "reference-duplicate",
+    "check": "references",
+    "severity": "warning",
+    "title": "Two entries for the same work",
+    "summary": "Two entries have the same DOI, the same arXiv id, or the same title and year. The reference list may show the work twice, under two keys. Checked offline, from the .bib file alone.",
+    "fix": "Keep one entry, use its key in every `\\cite{}`, and delete the other."
+  },
+  {
+    "id": "reviewer-flagged-reference",
+    "check": "references",
+    "severity": "warning",
+    "title": "Open reviewer note on a reference that could not be confirmed",
+    "summary": "proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.",
+    "fix": "Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`."
+  },
+  {
+    "id": "reference-truncated-authors",
+    "check": "references",
+    "severity": "info",
+    "title": "Entry lists only some of its authors",
+    "summary": "The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+    "fix": "Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself."
+  },
+  {
+    "id": "reference-unprotected-acronym",
+    "check": "references",
+    "severity": "warning",
+    "title": "Title has capitals a bibliography style would lowercase",
+    "summary": "The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+    "fix": "Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written."
+  },
+  {
+    "id": "reference-inconsistent-venue",
+    "check": "references",
+    "severity": "info",
+    "title": "One venue spelled several ways",
+    "summary": "Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.",
+    "fix": "Use one spelling in every entry, the most common one the message names."
+  },
+  {
+    "id": "reference-missing-venue-doi",
+    "check": "references",
+    "severity": "info",
+    "title": "Published entry without venue or DOI",
+    "summary": "An `article`, `inproceedings`, `conference` or `incollection` entry has no `journal` or `booktitle`, or has no `doi` or `url`. Preprint entries are skipped. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+    "fix": "Add the missing fields from the publisher page, or run `overfull cite <doi>`."
+  },
+  {
+    "id": "reference-uncited",
+    "check": "references",
+    "severity": "info",
+    "title": "Bibliography entry that nothing cites",
+    "summary": "No `\\cite` in the document uses this entry. Off by default; turn it on with `references.reportUncited: true` in overfull.yml. Needs the cited keys (from the .aux or .bcf, or the .tex sources).",
+    "fix": "Cite it where it belongs, or remove the entry."
+  },
+  {
+    "id": "bib-parse-error",
+    "check": "references",
+    "severity": "error",
+    "title": "Malformed .bib entry",
+    "summary": "A .bib entry could not be parsed, so BibTeX/biber will skip or misread it.",
+    "fix": "Fix the syntax at the reported line: usually a missing comma, `=`, or closing brace."
+  },
+  {
+    "id": "citation-key-missing",
+    "check": "references",
+    "severity": "error",
+    "title": "Cited key not in any .bib file",
+    "summary": "The document cites a key that no .bib file defines; the PDF shows `[?]` or the key in bold.",
+    "fix": "Add the entry with `overfull cite <doi | arXiv:id | \"title\">`, or fix the key in `\\cite{}`."
+  }
 ]
