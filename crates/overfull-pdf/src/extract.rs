@@ -9,7 +9,7 @@
 
 use crate::js;
 use crate::types::{
-    PdfFacts, PdfFigure, PdfInfo, PdfPage, PdfTextItem, PdfXmp, SmallText, TextBox,
+    PdfFacts, PdfFigure, PdfInfo, PdfPage, PdfTextItem, PdfXmp, SmallTextItem, TextBox,
 };
 use pdf_oxide::PdfDocument;
 use pdf_oxide::extractors::xmp::XmpExtractor;
@@ -386,8 +386,8 @@ fn text_box_of(items: &[Placed], view: [f64; 4]) -> Option<TextBoxAndEdges> {
 }
 
 /// Items set in a font size below 7 pt (words of two or more characters), smallest first.
-fn small_text_of(spans: &[(Placed, f64)]) -> Option<Vec<SmallText>> {
-    let mut out: Vec<SmallText> = Vec::new();
+fn small_text_of(spans: &[(Placed, f64)]) -> Option<Vec<SmallTextItem>> {
+    let mut out: Vec<SmallTextItem> = Vec::new();
     for (p, size) in spans {
         let text = js::trim(&p.s);
         if utf16_len(text) < 2 {
@@ -397,7 +397,7 @@ fn small_text_of(spans: &[(Placed, f64)]) -> Option<Vec<SmallText>> {
             continue;
         }
         let units: Vec<u16> = text.encode_utf16().take(40).collect();
-        out.push(SmallText {
+        out.push(SmallTextItem {
             size_pt: tenth(*size),
             text: js::lossy(&units),
         });

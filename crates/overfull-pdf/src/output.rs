@@ -312,6 +312,7 @@ mod tests {
             display_doc_title: None,
             figures: Vec::new(),
             fonts: None,
+            images: None,
             pdfua: None,
         }
     }

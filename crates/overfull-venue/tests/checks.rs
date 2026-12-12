@@ -57,6 +57,7 @@ fn facts(case: &Value) -> Option<PdfFacts> {
         display_doc_title: None,
         figures: Vec::new(),
         fonts: None,
+        images: None,
         pdfua: None,
     })
 }
@@ -290,6 +291,7 @@ fn facts_with(count: u32, pages: Vec<PdfPage>) -> PdfFacts {
         display_doc_title: None,
         figures: Vec::new(),
         fonts: None,
+        images: None,
         pdfua: None,
     }
 }

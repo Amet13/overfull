@@ -66,6 +66,7 @@ describe('overfull check', () => {
       'target',
       'status',
       'checks',
+      'findings',
     ]);
     expect(report).toMatchObject({ tool: 'overfull', target: 'thesis.pdf', status: 'fail' });
     expect(report.checks.map((c) => c.check)).toEqual([

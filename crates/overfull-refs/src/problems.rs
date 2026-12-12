@@ -52,7 +52,10 @@ fn problem(
 }
 
 /// `entry?.line ? { line, file? } : undefined`, and the result's own location first.
-fn location_of(result: Option<&RefResult>, entry: Option<&BibEntry>) -> Option<Location> {
+pub(crate) fn location_of(
+    result: Option<&RefResult>,
+    entry: Option<&BibEntry>,
+) -> Option<Location> {
     if let Some(loc) = result
         .and_then(|r| r.location.as_ref())
         .filter(|v| !v.is_null())

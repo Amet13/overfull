@@ -3,23 +3,9 @@
 //! Name and type come from the fixed-width columns given by the dashed separator; the
 //! yes/no flags are read from the right so an over-long font name cannot shift them.
 
-use crate::js::{is_js_space, lossy, trim, trim_units};
+use crate::js::{lossy, split_lines, tokens, trim, trim_units};
 use crate::types::PdfFont;
 use regex::Regex;
-
-fn tokens(text: &str) -> Vec<&str> {
-    trim(text)
-        .split(is_js_space)
-        .filter(|t| !t.is_empty())
-        .collect()
-}
-
-/// Splits like JavaScript's `/\r?\n/`.
-fn split_lines(text: &str) -> Vec<&str> {
-    text.split('\n')
-        .map(|l| l.strip_suffix('\r').unwrap_or(l))
-        .collect()
-}
 
 pub fn parse_pdffonts(text: &str) -> Vec<PdfFont> {
     let sep_re = Regex::new(&format!(r"^-{{4,}}( -+)+[{}]*$", crate::js::WS)).expect("pattern");
