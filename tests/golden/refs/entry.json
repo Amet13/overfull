@@ -1,0 +1,3626 @@
+[
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ";Bé👍🏽"
+   }
+  },
+  "output": ";Bé"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\&\\\\ {\\alpha\\^^5c\\c"
+   }
+  },
+  "output": "\\textbackslash{}\\&\\textbackslash{}\\textbackslash{} \\{\\textbackslash{}alpha\\textbackslash{}\\^{}\\^{}5c\\textbackslash{}c"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "⚠ Bé;︎❤️👍🏽 ©"
+   }
+  },
+  "output": "Bé;"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "for 😀",
+     "authors": [
+      {
+       "family": "Müller",
+       "given": "100%"
+      },
+      {
+       "family": "O&Neil",
+       "given": ""
+      },
+      {
+       "family": ""
+      }
+     ],
+     "years": [
+      2023.5,
+      2023.5
+     ],
+     "venue": "ICML ",
+     "url": "https://x.org/a",
+     "type": "toString"
+    }
+   }
+  },
+  "output": {
+   "key": "muller2023for",
+   "type": "misc",
+   "fields": {
+    "author": "Müller, 100\\% and {O\\&Neil} and {}",
+    "title": "for",
+    "journal": "ICML ",
+    "year": "2023.5",
+    "url": "https://x.org/a"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "constructor",
+     "key": "k:1",
+     "fields": {
+      "title": "Test & test_1 100% #1",
+      "author": "Vaswani, Ashish",
+      "editor": "Müller, Hans and Ashish Vaswani and Ongaro, Diego",
+      "date": "2017",
+      "x-overfull": "cite crossref 2020-01-02 4d07659e8780"
+     }
+    },
+    "source": "arxiv",
+    "day": "2021-12-31",
+    "status": "not-found",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "constructor\u001fk:1\u001ftest test 1 100 1\u001fVaswani, Ashish\u001f2017\u001f\u001f",
+   "hash": "4d07659e8780",
+   "marked": "cite arxiv 2021-12-31 4d07659e8780",
+   "of": "cite crossref 2020-01-02 4d07659e8780",
+   "ofMarked": "cite arxiv 2021-12-31 4d07659e8780",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\\\textbf \\csname}x_1"
+   }
+  },
+  "output": "\\\\textbf \\textbackslash{}csname}x_1"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "İnproceedings",
+     "key": "x y",
+     "fields": {
+      "title": "Über Größe",
+      "author": "",
+      "year": "c. 2020",
+      "doi": "10.1000/ABC",
+      "note": "OVERFULL :  Author-Provided",
+      "x-overfull": "cite x 2020-1-2 0123456789ab"
+     }
+    },
+    "source": "dblp",
+    "day": "x",
+    "status": "not-found",
+    "reason": "skipped by author"
+   }
+  },
+  "output": {
+   "canonical": "i̇nproceedings\u001fx y\u001fuber grosse\u001f\u001fc. 2020\u001f10.1000/abc\u001f",
+   "hash": "980b5d1a8a4d",
+   "marked": "cite dblp x 980b5d1a8a4d",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": true,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "<i>x</i> Deep $x$",
+     "authors": [
+      {
+       "family": "Vaswani",
+       "given": ""
+      },
+      {
+       "family": "Vaswani",
+       "given": ""
+      },
+      {
+       "family": "O&Neil",
+       "given": "Ashish"
+      }
+     ],
+     "years": [
+      2023.5,
+      14
+     ],
+     "venue": "ICLR (3) ",
+     "doi": "10.48550/arXiv.1706.03762",
+     "type": "hasOwnProperty"
+    }
+   }
+  },
+  "output": {
+   "key": "vaswanideep",
+   "type": "misc",
+   "fields": {
+    "author": "{Vaswani} and {Vaswani} and O\\&Neil, Ashish",
+    "title": "x Deep \\$x\\$",
+    "journal": "ICLR (3) ",
+    "year": "14"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\\\"
+   }
+  },
+  "output": "\\\\"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "$$\\\\😀~ba\\pdfextension\\frac"
+   }
+  },
+  "output": "$$\\\\😀~ba\\textbackslash{}pdfextension\\textbackslash{}frac"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "&é"
+   }
+  },
+  "output": "\\&é"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "Über Attention &amp;",
+     "authors": [],
+     "years": [
+      0,
+      0,
+      1999
+     ],
+     "doi": "",
+     "type": "toString"
+    }
+   }
+  },
+  "output": {
+   "key": "anonattention",
+   "type": "misc",
+   "fields": {
+    "title": "Über Attention \\&"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@inproceedings{a:b,\n  volume = { },\n  booktitle = {\\\"{o} {\\ss}},\n  publisher = {A &amp; B A of the  },\n  author = {Müller, Hans and Plato and Vaswani, Ashish},\n  pages = {12—20},\n  journal = {\\pdfextension obj file{x}},\n  copyright = {The Attention Is All You Need!},\n  collection = {x \\pdfextension obj file{x}},\n  title = {Ünïcode — dash: and more}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "mullerunicode",
+   "type": "inproceedings",
+   "fields": {
+    "volume": "",
+    "booktitle": "\\\"{o} {\\ss}",
+    "publisher": "A \\& B A of the",
+    "author": "Müller, Hans and Plato and Vaswani, Ashish",
+    "pages": "12--20",
+    "journal": "\\textbackslash{}pdfextension obj file{x}",
+    "title": "Ünïcode — dash: and more",
+    "doi": "10.1000/abc",
+    "series": "x \\textbackslash{}pdfextension obj file{x}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "crossref",
+     "title": "Deep $x$ Über ß",
+     "authors": [
+      {
+       "family": "Vaswani",
+       "given": "Hans & Co"
+      }
+     ],
+     "years": [
+      14,
+      2017,
+      14
+     ],
+     "venue": "Proc. VLDB Endow.",
+     "doi": "",
+     "type": "book-chapter"
+    }
+   }
+  },
+  "output": {
+   "key": "vaswanideep",
+   "type": "incollection",
+   "fields": {
+    "author": "Vaswani, Hans \\& Co",
+    "title": "Deep \\$x\\$ Über ß",
+    "booktitle": "Proc. VLDB Endow.",
+    "year": "14"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "semanticscholar",
+     "title": "😀 <i>x</i>",
+     "authors": [
+      {
+       "family": "{x}"
+      },
+      {
+       "family": ""
+      }
+     ],
+     "years": [
+      1999,
+      0,
+      2020
+     ],
+     "venue": " (3)",
+     "doi": "10.48550/arXiv.1706.03762",
+     "type": "",
+     "arxivId": "hep-th/9901001"
+    }
+   }
+  },
+  "output": {
+   "key": "xx",
+   "type": "misc",
+   "fields": {
+    "author": "{\\{x\\}} and {}",
+    "title": "x",
+    "journal": " (3)",
+    "eprint": "hep-th/9901001",
+    "archiveprefix": "arXiv",
+    "url": "https://arxiv.org/abs/hep-th/9901001"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#0;&quot;& amp;&#X41;& amp;&unknown;&#65;&#65;"
+   }
+  },
+  "output": "&#0;\"& amp;A& amp;&unknown;AA"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "inproceedings",
+     "key": "",
+     "fields": {
+      "title": "Attention is all you need",
+      "author": "Łukasz Kaiser and others"
+     }
+    },
+    "source": "dblp",
+    "day": "x",
+    "status": "not-found",
+    "reason": "skipped by author"
+   }
+  },
+  "output": {
+   "canonical": "inproceedings\u001f\u001fattention is all you need\u001fŁukasz Kaiser and others\u001f\u001f\u001f",
+   "hash": "4d053fd71a19",
+   "marked": "cite dblp x 4d053fd71a19",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "acl",
+     "title": "Neural &amp;",
+     "authors": [],
+     "years": [
+      2020,
+      2023.5
+     ]
+    }
+   }
+  },
+  "output": {
+   "key": "anon2020neural",
+   "type": "misc",
+   "fields": {
+    "title": "Neural \\&",
+    "year": "2020"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "#\\'"
+   }
+  },
+  "output": "\\#\\textbackslash{}'"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "semanticscholar",
+     "title": "Neural <i>x</i>",
+     "authors": [],
+     "years": [
+      2023.5,
+      2023.5,
+      1999
+     ],
+     "doi": "10.1000/abc",
+     "url": "",
+     "type": "book-chapter"
+    }
+   }
+  },
+  "output": {
+   "key": "anon1999neural",
+   "type": "incollection",
+   "fields": {
+    "title": "Neural x",
+    "year": "1999",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@book{k1,\n  issn = {$\\alpha$-divergences Attention Is All You Need!},\n  series = {😀 Gödel, Escher, Bach},\n  publisher = {A study of {LSTM}s and $x_A$ a\\i x_1},\n  keywords = {\\input{x} \\\\},\n  month = {Deep learning Deep learning},\n  url = {HTTPS://DX.DOI.ORG/10.1/x},\n  title = {日本語のタイトル}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anon",
+   "type": "book",
+   "fields": {
+    "series": "Gödel, Escher, Bach",
+    "publisher": "A study of {LSTM}s and $x_A$ a\\i x\\_1",
+    "title": "日本語のタイトル",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "😀\t\\alpha \\\"{\\i\\\n\\\\"
+   }
+  },
+  "output": "😀\t\\textbackslash{}alpha \\textbackslash{}\"\\{\\textbackslash{}i\\textbackslash{}\n\\textbackslash{}\\textbackslash{}"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "acl",
+     "title": "Neural",
+     "authors": [
+      {
+       "family": "Łuk_asz",
+       "given": "Hans & Co"
+      }
+     ],
+     "years": [
+      14,
+      0,
+      1999
+     ],
+     "venue": "Proc. VLDB Endow.",
+     "doi": "",
+     "type": ""
+    }
+   }
+  },
+  "output": {
+   "key": "lukaszneural",
+   "type": "misc",
+   "fields": {
+    "author": "Łuk\\_asz, Hans \\& Co",
+    "title": "Neural",
+    "journal": "Proc. VLDB Endow."
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "ΑΣ",
+     "key": "a\u001fb",
+     "fields": {
+      "title": "日本語のタイトル",
+      "author": "others",
+      "editor": "",
+      "year": "20201",
+      "eprint": "hep-th/9901001",
+      "url": ""
+     }
+    },
+    "source": "a b",
+    "day": "x",
+    "status": "verified",
+    "reason": ""
+   }
+  },
+  "output": {
+   "canonical": "ας\u001fa\u001fb\u001f日 本 語 の タ イ ト ル\u001fothers\u001f20201\u001f\u001fhep-th/9901001",
+   "hash": "27fd47784e90",
+   "marked": "cite a b x 27fd47784e90",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Deep learning",
+      "author": "Godel, Kurt",
+      "year": "",
+      "doi": " 10.1000/x  y ",
+      "url": "https://doi.org:443/a"
+     }
+    }
+   }
+  },
+  "output": "godeldeep"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\textbf\n\\TeXé\\\n\\cb\\ "
+   }
+  },
+  "output": "\\textbackslash{}textbf\n\\textbackslash{}TeXé\\textbackslash{}\n\\textbackslash{}cb\\textbackslash{} "
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "book",
+     "key": "",
+     "fields": {
+      "title": "ß and ø and æ",
+      "author": "Plato and Łukasz Kaiser and Vaswani, Ashish",
+      "editor": "Müller, Hans and Dr. Smith Jr.",
+      "year": " 2020 ",
+      "date": "",
+      "x-overfull": "cite a b 2021-12-31 b6978512098e"
+     }
+    },
+    "source": "arxiv",
+    "day": "x",
+    "status": "not-found",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "book\u001f\u001fss and o and ae\u001fPlato and Łukasz Kaiser and Vaswani, Ashish\u001f2020\u001f\u001f",
+   "hash": "b6978512098e",
+   "marked": "cite arxiv x b6978512098e",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&mdash;😀&#65;😀plain &;&AMP;"
+   }
+  },
+  "output": "—😀A😀plain &;&"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "ß <i>x</i> {Braces} {Braces}",
+     "authors": [
+      {
+       "family": "",
+       "given": "J."
+      },
+      {
+       "family": "😀",
+       "given": "100%"
+      },
+      {
+       "family": "O&Neil",
+       "given": "Ashish"
+      }
+     ],
+     "years": [
+      2020,
+      14
+     ],
+     "doi": "10.48550/arXiv.1706.03762",
+     "type": "journal-article"
+    }
+   }
+  },
+  "output": {
+   "key": "jss",
+   "type": "article",
+   "fields": {
+    "author": ", J. and , 100\\% and O\\&Neil, Ashish",
+    "title": "ß x \\{Braces\\} \\{Braces\\}",
+    "year": "14"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "article",
+     "key": "a",
+     "fields": {
+      "title": "",
+      "author": "",
+      "doi": " 10.1000/x  y ",
+      "eprint": "arXiv:1706.03762v2"
+     }
+    },
+    "source": "crossref",
+    "day": "x",
+    "status": "not-found",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "article\u001fa\u001f\u001f\u001f\u001f10.1000/x y\u001farxiv:1706.03762v2",
+   "hash": "c4dad110d28e",
+   "marked": "cite crossref x c4dad110d28e",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "&amp; ß Deep {Braces}",
+     "authors": [
+      {
+       "family": "{x}"
+      },
+      {
+       "family": "van der Aalst",
+       "given": "100%"
+      },
+      {
+       "family": "van der Aalst",
+       "given": "Hans & Co"
+      }
+     ],
+     "years": [],
+     "venue": "constructor"
+    }
+   }
+  },
+  "output": {
+   "key": "xss",
+   "type": "misc",
+   "fields": {
+    "author": "{\\{x\\}} and van der Aalst, 100\\% and van der Aalst, Hans \\& Co",
+    "title": "\\& ß Deep \\{Braces\\}",
+    "journal": "constructor"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "#\\\n\\\n\\\\\\^"
+   }
+  },
+  "output": "#\\\n\\\n\\\\\\^"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Attention is all you need",
+      "author": "Dr. Smith Jr. and x and {ATLAS Collaboration}",
+      "doi": " 10.1000/x  y ",
+      "journal": "Nature"
+     }
+    }
+   }
+  },
+  "output": "jrattention"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "On the Über-theory of {BERT}",
+      "author": "Plato",
+      "editor": "",
+      "year": "c. 2020"
+     }
+    }
+   }
+  },
+  "output": "plato2020theory"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "Neural",
+     "authors": [
+      {
+       "family": "O&Neil",
+       "given": ""
+      },
+      {
+       "family": "Łuk_asz",
+       "given": "Hans & Co"
+      }
+     ],
+     "years": [],
+     "venue": "constructor",
+     "doi": "10.1000/abc",
+     "type": "report"
+    }
+   }
+  },
+  "output": {
+   "key": "oneilneural",
+   "type": "techreport",
+   "fields": {
+    "author": "{O\\&Neil} and Łuk\\_asz, Hans \\& Co",
+    "title": "Neural",
+    "journal": "constructor",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "constructor",
+     "key": "k:1",
+     "fields": {
+      "title": "Test & test_1 100% #1",
+      "eprint": "1706.03762",
+      "x-overfull": "cite arxiv 2020-01-02 2a1d8a3049e7"
+     }
+    },
+    "source": "dblp",
+    "day": "x",
+    "status": "mismatch",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "constructor\u001fk:1\u001ftest test 1 100 1\u001f\u001f\u001f\u001f1706.03762",
+   "hash": "2a1d8a3049e7",
+   "marked": "cite dblp x 2a1d8a3049e7",
+   "of": "cite arxiv 2020-01-02 2a1d8a3049e7",
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": true,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "arxiv",
+     "title": "Nets &amp; Learning Attention",
+     "authors": [
+      {
+       "family": "{x}",
+       "given": "Ashish"
+      },
+      {
+       "family": "",
+       "given": ""
+      }
+     ],
+     "years": [],
+     "doi": "10.1000/abc",
+     "url": "",
+     "type": "constructor"
+    }
+   }
+  },
+  "output": {
+   "key": "xnets",
+   "type": "misc",
+   "fields": {
+    "author": "\\{x\\}, Ashish and {}",
+    "title": "Nets \\& Learning Attention",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@inproceedings{k1,\n  author = {{ATLAS Collaboration} and van der Aalst, Wil and others},\n  publisher = {Attention is all you need $\\alpha$},\n  journal = {\\\n \\TeX $\\csname x$},\n  booktitle = {The $\\alpha$ The},\n  url = {},\n  title = {Über Größe}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "atlasgrosse",
+   "type": "inproceedings",
+   "fields": {
+    "author": "{ATLAS Collaboration} and van der Aalst, Wil and others",
+    "publisher": "Attention is all you need $\\alpha$",
+    "journal": "\\ \\TeX $\\textbackslash{}csname x$",
+    "booktitle": "The $\\alpha$ The",
+    "url": "",
+    "title": "Über Größe",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "^\\TeX\t"
+   }
+  },
+  "output": "\\^{}\\textbackslash{}TeX\t"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\mathrm\\ss{ "
+   }
+  },
+  "output": "\\mathrm\\ss{ "
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "acl",
+     "title": "Neural",
+     "authors": [
+      {
+       "family": "{x}",
+       "given": ""
+      },
+      {
+       "family": "😀",
+       "given": "Hans & Co"
+      }
+     ],
+     "years": [],
+     "arxivId": "1706.03762"
+    }
+   }
+  },
+  "output": {
+   "key": "xneural",
+   "type": "misc",
+   "fields": {
+    "author": "{\\{x\\}} and , Hans \\& Co",
+    "title": "Neural",
+    "eprint": "1706.03762",
+    "archiveprefix": "arXiv",
+    "url": "https://arxiv.org/abs/1706.03762"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "Misc",
+     "key": "a\u001fb",
+     "fields": {
+      "title": "The search for a consensus algorithm",
+      "author": "others",
+      "year": "",
+      "annote": "overfull: author-provided",
+      "x-overfull": "cite dblp 2020-01-02 d625b5934e4c"
+     }
+    },
+    "source": "crossref",
+    "day": "x",
+    "status": "verified"
+   }
+  },
+  "output": {
+   "canonical": "misc\u001fa\u001fb\u001fthe search for a consensus algorithm\u001fothers\u001f\u001f\u001f",
+   "hash": "78772a456452",
+   "marked": "cite crossref x 78772a456452",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": true,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "Misc",
+     "key": "ключ",
+     "fields": {
+      "title": "Über Größe",
+      "author": "",
+      "editor": "",
+      "year": "14",
+      "x-overfull": "cite crossref 2020-01-02 13826036ca58"
+     }
+    },
+    "source": "arxiv",
+    "day": "2020-01-02",
+    "status": "verified"
+   }
+  },
+  "output": {
+   "canonical": "misc\u001fключ\u001fuber grosse\u001f\u001f14\u001f\u001f",
+   "hash": "13826036ca58",
+   "marked": "cite arxiv 2020-01-02 13826036ca58",
+   "of": "cite crossref 2020-01-02 13826036ca58",
+   "ofMarked": "cite arxiv 2020-01-02 13826036ca58",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "arxiv",
+     "title": "Attention Über Über {Braces}",
+     "authors": [
+      {
+       "family": "Müller",
+       "given": "100%"
+      }
+     ],
+     "years": [],
+     "type": "book-chapter"
+    }
+   }
+  },
+  "output": {
+   "key": "mullerattention",
+   "type": "misc",
+   "fields": {
+    "author": "Müller, 100\\%",
+    "title": "Attention Über Über \\{Braces\\}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&hasOwnProperty;&ſ;&toString;&#x1F600;&lt;&lt;&apos;&#39;"
+   }
+  },
+  "output": "&hasOwnProperty;&ſ;&toString;😀<<''"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#x10FFFF;&#x2014;&nbsp;plain &#0;"
+   }
+  },
+  "output": "􏿿— plain &#0;"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "ARTICLE",
+     "key": "ключ",
+     "fields": {
+      "title": "Attention is all you need",
+      "author": "Müller, Hans and others",
+      "year": "",
+      "doi": ""
+     }
+    },
+    "source": "dblp",
+    "day": "2020-01-02",
+    "status": "mismatch",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "article\u001fключ\u001fattention is all you need\u001fMüller, Hans and others\u001f\u001f\u001f",
+   "hash": "76015e61158f",
+   "marked": "cite dblp 2020-01-02 76015e61158f",
+   "of": null,
+   "ofMarked": "cite dblp 2020-01-02 76015e61158f",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "!   ✔"
+   }
+  },
+  "output": "!"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\\\textbfa\\_$x^2$\\frac\\Gamma"
+   }
+  },
+  "output": "\\textbackslash{}\\textbackslash{}textbfa\\textbackslash{}\\_\\$x\\^{}2\\$\\textbackslash{}frac\\textbackslash{}Gamma"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{a:b,\n  keywords = {$\\alpha$-divergences A of the},\n  issn = {Attention is all you need A &amp; B 100%},\n  author = {van der Aalst, Wil and {The Team}},\n  note = {Ünïcode — dash: and more},\n  collection = {Gödel, Escher, Bach 100% A of the},\n  series = {x Attention is all you need},\n  publisher = {^^5c},\n  title = {Test & test_1 100% #1}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "aalsttest",
+   "type": "article",
+   "fields": {
+    "author": "van der Aalst, Wil and {The Team}",
+    "note": "Ünïcode — dash: and more",
+    "series": "x Attention is all you need",
+    "publisher": "\\textasciicircum{}\\textasciicircum{}5c",
+    "title": "Test \\& test\\_1 100\\% \\#1",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\ss\\😀😀$$x_1$"
+   }
+  },
+  "output": "\\ss\\😀😀$$x\\_1$"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "TeX_1 {Braces} &amp; TeX_1 <i>x</i>",
+     "authors": [
+      {
+       "family": "{x}",
+       "given": "J."
+      }
+     ],
+     "years": [
+      2023.5
+     ],
+     "doi": ""
+    }
+   }
+  },
+  "output": {
+   "key": "x2023tex",
+   "type": "misc",
+   "fields": {
+    "author": "\\{x\\}, J.",
+    "title": "TeX\\_1 \\{Braces\\} \\& TeX\\_1 x",
+    "year": "2023.5"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "ΑΣ",
+     "key": "ключ",
+     "fields": {
+      "editor": "others",
+      "year": "14",
+      "note": "x"
+     }
+    },
+    "source": "crossref",
+    "day": "2020-01-02",
+    "status": "verified",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "ας\u001fключ\u001f\u001f\u001f14\u001f\u001f",
+   "hash": "431a2213f416",
+   "marked": "cite crossref 2020-01-02 431a2213f416",
+   "of": null,
+   "ofMarked": "cite crossref 2020-01-02 431a2213f416",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&amp;&gt;"
+   }
+  },
+  "output": "&>"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\lbrace\\textit{x}^\\TeX\\}b\\input^^"
+   }
+  },
+  "output": "\\textbackslash{}lbrace\\textit{x}^\\TeX\\}b\\textbackslash{}input\\textasciicircum{}\\textasciicircum{}"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "Misc",
+     "key": "",
+     "fields": {
+      "title": "On a",
+      "author": "{The Team} and others",
+      "year": " 2020 ",
+      "date": "20201",
+      "x-overfull": "cite a b 2020-01-02 094d55bff910"
+     }
+    },
+    "source": "arxiv",
+    "day": "2021-12-31",
+    "status": "unverifiable"
+   }
+  },
+  "output": {
+   "canonical": "misc\u001f\u001fon a\u001f{The Team} and others\u001f2020\u001f\u001f",
+   "hash": "094d55bff910",
+   "marked": "cite arxiv 2021-12-31 094d55bff910",
+   "of": null,
+   "ofMarked": "cite arxiv 2021-12-31 094d55bff910",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "crossref",
+     "title": "&amp;",
+     "authors": [
+      {
+       "family": "{x}",
+       "given": "Hans & Co"
+      },
+      {
+       "family": "Vaswani",
+       "given": "100%"
+      },
+      {
+       "family": "Vaswani",
+       "given": "Hans & Co"
+      }
+     ],
+     "years": [
+      2017,
+      0,
+      1999
+     ],
+     "venue": "ECCV ()",
+     "doi": "10.1000/abc",
+     "type": "Journal Articles"
+    }
+   }
+  },
+  "output": {
+   "key": "x",
+   "type": "article",
+   "fields": {
+    "author": "\\{x\\}, Hans \\& Co and Vaswani, 100\\% and Vaswani, Hans \\& Co",
+    "title": "\\&",
+    "journal": "ECCV ()",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "Misc",
+     "key": "k:1",
+     "fields": {
+      "year": "1931",
+      "eprint": "hep-th/9901001",
+      "x-overfull": "cite crossref 2021-12-31 a7932840d81b"
+     }
+    },
+    "source": "a b",
+    "day": "2020-01-02",
+    "status": "unverifiable"
+   }
+  },
+  "output": {
+   "canonical": "misc\u001fk:1\u001f\u001f\u001f1931\u001f\u001fhep-th/9901001",
+   "hash": "a7932840d81b",
+   "marked": "cite a b 2020-01-02 a7932840d81b",
+   "of": "cite crossref 2021-12-31 a7932840d81b",
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": true,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "article",
+     "key": "x y",
+     "fields": {
+      "title": "The search for a consensus algorithm",
+      "author": "x and Dr. Smith Jr. and Dr. Smith Jr.",
+      "year": "in press 2019 and 2020",
+      "note": "overfull:author-providedx"
+     }
+    },
+    "source": "dblp",
+    "day": "2021-12-31",
+    "status": "unverifiable",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "article\u001fx y\u001fthe search for a consensus algorithm\u001fx and Dr. Smith Jr. and Dr. Smith Jr.\u001fin press 2019 and 2020\u001f\u001f",
+   "hash": "2093bdc372c8",
+   "marked": "cite dblp 2021-12-31 2093bdc372c8",
+   "of": null,
+   "ofMarked": "cite dblp 2021-12-31 2093bdc372c8",
+   "authorProvided": true,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "A of the",
+      "date": "2017",
+      "note": "overfull:author-providedx"
+     }
+    }
+   }
+  },
+  "output": "anon2017a"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{a:b,\n  collection = {\\TeX ß and ø and æ \\input{x}},\n  abstract = {The  Attention Is All You Need!},\n  note = {😀 $\\alpha$ \\pdfextension obj file{x}},\n  publisher = {A of the},\n  doi = {},\n  journal = {ß and ø and æ},\n  title = {A of the},\n  year = {14}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anona",
+   "type": "article",
+   "fields": {
+    "note": "$\\alpha$ \\textbackslash{}pdfextension obj file{x}",
+    "publisher": "A of the",
+    "doi": "10.1/Z",
+    "journal": "ß and ø and æ",
+    "title": "A of the",
+    "year": "14",
+    "series": "\\TeX ß and ø and æ \\textbackslash{}input{x}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "On the Über-theory of {BERT}",
+      "note": "overfull:author-providedx"
+     }
+    }
+   }
+  },
+  "output": "anontheory"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": " ‍;🧑‍💻  a‍."
+   }
+  },
+  "output": ";  a."
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "Über for $x$ Learning",
+     "authors": [
+      {
+       "family": "😀",
+       "given": "J."
+      }
+     ],
+     "years": [
+      2023.5
+     ],
+     "doi": "10.1000/abc",
+     "arxivId": ""
+    }
+   }
+  },
+  "output": {
+   "key": "j2023learning",
+   "type": "misc",
+   "fields": {
+    "author": ", J.",
+    "title": "Über for \\$x\\$ Learning",
+    "year": "2023.5",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "inproceedings",
+     "key": "a",
+     "fields": {
+      "title": "A study of {LSTM}s and $x_A$",
+      "url": "https://doi.org:443/a",
+      "annote": "overfull: author-provided",
+      "x-overfull": "cite crossref 2020-01-02 7e52a0a1ed7c"
+     }
+    },
+    "source": "a b",
+    "day": "2021-12-31",
+    "status": "unverifiable",
+    "reason": ""
+   }
+  },
+  "output": {
+   "canonical": "inproceedings\u001fa\u001fa study of lstms and x a\u001f\u001f\u001f\u001f",
+   "hash": "7e52a0a1ed7c",
+   "marked": "cite a b 2021-12-31 7e52a0a1ed7c",
+   "of": "cite crossref 2020-01-02 7e52a0a1ed7c",
+   "ofMarked": null,
+   "authorProvided": true,
+   "valid": true,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\TeX \\textit{x}éa \\\n😀"
+   }
+  },
+  "output": "\\textbackslash{}TeX \\textbackslash{}textit\\{x\\}éa \\textbackslash{}\n😀"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "é&amp&Amp;&ſ;"
+   }
+  },
+  "output": "é&amp&&ſ;"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&AMP;"
+   }
+  },
+  "output": "&"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "&"
+   }
+  },
+  "output": "\\&"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "openalex",
+     "title": "Neural 😀 Neural",
+     "authors": [
+      {
+       "family": "Vaswani",
+       "given": "J."
+      },
+      {
+       "family": "van der Aalst",
+       "given": ""
+      }
+     ],
+     "years": [],
+     "venue": "USENIX ATC",
+     "doi": "10.48550/arXiv.1706.03762",
+     "url": ""
+    }
+   }
+  },
+  "output": {
+   "key": "vaswanineural",
+   "type": "misc",
+   "fields": {
+    "author": "Vaswani, J. and {van der Aalst}",
+    "title": "Neural Neural",
+    "journal": "USENIX ATC"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "b\\pdfextension\\alpha$$"
+   }
+  },
+  "output": "b\\pdfextension\\alpha$$"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\alpha\\TeX\\Gamma$\\frac%\\csname^^\\'"
+   }
+  },
+  "output": "\\textbackslash{}alpha\\textbackslash{}TeX\\textbackslash{}Gamma\\$\\textbackslash{}frac\\%\\textbackslash{}csname\\^{}\\^{}\\textbackslash{}'"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "{\\_~\\^^5ca"
+   }
+  },
+  "output": "{\\_~\\textbackslash{}\\textasciicircum{}\\textasciicircum{}5ca"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "book",
+     "key": "",
+     "fields": {
+      "title": "Test & test_1 100% #1 changed",
+      "author": "",
+      "editor": "x",
+      "date": "c. 2020",
+      "x-overfull": "cite crossref 2020-01-02 7d9f1bc0082e"
+     }
+    },
+    "source": "a b",
+    "day": "x",
+    "status": "mismatch"
+   }
+  },
+  "output": {
+   "canonical": "book\u001f\u001ftest test 1 100 1 changed\u001f\u001fc. 2020\u001f\u001f",
+   "hash": "dd10b78ff043",
+   "marked": "cite a b x dd10b78ff043",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "#\\c\\textit{x}\\frac^^%\\input"
+   }
+  },
+  "output": "\\#\\textbackslash{}c\\textbackslash{}textit\\{x\\}\\textbackslash{}frac\\^{}\\^{}\\%\\textbackslash{}input"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\\\textit{x}\\\n\\__}"
+   }
+  },
+  "output": "\\textbackslash{}\\textbackslash{}textit\\{x\\}\\textbackslash{}\n\\textbackslash{}\\_\\_\\}"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "constructor",
+     "key": "ΑΣ",
+     "fields": {
+      "title": "$\\alpha$-divergences",
+      "author": "",
+      "doi": "10.1145/3292500.3330701"
+     }
+    },
+    "source": "crossref",
+    "day": "x",
+    "status": "verified",
+    "reason": "skipped by author"
+   }
+  },
+  "output": {
+   "canonical": "constructor\u001fΑΣ\u001falpha divergences\u001f\u001f\u001f10.1145/3292500.3330701\u001f",
+   "hash": "dcc84fa18859",
+   "marked": "cite crossref x dcc84fa18859",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "acl",
+     "title": "Learning",
+     "authors": [
+      {
+       "family": "Vaswani",
+       "given": "J."
+      }
+     ],
+     "years": [
+      2017,
+      14
+     ],
+     "venue": "ECCV (12)",
+     "doi": "10.1000/abc",
+     "type": "article",
+     "arxivId": "hep-th/9901001"
+    }
+   }
+  },
+  "output": {
+   "key": "vaswanilearning",
+   "type": "article",
+   "fields": {
+    "author": "Vaswani, J.",
+    "title": "Learning",
+    "journal": "ECCV (12)",
+    "year": "14",
+    "doi": "10.1000/abc",
+    "eprint": "hep-th/9901001",
+    "archiveprefix": "arXiv",
+    "url": "https://arxiv.org/abs/hep-th/9901001"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "x_1\\\\textbf\\'\\\n\\😀é\\i\\\\_"
+   }
+  },
+  "output": "x\\_1\\\\textbf\\'\\\n\\😀é\\i\\\\_"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{k1,\n  title = {ß and ø and æ}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anonss",
+   "type": "article",
+   "fields": {
+    "title": "ß and ø and æ",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\"
+   }
+  },
+  "output": "\\"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "constructor",
+     "key": "",
+     "fields": {
+      "title": "The search for a consensus algorithm",
+      "author": "van der Aalst, Wil and x and x",
+      "x-overfull": "cite crossref x 517520c4b084"
+     }
+    },
+    "source": "crossref",
+    "day": "2021-12-31",
+    "status": "verified",
+    "reason": ""
+   }
+  },
+  "output": {
+   "canonical": "constructor\u001f\u001fthe search for a consensus algorithm\u001fvan der Aalst, Wil and x and x\u001f\u001f\u001f",
+   "hash": "517520c4b084",
+   "marked": "cite crossref 2021-12-31 517520c4b084",
+   "of": null,
+   "ofMarked": "cite crossref 2021-12-31 517520c4b084",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "^"
+   }
+  },
+  "output": "^"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": " "
+   }
+  },
+  "output": " "
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "$$\\Gamma\\i\\_\\\\"
+   }
+  },
+  "output": "$$\\textbackslash{}Gamma\\i\\_\\\\"
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "article",
+     "key": "a\u001fb",
+     "fields": {
+      "author": "van der Aalst, Wil",
+      "note": "x"
+     }
+    },
+    "source": "arxiv",
+    "day": "x",
+    "status": "mismatch",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "article\u001fa\u001fb\u001f\u001fvan der Aalst, Wil\u001f\u001f\u001f",
+   "hash": "31d129e47072",
+   "marked": "cite arxiv x 31d129e47072",
+   "of": null,
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": true
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "article",
+     "key": "",
+     "fields": {
+      "title": "The",
+      "year": "2017",
+      "doi": ""
+     }
+    },
+    "source": "dblp",
+    "day": "2020-01-02",
+    "status": "unverifiable",
+    "reason": "skipped by author"
+   }
+  },
+  "output": {
+   "canonical": "article\u001f\u001fthe\u001f\u001f2017\u001f\u001f",
+   "hash": "4d17fcd97b78",
+   "marked": "cite dblp 2020-01-02 4d17fcd97b78",
+   "of": null,
+   "ofMarked": "cite dblp 2020-01-02 4d17fcd97b78",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "İnproceedings",
+     "key": "k:1",
+     "fields": {
+      "title": "On the Über-theory of {BERT}",
+      "author": "de la Cruz, Ana and {The Team} and Müller, Hans and others",
+      "year": "20201",
+      "doi": " 10.1000/x  y ",
+      "x-overfull": "cite dblp 2020-01-02 471a73487d39"
+     }
+    },
+    "source": "crossref",
+    "day": "x",
+    "status": "not-found",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "i̇nproceedings\u001fk:1\u001fon the uber theory of bert\u001fde la Cruz, Ana and {The Team} and Müller, Hans and others\u001f20201\u001f10.1000/x y\u001f",
+   "hash": "471a73487d39",
+   "marked": "cite crossref x 471a73487d39",
+   "of": "cite dblp 2020-01-02 471a73487d39",
+   "ofMarked": null,
+   "authorProvided": false,
+   "valid": true,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "provenance",
+   "input": {
+    "entry": {
+     "type": "inproceedings",
+     "key": "Smith2020",
+     "fields": {
+      "author": "others",
+      "year": "14",
+      "x-overfull": "cite crossref 2020-01-02 82dc3413546b",
+      "title": " changed"
+     }
+    },
+    "source": "crossref",
+    "day": "2020-01-02",
+    "status": "verified",
+    "reason": "x"
+   }
+  },
+  "output": {
+   "canonical": "inproceedings\u001fSmith2020\u001fchanged\u001fothers\u001f14\u001f\u001f",
+   "hash": "02777a7efbd2",
+   "marked": "cite crossref 2020-01-02 02777a7efbd2",
+   "of": null,
+   "ofMarked": "cite crossref 2020-01-02 02777a7efbd2",
+   "authorProvided": false,
+   "valid": false,
+   "validMarked": false,
+   "unproven": false
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\alpha \\c"
+   }
+  },
+  "output": "\\textbackslash{}alpha \\textbackslash{}c"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "semanticscholar",
+     "title": "{Braces} Nets",
+     "authors": [
+      {
+       "family": "Vaswani"
+      },
+      {
+       "family": "{x}",
+       "given": "Hans & Co"
+      },
+      {
+       "family": "Łuk_asz"
+      }
+     ],
+     "years": [],
+     "venue": "ECCV ()",
+     "doi": "10.1000/abc",
+     "type": "journal-article"
+    }
+   }
+  },
+  "output": {
+   "key": "vaswanibraces",
+   "type": "article",
+   "fields": {
+    "author": "{Vaswani} and \\{x\\}, Hans \\& Co and {Łuk\\_asz}",
+    "title": "\\{Braces\\} Nets",
+    "journal": "ECCV ()",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&__proto__;é&amp&#39;&#x2014;"
+   }
+  },
+  "output": "&__proto__;é&amp'—"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "semanticscholar",
+     "title": "<i>x</i> Über",
+     "authors": [],
+     "years": [
+      1999
+     ],
+     "venue": "Some Journal & Co",
+     "doi": "10.1000/abc",
+     "type": "toString"
+    }
+   }
+  },
+  "output": {
+   "key": "anon1999x",
+   "type": "misc",
+   "fields": {
+    "title": "x Über",
+    "journal": "Some Journal \\& Co",
+    "year": "1999",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "On a",
+      "author": "",
+      "date": "1931"
+     }
+    }
+   }
+  },
+  "output": "anon1931on"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "︎⚠👍🏽️!  👍🏽"
+   }
+  },
+  "output": "!"
+ },
+ {
+  "input": {
+   "op": "record",
+   "input": {
+    "record": {
+     "source": "semanticscholar",
+     "title": "for {Braces} Attention",
+     "authors": [],
+     "years": [
+      2020,
+      2017
+     ],
+     "doi": "10.48550/arXiv.1706.03762",
+     "type": "Journal Articles",
+     "arxivId": "1706.03762"
+    }
+   }
+  },
+  "output": {
+   "key": "anon2017braces",
+   "type": "article",
+   "fields": {
+    "title": "for \\{Braces\\} Attention",
+    "year": "2017",
+    "eprint": "1706.03762",
+    "archiveprefix": "arXiv",
+    "url": "https://arxiv.org/abs/1706.03762"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Ünïcode — dash: and more",
+      "author": "others",
+      "date": ""
+     }
+    }
+   }
+  },
+  "output": "anonunicode"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&toString;"
+   }
+  },
+  "output": "&toString;"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ",!"
+   }
+  },
+  "output": ",!"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "#\\^^5c&"
+   }
+  },
+  "output": "#\\textbackslash{}\\textasciicircum{}\\textasciicircum{}5c&"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "On a",
+      "editor": "",
+      "year": "c. 2020",
+      "journal": "J. Mach. Learn. Res."
+     }
+    }
+   }
+  },
+  "output": "anon2020on"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "year": "",
+      "doi": "10.48550/arXiv.1706.03762"
+     }
+    }
+   }
+  },
+  "output": "anon"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&mdash;&#;"
+   }
+  },
+  "output": "—&#;"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\😀\\\\frac%\\TeX"
+   }
+  },
+  "output": "\\textbackslash{}😀\\textbackslash{}\\textbackslash{}frac\\%\\textbackslash{}TeX"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{k1,\n  language = {\\\n Ünïcode — dash: and more Test & test_1 100% #1},\n  author = {Plato},\n  url = {doi.org},\n  note = {100%},\n  month = {\\textbf{Bold} $\\alpha$-divergences},\n  collection = {On the Über-theory of {BERT}},\n  publisher = {On the Über-theory of {BERT} \\TeX},\n  title = {x}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "platox",
+   "type": "article",
+   "fields": {
+    "author": "Plato",
+    "url": "doi.org",
+    "note": "100%",
+    "publisher": "On the Über-theory of {BERT} \\TeX{}",
+    "title": "x",
+    "doi": "10.1000/abc",
+    "series": "On the Über-theory of {BERT}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@book{k1,\n  month = {Test & test_1 100% #1},\n  keywords = {Über Größe The search for a consensus algorithm},\n  journal = {On the Über-theory of {BERT}},\n  collection = {{\\ss} \\input{x}},\n  series = {100%},\n  title = {a\\i ß and ø and æ \\TeX},\n  doi = {10.1/x}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anonai",
+   "type": "book",
+   "fields": {
+    "journal": "On the Über-theory of {BERT}",
+    "series": "100\\%",
+    "title": "a\\i ß and ø and æ \\TeX{}",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "}\\\n\\TeX\\\n_\\pdfextension_\\mathrm#"
+   }
+  },
+  "output": "}\\\n\\TeX\\\n_\\textbackslash{}pdfextension_\\mathrm#"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "^^~\\\\@"
+   }
+  },
+  "output": "\\^{}\\^{}\\~{}\\textbackslash{}\\textbackslash{}@"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Attention is all you need",
+      "author": "",
+      "doi": "",
+      "url": ""
+     }
+    }
+   }
+  },
+  "output": "anonattention"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "The search for a consensus algorithm",
+      "author": "van der Aalst, Wil and Ongaro, Diego and others",
+      "year": "1931",
+      "date": "20201",
+      "doi": ""
+     }
+    }
+   }
+  },
+  "output": "aalst1931search"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "$$ \\^^5c\\pdfextension\\frac"
+   }
+  },
+  "output": "\\$\\$ \\textbackslash{}\\^{}\\^{}5c\\textbackslash{}pdfextension\\textbackslash{}frac"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "a\\i\\c\\\"{"
+   }
+  },
+  "output": "a\\i\\c\\\"{"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "^^\\ix_1^a}_"
+   }
+  },
+  "output": "\\textasciicircum{}\\textasciicircum{}\\textbackslash{}ix_1^a}_"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{k1,\n  title = {{\\ss} ^^5c},\n  author = {Müller, Hans and Godel, Kurt}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "mullerss",
+   "type": "article",
+   "fields": {
+    "title": "{\\ss} \\textasciicircum{}\\textasciicircum{}5c",
+    "author": "Müller, Hans and Godel, Kurt",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\&\\\"\\lbrace\\TeX~\\\\textbf\\Gamma#a"
+   }
+  },
+  "output": "\\textbackslash{}\\&\\textbackslash{}\"\\textbackslash{}lbrace\\textbackslash{}TeX\\~{}\\textbackslash{}\\textbackslash{}textbf\\textbackslash{}Gamma\\#a"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{a:b,\n  copyright = {\\\\ },\n  language = {{\\ss}},\n  abstract = {On a},\n  doi = {10.1/x},\n  publisher = {\\input{x}  \\\n},\n  title = { }\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "author": "Godel, Kurt",
+      "year": " 2020 ",
+      "doi": "10.48550/arXiv.1706.03762",
+      "url": "https://arxiv.org/abs/1706.03762"
+     }
+    }
+   }
+  },
+  "output": "godel2020"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\\\textbf"
+   }
+  },
+  "output": "\\textbackslash{}\\textbackslash{}textbf"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "b_$x^2$\\\\textbf\\TeX\\"
+   }
+  },
+  "output": "b\\_\\$x\\^{}2\\$\\textbackslash{}\\textbackslash{}textbf\\textbackslash{}TeX\\textbackslash{}"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\_\\csname"
+   }
+  },
+  "output": "\\_\\textbackslash{}csname"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "x_1\\\\csname\\csname\\i\\😀\\pdfextension\\\\textbf\\input"
+   }
+  },
+  "output": "x_1\\\\csname\\textbackslash{}csname\\i\\textbackslash{}😀\\textbackslash{}pdfextension\\\\textbf\\textbackslash{}input"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "^"
+   }
+  },
+  "output": "^"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{k1,\n  copyright = {A of the a\\i The},\n  url = {https://doi.org/10.1000/abc},\n  collection = {Über Größe The search for a consensus algorithm},\n  pages = {7},\n  language = {\\\n},\n  series = {$\\csname x$},\n  title = {On a}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anonon",
+   "type": "misc",
+   "fields": {
+    "pages": "7",
+    "series": "$\\textbackslash{}csname x$",
+    "title": "On a",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&unknown;"
+   }
+  },
+  "output": "&unknown;"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@inproceedings{k1,\n  url = {https://user@doi.org/a},\n  title = {\\TeX A of the A &amp; B},\n  issn = {^^5c \\\\ Attention is all you need},\n  series = {\\\n},\n  language = {A study of {LSTM}s and $x_A$ ß and ø and æ $\\alpha$},\n  doi = {},\n  keywords = {\\\n A study of {LSTM}s and $x_A$ 😀},\n  pages = {1 -- 10}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anontexa",
+   "type": "inproceedings",
+   "fields": {
+    "title": "\\TeX A of the A \\& B",
+    "series": "\\textbackslash{}",
+    "doi": "10.1/Z",
+    "pages": "1--10"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\\n\\\"x_1\n\\ \\\n\t"
+   }
+  },
+  "output": "\\\n\\\"x_1\n\\ \\\n\t"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\alpha\\pdfextension\\'\\textbf\\\t"
+   }
+  },
+  "output": "\\textbackslash{}alpha\\textbackslash{}pdfextension\\textbackslash{}'\\textbackslash{}textbf\\textbackslash{}\t"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\\\textbf\\\"\\alpha\\TeX"
+   }
+  },
+  "output": "\\textbackslash{}\\textbackslash{}textbf\\textbackslash{}\"\\textbackslash{}alpha\\textbackslash{}TeX"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "︎❤️ 1️⃣ ⚠❤️❤️"
+   }
+  },
+  "output": "1⃣"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ", ️"
+   }
+  },
+  "output": ","
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#X41;&#x1F600;&hasOwnProperty;&#99999999999999999999;"
+   }
+  },
+  "output": "A😀&hasOwnProperty;&#99999999999999999999;"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&unknown;&#x110000;&mdash;&quot;&#39;"
+   }
+  },
+  "output": "&unknown;&#x110000;—\"'"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "️1️⃣‍ Bé©🇫🇷 "
+   }
+  },
+  "output": "1⃣ Bé🇫🇷"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\t$x^2$\\textit{x}\\ \\input\\\\mathrm"
+   }
+  },
+  "output": "\t$x^2$\\textit{x}\\ \\textbackslash{}input\\\\mathrm"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "%\\&\\'\\alpha$x^2$\\'😀"
+   }
+  },
+  "output": "%\\&\\'\\textbackslash{}alpha$x^2$\\'😀"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\TeX%$x^2$&\\\\&\\frac\\input"
+   }
+  },
+  "output": "\\textbackslash{}TeX\\%\\$x\\^{}2\\$\\&\\textbackslash{}\\textbackslash{}\\&\\textbackslash{}frac\\textbackslash{}input"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": " ^\\}\\Gamma\\textit{x}#x_1"
+   }
+  },
+  "output": " ^\\}\\textbackslash{}Gamma\\textit{x}#x_1"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "x_1\\'\\^^5c^\\\\textbf}%\\'"
+   }
+  },
+  "output": "x\\_1\\'\\^^5c^\\\\textbf}\\%\\'"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": " Bé1️⃣;;\n  "
+   }
+  },
+  "output": "Bé1⃣;;"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "x_1^^^_&x_1"
+   }
+  },
+  "output": "x_1\\textasciicircum{}\\textasciicircum{}^_&x_1"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\^^5ca~}\\TeX#\\csname\\alpha"
+   }
+  },
+  "output": "\\textbackslash{}\\textasciicircum{}\\textasciicircum{}5ca~}\\TeX#\\textbackslash{}csname\\textbackslash{}alpha"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\&\\'_\t\\\\\\pdfextension\\TeX\\\n\n"
+   }
+  },
+  "output": "\\&\\'_\t\\\\\\textbackslash{}pdfextension\\TeX\\\n\n"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "\\textit{x}"
+   }
+  },
+  "output": "\\textit{x}"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "_a\\TeX\\alpha\\lbrace😀"
+   }
+  },
+  "output": "\\_a\\TeX\\alpha\\lbrace😀"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "",
+      "author": "Ashish Vaswani and Müller, Hans",
+      "editor": "{The Team} and Dr. Smith Jr.",
+      "year": "c. 2020",
+      "doi": ""
+     }
+    }
+   }
+  },
+  "output": "vaswani2020"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "^^\\@\\lbrace\n_ "
+   }
+  },
+  "output": "^^\\@\\lbrace\n\\_ "
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "❤️1️⃣\n❤️;   "
+   }
+  },
+  "output": "1⃣;"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "\\pdfextension"
+   }
+  },
+  "output": "\\textbackslash{}pdfextension"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": "^^\\lbrace\\textit{x}&"
+   }
+  },
+  "output": "\\textasciicircum{}\\textasciicircum{}\\textbackslash{}lbrace\\textit{x}&"
+ },
+ {
+  "input": {
+   "op": "escape",
+   "input": {
+    "text": "$$\\^^5cb"
+   }
+  },
+  "output": "\\$\\$\\textbackslash{}\\^{}\\^{}5cb"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "& amp;"
+   }
+  },
+  "output": "& amp;"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{a:b,\n  issn = {Gödel, Escher, Bach \\\n},\n  booktitle = {日本語のタイトル},\n  url = {HTTPS://DX.DOI.ORG/10.1/x},\n  note = {The a\\i Attention is all you need},\n  publisher = {On a  },\n  author = {Ongaro, Diego and {ATLAS Collaboration} and de la Cruz, Ana},\n  series = {{\\ss} Gödel, Escher, Bach},\n  pages = {5 – 6},\n  title = {A of the}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "ongaroa",
+   "type": "article",
+   "fields": {
+    "booktitle": "日本語のタイトル",
+    "note": "The a\\i Attention is all you need",
+    "publisher": "On a",
+    "author": "Ongaro, Diego and {ATLAS Collaboration} and de la Cruz, Ana",
+    "series": "{\\ss} Gödel, Escher, Bach",
+    "pages": "5--6",
+    "title": "A of the",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "⚠😀\n!   ©  ︎"
+   }
+  },
+  "output": "!"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\ss\\input\\i"
+   }
+  },
+  "output": "\\ss\\input\\i"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Attention Is All You Need!",
+      "author": "{The Team}",
+      "year": " 2020 ",
+      "doi": "10.1145/3292500.3330701",
+      "url": "https://x.org/doi.org"
+     }
+    }
+   }
+  },
+  "output": "the2020attention"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "  ️️1️⃣‍✔ .}"
+   }
+  },
+  "output": "1⃣.}"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#X41;"
+   }
+  },
+  "output": "A"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "é\\$x^2$\\input\\\"\\alpha\\@&"
+   }
+  },
+  "output": "é\\$x^2$\\input\\\"\\alpha\\@\\&"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "ß and ø and æ",
+      "author": "de la Cruz, Ana and Dr. Smith Jr.",
+      "editor": "",
+      "year": "2017"
+     }
+    }
+   }
+  },
+  "output": "cruz2017ss"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#x1F600;&#x0;&mdash;&mdash;&amp;&ſ;&#x10FFFF;&toString;"
+   }
+  },
+  "output": "😀&#x0;——&&ſ;􏿿&toString;"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "é\\@\\'"
+   }
+  },
+  "output": "é\\@\\'"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "‍    }   \n"
+   }
+  },
+  "output": "}"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "a\\@$x^2$\\ "
+   }
+  },
+  "output": "a\\@$x^2$\\ "
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "plain &#39;&quot;&amp"
+   }
+  },
+  "output": "plain '\"&amp"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "1️⃣}🇫🇷 ©"
+   }
+  },
+  "output": "1⃣}🇫🇷"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "a,\n"
+   }
+  },
+  "output": "a,\n"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "year": "14",
+      "doi": "10.1145/3292500.3330701",
+      "url": " https://doi.org/x "
+     }
+    }
+   }
+  },
+  "output": "anon"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Test & test_1 100% #1",
+      "author": "others",
+      "year": "",
+      "eprint": ""
+     }
+    }
+   }
+  },
+  "output": "anontest"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "️😀🇫🇷a.⚠,"
+   }
+  },
+  "output": "🇫🇷a.,"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "é_\\mathrm\\pdfextension#"
+   }
+  },
+  "output": "é\\_\\mathrm\\pdfextension\\#"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{k1,\n  publisher = {$\\alpha$ ^^5c},\n  title = {$\\csname x$ x x},\n  booktitle = {^^5c a\\i},\n  year = {in press 2019 and 2020},\n  doi = {}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anon2019csname",
+   "type": "misc",
+   "fields": {
+    "publisher": "$\\alpha$ \\textasciicircum{}\\textasciicircum{}5c",
+    "title": "$\\textbackslash{}csname x$ x x",
+    "booktitle": "\\textasciicircum{}\\textasciicircum{}5c a\\i{}",
+    "year": "in press 2019 and 2020",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Deep learning",
+      "author": "x and {The Team} and de la Cruz, Ana and others",
+      "eprint": "hep-th/9901001",
+      "journal": "J. Mach. Learn. Res."
+     }
+    }
+   }
+  },
+  "output": "xdeep"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "editor": "{The Team} and {ATLAS Collaboration} and Godel, Kurt",
+      "eprint": "1706.03762"
+     }
+    }
+   }
+  },
+  "output": "the"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "\n✔ ‍!a⚠︎︎"
+   }
+  },
+  "output": "!a"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#x10FFFF;&lt;plain &#65;&toString;&unknown;"
+   }
+  },
+  "output": "􏿿<plain A&toString;&unknown;"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{a:b,\n  pages = {1–10},\n  abstract = {The search for a consensus algorithm {\\ss} 😀},\n  volume = {Über Größe 日本語のタイトル {\\ss}},\n  month = {\\pdfextension obj file{x} $\\alpha$ 日本語のタイトル},\n  title = {Deep learning}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anondeep",
+   "type": "misc",
+   "fields": {
+    "pages": "1--10",
+    "volume": "Über Größe 日本語のタイトル {\\ss}",
+    "title": "Deep learning",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@book{a:b,\n  language = {\\\"{o} A of the \\pdfextension obj file{x}},\n  booktitle = {Gödel, Escher, Bach \\\\ ß and ø and æ},\n  month = {x On the Über-theory of {BERT} 日本語のタイトル},\n  year = { 2020 },\n  note = {{\\ss} On a {\\ss}},\n  author = {},\n  title = { }\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Attention is all you need",
+      "author": "",
+      "editor": "others",
+      "eprint": "1706.03762",
+      "url": "doi.org",
+      "note": "overfull:author-providedx",
+      "journal": "Nature"
+     }
+    }
+   }
+  },
+  "output": "anonattention"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\ss\\\n\\\"$\\ $"
+   }
+  },
+  "output": "\\ss\\\n\\\"$\\ $"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\textit{x}\\textit{x}é_😀^\\ss{"
+   }
+  },
+  "output": "\\textit{x}\\textit{x}é\\_😀^\\ss{"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\c\\csnamex_1\\c"
+   }
+  },
+  "output": "\\c\\csnamex\\_1\\c"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "🇫🇷 ‍;  🇫🇷!"
+   }
+  },
+  "output": "🇫🇷; 🇫🇷!"
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#x0;&lt;&AMP;é&amp"
+   }
+  },
+  "output": "&#x0;<&é&amp"
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "Deep learning",
+      "author": "Ashish Vaswani",
+      "year": "1931",
+      "doi": "",
+      "url": "https://doi.org.evil.com/"
+     }
+    }
+   }
+  },
+  "output": "vaswani1931deep"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{a:b,\n  doi = {10.1/x},\n  copyright = {A of the Über Größe},\n  pages = {1 -- 10},\n  title = {On the Über-theory of {BERT}}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anontheory",
+   "type": "misc",
+   "fields": {
+    "doi": "10.1000/abc",
+    "pages": "1--10",
+    "title": "On the Über-theory of {BERT}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "Bé️\n"
+   }
+  },
+  "output": "Bé"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{k1,\n  journal = {a\\i $\\csname x$},\n  publisher = {\\\"{o} \\\n},\n  collection = {\\\n},\n  pages = {1–10},\n  issn = {  The x_1},\n  title = {Deep learning}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anondeep",
+   "type": "article",
+   "fields": {
+    "journal": "a\\i $\\textbackslash{}csname x$",
+    "publisher": "\\\"{o} \\textbackslash{}",
+    "pages": "1--10",
+    "title": "Deep learning",
+    "doi": "10.1000/abc",
+    "series": "\\textbackslash{}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "key",
+   "input": {
+    "entry": {
+     "fields": {
+      "title": "The",
+      "author": "van der Aalst, Wil",
+      "eprint": "arXiv:1706.03762v2",
+      "url": "doi.org",
+      "note": "",
+      "annote": "nothing"
+     }
+    }
+   }
+  },
+  "output": "aalstthe"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{a:b,\n  volume = {Deep learning},\n  month = {x_1 $\\alpha$},\n  note = {ß and ø and æ},\n  doi = {},\n  title = {{\\ss}}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anonss",
+   "type": "misc",
+   "fields": {
+    "volume": "Deep learning",
+    "note": "ß and ø and æ",
+    "doi": "10.1/Z",
+    "title": "{\\ss}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\textbf\\i\\\n\\😀\\frac\\ss"
+   }
+  },
+  "output": "\\textbf\\i\\\n\\😀\\frac\\ss"
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ".1️⃣},✔!🧑‍💻️"
+   }
+  },
+  "output": ".1⃣},!"
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": "\\Gamma$\\\nb\\mathrm\\input\\input"
+   }
+  },
+  "output": "\\Gamma$\\\nb\\mathrm\\input\\input"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@inproceedings{k1,\n  volume = {😀 The},\n  collection = {\\TeX x},\n  series = {A study of {LSTM}s and $x_A$},\n  note = {A &amp; B x_1},\n  doi = {10.1/x}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&#99999999999999999999;&hasOwnProperty;&gt;&ndash;"
+   }
+  },
+  "output": "&#99999999999999999999;&hasOwnProperty;>–"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@book{a:b,\n  language = {$\\csname x$ a\\i},\n  month = {  The Über Größe},\n  volume = {A study of {LSTM}s and $x_A$  $\\csname x$},\n  issn = {Attention Is All You Need! $\\csname x$ \\textbf{Bold}},\n  author = {others},\n  title = {The}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anonthe",
+   "type": "book",
+   "fields": {
+    "volume": "A study of {LSTM}s and $x_A$ $\\textbackslash{}csname x$",
+    "author": "others",
+    "title": "The",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&unknown;&#99999999999999999999;"
+   }
+  },
+  "output": "&unknown;&#99999999999999999999;"
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{a:b,\n  month = {\\pdfextension obj file{x}},\n  booktitle = {\\\n},\n  abstract = {\\\n},\n  url = {doi.org},\n  title = {The search for a consensus algorithm}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anonsearch",
+   "type": "article",
+   "fields": {
+    "booktitle": "\\textbackslash{}",
+    "url": "doi.org",
+    "title": "The search for a consensus algorithm",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": "&hasOwnProperty;&nbsp;&ndash;&#x0;&AMP;&unknown;&#x1F600;&#0;&#X41;"
+   }
+  },
+  "output": "&hasOwnProperty; –&#x0;&&unknown;😀&#0;A"
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{a:b,\n  month = {{\\ss}},\n  copyright = {\\\n A &amp; B ß and ø and æ},\n  volume = {\\input{x} Gödel, Escher, Bach},\n  collection = {{\\ss}},\n  booktitle = {$\\alpha$-divergences},\n  language = {😀 $\\alpha$},\n  author = {Łukasz Kaiser},\n  title = {100%}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "kaiser100",
+   "type": "misc",
+   "fields": {
+    "volume": "\\textbackslash{}input{x} Gödel, Escher, Bach",
+    "booktitle": "$\\alpha$-divergences",
+    "author": "Łukasz Kaiser",
+    "title": "100\\%",
+    "doi": "10.1/Z",
+    "series": "{\\ss}"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@article{a:b,\n  year = {1931},\n  pages = {7},\n  url = {https://doi.org:443/a},\n  journal = {Attention is all you need},\n  series = {The   $\\alpha$-divergences},\n  title = { }\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@inproceedings{a:b,\n  url = {doi.org},\n  publisher = {x_1},\n  copyright = {\\\"{o} A &amp; B 日本語のタイトル},\n  year = { 2020 },\n  series = {The A study of {LSTM}s and $x_A$ 日本語のタイトル},\n  note = {100%},\n  title = {ß and ø and æ}\n}",
+    "doi": "10.1000/abc"
+   }
+  },
+  "output": {
+   "key": "anon2020ss",
+   "type": "inproceedings",
+   "fields": {
+    "url": "doi.org",
+    "publisher": "x\\_1",
+    "year": "2020",
+    "series": "The A study of {LSTM}s and $x_A$ 日本語のタイトル",
+    "note": "100%",
+    "title": "ß and ø and æ",
+    "doi": "10.1000/abc"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "⚠😀 👍🏽"
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "©😀"
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@misc{k1,\n  copyright = {A &amp; B \\input{x}},\n  booktitle = {Attention Is All You Need!  },\n  title = {}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "loose",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@inproceedings{a:b,\n  title = {x}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": {
+   "key": "anonx",
+   "type": "inproceedings",
+   "fields": {
+    "title": "x",
+    "doi": "10.1/Z"
+   },
+   "line": 0,
+   "raw": ""
+  }
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "sanitize",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "publisher",
+   "input": {
+    "bibtex": "@book{k1,\n  keywords = {^^5c},\n  copyright = {😀 The search for a consensus algorithm Ünïcode — dash: and more},\n  journal = {A study of {LSTM}s and $x_A$ ß and ø and æ {\\ss}},\n  title = {}\n}",
+    "doi": "10.1/Z"
+   }
+  },
+  "output": null
+ },
+ {
+  "input": {
+   "op": "pictographs",
+   "input": {
+    "text": "️"
+   }
+  },
+  "output": ""
+ },
+ {
+  "input": {
+   "op": "unescape",
+   "input": {
+    "text": ""
+   }
+  },
+  "output": ""
+ }
+]

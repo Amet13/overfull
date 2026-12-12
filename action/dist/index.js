@@ -5927,7 +5927,8 @@ function htmlUnescape(s) {
       const code3 = name[1] === "x" || name[1] === "X" ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1));
       return Number.isFinite(code3) && code3 > 0 && code3 <= 1114111 ? String.fromCodePoint(code3) : whole;
     }
-    return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
+    const lower = name.toLowerCase();
+    return Object.hasOwn(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : whole;
   });
 }
 function stripPictographs(s) {
@@ -5962,7 +5963,8 @@ function escapeTex(s) {
 }
 function bibType(record) {
   if (record.source === "arxiv") return "misc";
-  return CROSSREF_TYPES[record.type ?? ""] ?? "misc";
+  const type = record.type ?? "";
+  return Object.hasOwn(CROSSREF_TYPES, type) ? CROSSREF_TYPES[type] : "misc";
 }
 function venueName(record) {
   if (!record.venue || record.source !== "dblp") return record.venue;
@@ -5971,7 +5973,7 @@ function venueName(record) {
   if (open > 0 && venue2.endsWith(")") && /^\d+$/.test(venue2.slice(open + 2, -1))) {
     venue2 = venue2.slice(0, open).trimEnd();
   }
-  return DBLP_VENUES[venue2] ?? venue2;
+  return Object.hasOwn(DBLP_VENUES, venue2) ? DBLP_VENUES[venue2] : venue2;
 }
 function authorField(record) {
   return record.authors.map(
