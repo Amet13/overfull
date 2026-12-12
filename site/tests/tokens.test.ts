@@ -17,6 +17,31 @@ const KNOWN: Record<string, string> = {
   v1: '5d53bfa844c790a91ae9e112ee9b5c98f6effbad0acb236db14d707ca036bea5',
 };
 
+const pipeline = read('pipeline.shared.css');
+
+/** pipeline.shared.css is the design system shared by all four tool sites. */
+describe('pipeline.shared.css', () => {
+  it('matches the recorded hash for its version (change it in all four repositories together)', () => {
+    const version = /^\/\* paper pipeline design system (v\d+)\b/.exec(pipeline)?.[1];
+    expect(version).toBe('v3');
+    expect(createHash('sha256').update(pipeline).digest('hex')).toBe(
+      '1ab2956173d87b90b24167f91d5e51052e267f935819d3e448c0c4c329ef2e95',
+    );
+  });
+
+  it('is loaded by the layout, which sets its tool and carries the pipeline bar', () => {
+    const base = readFileSync(new URL('../src/layouts/Base.astro', import.meta.url), 'utf8');
+    expect(base).toContain("import '../styles/pipeline.shared.css';");
+    expect(base).toContain('data-tool="overfull"');
+    expect(base).toContain('class="pl-bar"');
+  });
+
+  it('keeps the page colours in step with the shared page colour', () => {
+    expect(global).toMatch(/--paper: #fbfaf6;/);
+    expect(global).toMatch(/--paper: #17160f;/);
+  });
+});
+
 describe('tokens.shared.css', () => {
   it('matches the hash recorded for the version in its first comment', () => {
     const version = /^\/\* shared tokens (v\d+)\b/.exec(shared)?.[1];

@@ -282,6 +282,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "overfull-fix"
+version = "0.1.0"
+dependencies = [
+ "overfull-model",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "overfull-log"
 version = "0.1.0"
 dependencies = [
@@ -296,6 +306,17 @@ dependencies = [
 name = "overfull-model"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "overfull-pack"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "overfull-model",
+ "regex",
  "serde",
  "serde_json",
 ]
