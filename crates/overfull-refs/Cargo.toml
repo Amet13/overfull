@@ -10,7 +10,9 @@ publish.workspace = true
 
 [dependencies]
 overfull-bib = { path = "../overfull-bib" }
+overfull-venue = { path = "../overfull-venue" }
 overfull-model = { path = "../overfull-model" }
+fancy-regex = "0.14"
 url = "2"
 regex.workspace = true
 serde.workspace = true

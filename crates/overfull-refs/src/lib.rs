@@ -6,6 +6,7 @@
 #![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
 
 pub mod cache;
+pub mod check;
 pub mod clients;
 pub mod entry;
 pub mod hygiene;
@@ -16,6 +17,7 @@ pub mod matching;
 pub mod normalize;
 pub mod problems;
 pub mod retraction;
+pub mod reviewer;
 pub mod sources;
 pub mod sparql;
 pub mod types;
@@ -24,6 +26,9 @@ pub mod verdict;
 pub use cache::{
     CacheMaxAge, MaxAgeOption, arxiv_cache_key, cache_max_age, doi_cache_key, is_fresh, sha256_hex,
     title_cache_key,
+};
+pub use check::{
+    RefsCheckOptions, bib_issue_problems, cite_hint, missing_keys, refs_check, refs_rules,
 };
 pub use clients::{from_dblp, from_europe_pmc, parse_acl_bib, parse_arxiv_feed, sparql_words};
 pub use entry::{
@@ -53,6 +58,7 @@ pub use problems::{
 pub use retraction::{
     RetractionNotice, TypeError, crossref_updates_url, notices_in, retraction_of,
 };
+pub use reviewer::{Flag, open_item_places, reviewer_flagged_problems};
 pub use sources::{from_csl, from_open_alex, from_semantic_scholar};
 pub use sparql::{
     details_from_rows, details_query, sparql_rows, sparql_url, word_hits, word_search_query,
