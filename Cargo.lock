@@ -309,6 +309,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "overfull-pack"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "overfull-model",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "overfull-pdf"
 version = "0.1.0"
 dependencies = [
