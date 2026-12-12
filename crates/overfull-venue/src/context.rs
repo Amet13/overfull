@@ -37,4 +37,15 @@ pub struct VenueContext<'a> {
     pub bbl: Option<Bbl<'a>>,
     /// Owners of the project's git remotes.
     pub repo_owners: Option<&'a [String]>,
+    /// `user.name` values from the project's git config.
+    pub git_user_names: Option<&'a [String]>,
+    /// Bytes of the figure files (PNG, JPEG, PDF) in the project.
+    pub images: Option<&'a [ImageFile]>,
+}
+
+/// A figure file the caller read (`VenueContext.images`).
+#[derive(Debug, Clone)]
+pub struct ImageFile {
+    pub path: String,
+    pub bytes: Vec<u8>,
 }

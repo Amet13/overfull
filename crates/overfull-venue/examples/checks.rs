@@ -36,6 +36,7 @@ fn pages(case: &Value) -> Vec<PdfPage> {
                     height_mm: 0.0,
                     text_box: None,
                     text_edges: None,
+                    small_text: None,
                 })
                 .collect()
         })
@@ -56,6 +57,7 @@ fn facts(case: &Value) -> Option<PdfFacts> {
         display_doc_title: None,
         figures: Vec::new(),
         fonts: None,
+        images: None,
         pdfua: None,
     })
 }
