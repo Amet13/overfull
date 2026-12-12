@@ -8,9 +8,12 @@
 
 mod accessibility;
 mod fonts;
+mod images;
 mod js;
 mod output;
 mod rules;
+mod small_text;
+mod type3;
 mod types;
 mod verapdf;
 
@@ -19,10 +22,16 @@ pub use accessibility::{
     accessibility_check, is_missing_alt, vera_pdf_rule_id,
 };
 pub use fonts::parse_pdffonts;
+pub use images::{
+    FigureSeverity, ImageOptions, image_rules, low_resolution_image_problems,
+    measured_pdf_problems, parse_pdfimages,
+};
 pub use output::pdf_output_problems;
 pub use rules::{VeraPdfClauseInfo, pdf_rules, vera_pdf_clause_info, vera_pdf_clauses};
+pub use small_text::{small_text_problems, small_text_rules};
+pub use type3::{type3_font_problems, type3_rules};
 pub use types::{
-    JsNumber, PdfFacts, PdfFigure, PdfFont, PdfInfo, PdfPage, PdfTextItem, PdfXmp, TextBox,
-    VeraPdfFailure, VeraPdfResult,
+    JsNumber, PdfFacts, PdfFigure, PdfFont, PdfImage, PdfInfo, PdfPage, PdfTextItem, PdfXmp,
+    SmallTextItem, TextBox, VeraPdfFailure, VeraPdfResult,
 };
 pub use verapdf::{context_page, parse_vera_pdf_report};

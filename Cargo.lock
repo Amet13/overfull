@@ -342,6 +342,7 @@ dependencies = [
  "fancy-regex",
  "overfull-model",
  "overfull-pdf",
+ "overfull-refs",
  "regex",
  "serde",
  "serde_json",
