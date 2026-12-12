@@ -324,6 +324,7 @@ mod tests {
             height_mm: 297.0,
             text_box: None,
             text_edges: None,
+            small_text: None,
         }
     }
 

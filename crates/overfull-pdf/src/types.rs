@@ -32,6 +32,16 @@ pub struct PdfPage {
     /// The item that sets each edge of `text_box` (keys `left`, `right`, `top`, `bottom`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_edges: Option<std::collections::BTreeMap<String, PdfTextItem>>,
+    /// Text items set below 7 pt, smallest first (at most 20), for `figure-text-too-small`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub small_text: Option<Vec<SmallText>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SmallText {
+    pub size_pt: f64,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

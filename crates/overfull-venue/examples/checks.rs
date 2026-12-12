@@ -36,6 +36,7 @@ fn pages(case: &Value) -> Vec<PdfPage> {
                     height_mm: 0.0,
                     text_box: None,
                     text_edges: None,
+                    small_text: None,
                 })
                 .collect()
         })

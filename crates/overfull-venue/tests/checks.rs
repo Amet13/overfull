@@ -36,6 +36,7 @@ fn pages(case: &Value) -> Vec<PdfPage> {
                     height_mm: 0.0,
                     text_box: None,
                     text_edges: None,
+                    small_text: None,
                 })
                 .collect()
         })
@@ -270,6 +271,7 @@ fn page_facts(count: u32, widths: &[f64]) -> PdfFacts {
             height_mm: 297.0,
             text_box: None,
             text_edges: None,
+            small_text: None,
         })
         .collect();
     facts_with(count, pages)
@@ -364,6 +366,7 @@ fn text_past_the_block_is_reported_with_its_edge() {
             bottom_mm: 200.0,
         }),
         text_edges: None,
+        small_text: None,
     });
     let facts = facts_with(1, page);
     let ctx = VenueContext {
@@ -415,6 +418,7 @@ fn the_main_text_ends_before_a_references_page() {
         height_mm: 0.0,
         text_box: None,
         text_edges: None,
+        small_text: None,
     };
     let pages = [
         page(1, "Intro"),
