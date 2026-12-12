@@ -1,4 +1,38 @@
 import { type CheckResult, JSON_SCHEMA_VERSION, type Problem, type Report } from '../types.js';
+import { sortedProblems } from './shared.js';
+
+const SITE = 'https://amet13.github.io/overfull/';
+
+/** One problem in the shared `paper-pipeline/finding/v1` shape. */
+export interface Finding {
+  tool: 'overfull';
+  rule: string;
+  severity: Problem['severity'];
+  message: string;
+  file?: string;
+  line?: number;
+  column?: number;
+  fix?: string;
+  docs_url: string;
+}
+
+/** The flat finding list (reading order) that `--json` carries beside the per-check problems. */
+export function findings(report: Report): Finding[] {
+  return sortedProblems(report).map((p) => {
+    const f: Partial<Finding> = {
+      tool: 'overfull',
+      rule: p.rule,
+      severity: p.severity,
+      message: p.message,
+    };
+    if (p.location?.file !== undefined) f.file = p.location.file;
+    if (p.location?.line !== undefined) f.line = p.location.line;
+    if (p.location?.column !== undefined) f.column = p.location.column;
+    if (p.fix !== undefined) f.fix = p.fix;
+    f.docs_url = `${SITE}rules/${p.rule}/`;
+    return f as Finding;
+  });
+}
 
 function sortKeys(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(sortKeys);
@@ -61,5 +95,6 @@ export function formatJson(report: Report): string {
   const o = ordered(report, ['target', 'assumed', 'status', 'checks']);
   if (report.assumed) o.assumed = sortKeys(report.assumed) as Report['assumed'];
   o.checks = report.checks.map((c) => check(c) as CheckResult);
-  return `${JSON.stringify({ ...head, schema_version: JSON_SCHEMA_VERSION, ...o }, null, 2)}\n`;
+  const doc = { ...head, schema_version: JSON_SCHEMA_VERSION, ...o, findings: findings(report) };
+  return `${JSON.stringify(doc, null, 2)}\n`;
 }

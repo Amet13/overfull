@@ -1,7 +1,38 @@
 //! The JSON report with a stable key order (ported from `report/json.ts`).
 
+use crate::shared::sorted_problems;
 use overfull_model::{CheckResult, JSON_SCHEMA_VERSION, Problem, Report};
 use serde_json::{Map, Value, json};
+
+const SITE: &str = "https://amet13.github.io/overfull/";
+
+/// The flat `paper-pipeline/finding/v1` list, in reading order.
+fn findings(report: &Report) -> Value {
+    let list = sorted_problems(report).into_iter().map(|p| {
+        let mut f = Map::new();
+        f.insert("tool".into(), json!("overfull"));
+        f.insert("rule".into(), json!(p.rule));
+        f.insert("severity".into(), json!(p.severity));
+        f.insert("message".into(), json!(p.message));
+        if let Some(loc) = &p.location {
+            if let Some(file) = &loc.file {
+                f.insert("file".into(), json!(file));
+            }
+            if let Some(line) = loc.line {
+                f.insert("line".into(), json!(line));
+            }
+            if let Some(column) = loc.column {
+                f.insert("column".into(), json!(column));
+            }
+        }
+        if let Some(fix) = &p.fix {
+            f.insert("fix".into(), json!(fix));
+        }
+        f.insert("docs_url".into(), json!(format!("{SITE}rules/{}/", p.rule)));
+        Value::Object(f)
+    });
+    Value::Array(list.collect())
+}
 
 /// `sortKeys`: object keys in alphabetical order (JavaScript's default sort, by UTF-16 code
 /// unit), recursively.
@@ -75,6 +106,7 @@ pub fn format_json(report: &Report) -> String {
         "checks".into(),
         Value::Array(report.checks.iter().map(check).collect()),
     );
+    out.insert("findings".into(), findings(report));
     format!(
         "{}\n",
         serde_json::to_string_pretty(&Value::Object(out)).unwrap_or_default()

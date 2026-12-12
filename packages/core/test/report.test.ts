@@ -174,6 +174,7 @@ describe('formatJson', () => {
       'target',
       'status',
       'checks',
+      'findings',
     ]);
     expect(Object.keys(parsed.checks[1] ?? {})).toEqual(['check', 'status', 'summary', 'problems']);
     const p = parsed.checks[2]?.problems[0];

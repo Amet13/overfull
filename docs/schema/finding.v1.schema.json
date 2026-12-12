@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Amet13/overfull/main/docs/schema/finding.v1.schema.json",
+  "title": "paper-pipeline/finding/v1",
+  "description": "One finding in the shared format of the paper pipeline (paperlock, overfull, proofback, shipout). `overfull check --json` lists them in the top-level `findings` array, in reading order. Additive within v1: readers must ignore fields they do not know.",
+  "type": "object",
+  "required": ["tool", "rule", "severity", "message"],
+  "properties": {
+    "tool": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "rule": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "severity": { "enum": ["error", "warning", "info"] },
+    "message": { "type": "string", "minLength": 1 },
+    "file": {
+      "type": "string",
+      "description": "Relative to the project root, forward slashes, never absolute or `..`.",
+      "not": { "pattern": "^/|^[A-Za-z]:|\\\\|(^|/)\\.\\.(/|$)" }
+    },
+    "line": { "type": "integer", "minimum": 1 },
+    "column": { "type": "integer", "minimum": 1 },
+    "fix": { "type": "string" },
+    "docs_url": { "type": "string", "pattern": "^https://" }
+  },
+  "dependencies": { "line": ["file"], "column": ["line"] }
+}

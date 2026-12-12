@@ -10356,6 +10356,22 @@ var init_human = __esm({
 });
 
 // ../packages/core/src/report/json.ts
+function findings(report) {
+  return sortedProblems(report).map((p) => {
+    const f = {
+      tool: "overfull",
+      rule: p.rule,
+      severity: p.severity,
+      message: p.message
+    };
+    if (p.location?.file !== void 0) f.file = p.location.file;
+    if (p.location?.line !== void 0) f.line = p.location.line;
+    if (p.location?.column !== void 0) f.column = p.location.column;
+    if (p.fix !== void 0) f.fix = p.fix;
+    f.docs_url = `${SITE}rules/${p.rule}/`;
+    return f;
+  });
+}
 function sortKeys(v) {
   if (Array.isArray(v)) return v.map(sortKeys);
   if (v && typeof v === "object") {
@@ -10409,13 +10425,17 @@ function formatJson(report) {
   const o = ordered(report, ["target", "assumed", "status", "checks"]);
   if (report.assumed) o.assumed = sortKeys(report.assumed);
   o.checks = report.checks.map((c) => check(c));
-  return `${JSON.stringify({ ...head, schema_version: JSON_SCHEMA_VERSION, ...o }, null, 2)}
+  const doc = { ...head, schema_version: JSON_SCHEMA_VERSION, ...o, findings: findings(report) };
+  return `${JSON.stringify(doc, null, 2)}
 `;
 }
+var SITE;
 var init_json = __esm({
   "../packages/core/src/report/json.ts"() {
     "use strict";
     init_types();
+    init_shared();
+    SITE = "https://amet13.github.io/overfull/";
   }
 });
 
@@ -13873,7 +13893,7 @@ function ruleDescriptor(id, problem3) {
     shortDescription: { text: title.slice(0, 1024) },
     ...info3 ? { fullDescription: { text: info3.summary } } : {},
     ...info3?.fix ? { help: { text: info3.fix } } : {},
-    helpUri: `${SITE}rules/${encodeURIComponent(id)}/`,
+    helpUri: `${SITE2}rules/${encodeURIComponent(id)}/`,
     defaultConfiguration: { level: LEVEL[info3?.severity ?? problem3.severity] },
     properties: { tags: [info3?.check ?? problem3.check] }
   };
@@ -13928,7 +13948,7 @@ function formatSarif(report, opts = {}) {
           driver: {
             name: "overfull",
             version: report.version,
-            informationUri: SITE,
+            informationUri: SITE2,
             rules: ids.map((id) => ruleDescriptor(id, first3.get(id)))
           }
         },
@@ -13939,13 +13959,13 @@ function formatSarif(report, opts = {}) {
   return `${JSON.stringify(log, null, 2)}
 `;
 }
-var SITE, SCHEMA2, LEVEL;
+var SITE2, SCHEMA2, LEVEL;
 var init_sarif = __esm({
   "../packages/core/src/report/sarif.ts"() {
     "use strict";
     init_rules4();
     init_shared();
-    SITE = "https://amet13.github.io/overfull/";
+    SITE2 = "https://amet13.github.io/overfull/";
     SCHEMA2 = "https://json.schemastore.org/sarif-2.1.0.json";
     LEVEL = {
       error: "error",

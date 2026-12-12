@@ -24,7 +24,12 @@
       }
     },
     "status": { "enum": ["pass", "warn", "fail", "skipped", "incomplete"] },
-    "checks": { "type": "array", "items": { "$ref": "#/definitions/check" } }
+    "checks": { "type": "array", "items": { "$ref": "#/definitions/check" } },
+    "findings": {
+      "type": "array",
+      "description": "Every problem as a paper-pipeline/finding/v1 object (finding.v1.schema.json), in reading order.",
+      "items": { "type": "object", "required": ["tool", "rule", "severity", "message"] }
+    }
   },
   "definitions": {
     "severity": { "enum": ["error", "warning", "info"] },
