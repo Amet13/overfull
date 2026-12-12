@@ -911,3 +911,9 @@ select {
   color: var(--ink);
   text-decoration: none;
 }
+/* On narrow screens the pair line above and the pipeline bar already link all four tools. */
+@media (max-width: 560px) {
+  .colophon .pl-cards {
+    display: none;
+  }
+}
