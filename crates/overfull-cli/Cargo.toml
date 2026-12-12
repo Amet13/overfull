@@ -1,0 +1,27 @@
+[package]
+name = "overfull-cli"
+description = "The overfull command-line binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "overfull_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "overfull"
+path = "src/main.rs"
+
+[dependencies]
+overfull-log = { path = "../overfull-log" }
+overfull-model = { path = "../overfull-model" }
+overfull-pdf = { path = "../overfull-pdf" }
+regex.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

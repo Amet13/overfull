@@ -269,6 +269,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "overfull-cli"
+version = "0.1.0"
+dependencies = [
+ "overfull-log",
+ "overfull-model",
+ "overfull-pdf",
+ "regex",
+ "serde_json",
+]
+
+[[package]]
 name = "overfull-log"
 version = "0.1.0"
 dependencies = [
