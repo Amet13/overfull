@@ -312,6 +312,7 @@ mod tests {
             display_doc_title: None,
             figures: Vec::new(),
             fonts: None,
+            images: None,
             pdfua: None,
         }
     }
@@ -324,6 +325,7 @@ mod tests {
             height_mm: 297.0,
             text_box: None,
             text_edges: None,
+            small_text: None,
         }
     }
 
