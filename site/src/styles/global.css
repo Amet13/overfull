@@ -898,6 +898,16 @@ select {
 }
 
 /* pipeline design system (pipeline.shared.css) */
-:root { --pl-measure: 78rem; --pl-gutter: clamp(1rem, 4.5vw, 4rem); }
-.colophon .pl-cards { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--hair); }
-.colophon .pl-card { color: var(--ink); text-decoration: none; }
+:root {
+  --pl-measure: 78rem;
+  --pl-gutter: clamp(1rem, 4.5vw, 4rem);
+}
+.colophon .pl-cards {
+  grid-column: 1 / -1;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hair);
+}
+.colophon .pl-card {
+  color: var(--ink);
+  text-decoration: none;
+}
