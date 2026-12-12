@@ -192,6 +192,16 @@ LaTeX source, tracks what you did about it and writes the response letter. Use
 overfull before you submit and again before you resubmit; use proofback in
 between, while you answer the reviews.
 
+## The paper pipeline
+
+overfull is one of four tools that cover a paper from experiment to camera-ready:
+[paperlock](https://github.com/Amet13/paperlock) checks that the numbers in the paper match
+your results, overfull checks the build and the venue's rules before you submit,
+[proofback](https://github.com/Amet13/proofback) handles the reviews, and
+[shipout](https://github.com/Amet13/shipout) packs the final source for the venue and arXiv.
+Each works alone and they share one contract (exit codes, `file:line  rule-id  message`, `--json`).
+See [the pipeline](https://github.com/Amet13/shipout/blob/main/docs/pipeline.md).
+
 ## License
 
 Code: [MIT](LICENSE). Templates, skills and agent instructions: MIT-0.
