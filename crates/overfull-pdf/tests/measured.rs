@@ -97,5 +97,5 @@ fn small_text_needs_three_items() {
           "smallText": [{ "sizePt": 4.2, "text": "a" }, { "sizePt": 4.5, "text": "b" }] }
     ]))
     .unwrap();
-    assert!(small_text_problems(&facts, None).is_empty());
+    assert_eq!(small_text_problems(&facts, None), Vec::new());
 }
