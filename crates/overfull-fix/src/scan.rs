@@ -195,8 +195,10 @@ impl<'a> Scanner<'a> {
 
     fn mark(&mut self, from: usize, to: usize, f: u8) {
         let to = to.min(self.flags.len());
-        for k in from..to {
-            self.flags[k] |= f;
+        if from < to {
+            for flag in &mut self.flags[from..to] {
+                *flag |= f;
+            }
         }
     }
 
