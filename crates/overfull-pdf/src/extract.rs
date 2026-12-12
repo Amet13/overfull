@@ -7,6 +7,8 @@
 //! or reads it differently from pdf.js. The deviations from pdf.js are listed in
 //! `docs/design/rust-rewrite.md` (section "PDF fact extraction").
 
+#![allow(clippy::cast_precision_loss, clippy::doc_markdown)]
+
 use crate::js;
 use crate::types::{
     PdfFacts, PdfFigure, PdfInfo, PdfPage, PdfTextItem, PdfXmp, SmallTextItem, TextBox,
@@ -251,11 +253,7 @@ fn walk_pages(
 
 /// pdf.js normalises `/Rotate` to 0, 90, 180 or 270 and ignores other values.
 fn normal_rotate(r: i64) -> i64 {
-    if r % 90 != 0 {
-        0
-    } else {
-        ((r % 360) + 360) % 360
-    }
+    if r % 90 != 0 { 0 } else { r.rem_euclid(360) }
 }
 
 /// The page box (`view` of pdf.js): the crop box clipped to the media box.
@@ -410,6 +408,89 @@ fn small_text_of(spans: &[(Placed, f64)]) -> Option<Vec<SmallTextItem>> {
     Some(out)
 }
 
+/// The span as pdf.js would see it: the visible text, with its leading and trailing white
+/// space as items of their own (pdf.js emits spaces as separate items).
+fn split_white_space(p: &Placed, widths: &[f32]) -> Vec<Placed> {
+    let chars: Vec<char> = p.s.chars().collect();
+    let width_of = |range: std::ops::Range<usize>| -> f64 {
+        if widths.len() == chars.len() {
+            widths[range].iter().map(|w| f64::from(*w)).sum()
+        } else {
+            p.w * range.len() as f64 / chars.len().max(1) as f64
+        }
+    };
+    let lead = chars.iter().take_while(|c| js::is_js_space(**c)).count();
+    if lead == chars.len() {
+        return vec![p.clone()];
+    }
+    let trail = chars
+        .iter()
+        .rev()
+        .take_while(|c| js::is_js_space(**c))
+        .count();
+    let lead_w = width_of(0..lead);
+    let trail_w = width_of(chars.len() - trail..chars.len());
+    let visible: String = chars[lead..chars.len() - trail].iter().collect();
+    let mut out = Vec::new();
+    if lead > 0 {
+        out.push(Placed {
+            s: chars[..lead].iter().collect(),
+            x: p.x,
+            y: p.y,
+            w: lead_w,
+            h: p.h,
+        });
+    }
+    out.push(Placed {
+        s: visible,
+        x: p.x + lead_w,
+        y: p.y,
+        w: (p.w - lead_w - trail_w).max(0.0),
+        h: p.h,
+    });
+    if trail > 0 {
+        out.push(Placed {
+            s: chars[chars.len() - trail..].iter().collect(),
+            x: p.x + p.w - trail_w,
+            y: p.y,
+            w: trail_w,
+            h: p.h,
+        });
+    }
+    out
+}
+
+/// A space item of pdf.js reaches to the next item on its line, so a wide gap after a space
+/// (a `\quad` after a section number) still joins the two words into one line. Spaces at the
+/// start or the end of a line are dropped (pdf.js has no item for them).
+fn close_gaps(items: &[Placed]) -> Vec<Placed> {
+    let blank = |p: &Placed| js::trim(&p.s).is_empty();
+    let mut out = Vec::with_capacity(items.len());
+    for it in items {
+        if !blank(it) {
+            out.push(it.clone());
+            continue;
+        }
+        let same_line = |q: &&Placed| !blank(q) && (q.y - it.y).abs() <= 1.0;
+        let has_left = items
+            .iter()
+            .filter(same_line)
+            .any(|q| q.x + q.w <= it.x + 0.01);
+        let next = items
+            .iter()
+            .filter(same_line)
+            .filter(|q| q.x >= it.x - 0.01)
+            .map(|q| q.x)
+            .fold(f64::MAX, f64::min);
+        if has_left && next < f64::MAX {
+            let mut spaced = it.clone();
+            spaced.w = spaced.w.max(next - it.x);
+            out.push(spaced);
+        }
+    }
+    out
+}
+
 /// Page text: the spans in reading order, a new line when the baseline moves and a space
 /// where a gap is left between two spans (pdf.js does the same with `hasEOL`).
 fn page_text(items: &[Placed]) -> String {
@@ -433,16 +514,10 @@ fn page_text(items: &[Placed]) -> String {
     text
 }
 
-/// The role of a structure element after `RoleMap` resolution.
+/// The role of a structure element: one `RoleMap` step, as pdf.js does (a role mapped to
+/// a role that is itself mapped stays the second one).
 fn role_of(map: &HashMap<String, String>, name: &str) -> String {
-    let mut cur = name.to_string();
-    for _ in 0..16 {
-        match map.get(&cur) {
-            Some(next) if *next != cur => cur.clone_from(next),
-            _ => break,
-        }
-    }
-    cur
+    map.get(name).cloned().unwrap_or_else(|| name.to_string())
 }
 
 struct Figures<'a> {
@@ -527,6 +602,8 @@ fn figures_of(doc: &PdfDocument, catalog: &Dict, pages: &[PageNode]) -> (bool, V
     let Some(root_dict) = dict_of(&root) else {
         return (false, Vec::new());
     };
+    // pdf.js reports a structure tree for every page of a file that has a root.
+    let has_root = !pages.is_empty();
     let mut roles = HashMap::new();
     if let Some(map) = dict_of(&get(doc, root_dict, "RoleMap")) {
         for (k, v) in map {
@@ -555,7 +632,6 @@ fn figures_of(doc: &PdfDocument, catalog: &Dict, pages: &[PageNode]) -> (bool, V
         Object::Null => Vec::new(),
         other => vec![other.clone()],
     };
-    let mut has_content = false;
     for kid in &list {
         if let Some(r) = kid.as_reference()
             && !walker.visited.insert(r.id)
@@ -563,7 +639,7 @@ fn figures_of(doc: &PdfDocument, catalog: &Dict, pages: &[PageNode]) -> (bool, V
             continue;
         }
         let resolved = resolve(doc, kid);
-        has_content |= !walker.walk(&resolved, None, 0).is_empty();
+        walker.walk(&resolved, None, 0);
     }
     let mut figures = Vec::new();
     for number in 1..=pages.len() {
@@ -577,7 +653,7 @@ fn figures_of(doc: &PdfDocument, catalog: &Dict, pages: &[PageNode]) -> (bool, V
             }
         }
     }
-    (has_content, figures)
+    (has_root, figures)
 }
 
 fn read_info(doc: &PdfDocument, trailer: &Dict) -> PdfInfo {
@@ -599,7 +675,7 @@ fn read_info(doc: &PdfDocument, trailer: &Dict) -> PdfInfo {
 fn dedupe_repeat(s: &str) -> String {
     let units: Vec<u16> = s.encode_utf16().collect();
     for parts in 2..=4 {
-        if units.len() % parts != 0 {
+        if !units.len().is_multiple_of(parts) {
             continue;
         }
         let unit = &units[..units.len() / parts];
@@ -678,8 +754,11 @@ pub fn extract_pdf_facts(data: &[u8]) -> Result<PdfFacts, ExtractError> {
         if rotate % 180 != 0 {
             std::mem::swap(&mut w, &mut h);
         }
-        let spans = doc.extract_spans(i).unwrap_or_default();
+        // Content-stream order, not the reading order `pdf_oxide` sorts them into.
+        let mut spans = doc.extract_spans(i).unwrap_or_default();
+        spans.sort_by_key(|s| s.sequence);
         let mut sized: Vec<(Placed, f64)> = Vec::new();
+        let mut geometry: Vec<Placed> = Vec::new();
         for s in &spans {
             let p = Placed {
                 s: s.text.clone(),
@@ -691,9 +770,11 @@ pub fn extract_pdf_facts(data: &[u8]) -> Result<PdfFacts, ExtractError> {
             if ![p.x, p.y, p.w, p.h].iter().all(|v| v.is_finite()) || p.w <= 0.0 {
                 continue;
             }
+            geometry.extend(split_white_space(&p, &s.char_widths));
             sized.push((p, f64::from(s.font_size)));
         }
-        let items: Vec<Placed> = sized.iter().map(|(p, _)| p.clone()).collect();
+        let items = close_gaps(&geometry);
+        let ordered: Vec<Placed> = sized.iter().map(|(p, _)| p.clone()).collect();
         let boxed = if rotate == 0 {
             text_box_of(&items, view)
         } else {
@@ -702,7 +783,7 @@ pub fn extract_pdf_facts(data: &[u8]) -> Result<PdfFacts, ExtractError> {
         let _ = &node.dict;
         pages.push(PdfPage {
             number,
-            text: page_text(&items),
+            text: page_text(&ordered),
             width_mm: tenth(w),
             height_mm: tenth(h),
             text_box: boxed.as_ref().map(|(b, _)| b.clone()),
@@ -737,6 +818,7 @@ pub fn extract_pdf_facts(data: &[u8]) -> Result<PdfFacts, ExtractError> {
         },
         figures,
         fonts: None,
+        images: None,
         pdfua,
     })
 }

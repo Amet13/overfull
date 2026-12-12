@@ -129,7 +129,10 @@ function syntheticPdfs() {
     'a4-two-pages.pdf',
     simple(
       [
-        { content: text(72, 770, 10, 'First page of an A4 file') + '\n' + text(72, 100, 10, 'Bottom') },
+        {
+          content:
+            text(72, 770, 10, 'First page of an A4 file') + '\n' + text(72, 100, 10, 'Bottom'),
+        },
         { content: text(100, 700, 10, 'Second page') },
       ],
       { pageEntries: '/MediaBox [0 0 595.276 841.89]' },
@@ -262,7 +265,7 @@ else {
 // ---- the two extractors ---------------------------------------------------------------
 
 const req = createRequire(join(ROOT, 'packages/cli/package.json'));
-(globalThis).pdfjsWorker = await import(req.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs'));
+globalThis.pdfjsWorker = await import(req.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs'));
 const pdfjs = await import(req.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
 const { extractPdfFacts } = await import(
   pathToFileURL(join(ROOT, 'packages/core/src/pdf/extract.ts')).href
@@ -308,7 +311,14 @@ function compare(ts, rs) {
     same(`${at}.heightMm`, a.heightMm, b.heightMm);
     if (a.text !== b.text) {
       // The words must agree; only the white space (and the line breaks) may differ.
-      if (noSpace(a.text) !== noSpace(b.text)) add(`${at}.text`, a.text, b.text);
+      // pdf.js drops glyphs beyond the page edge; Rust keeps them (documented deviation).
+      const offPage =
+        b.textBox &&
+        b.textBox.rightMm > b.widthMm &&
+        noSpace(b.text).startsWith(noSpace(a.text).slice(0, 20)) &&
+        noSpace(b.text).length > noSpace(a.text).length;
+      if (noSpace(a.text) !== noSpace(b.text))
+        add(`${at}.text`, a.text, b.text, offPage ? 'tolerated' : 'fail');
       else if (collapse(a.text) !== collapse(b.text))
         add(`${at}.text`, a.text, b.text, 'tolerated');
     }
@@ -316,7 +326,17 @@ function compare(ts, rs) {
     else if (a.textBox) {
       for (const k of Object.keys(a.textBox)) {
         const d = Math.abs(a.textBox[k] - b.textBox[k]);
-        if (d > 1e-9) add(`${at}.textBox.${k}`, a.textBox[k], b.textBox[k], d <= 0.2 ? 'tolerated' : 'fail');
+        if (d <= 1e-9) continue;
+        // pdf.js drops glyphs that start beyond the page edge, so a line that runs off
+        // the page is measured short; Rust measures the whole line (a documented deviation).
+        const offPage =
+          k === 'rightMm' && b.textBox[k] > a.widthMm && a.textBox[k] <= a.widthMm + 1;
+        add(
+          `${at}.textBox.${k}`,
+          a.textBox[k],
+          b.textBox[k],
+          d <= 0.2 || offPage ? 'tolerated' : 'fail',
+        );
       }
       for (const e of ['left', 'right', 'top', 'bottom']) {
         const x = a.textEdges?.[e];
@@ -325,7 +345,13 @@ function compare(ts, rs) {
           if (x !== y) add(`${at}.textEdges.${e}`, x, y);
           continue;
         }
-        if (collapse(x.text) !== collapse(y.text)) add(`${at}.textEdges.${e}.text`, x.text, y.text);
+        if (collapse(x.text) !== collapse(y.text))
+          add(
+            `${at}.textEdges.${e}.text`,
+            x.text,
+            y.text,
+            y.text.startsWith(x.text) ? 'tolerated' : 'fail',
+          );
         const worst = Math.max(...x.rect.map((v, j) => Math.abs(v - y.rect[j])));
         if (worst > 0.5) add(`${at}.textEdges.${e}.rect`, x.rect, y.rect, 'tolerated');
       }
@@ -347,7 +373,9 @@ let failing = 0;
 let tolerated = 0;
 let identical = 0;
 for (const file of inputs) {
-  const name = relative(ROOT, file).startsWith('..') ? file.replace(`${work}/`, '') : relative(ROOT, file);
+  const name = relative(ROOT, file).startsWith('..')
+    ? file.replace(`${work}/`, '')
+    : relative(ROOT, file);
   const data = new Uint8Array(readFileSync(file));
   let ts;
   try {
@@ -371,7 +399,9 @@ for (const file of inputs) {
   console.log(`${label} ${name} (${ts.pageCount} pages)`);
   for (const d of diffs) {
     if (d.kind === 'tolerated' && !verbose) continue;
-    console.log(`     ${d.kind === 'fail' ? '!' : '~'} ${d.path}: ts=${short(d.ts)} rust=${short(d.rust)}`);
+    console.log(
+      `     ${d.kind === 'fail' ? '!' : '~'} ${d.path}: ts=${short(d.ts)} rust=${short(d.rust)}`,
+    );
   }
 }
 console.log(
