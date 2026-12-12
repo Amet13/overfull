@@ -23,9 +23,9 @@ const pipeline = read('pipeline.shared.css');
 describe('pipeline.shared.css', () => {
   it('matches the recorded hash for its version (change it in all four repositories together)', () => {
     const version = /^\/\* paper pipeline design system (v\d+)\b/.exec(pipeline)?.[1];
-    expect(version).toBe('v1');
+    expect(version).toBe('v2');
     expect(createHash('sha256').update(pipeline).digest('hex')).toBe(
-      '3c7a4429ba64b4c8faaf05489ef4ca4ceee8069183492371239fbff0e850024c',
+      'd9ab2c8c6133c531e30f4340ae00a3b349f785734a499efc5c3d322a36738952',
     );
   });
 
