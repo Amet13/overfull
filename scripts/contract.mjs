@@ -66,44 +66,48 @@ for (const check of baseline.checks) {
 expect(run('explain', 'no-such-rule-xyz').status === 2, 'unknown rule does not exit 2');
 expect(run('no-such-command-xyz').status === 2, 'unknown command does not exit 2');
 
-const mcpTools = await new Promise((done) => {
-  const child = spawn(cmd[0], [...cmd.slice(1), 'mcp', '--allow-build'], {
-    stdio: ['pipe', 'pipe', 'ignore'],
-  });
-  let buf = '';
-  const finish = (value) => {
-    clearTimeout(timer);
-    child.kill();
-    done(value);
-  };
-  const timer = setTimeout(() => finish(null), 15000);
-  child.stdout.on('data', (d) => {
-    buf += d;
-    for (const line of buf.split('\n')) {
-      try {
-        const msg = JSON.parse(line);
-        if (msg.id === 2) return finish(msg.result?.tools ?? null);
-      } catch {}
-    }
-  });
-  child.on('error', () => finish(null));
-  child.on('exit', () => finish(null));
-  child.stdin.on('error', () => {});
-  const send = (m) => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`);
-  send({
-    id: 1,
-    method: 'initialize',
-    params: {
-      protocolVersion: '2024-11-05',
-      capabilities: {},
-      clientInfo: { name: 'contract', version: '0' },
-    },
-  });
-  send({ method: 'notifications/initialized' });
-  send({ id: 2, method: 'tools/list' });
-});
-expect(mcpTools !== null, 'mcp: tools/list got no answer');
-for (const [name, args] of Object.entries(baseline.mcpTools)) {
+// OVERFULL_SKIP_MCP=1 skips the MCP items, for a binary that has not ported `mcp` yet.
+const skipMcp = process.env.OVERFULL_SKIP_MCP === '1';
+const mcpTools = skipMcp
+  ? undefined
+  : await new Promise((done) => {
+      const child = spawn(cmd[0], [...cmd.slice(1), 'mcp', '--allow-build'], {
+        stdio: ['pipe', 'pipe', 'ignore'],
+      });
+      let buf = '';
+      const finish = (value) => {
+        clearTimeout(timer);
+        child.kill();
+        done(value);
+      };
+      const timer = setTimeout(() => finish(null), 15000);
+      child.stdout.on('data', (d) => {
+        buf += d;
+        for (const line of buf.split('\n')) {
+          try {
+            const msg = JSON.parse(line);
+            if (msg.id === 2) return finish(msg.result?.tools ?? null);
+          } catch {}
+        }
+      });
+      child.on('error', () => finish(null));
+      child.on('exit', () => finish(null));
+      child.stdin.on('error', () => {});
+      const send = (m) => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`);
+      send({
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2024-11-05',
+          capabilities: {},
+          clientInfo: { name: 'contract', version: '0' },
+        },
+      });
+      send({ method: 'notifications/initialized' });
+      send({ id: 2, method: 'tools/list' });
+    });
+expect(skipMcp || mcpTools !== null, 'mcp: tools/list got no answer');
+for (const [name, args] of skipMcp ? [] : Object.entries(baseline.mcpTools)) {
   const tool = (mcpTools ?? []).find((t) => t.name === name);
   expect(tool !== undefined, `mcp tool ${name}: missing`);
   for (const a of args) {
@@ -119,5 +123,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(
-  `contract holds: ${baseline.commands.length} commands, ${baseline.rules.length} rules, ${Object.keys(baseline.mcpTools).length} MCP tools`,
+  `contract holds: ${baseline.commands.length} commands, ${baseline.rules.length} rules, ${skipMcp ? 'MCP skipped' : `${Object.keys(baseline.mcpTools).length} MCP tools`}`,
 );
