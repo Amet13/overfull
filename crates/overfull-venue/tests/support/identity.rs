@@ -27,6 +27,7 @@ fn facts(case: &Value) -> Option<PdfFacts> {
         figures: Vec::new(),
         fonts: None,
         pdfua: None,
+        images: None,
     })
 }
 

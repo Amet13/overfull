@@ -3,8 +3,8 @@
 
 use crate::tex::TexFile;
 use crate::types::VenueProfile;
+use overfull_model::sha256_hex;
 use overfull_model::{CheckId, Location, Problem, Severity};
-use overfull_refs::sha256_hex;
 use serde_json::{Map, Value};
 
 fn base_name(path: &str) -> &str {
