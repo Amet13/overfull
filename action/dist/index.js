@@ -824,16 +824,16 @@ var init_scan = __esm({
     RAW_COMMAND = /^(?:(?:no)?[a-z]*cite[a-z]*|[a-z]*ref|label|input|include|subfile|includegraphics|includepdf|url|href|nolinkurl|path|bibliography|bibliographystyle|addbibresource|usepackage|RequirePackage|documentclass|LoadClass|usetikzlibrary|graphicspath|hypersetup|lstinputlisting|verbatiminput|lstset|setmainfont|setsansfont|setmonofont|newcommand|renewcommand|providecommand|DeclareRobustCommand|newenvironment|renewenvironment|def|edef|gdef|xdef|let|newif|setlength|addtolength|counterwithin|newcounter|setcounter|addtocounter|DeclareMathOperator|DeclareMathAlphabet|hyperlink|hypertarget|pdfbookmark|index|glossary|newglossaryentry|newacronym|bibitem|begin|end|pagestyle|thispagestyle|geometry|color|textcolor|definecolor|colorlet)\*?$/;
     isLetter = (c) => c !== void 0 && /[A-Za-z]/.test(c);
     Scanner = class {
-      constructor(src) {
-        this.src = src;
-        this.flags = new Uint8Array(src.length);
-      }
-      src;
       flags;
       stack = [];
       mathUntil;
       mathFrom = 0;
       alignFrom = -1;
+      src;
+      constructor(src) {
+        this.src = src;
+        this.flags = new Uint8Array(src.length);
+      }
       mark(from, to, f) {
         for (let k = from; k < to && k < this.flags.length; k++)
           this.flags[k] = this.flags[k] | f;
