@@ -1,0 +1,1080 @@
+{
+  "version": "4.3.0",
+  "main_help": "overfull {version} — preflight for LaTeX papers and theses\n\nUsage: overfull <command> [options]\n\nCommands:\n  init --here                        Add Overfull to the LaTeX project in this folder\n  init [thesis|paper] [dir]          Create a project from a template\n  build [main.tex]                   Compile with latexmk (local or Docker) and check the log\n  check                              Check log, PDF, references, accessibility, venue rules\n  fix [--apply]                      Show (or write) the mechanical fixes for the build log's errors\n  cite <doi | arXiv:id | ACL id | PMID | PMCID | \"title\">\n                                     Add a verified BibTeX entry; prints its key\n  pages <range>                      Render PDF pages to PNG (e.g. 3, 2-5, 1,4,7)\n  diff [--base ref]                  Build a PDF marking changes since a git revision\n  pack [--out file]                  Write the arXiv / camera-ready source archive\n  explain <rule>                     What a rule means and how to fix it\n  doctor                             Show which tools are available\n  guard --staged | --hook            Block hand-written .bib entries (git pre-commit, agent hooks)\n  mcp                                Run as an MCP server on stdio (for agents without a shell)\n\nRun `overfull <command> --help` for options. Docs: https://amet13.github.io/overfull/\n",
+  "commands": {
+    "init": "Usage: overfull init [thesis|paper] [dir] [options]\n       overfull init --here [options]          (alias: overfull adopt)\n\nCreate a new project from a template: accessible LaTeX (LuaLaTeX, tagged PDF),\noverfull.yml, Makefile, CI workflow, and AGENTS.md + skills for AI agents.\n\nWith --here, add Overfull to the LaTeX project in the current folder instead.\nIt detects the main file, engine, bibliography and venue style files, writes\noverfull.yml, and never creates or changes a .tex or .bib file.\n\nArguments:\n  template        thesis (default) or paper\n  dir             Target directory (default: ./<template>)\n\nOptions:\n  --force         Copy into a non-empty directory (existing files are overwritten)\n  --yes, -y       Ask nothing and take the defaults (also when not on a terminal)\n  --json          Print {template, dir, git} as JSON (with --here: {detected, written, skipped})\n  --no-git        Do not run `git init` (by default a new project outside a git\n                  repository gets `git init -b main` and, when user.name and\n                  user.email are set, an initial commit)\n  -h, --help      Show this help\n\nOptions for --here (existing project, current folder):\n  --here          Adopt the project in the current folder\n  --main <file>   The main .tex file (needed when several files have \\documentclass)\n  --agents        Also write AGENTS.md, the pointer files (CLAUDE.md, GEMINI.md,\n                  .github/copilot-instructions.md, .cursor/rules/overfull.mdc),\n                  .agents/skills/ and the .claude/skills link\n  --ci            Also write .github/workflows/preflight.yml\n  --make          Also write a Makefile; an existing Makefile is not touched and\n                  the lines to add are printed\n  --hooks         Also install a git pre-commit hook that blocks hand-written .bib\n                  entries (`overfull guard --staged`), only if .git/hooks/pre-commit\n                  does not exist; otherwise the line to add is printed. With --agents\n                  the hook settings for Claude Code and Gemini CLI are written too\n                  (merged into an existing .claude/settings.json or .gemini/settings.json).\n  --vscode        Also write .vscode/tasks.json: an \"overfull check\" task whose\n                  problems show in VS Code's Problems panel (`check --gcc`); an\n                  existing tasks.json is not touched. Not part of --all.\n  --all           --agents --ci --make --hooks\n  --force         Overwrite files that exist and differ (never a Makefile)\n  --dry-run       Write nothing; print what would be written\nOn a terminal (stdin and stdout), with none of --agents/--ci/--make/--hooks/--vscode/--all\nand no --yes, agents, ci and make are asked about (default no); anywhere else\nonly overfull.yml is written, and the output says what was done.\nExisting files are never overwritten without --force. Safe to run again.\n",
+    "adopt": "Usage: overfull adopt [options]\n\nAdd Overfull to the LaTeX project in the current folder. Same as\n`overfull init --here`; see `overfull init --help` for the options.\n",
+    "build": "Usage: overfull build [main.tex] [options]\n\nCompile the document with latexmk, then check the build log and PDF output.\nUses a local latexmk if installed, otherwise the Overfull Docker image.\n\nOptions:\n  --engine e      auto (default), local or docker\n  --image name    Docker image. Precedence: --image, then $OVERFULL_IMAGE, then\n                  build.image in overfull.yml, then ghcr.io/amet13/overfull:4-slim\n  --verbose, -v   Show latexmk output and fixes for each problem\n  --force         Rebuild even when nothing changed since the last build\n  --json          Print the report as JSON (same shape as `overfull check --json`)\n  --config file   Config file (default overfull.yml)\n  -h, --help      Show this help\n\nUses -lualatex unless the project has a .latexmkrc (then latexmk follows it).\nOutput goes to build.outDir from overfull.yml (passed as -outdir/-auxdir), else\nthe $out_dir of a .latexmkrc, else the project directory.\nOnly build projects you trust: a .latexmkrc is Perl code that latexmk runs.\nExit codes: 0 built, 1 build failed, 2 usage error, 70 internal error.\n",
+    "check": "Usage: overfull check [file...] [options]\n\nCheck the built document: build log, PDF output, references, accessibility, venue rules.\nReads <jobname>.log / .pdf / .aux and the .bib files named in overfull.yml.\nWithout overfull.yml, the main file is main.tex, or the only .tex file here with\na \\documentclass; check says what it assumed.\n\nFiles (optional): a .tex file is the main file; .bib, .log, .pdf and .aux files\nare the same as --bib, --log, --pdf and --aux. Only .bib files: check references only.\n  overfull check paper.tex\n  overfull check refs.bib\n\nOptions:\n  --main file         Main .tex file (default from overfull.yml, else detected)\n  --checks a,b        Only these checks (build, output, references, accessibility, venue)\n  --profile name      Venue profile: generic, thesis, paper, arxiv, double-blind, or a\n                      venue id such as neurips-2026 (an unknown name lists them all)\n  --offline           Do not look references up online\n  --refresh           Ignore cached reference answers and look everything up again\n                      (the new answers are still cached)\n  --project-cache     Cache reference answers in .overfull/cache/refs.json instead of\n                      your user cache folder (also OVERFULL_REFS_CACHE=project). Never\n                      used in CI. references.cache in overfull.yml cannot turn it on.\n  --fail-on level     error (default), warning or never\n  --json              Print the report as JSON (stable, for agents and scripts)\n  --markdown          Print a Markdown summary (GitHub job summary / PR comment)\n  --annotations       Print GitHub workflow annotations\n  --sarif             Print a SARIF 2.1.0 log (GitHub code scanning upload)\n  --html              Print a self-contained HTML page of the report (to share or attach)\n  --with-fixes        With --html (or --write html=…): add the diffs that overfull fix would make\n  --gcc               Print one line per problem for editors (VS Code tasks, Vim\n                      quickfix, Emacs): file:line:col: error|warning|note: message [rule]\n  --write fmt=file    Also write the report to a file: json, markdown, annotations, sarif,\n                      html or gcc. Repeat it to get several formats from one run, e.g.\n                      --write json=report.json --write markdown=summary.md\n                      A relative file must stay inside the project and not be a symlink.\n  --max-problems N    Show at most N problems of each rule (the first ones) and how\n                      many more there are; the status and exit code still count all.\n                      For agents: --json --max-problems 20\n  --rule id           Show only the problems of this rule (repeat it or use commas for\n                      several); the status and exit code still count all. In the\n                      terminal, a rule with more than 20 problems shows its first 10\n                      unless --rule, --max-problems or --verbose is given\n  --verbose, -v       Show why and how to fix each problem\n  --watch             Check again whenever the log, PDF, .aux or a .bib file changes\n                      (references are looked up again only when a .bib changed;\n                      otherwise each entry keeps its last answer);\n                      stop with Ctrl-C. Human output only.\n  --pdf file          PDF to check (default <jobname>.pdf)\n  --log file          Build log (default <jobname>.log)\n  --aux file          .aux file (default <jobname>.aux)\n  --synctex file      SyncTeX file for source lines of PDF findings (default <jobname>.synctex.gz)\n  --bib a.bib,b.bib   Bibliography files (default from overfull.yml or main.tex)\n  --mailto address    Contact address for CrossRef's polite pool\n  --supplement path   Also check a supplementary folder or zip: forbidden entries (.git,\n                      caches), README, author names, emails and home paths in its files\n  --supplement-max-mb N   Size limit of the supplement in MB (from the venue call)\n  --supplement-author a,b  Author names to look for (git user names are added)\n  --no-verapdf        Do not run veraPDF even if installed\n  --engine e          Where veraPDF/pdffonts run if not installed: auto (default: the\n                      Overfull image when Docker already has it), docker, or local\n  --image name        Image for veraPDF/pdffonts (default $OVERFULL_IMAGE, else the\n                      Overfull image). build.image in overfull.yml is not used by check:\n                      check never runs code chosen by the project.\n  --config file       Config file (default overfull.yml)\n  -h, --help          Show this help\n\nExit codes: 0 pass (or warnings without --fail-on warning), 1 fail, 2 usage error,\n70 internal error.\n",
+    "fix": "Usage: overfull fix [options]\n\nShows the changes that fix what the build log reports, as a diff, and writes\nnothing. With --apply it writes them. Only mechanical edits of .tex files are\nmade (today: an unescaped & or _ in running text); a .bib file is never touched.\nBuild first, so the log is current, and check again after --apply.\n\nOptions:\n  --apply         Write the changes. Refuses a file with uncommitted changes in git\n                  (unless --force); outside git, saves each file as <file>.orig first\n  --force         With --apply: write even over uncommitted changes\n  --rule id       Only fix the problems of this rule (repeat it or use commas)\n  --html          Print the report as an HTML page with a \"Proposed fixes\" section\n  --json          Print {patches, skipped, applied, remaining} (or {error}) as JSON\n  --main file     Main .tex file (default from overfull.yml, else detected)\n  --log file      Build log (default <jobname>.log)\n  --config file   Config file (default overfull.yml)\n  -h, --help      Show this help\n\nExit codes: 0 no error is left once the changes are made, 1 errors are left\n(or nothing could be fixed), 2 usage error, 70 internal error.\n",
+    "cite": "Usage: overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | \"title\"> [options]\n\nLook a reference up in CrossRef / doi.org / arXiv / dblp / ACL Anthology / Europe PMC\n(and Semantic Scholar as a title fallback) and append a clean\nBibTeX entry to your .bib file. Prints the citation key as the last line.\nNever invents an entry: without a confident match it exits 1 and writes nothing.\n\nOptions:\n  --bib file      Bibliography to append to (default: first `bib` in overfull.yml)\n  --key key       Use this citation key instead of the generated one\n  --author name   Disambiguate a title: an author's surname\n  --year yyyy     Disambiguate a title: the publication year\n  --dry-run       Print the entry without writing it\n  --json          Print the result as JSON (shapes below)\n  --mailto addr   Contact address for CrossRef's polite pool\n  --config file   Config file (default overfull.yml)\n  -h, --help      Show this help\n\nExamples:\n  overfull cite 10.1145/359545.359563\n  overfull cite arXiv:1706.03762\n  overfull cite 2020.acl-main.1\n  overfull cite PMID:19872477\n  overfull cite \"Attention is all you need\"\n  overfull cite \"Literate programming\" --author Knuth\n\nShort or shared titles are ambiguous: cite lists the candidates with their DOIs\nand adds nothing. Pick one by DOI, or rerun with --author/--year.\n\nJSON (--json):\n  found (exit 0)    {key, entry, source, confidence, added, bib}\n                    added is false for --dry-run and when the work is already in bib\n  ambiguous (1)     {ambiguous: true, message, candidates: [{title, authors, year,\n                    venue, doi, arxivId, source}]}\n  not found (1)     {found: false, query, searched, failures: [{source, reason}], message}\n",
+    "pages": "Usage: overfull pages <range> [options]\n\nRender PDF pages to PNG so you (or an agent) can look at them.\nRange: \"3\", \"2-5\", \"1,4,7\", \"8-\" (to the end). Prints the written paths.\n\nOptions:\n  --pdf file      PDF to render, inside the project (default <jobname>.pdf)\n  --main file     Main .tex file, to find <jobname>.pdf (default from overfull.yml or detected)\n  --out dir       Output directory inside the project (default .overfull/pages)\n  --dpi n         Resolution, at most 600 (default 110)\n  --json          Print {pages: [{page, file}]} (or {error}) as JSON\n  --config file   Config file (default overfull.yml)\n  -h, --help      Show this help\n",
+    "diff": "Usage: overfull diff [options]\n\nBuild a PDF that marks what changed since a git revision (latexdiff), so a\nsupervisor or co-author can review changes. Prints the path of the PDF.\n\nOptions:\n  --base ref      Revision to compare with (default: merge-base with origin/main;\n                  HEAD~1 when that is HEAD itself or there is no origin/main; HEAD\n                  when there is only one commit and uncommitted changes)\n  --main file     Main .tex file (default from overfull.yml, else detected)\n  --out file      Output PDF (default overfull-diff.pdf)\n  --engine e      auto (default), local or docker\n  --json          Print {pdf, base, sha, complete} (or {error}) as JSON. complete is\n                  false when the diff document had LaTeX errors (the PDF may be\n                  incomplete); diff then exits 1, with or without --json\n  --config file   Config file (default overfull.yml)\n  -h, --help      Show this help\n",
+    "pack": "Usage: overfull pack [options]\n\nWrite a source archive for arXiv or camera-ready upload: only the files the last\nbuild read (from its .fls file), the generated .bbl as <main>.bbl, no build products,\nno .git, no file over 10 MB. Lists what was left out and why. Never changes the\nworking tree. Build first (`overfull build`).\n\nOptions:\n  --out file         Archive to write (default overfull-pack.tar.gz)\n  --strip-comments   Remove LaTeX comments from .tex files (they are public on arXiv)\n  --list             Print the plan and write nothing\n  --verify           Unpack the archive into a clean temp directory and compile it with\n                     pdflatex twice, as arXiv does, then run check --profile arxiv on the\n                     result; exit 1 when the build or that check fails\n  --main file        Main .tex file (default from overfull.yml, else detected)\n  --json             Print {archive, files, excluded, strippedComments, verify} (or {error}) as JSON\n  --config file      Config file (default overfull.yml)\n  -h, --help         Show this help\n",
+    "explain": "Usage: overfull explain <rule> [--json]\n\nExplain a rule: what it means and how to fix it. Rule ids appear in every\nproblem Overfull reports. `overfull explain --list` lists all rules.\n\nOptions:\n  --list          List every rule id with its title\n  --json          Print the rule (or the list) as JSON; an unknown rule prints {error}\n  -h, --help      Show this help\n",
+    "doctor": "Usage: overfull doctor [--json]\n\nShow which tools Overfull can use on this machine and whether the project\nconfig is valid. Exits 1 when nothing can build the document (no local\nTeX Live and no usable Docker image), or when the config file is invalid or the\n--config file is missing; other missing tools only limit what can run.\n\nOptions:\n  --json          Print the results as JSON\n  --config file   Config file (default overfull.yml)\n  -h, --help      Show this help\n",
+    "guard": "Usage: overfull guard --staged [--offline] [--json]\n       overfull guard --hook [claude|gemini|codex]\n       overfull guard --after [claude|gemini|codex]\n\nBlocks hand-written bibliography entries at the moment they happen.\n\n--staged   For a git pre-commit hook. Looks at the staged changes to .bib files and\n           checks every entry that was added or changed. An entry passes when it:\n             - was added by `overfull cite` (valid x-overfull marker), or\n             - carries note = {overfull: author-provided} or overfull: skip, or\n             - is found in the indexes (doi.org, CrossRef, dblp, arXiv, ...).\n           Removed entries and whitespace or order changes pass. Otherwise the commit\n           is refused and, per entry, the `overfull cite` command to use is printed.\n           Works before the first commit.\n--hook     For an AI agent's pre-tool-use hook. Reads the hook payload (JSON) from\n           stdin and denies writes and edits by the agent's file tools that add or\n           change entries in a .bib file, with a reason that points to `overfull cite`.\n           Removing whole entries is allowed, and so is every write outside an\n           Overfull project (no overfull.yml in the file's folder or above).\n           Everything else is allowed. A payload that is not recognised is allowed\n           (exit 0, no output).\n           Supported: claude (Claude Code), gemini (Gemini CLI), codex (Codex CLI). Without a name the\n           harness is detected from the payload. A shell command that writes a .bib\n           file is not seen by this hook; --after catches it.\n--after    For an AI agent's post-tool-use hook, on every tool. Compares the project's\n           .bib files with a snapshot taken after the previous tool call (kept in the\n           user cache directory) and tells the agent about new entries that\n           `overfull cite` did not add, such as ones a shell command wrote. Each\n           change is reported once; the first run only takes the snapshot. Prints\n           nothing outside an Overfull project or when nothing is new.\n\nOptions:\n  --offline   With --staged: do not ask the indexes; an entry needs provenance or a note\n  --json      With --staged: print the result as JSON\n  -h, --help  Show this help\n\nExit codes: 0 pass, 1 blocked, 2 usage error, 70 internal error (--hook and --after always exit 0).\nSetup: see docs/guide/with-an-agent.md (\"Guard\"). `overfull init --here --agents` writes\nthe hook settings, `--hooks` installs a git pre-commit hook.\n",
+    "mcp": "Usage: overfull mcp [--cwd dir] [--allow-build]\n\nRun Overfull as a Model Context Protocol (MCP) server on stdin/stdout, for AI\ntools that have no shell (desktop apps, cloud editors). An MCP client starts it;\nyou do not run it by hand.\n\nTools: check, cite, explain, pages, doctor (and build with --allow-build). They\nwork on the project in the folder the server was started in (or --cwd, or the\nnearest folder above with overfull.yml), and write only inside it (`cite`\nappends to the bibliography; `pages` writes PNGs to .overfull/pages). The\nclient cannot choose another folder or an output path.\n\nWithout --allow-build the server cannot build: a person builds the document\n(`overfull build` or the editor) before the client calls check.\n\nOptions:\n  --cwd dir       Project folder (default: the current directory)\n  --allow-build   Add a build tool that runs `overfull build`. Only for projects\n                  you trust: latexmk runs the project's .latexmkrc (Perl code),\n                  and build.image in overfull.yml chooses the Docker image.\n  -h, --help      Show this help\n\nConfigure an MCP client (the usual JSON form; the file name differs per client):\n\n  {\n    \"mcpServers\": {\n      \"overfull\": {\n        \"command\": \"overfull\",\n        \"args\": [\"mcp\"]\n      }\n    }\n  }\n\nTo pin the project, add \"--cwd\", \"/path/to/project\" to args. Clients that start\nservers from another folder (most desktop apps) need --cwd.\n\nProtocol: MCP 2026-07-28, and the 2025-11-25 and earlier initialize handshake.\nMessages are newline-delimited JSON-RPC; logs go to stderr, never stdout.\n"
+  },
+  "rules": [
+    {
+      "id": "undefined-control-sequence",
+      "check": "build",
+      "severity": "error",
+      "title": "Unknown command",
+      "summary": "The document uses a command that no loaded package defines: a typo, a missing package, or a command from another citation package.",
+      "fix": "Fix the spelling or load the package that defines the command.",
+      "corpus": "undefined-control-sequence"
+    },
+    {
+      "id": "missing-dollar",
+      "check": "build",
+      "severity": "error",
+      "title": "Math symbol outside math mode",
+      "summary": "A `_`, `^` or math command appears in running text, or a formula is not closed, so TeX inserted a `$`.",
+      "fix": "Escape `_` as `\\_` in text, or put the formula inside `$…$`.",
+      "corpus": "underscore-in-text"
+    },
+    {
+      "id": "missing-brace",
+      "check": "build",
+      "severity": "error",
+      "title": "Missing brace",
+      "summary": "A `{` group is still open where TeX needs it closed, for example at the end of a formula.",
+      "fix": "Close every `{` before the formula or environment ends.",
+      "corpus": "missing-brace-inserted"
+    },
+    {
+      "id": "extra-brace",
+      "check": "build",
+      "severity": "error",
+      "title": "Extra closing brace",
+      "summary": "A `}` closes nothing: there are more closing braces than opening ones.",
+      "fix": "Delete the extra `}` or add the missing `{`.",
+      "corpus": "too-many-braces"
+    },
+    {
+      "id": "runaway-argument",
+      "check": "build",
+      "severity": "error",
+      "title": "Unclosed command argument",
+      "summary": "The argument of a command is never closed, so TeX read to the end of the paragraph or file.",
+      "fix": "Add the missing `}` after the argument.",
+      "corpus": "unclosed-brace"
+    },
+    {
+      "id": "missing-package",
+      "check": "build",
+      "severity": "error",
+      "title": "Package or class not installed",
+      "summary": "A `\\usepackage` or `\\documentclass` names a file that is not in the TeX installation.",
+      "fix": "Check the spelling, install it with `tlmgr install <name>`, or build in the Overfull Docker image.",
+      "corpus": "missing-package"
+    },
+    {
+      "id": "missing-file",
+      "check": "build",
+      "severity": "error",
+      "title": "Input file not found",
+      "summary": "An `\\input` or `\\include` points to a file that does not exist.",
+      "fix": "Fix the path; it is relative to the main file and case-sensitive.",
+      "corpus": "missing-input-file"
+    },
+    {
+      "id": "option-clash",
+      "check": "build",
+      "severity": "error",
+      "title": "Package loaded twice with different options",
+      "summary": "A package was loaded again with options it was not first loaded with.",
+      "fix": "Load it once with all options, or use `\\PassOptionsToPackage` before `\\documentclass`.",
+      "corpus": "option-clash"
+    },
+    {
+      "id": "unknown-graphics-extension",
+      "check": "build",
+      "severity": "error",
+      "title": "Unsupported image format",
+      "summary": "`\\includegraphics` was given a format such as SVG or GIF that the engine cannot embed.",
+      "fix": "Convert the image to PDF, PNG or JPEG.",
+      "corpus": "unknown-graphics-extension"
+    },
+    {
+      "id": "environment-undefined",
+      "check": "build",
+      "severity": "error",
+      "title": "Unknown environment",
+      "summary": "A `\\begin{…}` names an environment that is not defined (theorem environments must be declared).",
+      "fix": "Load the package that defines it, declare it with `\\newtheorem`, or fix the spelling.",
+      "corpus": "environment-undefined"
+    },
+    {
+      "id": "environment-mismatch",
+      "check": "build",
+      "severity": "error",
+      "title": "Environment closed with the wrong \\end",
+      "summary": "A `\\begin{a}` is closed by `\\end{b}`.",
+      "fix": "Make each `\\end{…}` match the innermost open `\\begin{…}`.",
+      "corpus": "environment-mismatch"
+    },
+    {
+      "id": "lonely-item",
+      "check": "build",
+      "severity": "error",
+      "title": "\\item outside a list",
+      "summary": "`\\item` is used outside `itemize`, `enumerate` or `description`.",
+      "fix": "Wrap the items in a list environment.",
+      "corpus": "lonely-item"
+    },
+    {
+      "id": "missing-item",
+      "check": "build",
+      "severity": "error",
+      "title": "Missing \\item",
+      "summary": "LaTeX expected `\\item`, typically because text appears in a list before the first item.",
+      "fix": "Start each entry with `\\item` and move other text out of the list.",
+      "corpus": "missing-item"
+    },
+    {
+      "id": "no-line-to-end",
+      "check": "build",
+      "severity": "error",
+      "title": "Line break with no line to end",
+      "summary": "`\\\\` is used after a blank line or at the start of a paragraph.",
+      "fix": "Remove the `\\\\`; use a blank line or `\\vspace` for spacing.",
+      "corpus": "no-line-to-end"
+    },
+    {
+      "id": "missing-begin-document",
+      "check": "build",
+      "severity": "error",
+      "title": "Text in the preamble",
+      "summary": "Typeset text appears before `\\begin{document}`.",
+      "fix": "Move the text after `\\begin{document}` or comment it out.",
+      "corpus": "missing-begin-document"
+    },
+    {
+      "id": "preamble-only",
+      "check": "build",
+      "severity": "error",
+      "title": "Preamble command in the document body",
+      "summary": "A command such as `\\usepackage` is used after `\\begin{document}`.",
+      "fix": "Move it above `\\begin{document}`.",
+      "corpus": "usepackage-after-begin-document"
+    },
+    {
+      "id": "unicode-character",
+      "check": "build",
+      "severity": "error",
+      "title": "Unicode character pdfLaTeX cannot typeset",
+      "summary": "The source contains a character pdfLaTeX does not know, or is not saved as UTF-8.",
+      "fix": "Compile with LuaLaTeX, or replace the character with a LaTeX command.",
+      "corpus": "inputenc-unicode"
+    },
+    {
+      "id": "font-not-found",
+      "check": "build",
+      "severity": "error",
+      "title": "Font not installed",
+      "summary": "A font requested with fontspec (or a font package) is not available on this machine.",
+      "fix": "Use a font shipped with TeX Live, or add the font files to the project and load them by file name.",
+      "corpus": "fontspec-font-not-found"
+    },
+    {
+      "id": "biblatex-error",
+      "check": "build",
+      "severity": "error",
+      "title": "biblatex error",
+      "summary": "biblatex stopped: BibTeX commands used with biblatex, an incompatible package, or a backend/version mismatch.",
+      "fix": "Use biblatex options instead of BibTeX commands; delete the .bbl and rebuild on mismatches.",
+      "corpus": "biblatex-bibliographystyle"
+    },
+    {
+      "id": "illegal-parameter-number",
+      "check": "build",
+      "severity": "error",
+      "title": "Misused # character",
+      "summary": "A macro definition uses `#n` beyond its declared arguments, or a literal `#` appears in text.",
+      "fix": "Declare enough arguments, or write `\\#` for a hash sign.",
+      "corpus": "illegal-parameter-number"
+    },
+    {
+      "id": "double-script",
+      "check": "build",
+      "severity": "error",
+      "title": "Double subscript or superscript",
+      "summary": "A symbol has two subscripts (or superscripts), such as `w_i_j`.",
+      "fix": "Group them in braces: `w_{ij}`.",
+      "corpus": "double-subscript"
+    },
+    {
+      "id": "misplaced-alignment-tab",
+      "check": "build",
+      "severity": "error",
+      "title": "Unescaped & in text",
+      "summary": "`&` separates table columns and cannot appear in running text or a .bib field unescaped.",
+      "fix": "Write `\\&`.",
+      "corpus": "ampersand-in-text"
+    },
+    {
+      "id": "undefined-color",
+      "check": "build",
+      "severity": "error",
+      "title": "Undefined color",
+      "summary": "A color name is used that xcolor does not know.",
+      "fix": "Define it with `\\definecolor`, or load xcolor with `dvipsnames`/`svgnames`.",
+      "corpus": "undefined-color"
+    },
+    {
+      "id": "not-in-outer-par-mode",
+      "check": "build",
+      "severity": "error",
+      "title": "Float inside a box",
+      "summary": "A figure, table or margin note is placed inside a minipage, parbox or another float.",
+      "fix": "Move the float out, or use `\\captionof` inside a minipage.",
+      "corpus": "figure-in-minipage"
+    },
+    {
+      "id": "dimension-too-large",
+      "check": "build",
+      "severity": "error",
+      "title": "Length too large",
+      "summary": "A length exceeds TeX’s maximum of about 16383pt (5.75 m).",
+      "fix": "Fix the length or rescale plot data.",
+      "corpus": "dimension-too-large"
+    },
+    {
+      "id": "tex-capacity-exceeded",
+      "check": "build",
+      "severity": "error",
+      "title": "TeX ran out of capacity",
+      "summary": "Usually infinite recursion (a command that calls itself); otherwise a very large figure.",
+      "fix": "Check recent `\\newcommand`/`\\renewcommand` definitions; for big figures use LuaLaTeX or externalize them.",
+      "corpus": "infinite-recursion"
+    },
+    {
+      "id": "tikz-error",
+      "check": "build",
+      "severity": "error",
+      "title": "TikZ/PGF error",
+      "summary": "TikZ stopped on an unknown option, a missing semicolon, or an undefined node.",
+      "fix": "Fix the option spelling, end paths with `;`, or load the needed TikZ library.",
+      "corpus": "tikz-unknown-key"
+    },
+    {
+      "id": "hyperref-error",
+      "check": "build",
+      "severity": "error",
+      "title": "hyperref error",
+      "summary": "hyperref reported an error, typically a driver or option conflict.",
+      "fix": "Load hyperref last and set options with `\\hypersetup`.",
+      "corpus": "hyperref-error"
+    },
+    {
+      "id": "command-already-defined",
+      "check": "build",
+      "severity": "error",
+      "title": "Command already defined",
+      "summary": "`\\newcommand` tried to define a name that already exists.",
+      "fix": "Choose another name, or use `\\renewcommand` deliberately.",
+      "corpus": "command-already-defined"
+    },
+    {
+      "id": "unknown-package-option",
+      "check": "build",
+      "severity": "error",
+      "title": "Unknown package option",
+      "summary": "A package or class was given an option it does not support.",
+      "fix": "Check the option against the package documentation.",
+      "corpus": "unknown-package-option"
+    },
+    {
+      "id": "tex-error",
+      "check": "build",
+      "severity": "error",
+      "title": "TeX error",
+      "summary": "TeX reported an error Overfull has no specific explanation for; the original message is shown.",
+      "fix": "Read the message and fix the first error in the log first."
+    },
+    {
+      "id": "undefined-citation",
+      "check": "output",
+      "severity": "error",
+      "title": "Undefined citation",
+      "summary": "A cited key has no bibliography entry, so the PDF shows the key or [?].",
+      "fix": "Fix the key or add the entry to the .bib file, then rebuild; or remove the `\\cite` if the source is not known.",
+      "corpus": "biblatex-undefined-citation"
+    },
+    {
+      "id": "undefined-reference",
+      "check": "output",
+      "severity": "error",
+      "title": "Undefined reference",
+      "summary": "A `\\ref` points to a label that does not exist, so the PDF shows ??.",
+      "fix": "Add the `\\label` or fix the spelling in `\\ref`.",
+      "corpus": "undefined-reference"
+    },
+    {
+      "id": "bibliography-missing",
+      "check": "output",
+      "severity": "error",
+      "title": "Bibliography not built",
+      "summary": "Biber or BibTeX was never run, so all citations are undefined and the bibliography is empty.",
+      "fix": "Build with `latexmk`, or run biber/bibtex and then LaTeX twice.",
+      "corpus": "biblatex-rerun-biber"
+    },
+    {
+      "id": "bibliography-stale",
+      "check": "output",
+      "severity": "warning",
+      "title": "Bibliography out of date",
+      "summary": "Citations changed since Biber or BibTeX last ran.",
+      "fix": "Build with `latexmk`, or rerun biber/bibtex and LaTeX.",
+      "corpus": "bibliography-stale"
+    },
+    {
+      "id": "rerun-needed",
+      "check": "output",
+      "severity": "warning",
+      "title": "LaTeX needs another run",
+      "summary": "Labels changed during the run; references and page numbers may be wrong until LaTeX runs again.",
+      "fix": "Build with `latexmk`, which reruns LaTeX as needed.",
+      "corpus": "labels-changed"
+    },
+    {
+      "id": "empty-bibliography",
+      "check": "output",
+      "severity": "warning",
+      "title": "Empty bibliography",
+      "summary": "The bibliography printed no entries.",
+      "fix": "Cite sources, check `\\addbibresource`, or use `\\nocite{*}`.",
+      "corpus": "empty-bibliography"
+    },
+    {
+      "id": "missing-figure",
+      "check": "output",
+      "severity": "error",
+      "title": "Figure file not found",
+      "summary": "An `\\includegraphics` file does not exist, so the PDF has an empty box.",
+      "fix": "Fix the path and file name (case-sensitive).",
+      "corpus": "missing-figure"
+    },
+    {
+      "id": "duplicate-label",
+      "check": "output",
+      "severity": "warning",
+      "title": "Label defined twice",
+      "summary": "Two `\\label`s share a name, so references may point to the wrong place.",
+      "fix": "Give each label a unique name.",
+      "corpus": "duplicate-label"
+    },
+    {
+      "id": "overfull-box",
+      "check": "output",
+      "severity": "warning",
+      "title": "Text in the margin",
+      "summary": "A line is wider than the text block by more than the threshold (default 10pt). The worst box per file is reported.",
+      "fix": "Rephrase, use `\\url`/`\\path` for long identifiers, or scale wide material to `\\linewidth`.",
+      "corpus": "overfull-hbox"
+    },
+    {
+      "id": "font-substitution",
+      "check": "output",
+      "severity": "warning",
+      "title": "Font shape substituted",
+      "summary": "The font lacks a requested shape (e.g. bold small caps) and another one was used.",
+      "fix": "Use a font family that has the shape, or avoid the combination.",
+      "corpus": "font-shape-substitution"
+    },
+    {
+      "id": "missing-glyph",
+      "check": "output",
+      "severity": "error",
+      "title": "Characters missing from the font",
+      "summary": "The font has no glyph for some characters, which are silently dropped from the PDF.",
+      "fix": "Use a font that covers the characters (e.g. a CJK font with xeCJK or luatexja).",
+      "corpus": "missing-glyph"
+    },
+    {
+      "id": "pdf-string-token",
+      "check": "output",
+      "severity": "info",
+      "title": "Heading simplified in PDF bookmarks",
+      "summary": "hyperref removed math or commands from a heading when making the PDF bookmark.",
+      "fix": "Use `\\texorpdfstring{TeX}{plain text}` in the heading.",
+      "corpus": "math-in-pdf-bookmark"
+    },
+    {
+      "id": "float-too-large",
+      "check": "output",
+      "severity": "warning",
+      "title": "Float taller than the page",
+      "summary": "A figure or table does not fit on a page.",
+      "fix": "Scale it down or split it.",
+      "corpus": "float-too-large"
+    },
+    {
+      "id": "font-feature-missing",
+      "check": "output",
+      "severity": "warning",
+      "title": "Font lacks a requested feature",
+      "summary": "fontspec could not apply a requested OpenType feature or script.",
+      "fix": "Pick a font that supports it or drop the option."
+    },
+    {
+      "id": "bib-file-missing",
+      "check": "references",
+      "severity": "error",
+      "title": "Bibliography file not found",
+      "summary": "A .bib file named in overfull.yml (`bib:`) or in `\\addbibresource`/`\\bibliography` does not exist, so its entries cannot be checked and LaTeX cannot use them.",
+      "fix": "Fix the path in `bib:` (overfull.yml) or in `\\addbibresource`, relative to the project root."
+    },
+    {
+      "id": "refs-no-contact",
+      "check": "references",
+      "severity": "info",
+      "title": "Reference lookups in CI without a contact address",
+      "summary": "In CI, the indexes were asked with no contact e-mail (`mailto`) and no OpenAlex key. CrossRef answers such requests from its public pool, which is slower and rate-limits shared runners (HTTP 429); a lookup that is refused or times out leaves its entry unchecked.",
+      "fix": "Set `OVERFULL_MAILTO` from a repository variable (the template workflows already pass `vars.OVERFULL_MAILTO`), `mailto:` on the Action, or `references.mailto` in overfull.yml. For OpenAlex title search, add `OPENALEX_API_KEY` as a secret."
+    },
+    {
+      "id": "refs-cache-ignored",
+      "check": "references",
+      "severity": "info",
+      "title": "Project reference cache ignored",
+      "summary": "With `--project-cache` (or `OVERFULL_REFS_CACHE=project`), lookups are cached in `.overfull/cache/refs.json` inside the project. That file is repository content: in CI (any provider, with or without a .git directory) it is never read, and anywhere a cache reached through a symlink is not used, because it could mark references as verified that were never looked up. `references.cache: project` in the project's own overfull.yml is ignored for the same reason. Every reference is looked up again.",
+      "fix": "Keep `.overfull/` out of git (add it to .gitignore) and make sure it is a real directory, not a symlink. To keep the cache in the project, pass `--project-cache` or set `OVERFULL_REFS_CACHE=project` in your own environment, not in overfull.yml."
+    },
+    {
+      "id": "reference-not-found",
+      "check": "references",
+      "severity": "error",
+      "title": "Reference not found in any index",
+      "summary": "A journal or conference reference matched nothing in CrossRef, dblp or arXiv, or its DOI / arXiv id does not exist. The reference may be mistyped, or may not exist.",
+      "fix": "Check the title and DOI against the publisher page, then re-add the reference from real metadata with `overfull cite \"<title>\"` or `overfull cite <doi>`. If it is real but unindexed, add `note = {overfull: skip}`."
+    },
+    {
+      "id": "reference-metadata-mismatch",
+      "check": "references",
+      "severity": "warning",
+      "title": "Reference metadata differs from the index record",
+      "summary": "A matching record was found, but its year, authors or title differ meaningfully from the .bib entry.",
+      "fix": "Compare the entry with the record shown and correct it, or replace it with `overfull cite <doi>`."
+    },
+    {
+      "id": "reference-doi-wrong-work",
+      "check": "references",
+      "severity": "error",
+      "title": "DOI points to a different work",
+      "summary": "The entry’s DOI resolves at doi.org, but to a paper with a different title or authors. Readers who follow the DOI land on an unrelated work.",
+      "fix": "Find the correct DOI for the cited title on the publisher page, or re-add the entry with `overfull cite \"<title>\"`. Do not re-add it from this DOI: that would cite the unrelated paper."
+    },
+    {
+      "id": "reference-arxiv-wrong-work",
+      "check": "references",
+      "severity": "error",
+      "title": "arXiv id points to a different work",
+      "summary": "The entry’s arXiv id exists, but arXiv has a paper with a different title or authors under it. Readers who follow the id land on an unrelated work.",
+      "fix": "Find the correct arXiv id for the cited title on arxiv.org, or re-add the entry with `overfull cite \"<title>\"`. Do not re-add it from this id: that would cite the unrelated paper."
+    },
+    {
+      "id": "bib-outside-project",
+      "check": "references",
+      "severity": "warning",
+      "title": "Bibliography outside the project not checked",
+      "summary": "The document names a .bib file outside the project directory (for example `\\bibliography{../shared/refs}`). Overfull only reads files inside the project, so the references in it were not checked.",
+      "fix": "Pass the file explicitly with `--bib` (or `bib:` in overfull.yml) from a project that contains it, or move it into the project."
+    },
+    {
+      "id": "reference-unverifiable",
+      "check": "references",
+      "severity": "info",
+      "title": "Reference could not be checked automatically",
+      "summary": "Websites, software, standards, books and theses are often not in scholarly indexes, so their existence cannot be confirmed automatically.",
+      "fix": "Check these entries by hand. Add a DOI or ISBN where one exists."
+    },
+    {
+      "id": "reference-ambiguous",
+      "check": "references",
+      "severity": "warning",
+      "title": "Another work has this title",
+      "summary": "An index has a work with this title by other authors and from another year, and no index found the entry itself. For a title of six words or more, Overfull also asks CrossRef for the title with the entry's authors: when no record with the title lists any of them, the entry is a `reference-metadata-mismatch` instead. What stays here is a short title (often shared, and the cited work may be in no index under it), a lookup that could not be made, or a same-title work that lists one of the authors.",
+      "fix": "Compare the authors and year with the publisher's page. Add the DOI or arXiv id so the entry can be checked exactly, or re-add it with `overfull cite`."
+    },
+    {
+      "id": "reference-lookup-failed",
+      "check": "references",
+      "severity": "warning",
+      "title": "Reference lookup failed",
+      "summary": "An index could not be reached (network error, timeout, rate limit), so the reference was neither confirmed nor ruled out.",
+      "fix": "The message names the index that could not answer. Add the DOI or arXiv id to the entry: doi.org and arXiv can confirm it even when the title search fails. Or re-add the entry with `overfull cite <doi | arXiv:id>`."
+    },
+    {
+      "id": "reference-unproven",
+      "check": "references",
+      "severity": "error",
+      "title": "Reference neither verified nor added with overfull cite",
+      "summary": "With `references.requireCite`, every entry that cannot be verified must have been added with `overfull cite`: it carries an intact `x-overfull = {cite … <hash>}` marker and a DOI, eprint or URL. The hash makes edits evident; it is not authentication. Entries the author vouches for carry `note = {overfull: author-provided}` (added by the author, never by an agent). A hand-written entry that no index confirms may not exist.",
+      "fix": "Ask the author for a DOI/arXiv id and add it with `overfull cite`, or remove the \\cite. If you wrote this entry yourself, add `note = {overfull: author-provided}` to it."
+    },
+    {
+      "id": "reference-not-reverified",
+      "check": "references",
+      "severity": "warning",
+      "title": "Cited entry could not be re-verified",
+      "summary": "The entry was added with `overfull cite` (its `x-overfull` marker is intact), but this run could not confirm it again: the check ran offline or the indexes could not be reached.",
+      "fix": "Run `overfull check` again with network access. If an index stays unreachable, the DOI or arXiv id in the entry lets doi.org or arXiv confirm it."
+    },
+    {
+      "id": "reference-retracted",
+      "check": "references",
+      "severity": "error",
+      "title": "Cited work is retracted or withdrawn",
+      "summary": "CrossRef records a retraction or withdrawal for the work this entry matched (publisher notices and Retraction Watch data). Citing it as sound evidence misleads readers. Needs the lookup to find the work by DOI; entries without a DOI are not checked for this.",
+      "fix": "Read the retraction notice. Replace the work with one that stands, or cite it only to say it was retracted, together with the notice."
+    },
+    {
+      "id": "reference-retraction-unchecked",
+      "check": "references",
+      "severity": "info",
+      "title": "Retraction check incomplete",
+      "summary": "CrossRef could not be asked whether some matched works are retracted or withdrawn (a request failed or its answer was unreadable). Works it did answer for were checked; the others were not.",
+      "fix": "Run `overfull check` again later. Answers are kept for one day, so the next run asks only about the works that were missed."
+    },
+    {
+      "id": "reference-published-version",
+      "check": "references",
+      "severity": "info",
+      "title": "Preprint has a published version",
+      "summary": "The entry is an arXiv preprint, and its arXiv record names a DOI for the published article.",
+      "fix": "If you read the published version, run `overfull cite <doi>` and cite that; if you read the preprint, keep the entry."
+    },
+    {
+      "id": "reference-duplicate",
+      "check": "references",
+      "severity": "warning",
+      "title": "Two entries for the same work",
+      "summary": "Two entries have the same DOI, the same arXiv id, or the same title and year. The reference list may show the work twice, under two keys. Checked offline, from the .bib file alone.",
+      "fix": "Keep one entry, use its key in every `\\cite{}`, and delete the other."
+    },
+    {
+      "id": "reviewer-flagged-reference",
+      "check": "references",
+      "severity": "warning",
+      "title": "Open reviewer note on a reference that could not be confirmed",
+      "summary": "proofback placed a note from a reviewer that is still open (`open` or `discuss`) on a line that cites a reference, or on its `.bib` entry, and the reference differs from its record, was not found, or could not be verified. Overfull reads `.proofback/rounds/` for this and never prints the reviewer text or name.",
+      "fix": "Check the entry against the publisher page, fix it with `overfull cite <doi>`, then mark the note done with `proofback resolve`."
+    },
+    {
+      "id": "reference-truncated-authors",
+      "check": "references",
+      "severity": "info",
+      "title": "Entry lists only some of its authors",
+      "summary": "The `author` field ends with `and others`, `et al.` or an ellipsis, so the entry does not name every author. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+      "fix": "Use the full author list from the publisher page, or run `overfull cite <doi>`. Most venues accept `et al.` in the PDF, which the bibliography style adds by itself."
+    },
+    {
+      "id": "reference-unprotected-acronym",
+      "check": "references",
+      "severity": "warning",
+      "title": "Title has capitals a bibliography style would lowercase",
+      "summary": "The `title` has an acronym or mixed-case name (`BERT`, `GPT-4`, `ImageNet`) outside braces. Styles that print titles in sentence case turn it into `Bert`. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+      "fix": "Put braces around the capitals in the title, for example `{BERT}`. Ignore this if your style keeps titles as written."
+    },
+    {
+      "id": "reference-inconsistent-venue",
+      "check": "references",
+      "severity": "info",
+      "title": "One venue spelled several ways",
+      "summary": "Entries name the same venue differently (`NeurIPS`, `NIPS`, `Advances in Neural Information Processing Systems`). Checked offline, from the .bib file alone, for the common ML and NLP venues. Overfull never edits the .bib.",
+      "fix": "Use one spelling in every entry, the most common one the message names."
+    },
+    {
+      "id": "reference-missing-venue-doi",
+      "check": "references",
+      "severity": "info",
+      "title": "Published entry without venue or DOI",
+      "summary": "An `article`, `inproceedings`, `conference` or `incollection` entry has no `journal` or `booktitle`, or has no `doi` or `url`. Preprint entries are skipped. Checked offline, from the .bib file alone. Overfull never edits the .bib.",
+      "fix": "Add the missing fields from the publisher page, or run `overfull cite <doi>`."
+    },
+    {
+      "id": "reference-uncited",
+      "check": "references",
+      "severity": "info",
+      "title": "Bibliography entry that nothing cites",
+      "summary": "No `\\cite` in the document uses this entry. Off by default; turn it on with `references.reportUncited: true` in overfull.yml. Needs the cited keys (from the .aux or .bcf, or the .tex sources).",
+      "fix": "Cite it where it belongs, or remove the entry."
+    },
+    {
+      "id": "bib-parse-error",
+      "check": "references",
+      "severity": "error",
+      "title": "Malformed .bib entry",
+      "summary": "A .bib entry could not be parsed, so BibTeX/biber will skip or misread it.",
+      "fix": "Fix the syntax at the reported line: usually a missing comma, `=`, or closing brace."
+    },
+    {
+      "id": "citation-key-missing",
+      "check": "references",
+      "severity": "error",
+      "title": "Cited key not in any .bib file",
+      "summary": "The document cites a key that no .bib file defines; the PDF shows `[?]` or the key in bold.",
+      "fix": "Add the entry with `overfull cite <doi | arXiv:id | \"title\">`, or fix the key in `\\cite{}`."
+    },
+    {
+      "id": "pdf-unresolved-reference",
+      "check": "output",
+      "severity": "error",
+      "title": "Unresolved reference in the PDF",
+      "summary": "The PDF shows \"??\" where a figure, table, section or equation number belongs.",
+      "fix": "Make sure every `\\ref` has a matching `\\label` (same spelling), then rebuild with latexmk."
+    },
+    {
+      "id": "pdf-unresolved-citation",
+      "check": "output",
+      "severity": "error",
+      "title": "Unresolved citation in the PDF",
+      "summary": "The PDF shows \"[?]\" where a citation number belongs.",
+      "fix": "Add the cited key to the .bib file or fix its spelling, then rebuild so biber/bibtex runs."
+    },
+    {
+      "id": "pdf-source-unlocated",
+      "check": "output",
+      "severity": "info",
+      "title": "PDF findings have a page only",
+      "summary": "Some findings come from the PDF and have only a page. With a SyncTeX file (`<jobname>.synctex.gz`, which `overfull build` writes) and proofback installed, they also get the source file and line. This note names the input that was missing; it appears once per run.",
+      "fix": "Build with `overfull build` (or `latexmk -synctex=1`), pass `--synctex <file>` when it is elsewhere, and install proofback (https://github.com/Amet13/proofback) next to overfull."
+    },
+    {
+      "id": "pdf-not-tagged",
+      "check": "accessibility",
+      "severity": "error",
+      "title": "PDF is not tagged",
+      "summary": "The PDF has no structure tags, so screen readers cannot tell headings, paragraphs, lists and figures apart.",
+      "fix": "Add `\\DocumentMetadata{lang=en, pdfstandard=ua-2, pdfversion=2.0, tagging=on}` as the first line of main.tex and compile with LuaLaTeX. An untagged PDF also fails most veraPDF clauses; they are folded into this problem."
+    },
+    {
+      "id": "pdf-missing-language",
+      "check": "accessibility",
+      "severity": "error",
+      "title": "Document language not set",
+      "summary": "The PDF does not declare its language, so assistive technology may read it with the wrong voice.",
+      "fix": "Set `lang=` in `\\DocumentMetadata{...}` (for example `lang=en-US`)."
+    },
+    {
+      "id": "pdf-missing-title",
+      "check": "accessibility",
+      "severity": "error",
+      "title": "Document title missing or not displayed",
+      "summary": "The PDF has no title in its metadata, or viewers are not told to show it instead of the file name (DisplayDocTitle).",
+      "fix": "Set `\\hypersetup{pdftitle={...}, pdfdisplaydoctitle=true}` (or `title=` in `\\DocumentMetadata`)."
+    },
+    {
+      "id": "figure-missing-alt",
+      "check": "accessibility",
+      "severity": "error",
+      "title": "Figure without alternative text",
+      "summary": "A tagged figure has no alt text, so its content is invisible to screen-reader users.",
+      "fix": "Describe what the figure shows: `\\includegraphics[alt={...}]{file}`, or `\\begin{tikzpicture}[alt={...}]` for TikZ; use `artifact` instead of `alt` for purely decorative images."
+    },
+    {
+      "id": "font-not-embedded",
+      "check": "accessibility",
+      "severity": "error",
+      "title": "Font not embedded",
+      "summary": "A font is referenced but not embedded, so the PDF may render differently elsewhere and fails PDF/UA and most venue checks.",
+      "fix": "Use OpenType or Type 1 fonts (LuaLaTeX with fontspec embeds them); re-export figures with fonts embedded."
+    },
+    {
+      "id": "pdfua-not-claimed",
+      "check": "accessibility",
+      "severity": "info",
+      "title": "PDF/UA conformance not claimed",
+      "summary": "The XMP metadata does not claim PDF/UA, so validators and archives will not treat it as accessible.",
+      "fix": "Add `pdfstandard=ua-2` to `\\DocumentMetadata{...}`."
+    },
+    {
+      "id": "verapdf-not-run",
+      "check": "accessibility",
+      "severity": "warning",
+      "title": "veraPDF validation not run",
+      "summary": "veraPDF was not available, so only Overfull’s own accessibility checks ran (no full PDF/UA validation). A warning when the profile requires accessibility (thesis, paper) and the CLI could have run it (Docker is available); otherwise, including in the browser and the GitHub Action, a note.",
+      "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, run `overfull check --engine docker`, or run the check in the Overfull Docker image."
+    },
+    {
+      "id": "verapdf-error",
+      "check": "accessibility",
+      "severity": "warning",
+      "title": "veraPDF could not validate the PDF",
+      "summary": "veraPDF ran but did not produce a validation result.",
+      "fix": "Run `verapdf --flavour ua2 <file.pdf>` by hand to see the error; the PDF may be damaged."
+    },
+    {
+      "id": "verapdf",
+      "check": "accessibility",
+      "severity": "error",
+      "title": "PDF/UA requirement failed (veraPDF)",
+      "summary": "veraPDF found a PDF/UA violation. Rule ids are `verapdf-<clause>`, e.g. `verapdf-8-2-5-26` for clause 8.2.5.26 of ISO 14289.",
+      "fix": "Read the clause description in the message; most failures come from untagged content, missing alt text or metadata."
+    },
+    {
+      "id": "type3-font",
+      "check": "output",
+      "severity": "warning",
+      "title": "Type 3 font in the PDF",
+      "summary": "The PDF contains a Type 3 (bitmap or procedural) font. Camera-ready portals such as IEEE PDF eXpress and several ML venues reject or warn about Type 3 fonts, and they render poorly on screen. They almost always come from figures: matplotlib, dvips or old EPS exports.",
+      "fix": "In matplotlib set `plt.rcParams[\"pdf.fonttype\"] = 42` (and `\"ps.fonttype\"`) and re-export the figure; for other tools export PDF with fonts embedded as TrueType/Type 1 or convert text to outlines. Rebuild and run `pdffonts main.pdf` to confirm no `Type 3` remains."
+    },
+    {
+      "id": "low-resolution-image",
+      "check": "output",
+      "severity": "warning",
+      "title": "Raster figure at low resolution",
+      "summary": "A raster image in the PDF prints at fewer than 150 pixels per inch (its effective resolution on the page). Camera-ready portals and print proofs show it blurry, and some ask for 300 dpi. Screenshots and plots saved as small PNG or JPEG files and scaled up to the column width are the usual cause.",
+      "fix": "Export the figure again at a higher resolution (for matplotlib, `fig.savefig(\"fig.pdf\")` keeps plots as vectors; for a bitmap use `dpi=300`), or include a vector PDF. Check with `pdfimages -list main.pdf`, where `x-ppi` and `y-ppi` are the effective resolution."
+    },
+    {
+      "id": "figure-text-too-small",
+      "check": "output",
+      "severity": "warning",
+      "title": "Text in a figure is too small to read",
+      "summary": "Several text items in the PDF are set below 5 pt (axis labels, legends, tick labels). That is unreadable in print and on a laptop at normal zoom, and reviewers notice it. It usually means a wide figure was drawn at full size and then scaled down to the column width.",
+      "fix": "Draw the figure at its final size (for matplotlib, `figsize` near the column width, about 3.3 in for one column) and set font sizes of 7 pt or more, or enlarge the labels. Check the smallest size with `pdffonts` and a zoomed look at the page."
+    },
+    {
+      "id": "page-limit-exceeded",
+      "check": "venue",
+      "severity": "error",
+      "title": "Page limit exceeded",
+      "summary": "The document (or its main text, up to the end label or, without it, up to the References or appendix heading) is longer than the venue allows. A warning instead of an error when the profile is for a past edition (30 days after its deadline): the next edition may allow more.",
+      "fix": "Shorten the main text, or move material to an appendix if the venue does not count it."
+    },
+    {
+      "id": "page-limit-label-missing",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Page-limit end label not found",
+      "summary": "The profile counts pages up to a label (default `overfull:main-end`), but the .aux has no such label. Overfull then counts up to the first References, Bibliography or appendix heading it finds in the PDF or the table of contents; without one it cannot tell where the main text ends and checks nothing more than this warning.",
+      "fix": "Put `\\label{overfull:main-end}` right after the last paragraph of the main text and rebuild."
+    },
+    {
+      "id": "page-limit-unchecked",
+      "check": "venue",
+      "severity": "info",
+      "title": "Page limit not checked",
+      "summary": "There was no PDF (or .aux label) to count pages from.",
+      "fix": "Build the document first (`overfull build`)."
+    },
+    {
+      "id": "text-outside-block",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Text outside the text block",
+      "summary": "Text on a page of the PDF reaches into the margin, measured against the text block of the venue's style file (2 mm tolerance). Only for venue profiles that record a text block.",
+      "fix": "Find the line, table or figure that sticks out (`overfull pages <n>` renders the page) and make it fit. Changing the margins or the text block is usually against the rules."
+    },
+    {
+      "id": "paper-size-mismatch",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Wrong paper size",
+      "summary": "Pages are not the paper size the venue expects (A4 or US Letter).",
+      "fix": "Set the paper size in the class options or with `\\usepackage[a4paper]{geometry}` / `letterpaper`."
+    },
+    {
+      "id": "anonymity-pdf-author",
+      "check": "venue",
+      "severity": "error",
+      "title": "Author name in PDF metadata",
+      "summary": "The PDF Author field names a person in a double-blind submission.",
+      "fix": "Set `\\hypersetup{pdfauthor={Anonymous}}` for the review version."
+    },
+    {
+      "id": "anonymity-pdf-path",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Home-directory path in the PDF",
+      "summary": "The PDF metadata (title, subject, keywords, creator, producer) or page text contains a path such as `/home/jsmith/`, `/Users/jsmith/` or `C:\\Users\\jsmith\\`. The folder name is usually the author’s user name, so it can identify them in a double-blind submission. System accounts such as `runner`, `root`, `Shared` and `Public` are ignored.",
+      "fix": "Rebuild from a neutral folder and remove the path from the metadata or text."
+    },
+    {
+      "id": "anonymity-git-identity",
+      "check": "venue",
+      "severity": "error",
+      "title": "Git user or remote owner named in the PDF",
+      "summary": "The PDF metadata (title, subject, keywords, creator, producer) or page text contains the name from the project’s git `user.name` (two or more words) or the owner of its git remote (4 letters or more). Both usually name an author. A remote owner inside a URL or an e-mail address is left to `anonymity-link`. Only the repository’s own `.git/config` is read, and no git command runs.",
+      "fix": "Remove the name from the text or metadata for the review version."
+    },
+    {
+      "id": "anonymity-image-metadata",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Figure metadata names a person or a path",
+      "summary": "An included figure (PNG, JPEG or PDF) carries an Author, Artist, Copyright or `dc:creator` field, or a home-directory path such as `/home/jsmith/`, in its EXIF, XMP, text chunks or PDF information. Reviewers who open the figure can read it, so it can identify the authors of a double-blind submission. Tool names (Software, Producer) alone are not reported.",
+      "fix": "Strip the metadata (`exiftool -all= figure.png`) or re-export the figure, then rebuild."
+    },
+    {
+      "id": "anonymity-pdfauthor-source",
+      "check": "venue",
+      "severity": "error",
+      "title": "pdfauthor in the sources names a person",
+      "summary": "The sources set `pdfauthor` (in `\\hypersetup`, the `hyperref` options or `\\pdfinfo`) to a name, directly or through a macro. The PDF Author field will carry it, whatever `\\author` says. This check reads the sources, so it works before the PDF is built.",
+      "fix": "Set `pdfauthor={Anonymous}` (or remove it) for the review version."
+    },
+    {
+      "id": "anonymity-figure-filename",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Figure file name contains an author name",
+      "summary": "An `\\includegraphics` file name contains a part of a name given in `\\author` (at least four letters), for example `smith_fig2.pdf`. The name appears in the submission bundle and in link targets, so it can identify the authors of a double-blind submission.",
+      "fix": "Rename the file (for example `fig_ablation.pdf`) and update the `\\includegraphics` path."
+    },
+    {
+      "id": "anonymity-author-named",
+      "check": "venue",
+      "severity": "error",
+      "title": "Author named in the source",
+      "summary": "`\\author{...}` contains names in a double-blind submission.",
+      "fix": "Use `\\author{Anonymous}` or the venue class’s anonymous/review option."
+    },
+    {
+      "id": "anonymity-acknowledgments",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Acknowledgments in an anonymous submission",
+      "summary": "Acknowledgments often name people, grants or institutions and break anonymity. With a PDF, only an acknowledgments heading printed in it counts; without one, the sources are searched.",
+      "fix": "Remove the acknowledgments until the camera-ready version."
+    },
+    {
+      "id": "anonymity-self-reference",
+      "check": "venue",
+      "severity": "info",
+      "title": "Possible self-identifying phrase",
+      "summary": "Phrases such as \"our previous work [3]\" reveal who the authors are.",
+      "fix": "Refer to your earlier work in the third person."
+    },
+    {
+      "id": "disclosure-missing",
+      "check": "venue",
+      "severity": "error",
+      "title": "AI-use disclosure missing",
+      "summary": "The venue asks authors to state whether and how generative AI tools were used; no such statement was found.",
+      "fix": "Add a short section, e.g. `\\section*{Use of Generative AI}\\label{overfull:disclosure}`. The author writes the statement: which AI tools were used and for what, and that the authors checked the output. Only the author can say whether none were used."
+    },
+    {
+      "id": "disclosure-placeholder",
+      "check": "venue",
+      "severity": "error",
+      "title": "AI-use disclosure is a placeholder",
+      "summary": "The disclosure section exists but still holds placeholder text or almost nothing. Submitting it as is misstates how the paper was written.",
+      "fix": "The author writes the statement: which AI tools were used and for what, and that the authors checked the output. Only the author can say whether none were used."
+    },
+    {
+      "id": "required-section-missing",
+      "check": "venue",
+      "severity": "error",
+      "title": "Required section missing",
+      "summary": "The venue profile lists a section the author instructions require (for ACL and EMNLP: Limitations), and no heading in the sources (or short line in the PDF) matches it. Overfull checks that it exists, never what it says.",
+      "fix": "Add the section, usually unnumbered (`\\section*{Limitations}`). The author writes it."
+    },
+    {
+      "id": "checklist-missing",
+      "check": "venue",
+      "severity": "error",
+      "title": "Paper checklist missing",
+      "summary": "The venue requires a paper checklist (NeurIPS Paper Checklist) and neither a heading for it nor its answer macros were found.",
+      "fix": "Add the checklist from the venue's official kit and keep its questions unchanged."
+    },
+    {
+      "id": "checklist-unfinished",
+      "check": "venue",
+      "severity": "error",
+      "title": "Paper checklist not finished",
+      "summary": "The checklist still has the template markers: an unanswered `\\answerTODO`, an unfilled `\\justificationTODO`, or the instruction block that must be deleted. Overfull never judges the answers themselves.",
+      "fix": "Answer every item with the provided macros, write the justifications, and delete the instruction block while keeping the section heading."
+    },
+    {
+      "id": "arxiv-absolute-path",
+      "check": "venue",
+      "severity": "error",
+      "title": "Absolute path (arXiv)",
+      "summary": "arXiv compiles only the uploaded files, so absolute paths break the build.",
+      "fix": "Use paths relative to the main file."
+    },
+    {
+      "id": "float-after-main-end",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Figure or table floated past the end of the main text",
+      "summary": "A main-text figure or table landed on a page after the page-limit end label. It may escape the page count, but reviewers see it among the references or appendix.",
+      "fix": "Place the float earlier (`[t]`/`[htbp]`, or closer to its first reference) so it lands before the end label, or move it to the appendix on purpose."
+    },
+    {
+      "id": "arxiv-unsupported-engine",
+      "check": "venue",
+      "severity": "error",
+      "title": "Built with LuaLaTeX (arXiv)",
+      "summary": "arXiv compiles LaTeX with pdfLaTeX or XeLaTeX, not LuaLaTeX. A paper that only builds with LuaLaTeX (Lua code, luatexja) fails there, and a LuaLaTeX log says nothing about the arXiv build.",
+      "fix": "Build with pdfLaTeX (`latexmk -pdf`) or XeLaTeX (`latexmk -xelatex`) and check that log with `--log`."
+    },
+    {
+      "id": "arxiv-eps-pdflatex",
+      "check": "venue",
+      "severity": "warning",
+      "title": "EPS figure with pdfLaTeX (arXiv)",
+      "summary": "pdfLaTeX cannot include .eps files directly, and arXiv will not convert them for you.",
+      "fix": "Convert figures to PDF with `epstopdf` and include the .pdf."
+    },
+    {
+      "id": "arxiv-shell-escape",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Shell escape needed (arXiv)",
+      "summary": "Packages such as `minted` need `-shell-escape`, which arXiv does not enable.",
+      "fix": "Switch to `listings`, or pre-generate the output and upload it."
+    },
+    {
+      "id": "arxiv-missing-bbl",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Neither .bbl nor .bib in the upload (arXiv)",
+      "summary": "arXiv builds the bibliography itself from the uploaded .bib files (BibTeX, or Biber when biblatex selects it), or uses an uploaded .bbl named like the main file. With neither, it blocks the submission.",
+      "fix": "Add the .bib files the document names to the project, or upload the .bbl named like the main file (`main.tex` → `main.bbl`; copy a `<jobname>.bbl` to that name)."
+    },
+    {
+      "id": "arxiv-bbl-version",
+      "check": "venue",
+      "severity": "warning",
+      "title": "biblatex .bbl in a format arXiv cannot read",
+      "summary": "A biblatex .bbl must match the biblatex and Biber on arXiv: TeX Live 2025, the default, reads .bbl format 3.3 only (checked 2026-11-17). A .bbl from a newer or older TeX Live breaks the bibliography there.",
+      "fix": "Upload the .bib files without the .bbl so arXiv runs Biber itself, or build the .bbl with arXiv’s TeX Live (2025: biblatex 3.20, Biber 2.20)."
+    },
+    {
+      "id": "arxiv-filename-space",
+      "check": "venue",
+      "severity": "warning",
+      "title": "File name with spaces (arXiv)",
+      "summary": "arXiv’s processing breaks on file names containing spaces.",
+      "fix": "Rename files using - or _ instead of spaces."
+    },
+    {
+      "id": "venue-profile-stale",
+      "check": "venue",
+      "severity": "info",
+      "title": "Venue profile may be out of date",
+      "summary": "The profile is for an edition whose submission deadline passed more than 30 days ago, or it was last compared with the venue’s official pages more than 14 months ago. Page limits, style files and policies change between years.",
+      "fix": "Read the venue’s current author instructions (the profile lists its sources) and compare them with what Overfull reports."
+    },
+    {
+      "id": "style-file-modified",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Style file differs from the official one",
+      "summary": "The project’s copy of a style or class file named by the profile does not match the SHA-256 recorded for the official file. Venues often reject papers built with a changed style file. Only profiles that record a hash are checked; a copy with Windows line endings is compared after converting them.",
+      "fix": "Download the style file again from the venue’s page and keep your own changes in separate files."
+    },
+    {
+      "id": "layout-tampering",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Source squeezes the layout",
+      "summary": "The source uses a command often used to fit more text on a page: a negative `\\vspace` next to a figure, table or heading, negative float or equation spacing, line spacing below 1, `savetrees`, or (for profiles that name a style file) changed margins, text block or base font size. Overfull cannot tell whether your venue allows it.",
+      "fix": "Check that your venue allows this. If it does not, remove the command and shorten the text instead."
+    },
+    {
+      "id": "anonymity-link",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Link that can identify the authors",
+      "summary": "An anonymous submission links to a repository or page of the authors: its owner (`github.com/<user>`, GitLab, Bitbucket, `*.github.io`, Google Sites, `~user`) owns the project’s git remote or looks like an author’s name from `\\author` or the PDF metadata, or the text calls it the authors’ own (\"our code\"). Other people’s repositories are not reported, except when there is no git remote and no name to compare with. Links to anonymous.4open.science are allowed.",
+      "fix": "Use an anonymized copy such as anonymous.4open.science, or remove the link for the review version. Ignore the warning for links that are not yours."
+    },
+    {
+      "id": "tex-file-skipped",
+      "check": "venue",
+      "severity": "info",
+      "title": "Source file not read",
+      "summary": "A .tex/.sty/.cls file in the project was not read for the venue checks: it is not a regular file (a pipe, socket or device) or it is larger than 20 MB.",
+      "fix": "Nothing to do if the file is not part of the document. Otherwise replace it with a regular file of normal size."
+    },
+    {
+      "id": "project-files-truncated",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Project folder too large to read completely",
+      "summary": "The project folder has more than 20000 files and folders, not counting version control, `node_modules`, Python environments and caches. Overfull reads the folders nearest the top first and stops there, so sources deeper down may not be checked.",
+      "fix": "Move data sets, environments and build output out of the project folder, or run Overfull in the folder that holds the paper."
+    },
+    {
+      "id": "review-records-in-source",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Review records in the submission source",
+      "summary": "The project holds review records: proofback's `.proofback/`, `notes/reviews.md`, `notes/response.md` or an answered PDF (`*-answered.pdf`). Uploaded with the source to arXiv or to a venue that takes source files, they publish confidential reviews. Runs under `arxiv` and every anonymous profile; an error under an anonymous profile when a round in `.proofback/` is not anonymized and names a reviewer. Only paths are reported, never reviewer text or names.",
+      "fix": "Leave the reported paths out of the source you upload (build the archive from a list of files). Set `venue.reviewRecords: ignore` in overfull.yml to turn the rule off."
+    },
+    {
+      "id": "placeholder-text",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Placeholder text left in the sources",
+      "summary": "The .tex sources hold \"Lorem ipsum\" filler, a `\\lipsum` command, a `todonotes` note (`\\todo`, `\\missingfigure`), or a `TODO`, `FIXME` or `XXX` marker (capitals, or `\\TODO`-style macros) outside comments. Such text is easy to miss in the PDF and embarrassing in print. Runs under every profile. With a PDF, filler that shows on a page but is not in the sources (text from a package or a generated file) is reported with its page number. Only the place is reported, and nothing is rewritten.",
+      "fix": "Replace the filler with the real text, resolve and delete the note, or load `todonotes` with the `disable` option."
+    },
+    {
+      "id": "leftover-color",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Colored or highlighted change text left in the sources",
+      "summary": "The .tex sources hold `\\textcolor`/`\\color` text in a plain primary color (red, blue, green and similar), `soul` markup (`\\hl`, `\\st`) or `changes` markup (`\\added`, `\\deleted`, `\\replaced`, `\\highlight`, `\\comment`) outside comments. These are usually co-author edits that were meant to be removed. Runs under every profile. Only the file and line are reported, and nothing is rewritten.",
+      "fix": "Accept the edit and remove the markup, or load `changes` with the `final` option."
+    },
+    {
+      "id": "draft-leftovers",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Draft watermark or line numbers left in the sources",
+      "summary": "The .tex sources load a draft watermark (`draftwatermark`, `watermark`, `\\SetWatermarkText`) outside comments. Under a profile for arXiv they also report `lineno` line numbers (`\\usepackage{lineno}`, `\\linenumbers`), which some venues require in review but nobody wants in a public version. Only the file and line are reported, and nothing is rewritten.",
+      "fix": "Remove the watermark package and its settings, and the `lineno` package for arXiv."
+    },
+    {
+      "id": "supplement-too-large",
+      "check": "venue",
+      "severity": "error",
+      "title": "Supplementary archive over the size limit",
+      "summary": "The supplementary files add up to more than the limit given with `--supplement-max-mb`. Take the limit from the venue call.",
+      "fix": "Remove checkpoints, data sets and build output, or host large files elsewhere and link them anonymously."
+    },
+    {
+      "id": "supplement-forbidden-entry",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Version control, cache or system file in the supplement",
+      "summary": "The supplement holds a `.git` folder, a cache (`__pycache__`, `.ipynb_checkpoints`), an editor folder or a system file (`.DS_Store`, `.env`). They leak history and author names and add size.",
+      "fix": "Build the archive from a clean export (`git archive`), or delete these entries before zipping."
+    },
+    {
+      "id": "supplement-no-readme",
+      "check": "venue",
+      "severity": "info",
+      "title": "Supplement without a README",
+      "summary": "No `README` file at the top of the supplement. Reviewers open the code with only that file as a guide.",
+      "fix": "Add a short README: what is in the archive and how to run it."
+    },
+    {
+      "id": "supplement-anonymity",
+      "check": "venue",
+      "severity": "error",
+      "title": "Author name, email or home path in the supplement",
+      "summary": "A file name or text file holds an author name, an email address or a home-directory path (`/home/<user>/`). Reviewers see it, and a double-blind venue can desk-reject for it.",
+      "fix": "Replace it with `Anonymous` or a relative path, and rebuild the archive."
+    },
+    {
+      "id": "supplement-unreadable",
+      "check": "venue",
+      "severity": "error",
+      "title": "Supplement cannot be opened",
+      "summary": "The supplement path is missing, is not a folder or a zip file, or the zip is damaged.",
+      "fix": "Check the path and re-create the zip."
+    }
+  ]
+}
