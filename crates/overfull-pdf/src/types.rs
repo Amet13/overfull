@@ -32,6 +32,29 @@ pub struct PdfPage {
     /// The item that sets each edge of `text_box` (keys `left`, `right`, `top`, `bottom`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_edges: Option<std::collections::BTreeMap<String, PdfTextItem>>,
+    /// Text items set below 7 pt, smallest first, for `figure-text-too-small`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub small_text: Option<Vec<SmallTextItem>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SmallTextItem {
+    pub size_pt: f64,
+    pub text: String,
+}
+
+/// One row of `pdfimages -list`. The numbers are JavaScript numbers, so they stay `f64`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfImage {
+    pub page: f64,
+    /// `pdfimages` kind: image, mask, smask or stencil.
+    pub kind: String,
+    pub width: f64,
+    pub height: f64,
+    pub x_ppi: f64,
+    pub y_ppi: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -102,6 +125,9 @@ pub struct PdfFacts {
     pub figures: Vec<PdfFigure>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fonts: Option<Vec<PdfFont>>,
+    /// Filled from `pdfimages -list`; absent when not measured.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub images: Option<Vec<PdfImage>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pdfua: Option<u32>,
 }
