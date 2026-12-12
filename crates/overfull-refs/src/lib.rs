@@ -1,12 +1,13 @@
 //! Reference checking, ported from `packages/core/src/refs`
 //! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
-//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`); the Problem builders of `extra.ts` (`problems.rs`).
+//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`); the Problem builders of `extra.ts` (`problems.rs`); the entries built from index metadata and the provenance marker (`entry.rs`).
 
 #![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
 
 pub mod cache;
 pub mod clients;
+pub mod entry;
 pub mod hygiene;
 pub mod ids;
 mod jsnum;
@@ -25,6 +26,11 @@ pub use cache::{
     title_cache_key,
 };
 pub use clients::{from_dblp, from_europe_pmc, parse_acl_bib, parse_arxiv_feed, sparql_words};
+pub use entry::{
+    PROVENANCE_FIELD, entry_from_publisher_bibtex, entry_from_record, escape_loose_tex, escape_tex,
+    generate_key, has_valid_provenance, html_unescape, is_author_provided, is_unproven, mark_cited,
+    provenance_canonical, provenance_hash, provenance_of, sanitize_tex_value, strip_pictographs,
+};
 pub use hygiene::{truncates_authors, unprotected_acronyms};
 pub use ids::{parse_acl_id, parse_arxiv_id, parse_doi, parse_pmcid, parse_pmid};
 pub use kind::{

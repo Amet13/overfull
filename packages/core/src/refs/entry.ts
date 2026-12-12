@@ -98,7 +98,8 @@ export function htmlUnescape(s: string): string {
         ? String.fromCodePoint(code)
         : whole;
     }
-    return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
+    const lower = name.toLowerCase();
+    return Object.hasOwn(NAMED_ENTITIES, lower) ? (NAMED_ENTITIES[lower] as string) : whole;
   });
 }
 
@@ -185,7 +186,8 @@ const CROSSREF_TYPES: Record<string, string> = {
 
 function bibType(record: WorkRecord): string {
   if (record.source === 'arxiv') return 'misc';
-  return CROSSREF_TYPES[record.type ?? ''] ?? 'misc';
+  const type = record.type ?? '';
+  return Object.hasOwn(CROSSREF_TYPES, type) ? (CROSSREF_TYPES[type] as string) : 'misc';
 }
 
 /**
@@ -243,7 +245,7 @@ function venueName(record: WorkRecord): string | undefined {
   if (open > 0 && venue.endsWith(')') && /^\d+$/.test(venue.slice(open + 2, -1))) {
     venue = venue.slice(0, open).trimEnd();
   }
-  return DBLP_VENUES[venue] ?? venue;
+  return Object.hasOwn(DBLP_VENUES, venue) ? (DBLP_VENUES[venue] as string) : venue;
 }
 
 function authorField(record: WorkRecord): string {
