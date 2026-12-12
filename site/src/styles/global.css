@@ -13,9 +13,9 @@
 :root {
   color-scheme: light;
   /* Paper and ink */
-  --table: #fcfcfa;
-  --paper: #fcfcfa; /* the page: near white, no tint */
-  --paper-2: #f0f0ec; /* shaded boxes */
+  --table: #fbfaf6; /* the shared page colour, pipeline.shared.css */
+  --paper: #fbfaf6;
+  --paper-2: #f1eee3; /* shaded boxes */
   --ink: #141418;
   --ink-2: #34343a;
   --ink-3: #55555e;
@@ -28,7 +28,7 @@
   --slug: #0b0f19; /* the overfull rule: links, active navigation, emphasis */
   --slug-soft: #0b0f191a;
   /* Code */
-  --code-paper: #f0f0ec;
+  --code-paper: #f1eee3;
   --code-ink: #1d2436;
   --code-comment: #5c6475;
   --code-keyword: #8c1023;
@@ -60,9 +60,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --table: #121212;
-    --paper: #121212;
-    --paper-2: #1c1c1c;
+    --table: #17160f;
+    --paper: #17160f;
+    --paper-2: #1f1d15;
     --ink: #e3e8e2;
     --ink-2: #bfc8c3;
     --ink-3: #9aa59f;
@@ -73,7 +73,7 @@
     --warn-soft: #f0c35e26;
     --slug: #e9efe8;
     --slug-soft: #e9efe824;
-    --code-paper: #1a1a1a;
+    --code-paper: #1f1d15;
     --code-ink: #dce3dd;
     --code-comment: #8f9a95;
     --code-keyword: #ff9e8e;
@@ -87,9 +87,9 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --table: #121212;
-  --paper: #121212;
-  --paper-2: #1c1c1c;
+  --table: #17160f;
+  --paper: #17160f;
+  --paper-2: #1f1d15;
   --ink: #e3e8e2;
   --ink-2: #bfc8c3;
   --ink-3: #9aa59f;
@@ -100,7 +100,7 @@
   --warn-soft: #f0c35e26;
   --slug: #e9efe8;
   --slug-soft: #e9efe824;
-  --code-paper: #1a1a1a;
+  --code-paper: #1f1d15;
   --code-ink: #dce3dd;
   --code-comment: #8f9a95;
   --code-keyword: #ff9e8e;
@@ -896,3 +896,8 @@ select {
     filter: brightness(0.82) contrast(1.05);
   }
 }
+
+/* pipeline design system (pipeline.shared.css) */
+:root { --pl-measure: 78rem; --pl-gutter: clamp(1rem, 4.5vw, 4rem); }
+.colophon .pl-cards { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--hair); }
+.colophon .pl-card { color: var(--ink); text-decoration: none; }
