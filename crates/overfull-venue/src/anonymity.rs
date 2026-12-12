@@ -7,6 +7,10 @@
 
 use crate::context::VenueContext;
 use crate::disclosure::{WS, ci, utf16_len, utf16_prefix};
+use crate::identity::{
+    figure_filename_problems, git_identity_problems, pdf_path_problems, pdfauthor_source_problems,
+};
+use crate::image_metadata::image_metadata_problems;
 use crate::tex::{TexFile, find_commands, grep_tex, is_js_space, read_group, strip_comments};
 use crate::types::{AnonymizedByClass, VenueProfile};
 use fancy_regex::Regex;
@@ -49,11 +53,11 @@ static ANON: LazyLock<Regex> = LazyLock::new(|| {
 
 static LETTERS2: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{L}{2,}").expect("regex"));
 
-fn anon(s: &str) -> bool {
+pub(crate) fn anon(s: &str) -> bool {
     ANON.is_match(s).unwrap_or(false)
 }
 
-fn has_name_letters(s: &str) -> bool {
+pub(crate) fn has_name_letters(s: &str) -> bool {
     LETTERS2.is_match(s).unwrap_or(false)
 }
 
@@ -582,6 +586,11 @@ pub fn anonymity_problems(ctx: &VenueContext, profile: Option<&VenueProfile>) ->
             author_fix(profile, cls.as_ref()),
         ));
     }
+    problems.extend(pdf_path_problems(ctx));
+    problems.extend(git_identity_problems(ctx));
+    problems.extend(image_metadata_problems(ctx));
+    problems.extend(pdfauthor_source_problems(files));
+    problems.extend(figure_filename_problems(ctx));
     problems.extend(acknowledgment_problems(ctx));
     for hit in grep_tex(files, &SELF_REF) {
         problems.push(problem(

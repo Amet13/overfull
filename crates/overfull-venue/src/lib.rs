@@ -18,10 +18,13 @@ mod allow;
 mod anonymity;
 mod arxiv;
 mod aux_labels;
+mod check;
 mod context;
 mod disclosure;
 mod draft;
 mod figure_alt;
+mod identity;
+mod image_metadata;
 mod jsnum;
 mod layout;
 mod leftover;
@@ -34,6 +37,7 @@ mod required;
 mod review;
 mod stale;
 mod style;
+mod style_file;
 mod tex;
 mod types;
 
@@ -46,10 +50,15 @@ pub use arxiv::{
     arxiv_problems, bbl_format_version, detect_engine,
 };
 pub use aux_labels::{AuxLabel, parse_aux_labels};
-pub use context::{Bbl, ReviewRound, VenueContext};
+pub use check::{has_venue_rules, venue_check};
+pub use context::{Bbl, ImageFile, ReviewRound, VenueContext};
 pub use disclosure::disclosure_problems;
 pub use draft::draft_leftover_problems;
 pub use figure_alt::figure_alt_source_problems;
+pub use identity::{
+    figure_filename_problems, git_identity_problems, pdf_path_problems, pdfauthor_source_problems,
+};
+pub use image_metadata::image_metadata_problems;
 pub use layout::layout_problems;
 pub use leftover::{leftover_color_problems, placeholder_text_problems};
 pub use links::{USER_HOSTS, anonymity_link_problems};
@@ -73,6 +82,7 @@ pub use style::{
     GuessInput, VenueGuess, builtin_profiles_for_style_file, document_class_name, guess_venue,
     profiles_for_style_file,
 };
+pub use style_file::style_file_problems;
 pub use tex::{
     CiteLocation, CommandUse, Match, TexFile, cite_locations, find_commands, grep_tex, read_group,
     strip_comments,
