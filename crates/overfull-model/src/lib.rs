@@ -6,6 +6,9 @@
 //! problem is fixed here; the TypeScript order varies by call site and is not part of
 //! the contract.
 
+mod sha256;
+pub use sha256::sha256_hex;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
