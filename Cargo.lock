@@ -313,8 +313,10 @@ dependencies = [
 name = "overfull-refs"
 version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "overfull-bib",
  "overfull-model",
+ "overfull-venue",
  "regex",
  "serde",
  "serde_json",
