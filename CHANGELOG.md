@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Site: one design system for all four tool sites (`site/pipeline.shared.css`, shared byte for byte): the same pipeline bar on top, header, sections, terminal, table and pipeline cards, one accent colour per tool, one shared theme choice across the four sites. Changing it needs all four repositories updated together; a check records its hash.
+
 - `check --json` has a top-level `findings` array: every problem in the shared `paper-pipeline/finding/v1` shape (`tool`, `rule`, `severity`, `message`, `file`, `line`, `column`, `fix`, `docs_url`), in reading order, with a schema in `docs/schema/finding.v1.schema.json`. Additive; `checks` is unchanged. Part of #345.
 - `overfull check --supplement <folder|zip>` (with `--supplement-max-mb` and `--supplement-author`): checks the supplementary
   archive for oversize, `.git` and cache entries, a missing README, and author names, emails or home paths in its files. Nothing

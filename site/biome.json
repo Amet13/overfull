@@ -2,7 +2,9 @@
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**", "!.astro", "!dist", "!test-screenshots"] },
+  "files": {
+    "includes": ["**", "!.astro", "!dist", "!test-screenshots", "!src/styles/pipeline.shared.css"]
+  },
   "overrides": [
     {
       "includes": ["**/*.astro"],
