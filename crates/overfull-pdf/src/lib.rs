@@ -2,11 +2,12 @@
 //!
 //! This slice holds the fact types, the `pdffonts` parser, the unresolved reference and
 //! citation check (`pdf_output_problems`), the rule registry, the veraPDF report parser and the accessibility check.
-//! Extraction from the PDF itself follows.
+//! `extract_pdf_facts` reads the facts from a PDF file (`pdf_oxide`).
 
 #![allow(clippy::missing_panics_doc, clippy::too_many_lines)]
 
 mod accessibility;
+mod extract;
 mod fonts;
 mod images;
 mod js;
@@ -21,6 +22,7 @@ pub use accessibility::{
     AccessibilityOptions, CheckLevel, FIGURE_ALT_FIX, VeraPdfInput, VeraPdfNotRun,
     accessibility_check, is_missing_alt, vera_pdf_rule_id,
 };
+pub use extract::{ExtractError, extract_pdf_facts};
 pub use fonts::parse_pdffonts;
 pub use images::{
     FigureSeverity, ImageOptions, image_rules, low_resolution_image_problems,
