@@ -1,27 +1,48 @@
 //! Reference checking, ported from `packages/core/src/refs`
 //! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
-//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`); the Problem builders of `extra.ts` (`problems.rs`); the entries built from index metadata and the provenance marker (`entry.rs`).
+//! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`); the Problem builders of `extra.ts` (`problems.rs`); the entries built from index metadata and the provenance marker (`entry.rs`); and the network side: the polite HTTP client over the `HttpGet` and `Clock` traits (`http.rs`), the index fetchers (`fetch.rs`), the cached searches (`search.rs`), `lookup` (`lookup.rs`) and the orchestration `verify_entries` (`verify.rs`).
 
-#![allow(clippy::missing_panics_doc, clippy::doc_markdown)]
+#![allow(
+    clippy::missing_panics_doc,
+    clippy::doc_markdown,
+    clippy::format_push_string,
+    clippy::large_enum_variant,
+    clippy::struct_excessive_bools,
+    clippy::too_many_arguments,
+    clippy::too_many_lines,
+    clippy::type_complexity,
+    clippy::unnecessary_wraps,
+    missing_debug_implementations
+)]
 
 pub mod cache;
 pub mod check;
 pub mod clients;
 pub mod entry;
+pub mod fetch;
+pub mod http;
 pub mod hygiene;
 pub mod ids;
+mod jsdate;
 mod jsnum;
 pub mod kind;
+pub mod lookup;
 pub mod matching;
 pub mod normalize;
+pub mod options;
 pub mod problems;
+pub mod replay;
 pub mod retraction;
 pub mod reviewer;
+pub mod search;
 pub mod sources;
 pub mod sparql;
 pub mod types;
+#[cfg(feature = "ureq")]
+pub mod ureq_client;
 pub mod verdict;
+pub mod verify;
 
 pub use cache::{
     CacheMaxAge, MaxAgeOption, arxiv_cache_key, cache_max_age, doi_cache_key, is_fresh, sha256_hex,
@@ -69,3 +90,15 @@ pub use verdict::{
     WrongWork, failures_text, from_assessment, is_skipped, last_failures, no_match,
     not_found_quorum, source_name, sources_text, to_matched, with_broken_ids,
 };
+
+pub use http::{
+    Clock, Fallible, HttpClient, HttpGet, HttpSettings, ManualClock, RawResponse, RefsError,
+    Request, RequestOptions, SourceUnavailable, SystemClock, TransportError, get_json,
+    retry_after_ms,
+};
+pub use lookup::{
+    LOOKUP_MIN_CONFIDENCE, LOOKUP_TITLE_THRESHOLD, LookupCandidate, LookupError, LookupResult,
+    QueryKind, TitlePick, lookup, pick_title_match, query_kind,
+};
+pub use options::{LookupHint, MemoryCache, RefCache, RefsOptions, SearchOutcome};
+pub use verify::verify_entries;

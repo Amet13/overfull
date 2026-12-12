@@ -146,6 +146,10 @@ pub struct Evidence {
     pub arxiv_missing: bool,
     pub queries: Vec<String>,
     pub retitled: Option<Retitled>,
+    /// doi.org could not answer for the entry's DOI, and no other index confirmed it.
+    pub doi_unchecked: bool,
+    /// arXiv failed when asked for an earlier version of the entry's paper.
+    pub versions_unchecked: bool,
 }
 
 /// The settings `no_match` reads: the `sources` allow-list (`None`: all indexes).
