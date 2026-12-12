@@ -9,10 +9,21 @@ import { formatJson, type Report } from '../src/index.js';
 
 const root = new URL('../../../', import.meta.url);
 const schema = JSON.parse(readFileSync(new URL('docs/schema/report.schema.json', root), 'utf8'));
+const findingSchema = JSON.parse(
+  readFileSync(new URL('docs/schema/finding.v1.schema.json', root), 'utf8'),
+);
+const validateFinding = new Ajv({ allErrors: true, strict: false }).compile(findingSchema);
 const validate = new Ajv({ allErrors: true, strict: false }).compile(schema);
 
 function check(doc: unknown, label: string) {
   expect(validate(doc), `${label}: ${JSON.stringify(validate.errors)}`).toBe(true);
+  const d = doc as { checks: { problems: unknown[] }[]; findings: unknown[] };
+  expect(d.findings.length, label).toBe(d.checks.reduce((n, c) => n + c.problems.length, 0));
+  for (const f of d.findings) {
+    expect(validateFinding(f), `${label} finding: ${JSON.stringify(validateFinding.errors)}`).toBe(
+      true,
+    );
+  }
 }
 
 describe('report JSON schema', () => {
