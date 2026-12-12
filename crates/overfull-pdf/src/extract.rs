@@ -132,6 +132,7 @@ fn pdf_doc_char(b: u8) -> char {
 }
 
 /// A PDF text string (UTF-16 with a byte order mark, UTF-8 with one, else PDFDocEncoding).
+#[allow(unknown_lints, clippy::chunks_exact_to_as_chunks)]
 fn text_string(bytes: &[u8]) -> String {
     if let Some(rest) = bytes.strip_prefix(&[0xfe, 0xff]) {
         let units: Vec<u16> = rest
