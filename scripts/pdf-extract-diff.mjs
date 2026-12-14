@@ -275,7 +275,7 @@ let bin = process.env.OVERFULL_PDF_EXTRACT;
 if (!bin) {
   const b = spawnSync(
     'cargo',
-    ['build', '--release', '-q', '-p', 'overfull-pdf', '--example', 'extract'],
+    ['build', '--release', '-q', '-p', 'overfull-pdf', '--features', 'extract', '--example', 'extract'],
     { cwd: ROOT, stdio: 'inherit' },
   );
   if (b.status !== 0) process.exit(2);

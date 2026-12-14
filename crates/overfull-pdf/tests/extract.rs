@@ -1,3 +1,4 @@
+#![cfg(feature = "extract")]
 //! Facts extracted from the PDF fixtures of the TypeScript tests. The differential run
 //! against pdf.js is `scripts/pdf-extract-diff.mjs`; these are the values it agrees on.
 use overfull_pdf::extract_pdf_facts;
