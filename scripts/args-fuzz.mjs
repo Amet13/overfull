@@ -103,7 +103,7 @@ const sort = (o) =>
     : o;
 const bin = process.env.OVERFULL_PARSE || join(ROOT, 'target/release/examples/parse');
 const r = spawnSync(bin, [], {
-  input: cases.map((c) => JSON.stringify(c)).join('\n') + '\n',
+  input: `${cases.map((c) => JSON.stringify(c)).join('\n')}\n`,
   encoding: 'utf8',
   maxBuffer: 1 << 28,
 });
