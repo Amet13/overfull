@@ -11,9 +11,19 @@ publish.workspace = true
 [dependencies]
 fancy-regex = "0.14"
 overfull-model = { path = "../overfull-model" }
+pdf_oxide = { version = "0.3.78", optional = true }
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[features]
+# Fact extraction from a PDF file (adds `pdf_oxide`, 172 crates and a slow cold build, so
+# it is opt-in: `cargo test -p overfull-pdf --features extract`).
+extract = ["dep:pdf_oxide"]
+
+[[example]]
+name = "extract"
+required-features = ["extract"]
 
 [lints]
 workspace = true
