@@ -34,8 +34,8 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
       </div>
       <div class="hero-text">
         <p class="hero-links">
-          <a class="cta" href={url('check/')}>Check your references</a>
-          <a class="caret-link" href="#start-title">Install the command</a>
+          <a class="pl-btn" href={url('check/')}>Check your references</a>
+          <a class="pl-btn alt" href="#start-title">Install the command</a>
           <a class="caret-link" href={url('docs/')}>Read the guide</a>
         </p>
         <p class="hero-note">Drop a .bib, or the whole project as a .zip (Overleaf's source download works). It runs on this page; your files are not uploaded.</p>
@@ -255,23 +255,6 @@ const hang = (l: string) => /^(\s+[✕!✓]\s+\S+\s{2,})\S/.exec(l)?.[1]?.length
     align-items: center;
     gap: 0.75rem 1.75rem;
     margin-bottom: 0.6rem;
-  }
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    min-height: 2.75rem;
-    padding: 0.35rem 1.1rem 0.5rem;
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: none;
-    font-family: var(--sans);
-    font-weight: 600;
-    font-size: var(--s-1);
-    border: 1px solid var(--ink);
-  }
-  .cta:hover {
-    background: var(--ink-2);
   }
   .hero-note {
     font-size: var(--s-1);

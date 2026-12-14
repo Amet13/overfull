@@ -73,54 +73,52 @@ const nav = [
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <div class="pl-bar"><nav aria-label="The paper pipeline"><span>The paper pipeline</span><ol><li><a data-t="paperlock" href="https://amet13.github.io/paperlock/">paperlock</a></li><li><a data-t="overfull" href="https://amet13.github.io/overfull/" aria-current="page">overfull</a></li><li><a data-t="proofback" href="https://amet13.github.io/proofback/">proofback</a></li><li><a data-t="shipout" href="https://amet13.github.io/shipout/">shipout</a></li></ol><a href={url('docs/paper-workflow/')}>Paper workflow guide</a></nav></div>
+    <header class="pl-head">
+      <a class="pl-brand" href={url()} aria-label="Overfull, home">overfull</a>
+      <nav aria-label="Main">
+        {nav.map((n) => (
+          <a href={n.href} aria-current={section === n.key ? 'page' : undefined}>{n.label}</a>
+        ))}
+        <a href={REPO_URL}>GitHub</a>
+        <button class="pl-theme" type="button" data-theme-toggle aria-label="Dark theme" aria-pressed="false" title="Toggle dark theme"></button>
+      </nav>
+    </header>
     <div class="sheet-paper">
       <div class="frame">
-        <header class="masthead">
-          <a class="wordmark" href={url()} aria-label="Overfull, home">
-            <span aria-hidden="true">overfull</span><span class="wm-slug" aria-hidden="true"></span>
-          </a>
-          <nav aria-label="Main">
-            <ul class="nav">
-              {nav.map((n) => (
-                <li><a href={n.href} aria-current={section === n.key ? 'page' : undefined}>{n.label}</a></li>
-              ))}
-              <li><a href={REPO_URL}>GitHub</a></li>
-            </ul>
-          </nav>
-          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" title="Dark (lightbox) theme">
-            Dark<span class="sr-only"> theme</span>
-          </button>
-        </header>
         <main id="main" tabindex="-1">
           <slot />
         </main>
-        <footer class="colophon">
-          <div>
-            <h2>Overfull</h2>
-            <p>Preflight for the paper you already have. It checks the build, the PDF, the references, accessibility and venue rules of a LaTeX paper or thesis, whether you write by hand or with a coding agent.</p>
-          </div>
-          <div>
-            <h2>Pages</h2>
-            <ul>
-              <li><a href={url('docs/')}>Guide</a></li>
-              <li><a href={url('rules/')}>Rule index</a></li>
-              <li><a href={url('check/')}>Browser check</a></li>
-              <li><a href={url('templates/')}>Templates</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2>Source</h2>
-            <ul>
-              <li><a href={REPO_URL}>github.com/amet13/overfull</a></li>
-              <li><a href={`${REPO_URL}/issues`}>Issues</a></li>
-              <li><a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>Changelog</a></li>
-            </ul>
-          </div>
-          <p class="pair">Before you submit: overfull. After they read it: <a href="https://amet13.github.io/proofback/">proofback</a>. Also in the paper pipeline: <a href="https://amet13.github.io/paperlock/">paperlock</a> (numbers match results) and <a href="https://amet13.github.io/shipout/">shipout</a> (send it out clean).</p>
-          <nav class="pl-cards" aria-label="The four pipeline tools"><a class="pl-card" data-t="paperlock" href="https://amet13.github.io/paperlock/"><b>paperlock</b><span>experiment results</span></a><a class="pl-card" data-t="overfull" href="https://amet13.github.io/overfull/" aria-current="page"><b>overfull</b><span>layout and checks</span></a><a class="pl-card" data-t="proofback" href="https://amet13.github.io/proofback/"><b>proofback</b><span>reviewer comments</span></a><a class="pl-card" data-t="shipout" href="https://amet13.github.io/shipout/"><b>shipout</b><span>camera-ready</span></a></nav>
-        </footer>
       </div>
     </div>
+    <footer class="pl-foot">
+      <h2>The paper pipeline</h2>
+      <p class="pl-note">Four tools cover a paper from experiment to camera-ready. Each does one job with fixed rules and prints findings in the same format.</p>
+      <nav class="pl-cards" aria-label="The four pipeline tools"><a class="pl-card" data-t="paperlock" href="https://amet13.github.io/paperlock/"><b>paperlock</b><span>experiment results</span></a><a class="pl-card" data-t="overfull" href="https://amet13.github.io/overfull/" aria-current="page"><b>overfull</b><span>layout and checks</span></a><a class="pl-card" data-t="proofback" href="https://amet13.github.io/proofback/"><b>proofback</b><span>reviewer comments</span></a><a class="pl-card" data-t="shipout" href="https://amet13.github.io/shipout/"><b>shipout</b><span>camera-ready</span></a></nav>
+      <div class="pl-foot-cols">
+        <div>
+          <h2>overfull</h2>
+          <p>Preflight for the paper you already have. It checks the build, the PDF, the references, accessibility and venue rules of a LaTeX paper or thesis, whether you write by hand or with a coding agent.</p>
+        </div>
+        <div>
+          <h2>Pages</h2>
+          <ul>
+            <li><a href={url('docs/')}>Guide</a></li>
+            <li><a href={url('rules/')}>Rule index</a></li>
+            <li><a href={url('check/')}>Browser check</a></li>
+            <li><a href={url('templates/')}>Templates</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Source</h2>
+          <ul>
+            <li><a href={REPO_URL}>github.com/amet13/overfull</a></li>
+            <li><a href={`${REPO_URL}/issues`}>Issues</a></li>
+            <li><a href={`${REPO_URL}/blob/main/CHANGELOG.md`}>Changelog</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="pl-note">Before you submit: overfull. After they read it: <a href="https://amet13.github.io/proofback/">proofback</a>. Also in the paper pipeline: <a href="https://amet13.github.io/paperlock/">paperlock</a> (numbers match results) and <a href="https://amet13.github.io/shipout/">shipout</a> (send it out clean). overfull is MIT licensed. No cookies, no analytics, no third-party requests.</p>
+    </footer>
     <script>
       // A toggle keeps one label ("Dark theme"); only aria-pressed says whether it is on.
       const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
