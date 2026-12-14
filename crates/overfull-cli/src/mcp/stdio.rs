@@ -48,7 +48,10 @@ impl LineSplitter {
         let mut events = Vec::new();
         let mut start = 0;
         loop {
-            let nl = chunk[start..].iter().position(|b| *b == 0x0a).map(|i| i + start);
+            let nl = chunk[start..]
+                .iter()
+                .position(|b| *b == 0x0a)
+                .map(|i| i + start);
             let end = nl.unwrap_or(chunk.len());
             let piece = &chunk[start..end];
             if !self.skipping {

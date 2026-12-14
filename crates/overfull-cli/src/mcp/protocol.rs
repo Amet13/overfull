@@ -19,6 +19,7 @@ const META_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
 const META_CAPABILITIES: &str = "io.modelcontextprotocol/clientCapabilities";
 const META_SERVER_INFO: &str = "io.modelcontextprotocol/serverInfo";
 
+#[derive(Debug)]
 pub struct Errors {
     pub parse: i64,
     pub invalid_request: i64,
@@ -52,6 +53,7 @@ pub fn mcp_instructions(allow_build: bool) -> String {
     )
 }
 
+#[derive(Debug)]
 pub struct Server<'a> {
     version: String,
     tools: Vec<ToolDef<'a>>,
@@ -71,6 +73,19 @@ fn fail(id: &Value, code: i64, message: &str, data: Option<Value>) -> String {
         e.insert("data".into(), d);
     }
     json!({ "jsonrpc": "2.0", "id": id, "error": Value::Object(e) }).to_string()
+}
+
+/// An integer id the way `JSON.parse` reads it: as a double.
+#[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+fn rounded_id(id: &Value) -> Value {
+    match id {
+        Value::Number(n) if !n.is_f64() => match n.as_f64() {
+            Some(f) if f < 0.0 && f > -9.0e18 => Value::from(f as i64),
+            Some(f) if (0.0..1.8e19).contains(&f) => Value::from(f as u64),
+            _ => id.clone(),
+        },
+        other => other.clone(),
+    }
 }
 
 impl<'a> Server<'a> {
@@ -134,7 +149,12 @@ impl<'a> Server<'a> {
                     Some(a) => a,
                 };
                 let Some(args) = args.as_object() else {
-                    return fail(id, ERR.invalid_params, "Tool arguments must be an object", None);
+                    return fail(
+                        id,
+                        ERR.invalid_params,
+                        "Tool arguments must be an object",
+                        None,
+                    );
                 };
                 if let Some(problem) = validate_args(&tool.input_schema, args) {
                     let mut m = Map::new();
@@ -169,7 +189,10 @@ impl<'a> Server<'a> {
             ));
         };
         let msg = js_normalize(parsed);
-        let Some(msg) = msg.as_object().filter(|m| m.get("jsonrpc") == Some(&json!("2.0"))) else {
+        let Some(msg) = msg
+            .as_object()
+            .filter(|m| m.get("jsonrpc") == Some(&json!("2.0")))
+        else {
             return Some(fail(
                 &null,
                 ERR.invalid_request,
@@ -197,7 +220,9 @@ impl<'a> Server<'a> {
             }
             return None;
         }
-        let id = &msg["id"];
+        // JSON.parse reads every number as a double.
+        let id_value = rounded_id(&msg["id"]);
+        let id = &id_value;
         if !id.is_string() && !id.is_number() {
             return Some(fail(
                 &null,
@@ -231,7 +256,11 @@ impl<'a> Server<'a> {
                 ));
             };
             self.legacy_ready = true;
-            let version = if LEGACY_VERSIONS.contains(&v) { v } else { LEGACY_LATEST };
+            let version = if LEGACY_VERSIONS.contains(&v) {
+                v
+            } else {
+                LEGACY_LATEST
+            };
             return Some(reply(
                 id,
                 json!({

@@ -35,6 +35,14 @@ pub struct ToolDef<'a> {
     pub run: Box<dyn Fn(&Json) -> ToolOutput + 'a>,
 }
 
+impl std::fmt::Debug for ToolDef<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToolDef")
+            .field("name", &self.name)
+            .finish_non_exhaustive()
+    }
+}
+
 /// What `tools/list` shows: the definition without the function.
 #[must_use]
 pub fn tool_list(tools: &[ToolDef<'_>]) -> Vec<Value> {
@@ -114,7 +122,10 @@ pub fn validate_args(schema: &Value, args: &Json) -> Option<String> {
                 let Some(f) = is_integer(v) else {
                     return bad("must be an integer");
                 };
-                let (min, max) = (num("minimum").unwrap_or(f64::MIN), num("maximum").unwrap_or(f64::MAX));
+                let (min, max) = (
+                    num("minimum").unwrap_or(f64::MIN),
+                    num("maximum").unwrap_or(f64::MAX),
+                );
                 if f < min || f > max {
                     return bad(&format!("must be between {min} and {max}"));
                 }
@@ -159,11 +170,11 @@ fn as_object(v: &Value) -> Option<&Json> {
 
 struct CliRun {
     code: i32,
-    out: String,
     err: String,
     json: Option<Value>,
 }
 
+#[derive(Debug)]
 pub struct ToolCtx {
     pub cwd: String,
     pub env: HashMap<String, String>,
@@ -192,7 +203,7 @@ fn cli(ctx: &ToolCtx, argv: &[String]) -> CliRun {
     let json = serde_json::from_str::<Value>(&out)
         .ok()
         .map(crate::guard::settings::js_normalize);
-    CliRun { code, out, err, json }
+    CliRun { code, err, json }
 }
 
 static RUN_BUILD: LazyLock<Regex> =
@@ -292,7 +303,11 @@ fn js_str(v: Option<&Value>) -> String {
         None => "undefined".into(),
         Some(Value::String(s)) => s.clone(),
         Some(Value::Null) => "null".into(),
-        Some(Value::Array(a)) => a.iter().map(|x| js_str(Some(x))).collect::<Vec<_>>().join(","),
+        Some(Value::Array(a)) => a
+            .iter()
+            .map(|x| js_str(Some(x)))
+            .collect::<Vec<_>>()
+            .join(","),
         Some(Value::Object(_)) => "[object Object]".into(),
         Some(other) => other.to_string(),
     }
@@ -309,7 +324,10 @@ fn truthy(v: Option<&Value>) -> bool {
 }
 
 fn candidates_text(j: &Json) -> String {
-    let list: &[Value] = j.get("candidates").and_then(Value::as_array).map_or(&[], Vec::as_slice);
+    let list: &[Value] = j
+        .get("candidates")
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice);
     list.iter()
         .take(10)
         .map(|c| {
@@ -331,7 +349,10 @@ fn candidates_text(j: &Json) -> String {
             } else {
                 String::new()
             };
-            format!("  - {} ({author}{year}) \u{2014} {id}", js_str(o.get("title")))
+            format!(
+                "  - {} ({author}{year}) \u{2014} {id}",
+                js_str(o.get("title"))
+            )
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -340,7 +361,10 @@ fn candidates_text(j: &Json) -> String {
 /// A JSON result as text (for every client) and as structuredContent (for those that read it).
 fn json_result(value: &Value, wrap: Option<&str>) -> ToolOutput {
     let mut m = Map::new();
-    m.insert("content".into(), Value::Array(vec![text(&value.to_string())]));
+    m.insert(
+        "content".into(),
+        Value::Array(vec![text(&value.to_string())]),
+    );
     let structured = match wrap {
         Some(w) => {
             let mut s = Map::new();
@@ -416,18 +440,19 @@ fn main_arg(ctx: &ToolCtx, args: &Json) -> Result<Option<String>, ToolOutput> {
     let Some(main) = str_arg(args, "main") else {
         return Ok(None);
     };
-    let checked = safe_rel_path(main, "main file")
-        .and_then(|m| inside_root(&ctx.cwd, &m, "Main file"));
+    let checked =
+        safe_rel_path(main, "main file").and_then(|m| inside_root(&ctx.cwd, &m, "Main file"));
     usage_message(checked.map(|_| String::new()))
         .map(|_| Some(main.to_string()))
         .map_err(|m| failure(&m))
 }
 
-#[allow(clippy::too_many_lines)]
+#[allow(clippy::too_many_lines, clippy::cast_sign_loss)]
 pub fn create_tools(ctx: &ToolCtx) -> Vec<ToolDef<'_>> {
     let allow_build = ctx.allow_build;
     let message = move |r: &CliRun, what: &str| cli_message(r, what, allow_build);
-    let main_desc = "Main .tex file, relative to the project. Default: from overfull.yml or detected.";
+    let main_desc =
+        "Main .tex file, relative to the project. Default: from overfull.yml or detected.";
     let ids: Vec<Value> = CHECK_IDS.iter().map(|c| (*c).into()).collect();
 
     let check = ToolDef {
@@ -500,7 +525,7 @@ pub fn create_tools(ctx: &ToolCtx) -> Vec<ToolDef<'_>> {
             let max = args
                 .get("maxProblems")
                 .and_then(Value::as_f64)
-                .map_or(MCP_MAX_PROBLEMS, |f| f as u64);
+                .map_or(MCP_MAX_PROBLEMS, |f| f.max(0.0) as u64);
             let cursor: Option<Cursor> = str_arg(args, "cursor").and_then(decode_cursor);
             if str_arg(args, "cursor").is_some() && cursor.is_none() {
                 return failure(
@@ -868,7 +893,16 @@ pub fn create_tools(ctx: &ToolCtx) -> Vec<ToolDef<'_>> {
     };
 
     if allow_build {
-        vec![build, check, cite, fix_preview, pack, explain, pages, doctor]
+        vec![
+            build,
+            check,
+            cite,
+            fix_preview,
+            pack,
+            explain,
+            pages,
+            doctor,
+        ]
     } else {
         vec![check, cite, fix_preview, pack, explain, pages, doctor]
     }

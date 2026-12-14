@@ -35,6 +35,7 @@ pub mod guard;
 pub mod io;
 pub mod jspath;
 pub mod locator;
+pub mod mcp;
 pub mod project;
 pub mod report;
 pub mod safety;
