@@ -290,7 +290,7 @@ PDF in the repository, on the `tests/papers` PDFs when `pdflatex` is installed, 
 synthetic PDFs it writes (small and scaled text, two columns, rotation, crop box, UTF-16
 info strings, XMP, viewer preferences, a struct tree with a role map, Alt text and figures on
 two pages, an empty struct tree). Result: 16 PDFs, 12 identical, 4 with tolerated differences
-only, 0 failing. Not in CI yet (needs the release build, about six minutes cold).
+only, 0 failing. Not in CI yet: `pdf_oxide` builds a cdylib and a staticlib as well, so a cold release build took more than the 15 minute limit of the `rust-fuzz` job and cancelled it. The extraction is therefore the opt-in cargo feature `extract` of `overfull-pdf` (`cargo test -p overfull-pdf --features extract`; the script builds it itself). A follow-up that edits `.github/` should add a job that runs the script on a cached build, then make the feature default.
 
 **Crates evaluated** (pure Rust and licence compatible unless noted):
 
@@ -338,9 +338,9 @@ tenths) and the four text edges (text), on all 16 files.
 - `images` (`pdfimages -list`) and `fonts` (`pdffonts`) were never part of
   `extractPdfFacts`: the CLI adds them from the poppler tools, and `parse_pdffonts` and
   `parse_pdfimages` port those parsers. The Rust CLI keeps shelling out to them.
-- Speed and size: `pdf_oxide` adds 172 crates (about 2 minutes of cold build, a few MB of
-  binary). Release builds of the example take about 6 minutes cold on the session machine;
-  `cargo test` is unaffected after the first build.
+- Speed and size: `pdf_oxide` adds 172 crates (about 2 minutes of cold dev build) and a
+  cdylib and staticlib of several GB in `target/`. A cold release build of the example
+  takes 4 to 6 minutes on a multi-core machine, hence the opt-in feature.
 
 **Fallback if the larger corpus shows a gap.** Keep `pdf_oxide` for metadata, page boxes,
 tagged flag and struct tree (all exact), and take page text and small text from
