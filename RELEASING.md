@@ -49,8 +49,8 @@ release is published.
 
 ## Exit checklist (after publishing)
 
-- [ ] `release.yml` finished green: tag, GitHub release, executables, template PDFs, `SHA256SUMS`, provenance, both images, major tag moved.
-- [ ] A smoke test of the published files passed: `docker run ghcr.io/amet13/overfull:X.Y.Z --version`, and `overfull.cjs --version` from the release.
+- [ ] `release.yml` finished green: tag, GitHub release, executables (built from `crates/overfull-cli`), `overfull-node.tgz`, template PDFs, `SHA256SUMS`, provenance, both images, major tag moved.
+- [ ] A smoke test of the published files passed: `docker run ghcr.io/amet13/overfull:X.Y.Z --version`, and `install.sh` from the release installs a binary whose `--version` is X.Y.Z (the same for `overfull-node.tgz`: `OVERFULL_RUST_BIN` aside, `node npm/bin/overfull.js --version` from the unpacked tarball).
 - [ ] The package-manifests pull request (Homebrew, Scoop, Nix, MCP Registry) is merged.
 - [ ] The release notes match the CHANGELOG section.
 - [ ] The tracking issue is closed with a link to the release.

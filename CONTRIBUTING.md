@@ -137,7 +137,7 @@ dependency bumps into one line. The version is a minor bump when the section has
    Run workflow, pick `main`, tick **publish** and run it. No clone needed. It:
    - refuses to run unless CI passed on that commit and `vX.Y.Z` is not
      released yet;
-   - builds the executables, `overfull.cjs`, template PDFs, `SHA256SUMS` and
+   - builds the executables (Rust, from `crates/overfull-cli`), `overfull-node.tgz`, template PDFs, `SHA256SUMS` and
      the signed provenance, and makes sure the commit's images exist;
    - in the `release` environment (no approval needed), publishes
      `ghcr.io/amet13/overfull:X.Y.Z`, `X.Y` and `X`, then creates the `vX.Y.Z`
