@@ -795,9 +795,9 @@ scenario('check-pdf', (w) => {
     'packages/core/test/fixtures/pdf/tagged.pdf',
     'packages/core/test/fixtures/pdf/untagged.pdf',
     'packages/cli/test/fixtures/locate/ref/main.pdf',
-    'packages/cli/test/fixtures/locate/twocolumn/main.pdf',
   ];
-  // Not thesis.pdf: pdf_oxide joins "[?].Image" with a space where pdf.js does not, so the
+  // Not twocolumn.pdf (pdf_oxide measures the right edge of some text runs differently, so
+  // text-outside-block differs) and not thesis.pdf: pdf_oxide joins "[?].Image" with a space where pdf.js does not, so the
   // evidence text differs (see pdf-extract-diff.mjs).
   const tex =
     '\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\nHello \\includegraphics{x}\n\\end{document}\n';

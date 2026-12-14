@@ -1301,32 +1301,3 @@ pub fn run_check(opts: &CheckOptions) -> Result<Report, CliError> {
         checks: results,
     })
 }
-
-/// The file SARIF results without a source file point at: the project's main file when it
-/// exists (GitHub shows only results that have a location).
-#[must_use]
-pub fn sarif_fallback_file(
-    cwd: &str,
-    env: &Env,
-    config_path: Option<&str>,
-    main: Option<&str>,
-) -> Option<String> {
-    let cfg = load_config(cwd, config_path, env, main).ok()?;
-    exists(&join(&cfg.root, &cfg.main)).then_some(cfg.main)
-}
-
-/// Exit code for a report: 1 when it fails the `failOn` threshold, or nothing or not the
-/// document was checked.
-#[must_use]
-pub fn exit_code_for(report: &Report, fail_on: &str) -> i32 {
-    if fail_on == "never" {
-        return 0;
-    }
-    if matches!(
-        report.status,
-        ReportStatus::Fail | ReportStatus::Skipped | ReportStatus::Incomplete
-    ) {
-        return 1;
-    }
-    i32::from(fail_on == "warning" && report.status == ReportStatus::Warn)
-}

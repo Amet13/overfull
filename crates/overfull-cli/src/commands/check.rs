@@ -5,14 +5,14 @@
 use super::backend::note_project;
 use super::fix::{proposal_patches, read_source};
 use crate::args::{Opt, Value as ArgValue, list, parse};
-use crate::check::{CheckOptions, exit_code_for, run_check};
+use crate::check::{CheckOptions, run_check};
 use crate::closest::closest;
 use crate::config::{load_config, locate_project, parse_checks};
 use crate::data;
 use crate::explain::every_rule;
 use crate::io::{CliError, Io, use_color};
 use crate::jspath::{relative, resolve};
-use crate::report::{REPORT_FORMATS, RenderOptions, render_report};
+use crate::report::{REPORT_FORMATS, RenderOptions, exit_code_for, render_report};
 use crate::safety::{ReportTarget, is_ci, report_target, write_report};
 use overfull_model::Report;
 use overfull_refs::RefResult;
@@ -444,10 +444,11 @@ impl Run<'_> {
                         .map(str::to_string),
                     main: self.files.main.clone(),
                     full_report: full_report.clone(),
-                    fixes: fixes.clone(),
+                    fixes: Some(fixes.clone()),
                     ..RenderOptions::default()
                 },
             )
+            .unwrap_or_default()
         };
         for (format, target) in &self.writes {
             write_report(target, &render(format))?;

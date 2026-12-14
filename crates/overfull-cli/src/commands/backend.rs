@@ -86,18 +86,21 @@ impl Backend for CheckBackend {
                         env: env.clone(),
                         config_path: config.clone(),
                         main: main.clone(),
-                        fixes: patches
-                            .iter()
-                            .map(|q| ProposedFix {
-                                rule: q.rule.clone(),
-                                file: q.file.clone(),
-                                line: q.line,
-                                diff: q.diff.clone(),
-                            })
-                            .collect(),
+                        fixes: Some(
+                            patches
+                                .iter()
+                                .map(|q| ProposedFix {
+                                    rule: q.rule.clone(),
+                                    file: q.file.clone(),
+                                    line: q.line,
+                                    diff: q.diff.clone(),
+                                })
+                                .collect(),
+                        ),
                         ..RenderOptions::default()
                     },
                 )
+                .unwrap_or_default()
             }),
         })
     }
