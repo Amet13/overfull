@@ -24,10 +24,12 @@ pub mod closest;
 pub mod data;
 pub mod dispatch;
 pub mod explain;
+pub mod git_remote;
 pub mod guard;
 pub mod io;
 pub mod jspath;
 pub mod safety;
+pub mod safety_paths;
 pub mod text;
 
 pub use dispatch::main_with;
