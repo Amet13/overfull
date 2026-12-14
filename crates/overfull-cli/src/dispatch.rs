@@ -113,6 +113,7 @@ fn run(argv: &[String], io: &Io) -> i32 {
         "build" => crate::commands::build::build_command(rest, io),
         "init" => crate::commands::init::init_command(rest, io),
         "adopt" => crate::commands::init::adopt_command(rest, io),
+        "mcp" => crate::commands::mcp::mcp_command(rest, io, &mut std::io::stdin()),
         "doctor" => crate::doctor::doctor_command(rest, io),
         "guard" => guard_command(rest, io, &|| read_process_stdin(io)),
         _ => stub(cmd, rest, io),
