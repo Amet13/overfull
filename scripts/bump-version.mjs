@@ -4,7 +4,8 @@
 //   node scripts/bump-version.mjs 3.1.0 --dry-run   show what would change
 //   node scripts/bump-version.mjs 3.1.0             change the files
 //
-// Updates the package.json of the CLI, core and Action, gemini-extension.json, core's VERSION constant
+// Updates the package.json of the CLI, core, Action and the npm/ launcher, gemini-extension.json, the
+// version the Rust binary prints (crates/overfull-cli/data/cli.json), core's VERSION constant
 // and CITATION.cff (version, date-released). On a new major version it also moves
 // every `ghcr.io/amet13/overfull:<major>` image tag and `amet13/overfull@v<major>`
 // Action reference in tracked files (templates, docs, site, CLI defaults).
@@ -47,6 +48,8 @@ for (const rel of [
   'packages/core/package.json',
   'action/package.json',
   'gemini-extension.json',
+  'npm/package.json',
+  'crates/overfull-cli/data/cli.json',
 ]) {
   mustEdit(rel, /("version":\s*")[^"]+(")/, `$1${next}$2`);
 }

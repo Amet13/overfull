@@ -24,7 +24,14 @@ downloads its `SHA256SUMS`, runs the generator and opens an automation pull
 request (`automation/packaging`), which ci merges when it passes. Do not edit the
 files by hand; a test checks that they are exactly what the generator writes.
 
-Every release also attaches `overfull.rb` and `overfull.json` as release files.
+Every release also attaches `overfull.rb` and `overfull.json` as release files, and
+`overfull-node.tgz`, the `npm/` launcher with the five binaries in `vendor/`, built by
+`packaging/pack-npm.mjs` (not published to npm; run the contract test through it with
+`scripts/test-npm-wrapper.sh`).
+
+The files these manifests name are the Rust binary built from `crates/overfull-cli`: the
+asset names (`overfull-linux-x64`, `overfull-win-x64.exe`, ...) did not change with the switch
+from the Node single executable, so the generator did not either.
 
 The daily `mcp-registry` workflow lists the version in `server.json` in the MCP
 Registry once it is on `main` and not listed yet (see MAINTAINING.md).

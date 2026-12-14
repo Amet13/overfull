@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- The `overfull` binary that releases, `install.sh`, `install.ps1`, Homebrew, Scoop, Nix and the Docker images ship is now the Rust build (`crates/overfull-cli`), as 4.x with an unchanged contract: commands, flags, exit codes, report formats and the `schema_version` stay as they were, which `scripts/contract.mjs`, the CLI goldens and a 16,820-run differential against the TypeScript build check. A `check` takes about 10 ms instead of 82 ms. The binary is about 16 MB (7 MB gzipped) and needs no Node.js; the images no longer carry Node.js; the installers replace the `overfull.cjs` and launcher of an earlier install. Release asset names are unchanged except that `overfull.cjs` is gone. Phase 8 of `docs/design/rust-rewrite.md`.
+
 ### Added
+
+- `npm/`: a thin Node launcher for the binary (`overfull-node.tgz` on each release, not on npm), with `OVERFULL_RUST_BIN` and `OVERFULL_ENGINE=node` (plus `OVERFULL_NODE_CLI`) to run the TypeScript build side by side until it is removed. `packaging/pack-npm.mjs` builds it; `scripts/test-npm-wrapper.sh` runs the contract test through it.
 
 - Venue profiles `acl-rolling-review` and `emnlp-2026`: notes now record the ARR rules that anonymized supplements and repository links are required, download-tracking file hosts such as Dropbox are not allowed, and overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review." Re-read on 2026-12-14.
 - Site: the pipeline bar links the paper workflow guide next to the four tools. Part of #346.
