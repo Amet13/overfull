@@ -21,7 +21,7 @@ overfull-bib = { path = "../overfull-bib" }
 overfull-fix = { path = "../overfull-fix" }
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
-overfull-pdf = { path = "../overfull-pdf" }
+overfull-pdf = { path = "../overfull-pdf", features = ["extract"] }
 overfull-report = { version = "0.1.0", path = "../overfull-report" }
 overfull-venue = { version = "0.1.0", path = "../overfull-venue" }
 overfull-refs = { path = "../overfull-refs", features = ["ureq"] }

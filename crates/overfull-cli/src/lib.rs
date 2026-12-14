@@ -42,6 +42,7 @@ pub mod report;
 pub mod safety;
 pub mod safety_paths;
 pub mod supplement;
+pub mod templates;
 pub mod text;
 pub mod tools;
 pub mod verapdf;
