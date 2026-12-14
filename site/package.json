@@ -10,18 +10,18 @@
     "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
-    "@fontsource/commit-mono": "5.3.0",
-    "@fontsource/libertinus-sans": "5.3.0",
-    "@fontsource/libertinus-serif": "5.3.0",
+    "@fontsource/commit-mono": "5.3.1",
+    "@fontsource/libertinus-sans": "5.3.1",
+    "@fontsource/libertinus-serif": "5.3.1",
     "@overfull/core": "workspace:*",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/sitemap": "3.7.6",
+    "@astrojs/sitemap": "3.7.7",
     "@axe-core/playwright": "4.14.1",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "shiki": "4.6.0",
     "typescript": "6.0.3"
   }

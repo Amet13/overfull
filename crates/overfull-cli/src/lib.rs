@@ -22,6 +22,7 @@
 pub mod args;
 pub mod cache;
 pub mod closest;
+pub mod commands;
 pub mod config;
 pub mod data;
 pub mod dispatch;
@@ -33,6 +34,7 @@ pub mod io;
 pub mod jspath;
 pub mod locator;
 pub mod project;
+pub mod report;
 pub mod safety;
 pub mod text;
 pub mod tools;
