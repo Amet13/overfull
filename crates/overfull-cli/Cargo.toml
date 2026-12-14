@@ -22,6 +22,7 @@ overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
 overfull-pdf = { path = "../overfull-pdf" }
 overfull-refs = { path = "../overfull-refs" }
+fancy-regex = "0.14"
 regex.workspace = true
 serde_json.workspace = true
 

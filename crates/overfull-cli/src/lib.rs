@@ -27,6 +27,8 @@ pub mod explain;
 pub mod guard;
 pub mod io;
 pub mod jspath;
+pub mod paths;
+pub mod project_files;
 pub mod safety;
 pub mod text;
 
