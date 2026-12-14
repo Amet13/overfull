@@ -352,4 +352,3 @@ tagged flag and struct tree (all exact), and take page text and small text from
 poppler is installed. That changes the contract in one way: `facts` would depend on poppler
 being present for text rules, so those rules would need the same "tool missing" note that
 `figure-text-too-small` and `low-resolution-image` already give when `pdfimages` is absent.
-
