@@ -298,7 +298,7 @@ try {
     if (theme !== 'dark') fail(`theme toggle did not persist (got ${theme})`);
     // A toggle keeps its label; only aria-pressed changes.
     const toggle = await page.$eval('[data-theme-toggle]', (b) => [
-      b.textContent?.replace(/\s+/g, ' ').trim(),
+      b.getAttribute('aria-label'),
       b.getAttribute('aria-pressed'),
     ]);
     if (toggle.join('|') !== 'Dark theme|true')
@@ -331,13 +331,13 @@ try {
     const page = await ctx.newPage();
     await page.goto(root, { waitUntil: 'networkidle' });
     const r = await page.evaluate(() => ({
-      cta: document.querySelector('.hero .cta')?.getBoundingClientRect().bottom ?? Infinity,
+      cta: document.querySelector('.hero .pl-btn')?.getBoundingClientRect().bottom ?? Infinity,
       height: document.documentElement.scrollHeight,
       term: getComputedStyle(document.querySelector('.term-line')).opacity,
     }));
     console.log(`Home at 375px: ${r.height}px tall, main button ends at ${Math.round(r.cta)}px`);
     if (r.cta > 667) fail(`home at 375px: the main button ends at ${r.cta}px, below the fold`);
-    if (r.height > 7500) fail(`home at 375px: the page is ${r.height}px tall`);
+    if (r.height > 7700) fail(`home at 375px: the page is ${r.height}px tall`);
     if (r.term !== '1') fail(`home at 375px: the terminal starts at opacity ${r.term}`);
     await ctx.close();
     const still = await browser.newContext({

@@ -296,97 +296,14 @@ hr {
 /* ---------- The sheet ---------- */
 .sheet-paper {
   background: var(--paper);
-  max-width: 78rem;
-  margin: 0 auto;
-  min-height: 100vh;
+  min-height: 60vh;
   position: relative;
 }
 
 .frame {
-  padding-inline: clamp(1rem, 4.5vw, 4rem);
-}
-
-/* Masthead */
-.masthead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 2rem;
-  padding-block: 1.25rem 1rem;
-  border-bottom: 1px solid var(--ink);
-}
-.wordmark {
-  font-size: var(--s1);
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  letter-spacing: -0.005em;
-  margin-right: auto;
-}
-/* The wordmark, the same construction as proofback's: the lowercase name, then a
-   square of 0.45em with a 0.15em gap, on the baseline. overfull's square is the slug. */
-.wordmark .wm-slug {
-  display: inline-block;
-  width: 0.45em;
-  height: 0.45em;
-  margin-left: 0.15em;
-  vertical-align: baseline;
-  background: var(--slug);
-}
-.masthead nav {
-  order: 3;
-  width: 100%;
-}
-@media (min-width: 900px) {
-  .masthead nav {
-    order: 2;
-    width: auto;
-  }
-  .theme-toggle {
-    order: 3;
-  }
-}
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.4rem;
-  align-items: baseline;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--sans);
-  font-size: var(--s-1);
-}
-.nav a {
-  text-decoration: none;
-  padding-block: 0.3rem;
-  border-bottom: 1px solid transparent;
-}
-.nav a:hover {
-  border-bottom-color: var(--slug);
-}
-.nav a[aria-current="page"] {
-  border-bottom: 2px solid var(--slug);
-}
-.theme-toggle {
-  order: 2;
-  font: inherit;
-  font-family: var(--sans);
-  font-size: var(--s-1);
-  background: none;
-  color: var(--ink);
-  border: 1px solid var(--hair-strong);
-  padding: 0.1rem 0.6rem;
-  cursor: pointer;
-  min-height: 2rem;
-}
-.theme-toggle:hover {
-  border-color: var(--ink);
-}
-.theme-toggle[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
+  max-width: var(--pl-measure);
+  margin: 0 auto;
+  padding-inline: var(--pl-gutter);
 }
 
 /* Running head: where the page sits (a breadcrumb), in the sans, as in a
@@ -507,39 +424,6 @@ section.block::after {
 }
 .cmd .c {
   color: var(--code-comment);
-}
-
-/* Footer: a colophon */
-.colophon {
-  margin-top: 5rem;
-  padding-block: 2rem 3rem;
-  border-top: 1px solid var(--ink);
-  font-size: var(--s-1);
-  color: var(--ink-2);
-  display: grid;
-  gap: 1.5rem 3rem;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-}
-.colophon h2 {
-  font-size: var(--s-1);
-  font-family: var(--sans);
-  font-weight: 600;
-  color: var(--ink-3);
-  margin-bottom: 0.4rem;
-}
-.colophon ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.colophon li {
-  margin-bottom: 0.25rem;
-}
-.colophon .pair {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--hair);
 }
 
 /* ---------- Severity / status marks ---------- */
@@ -881,9 +765,8 @@ select {
   body {
     background: none;
   }
-  .masthead nav,
-  .theme-toggle,
-  .colophon {
+  .pl-head nav,
+  .pl-foot {
     display: none;
   }
 }
@@ -894,26 +777,5 @@ select {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) img.page-preview {
     filter: brightness(0.82) contrast(1.05);
-  }
-}
-
-/* pipeline design system (pipeline.shared.css) */
-:root {
-  --pl-measure: 78rem;
-  --pl-gutter: clamp(1rem, 4.5vw, 4rem);
-}
-.colophon .pl-cards {
-  grid-column: 1 / -1;
-  padding-top: 1rem;
-  border-top: 1px solid var(--hair);
-}
-.colophon .pl-card {
-  color: var(--ink);
-  text-decoration: none;
-}
-/* On narrow screens the pair line above and the pipeline bar already link all four tools. */
-@media (max-width: 560px) {
-  .colophon .pl-cards {
-    display: none;
   }
 }
