@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Updates the pins Dependabot cannot: Node.js and veraPDF in docker/Dockerfile (version and
+// Updates the pins Dependabot cannot: the Rust toolchain version and veraPDF in docker/Dockerfile (veraPDF with its
 // SHA-256), the Debian snapshot the TeX images install from (DEBIAN_SNAPSHOT), and pnpm in
 // package.json (packageManager) together with docker/pnpm.
 //
 //   node scripts/update-pins.mjs            write the changes, print what changed
 //   node scripts/update-pins.mjs --check    print what would change, exit 1 if anything would
 //
-// Node.js stays on the major version already pinned (26) and takes its newest release;
-// the hashes come from nodejs.org's SHASUMS256.txt. veraPDF takes the newest greenfield
+// Rust takes the newest stable release from static.rust-lang.org (rustup-init itself is pinned by
+// SHA-256 and moved by hand). veraPDF takes the newest greenfield
 // installer on software.verapdf.org; its hash is computed from the download, the same file
 // the image build checks. pnpm takes the newest release of the pinned major from the npm
 // registry that is older than pnpm-workspace.yaml's minimumReleaseAge. DEBIAN_SNAPSHOT follows the TeX Live base digests (which Dependabot moves): it
@@ -52,27 +52,13 @@ function setArg(text, name, value) {
 
 const argOf = (text, name) => new RegExp(`^ARG ${name}=(\\S+)$`, 'm').exec(text)?.[1];
 
-async function node(docker) {
-  const current = argOf(docker, 'NODE_VERSION');
-  const major = current.split('.')[0];
-  const index = await get('https://nodejs.org/dist/index.json', 'json');
-  const latest = index
-    .map((r) => r.version.replace(/^v/, ''))
-    .filter((v) => v.split('.')[0] === major)
-    .sort(cmpVersions)
-    .at(-1);
+async function rust(docker) {
+  const current = argOf(docker, 'RUST_VERSION');
+  const toml = await get('https://static.rust-lang.org/dist/channel-rust-stable.toml');
+  const latest = /\[pkg\.rust\]\s*version = "(\d+\.\d+\.\d+) /.exec(toml)?.[1];
   if (!latest || cmpVersions(latest, current) <= 0) return docker;
-  const sums = await get(`https://nodejs.org/dist/v${latest}/SHASUMS256.txt`);
-  const sumOf = (file) => {
-    const line = sums.split('\n').find((l) => l.trim().endsWith(`  ${file}`));
-    if (!line) throw new Error(`SHASUMS256.txt for v${latest} has no ${file}`);
-    return line.split(/\s+/)[0];
-  };
-  let out = setArg(docker, 'NODE_VERSION', latest);
-  out = setArg(out, 'NODE_SHA256_AMD64', sumOf(`node-v${latest}-linux-x64.tar.xz`));
-  out = setArg(out, 'NODE_SHA256_ARM64', sumOf(`node-v${latest}-linux-arm64.tar.xz`));
-  changes.push(`Node.js ${current} → ${latest}`);
-  return out;
+  changes.push(`Rust ${current} → ${latest}`);
+  return setArg(docker, 'RUST_VERSION', latest);
 }
 
 async function verapdf(docker) {
@@ -197,7 +183,7 @@ async function main() {
   const dockerPath = join(root, 'docker', 'Dockerfile');
   const before = readFileSync(dockerPath, 'utf8');
   let after = before;
-  for (const step of [node, verapdf, debianSnapshot]) {
+  for (const step of [rust, verapdf, debianSnapshot]) {
     try {
       after = await step(after);
     } catch (err) {

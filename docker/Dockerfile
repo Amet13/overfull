@@ -5,10 +5,9 @@
 #   docker build -f docker/Dockerfile --target check -t overfull:check .              # no TeX
 #
 # Stages:
-#   node-dist       Node.js 26 LTS (official binary, checksum-verified), nothing else
-#   builder         node-dist + pnpm: bundles the CLI into one file (overfull.cjs, ~3 MB,
-#                   templates embedded, no node_modules). No TeX Live here, so a code
-#                   change never rebuilds or re-downloads a TeX layer.
+#   builder         Rust toolchain (rustup-init, checksum-verified): compiles the CLI into
+#                   one binary (templates embedded). No TeX Live here, so a code change
+#                   never rebuilds or re-downloads a TeX layer.
 #   verapdf         veraPDF (CLI only), and for the check image a Java runtime cut down
 #                   with jlink to the modules veraPDF uses
 #   texbase-full    TeX Live 2026, scheme-full (pinned digest). No image is built on it
@@ -19,9 +18,9 @@
 #                   (OVERFULL_TEX_INSTALL=1), as any user.
 #   tex             texbase-$TEX_FLAVOR + fonts, poppler, qpdf, veraPDF; Debian packages
 #                   come from snapshot.debian.org at DEBIAN_SNAPSHOT
-#   check           Debian slim + Node + veraPDF (jlink'd Java) + poppler + git + CLI,
+#   check           Debian slim + veraPDF (jlink'd Java) + poppler + git + CLI,
 #                   no TeX Live
-#   overfull        tex + Node + CLI (default target)
+#   overfull        tex + CLI (default target)
 #
 # Behind a TLS-intercepting proxy, pass its CA as an optional build secret; it is
 # trusted only while a download step runs and never stored in a layer:
@@ -30,69 +29,56 @@
 ARG TEX_FLAVOR=slim
 
 # ---------------------------------------------------------------------------
-# node-dist: the Node.js binary, shared by every image
+# builder: the CLI, compiled from crates/overfull-cli
 # ---------------------------------------------------------------------------
-# Pinned by digest (multi-arch index: linux/amd64, linux/arm64).
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS node-dist
+# The Rust toolchain comes from static.rust-lang.org through rustup-init, which is checked
+# against its SHA-256. No TeX Live here, so a code change never rebuilds or re-downloads a
+# TeX layer. The binary links the C library of this Debian release, the same as the images
+# that run it.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
 
-ARG NODE_VERSION=26.14.0
-ARG NODE_SHA256_AMD64=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
-ARG NODE_SHA256_ARM64=99064162db575e6a4cf77a6c34ea278b41d535808078766ec6ebd833915e872b
+ARG RUST_VERSION=1.97.0
+ARG RUSTUP_VERSION=1.28.2
+ARG RUSTUP_SHA256_AMD64=20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c
+ARG RUSTUP_SHA256_ARM64=e3853c5a252fca15252d07cb23a1bdd9377a8c6f3efa01531109281ae47f841c
 ARG TARGETARCH
+ENV CARGO_HOME=/opt/cargo RUSTUP_HOME=/opt/rustup PATH=/opt/cargo/bin:$PATH \
+    CARGO_INCREMENTAL=0
 
 RUN --mount=type=secret,id=build_ca,required=false \
     set -eux; \
     apt-get update; \
-    # libatomic1: Node.js 26 links against it (the builder stage runs node here).
-    apt-get install --no-install-recommends -y ca-certificates curl xz-utils libatomic1; \
+    apt-get install --no-install-recommends -y ca-certificates curl gcc libc6-dev; \
     if [ -s /run/secrets/build_ca ]; then cp /run/secrets/build_ca /usr/local/share/ca-certificates/zz-build-ca.crt && update-ca-certificates >/dev/null; fi; \
     arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
     case "$arch" in \
-      amd64) node_arch=x64;   sum="${NODE_SHA256_AMD64}" ;; \
-      arm64) node_arch=arm64; sum="${NODE_SHA256_ARM64}" ;; \
+      amd64) triple=x86_64-unknown-linux-gnu;  sum="${RUSTUP_SHA256_AMD64}" ;; \
+      arm64) triple=aarch64-unknown-linux-gnu; sum="${RUSTUP_SHA256_ARM64}" ;; \
       *) echo "unsupported architecture: $arch" >&2; exit 1 ;; \
     esac; \
-    curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.xz"; \
-    echo "${sum}  /tmp/node.tar.xz" | sha256sum -c -; \
-    mkdir -p /opt/node; \
-    tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1 --no-same-owner \
-      --exclude='*/CHANGELOG.md' --exclude='*/README.md' --exclude='*/include' --exclude='*/share'; \
-    rm /tmp/node.tar.xz; \
+    curl -fsSLo /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/${triple}/rustup-init"; \
+    echo "${sum}  /tmp/rustup-init" | sha256sum -c -; \
+    chmod +x /tmp/rustup-init; \
+    /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain "${RUST_VERSION}"; \
+    rm /tmp/rustup-init; \
     rm -rf /var/lib/apt/lists/*; \
-    /opt/node/bin/node --version
-
-# ---------------------------------------------------------------------------
-# builder: the CLI as one self-contained file
-# ---------------------------------------------------------------------------
-FROM node-dist AS builder
-ENV PATH=/opt/node/bin:$PATH
-
-# pnpm comes from docker/pnpm/package-lock.json: `npm ci` checks every package against
-# its integrity hash.
-COPY docker/pnpm/package.json docker/pnpm/package-lock.json /opt/pnpm/
-RUN --mount=type=secret,id=build_ca,required=false \
-    NODE_EXTRA_CA_CERTS=/run/secrets/build_ca npm ci --prefix /opt/pnpm --no-audit --no-fund \
- && ln -s /opt/pnpm/node_modules/.bin/pnpm /usr/local/bin/pnpm
+    cargo --version
 
 WORKDIR /src
-# Manifests first: the dependency layer is reused until a lockfile changes.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
-COPY packages/core/package.json packages/core/
-COPY packages/cli/package.json packages/cli/
-RUN --mount=type=cache,id=pnpm-store,target=/root/.cache/pnpm-store \
-    --mount=type=secret,id=build_ca,required=false \
-    export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca \
- && pnpm config set store-dir /root/.cache/pnpm-store \
- && pnpm install --frozen-lockfile --filter overfull-monorepo --filter overfull...
-
-COPY packages/core packages/core
-COPY packages/cli packages/cli
+# Cargo.lock is used as it is (--locked): the image builds the dependencies the release
+# tested. The registry and git caches and the target folder are build caches, never layers.
+COPY Cargo.toml Cargo.lock ./
+COPY crates crates
 COPY templates templates
-COPY scripts/build-standalone.mjs scripts/
-RUN node scripts/build-standalone.mjs \
+RUN --mount=type=cache,id=cargo-registry,target=/opt/cargo/registry \
+    --mount=type=cache,id=cargo-target-${TARGETARCH},target=/src/target \
+    --mount=type=secret,id=build_ca,required=false \
+    export SSL_CERT_FILE=/run/secrets/build_ca CARGO_HTTP_CAINFO=/run/secrets/build_ca; \
+    [ -s /run/secrets/build_ca ] || unset SSL_CERT_FILE CARGO_HTTP_CAINFO; \
+    cargo build --release --locked -p overfull-cli \
  && mkdir -p /opt/overfull \
- && cp dist-standalone/overfull.cjs /opt/overfull/overfull.cjs \
- && node /opt/overfull/overfull.cjs --version
+ && cp target/release/overfull /opt/overfull/overfull \
+ && /opt/overfull/overfull --version
 
 # ---------------------------------------------------------------------------
 # verapdf: veraPDF, installed once for every image, and a small Java runtime
@@ -291,7 +277,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install --no-install-recommends -y ca-certificates poppler-utils git libatomic1; \
+    apt-get install --no-install-recommends -y ca-certificates poppler-utils git; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
     pdfinfo -v; git --version
@@ -311,9 +297,7 @@ LABEL org.opencontainers.image.title="overfull (check only)" \
       org.opencontainers.image.version="${VERSION}" \
       io.modelcontextprotocol.server.name="io.github.Amet13/overfull"
 
-COPY --from=node-dist /opt/node/bin/node /usr/local/bin/node
-COPY --from=builder /opt/overfull/overfull.cjs /opt/overfull/overfull.cjs
-COPY docker/overfull /usr/local/bin/overfull
+COPY --from=builder /opt/overfull/overfull /usr/local/bin/overfull
 RUN overfull --version && git config --system --add safe.directory /work
 
 WORKDIR /work
@@ -331,11 +315,9 @@ LABEL org.opencontainers.image.title="overfull" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}"
 
-# Node.js and the CLI last: they change most often and are a few MB, so an update
-# reuses every TeX layer above.
-COPY --from=node-dist /opt/node/bin/node /usr/local/bin/node
-COPY --from=builder /opt/overfull/overfull.cjs /opt/overfull/overfull.cjs
-COPY docker/overfull /usr/local/bin/overfull
+# The CLI last: it changes most often and is a few MB, so an update reuses every TeX layer
+# above.
+COPY --from=builder /opt/overfull/overfull /usr/local/bin/overfull
 # git (already in the base image) is needed by `overfull diff`. Only the repository
 # mounted at /work is marked safe (the container runs as root by default and the
 # mount is owned by the host user); never '*'.

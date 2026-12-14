@@ -224,18 +224,16 @@ automation only reports changes (see `MAINTAINING.md`).
 
 ## Delivery
 
-- **Executables** for Linux, macOS and Windows: a Node.js single-executable
-  application (`scripts/build-standalone.mjs --sea`), about 150 MB, almost all of
-  it the Node runtime; a gzip copy (about 50 MB) ships next to each. `overfull.cjs`
-  is the same program (about 2.6 MB) for an existing Node 22 or newer: `install.sh`
-  installs it with a two-line launcher when Node 22+ is on `PATH`, and the executable
-  otherwise; `install.ps1` always installs the executable (a `.cmd` launcher would put
-  arguments through cmd.exe). Both check downloads against `SHA256SUMS`. Homebrew and Scoop files are generated
-  per release. Releases carry build provenance.
+- **Executables** for Linux, macOS and Windows: the Rust binary built from
+  `crates/overfull-cli` (a few MB; templates and venue data are embedded); a gzip copy ships next to
+  each. `install.sh` and `install.ps1` install it and check the download against `SHA256SUMS`.
+  Homebrew and Scoop files are generated per release. Releases carry build provenance.
+  `overfull-node.tgz` is the `npm/` launcher with the binaries in it, for tools that expect a
+  Node entry point (not published to npm).
 - **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:4-slim` (TeX Live's
   basic scheme plus LuaTeX, the recommended LaTeX packages and fonts, and what the
   templates use, at pinned digests, with fonts, poppler, qpdf, veraPDF, latexdiff,
-  Node 26 and the CLI; `overfull build` installs other packages from CTAN on demand)
+  and the CLI; `overfull build` installs other packages from CTAN on demand)
   and `:4-check` (no TeX Live). Since v4 there is no full TeX Live image (decision
   0001); the corpus compiles on the TeX Live image the Dockerfile pins as
   `texbase-full`. The CLI is one bundled file added last, so a code change touches
