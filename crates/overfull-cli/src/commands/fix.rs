@@ -41,6 +41,12 @@ pub fn read_source(root: &str, file: &str) -> Option<String> {
     Some(String::from_utf8_lossy(&bytes).into_owned())
 }
 
+/// The patches that fix `problems` (nothing is written), reading sources inside the project.
+#[must_use]
+pub fn proposal_patches(problems: &[Problem], read: &dyn Fn(&str) -> Option<String>) -> Vec<Patch> {
+    propose_fixes(problems, read).patches
+}
+
 fn git(root: &str, args: &[&str], io: &Io) -> Option<(bool, String)> {
     let out = Command::new("git")
         .args(args)

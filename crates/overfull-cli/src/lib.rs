@@ -22,6 +22,7 @@
 pub mod adopt;
 pub mod args;
 pub mod cache;
+pub mod check;
 pub mod closest;
 pub mod commands;
 pub mod config;
@@ -36,6 +37,7 @@ pub mod io;
 pub mod jspath;
 pub mod locator;
 pub mod mcp;
+pub mod pdf_read;
 pub mod project;
 pub mod report;
 pub mod safety;

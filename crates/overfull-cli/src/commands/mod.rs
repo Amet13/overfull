@@ -2,6 +2,7 @@
 
 pub mod backend;
 pub mod build;
+pub mod check;
 pub mod cite;
 pub mod diff;
 pub mod fix;

@@ -22,11 +22,12 @@ overfull-fix = { path = "../overfull-fix" }
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
 overfull-pack = { path = "../overfull-pack" }
-overfull-pdf = { path = "../overfull-pdf" }
+overfull-pdf = { path = "../overfull-pdf", features = ["extract"] }
 overfull-report = { version = "0.1.0", path = "../overfull-report" }
 overfull-venue = { version = "0.1.0", path = "../overfull-venue" }
 overfull-refs = { path = "../overfull-refs", features = ["ureq"] }
 flate2 = "1"
+ctrlc = "3.5.4"
 regex.workspace = true
 saphyr = "0.4.1"
 serde.workspace = true

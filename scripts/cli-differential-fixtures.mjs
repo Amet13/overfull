@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import {
   appendFileSync,
   closeSync,
+  cpSync,
   fstatSync,
   mkdirSync,
   mkdtempSync,
@@ -21,8 +22,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32 } from 'node:zlib';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const FIXTURES = join(ROOT, 'packages/cli/test/fixtures/guard');
@@ -132,6 +134,45 @@ function project(w, files = {}) {
   writeFileSync(join(dir, 'refs', 'Library.BIB'), BIB);
   for (const [f, text] of Object.entries(files)) writeFileSync(join(dir, f), text);
   return dir;
+}
+
+/** A zip with stored (uncompressed) entries, for the supplement scenarios. */
+function storedZip(files) {
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const data = Buffer.from(text);
+    const n = Buffer.from(name);
+    const crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(n.length, 26);
+    const head = Buffer.alloc(46);
+    head.writeUInt32LE(0x02014b50, 0);
+    head.writeUInt16LE(20, 4);
+    head.writeUInt16LE(20, 6);
+    head.writeUInt32LE(crc, 16);
+    head.writeUInt32LE(data.length, 20);
+    head.writeUInt32LE(data.length, 24);
+    head.writeUInt16LE(n.length, 28);
+    head.writeUInt32LE(offset, 42);
+    central.push(head, n);
+    parts.push(local, n, data);
+    offset += 30 + n.length + data.length;
+  }
+  const dir = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(central.length / 2, 8);
+  end.writeUInt16LE(central.length / 2, 10);
+  end.writeUInt32LE(dir.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...parts, dir, end]);
 }
 
 const scenarios = [];
@@ -576,6 +617,250 @@ scenario('guard-after', (w) => {
     utimesSync(join(dir, 'sub', 'z.bib'), t, t);
     out.push(w.run(['guard', '--after'], { cwd: dir, input: '', env }));
   }
+  return out;
+});
+
+// check: every output flag, selection flag and error case, offline, on copies of corpus cases
+// and on small hand-made projects.
+scenario('check-flags', (w) => {
+  const out = [];
+  const env = { XDG_CACHE_HOME: join(w.dir(), 'cache'), OVERFULL_MAILTO: '' };
+  const corpus = (id, extra = {}) => {
+    const dir = w.dir();
+    cpSync(join(ROOT, 'corpus', id), dir, { recursive: true });
+    for (const [f, text] of Object.entries(extra)) {
+      mkdirSync(dirname(join(dir, f)), { recursive: true });
+      writeFileSync(join(dir, f), text);
+    }
+    return dir;
+  };
+  const run = (dir, args) => out.push(w.run(['check', '--offline', ...args], { cwd: dir, env }));
+  const seen = (dir, file) => {
+    let text = '(missing)';
+    try {
+      text = readFileSync(join(dir, file), 'utf8');
+    } catch {}
+    out.push({ status: 0, stdout: `${file}\n${text}`, stderr: '' });
+  };
+  const flags = [
+    [],
+    ['--json'],
+    ['--markdown'],
+    ['--annotations'],
+    ['--sarif'],
+    ['--html'],
+    ['--gcc'],
+    ['--verbose'],
+    ['-v'],
+    ['--fail-on', 'warning'],
+    ['--fail-on', 'never'],
+    ['--fail-on', 'bogus'],
+    ['--fail-on'],
+    ['--max-problems', '1'],
+    ['--max-problems', '0'],
+    ['--max-problems', 'x'],
+    ['--max-problems', '1000000'],
+    ['--rule', 'overfull-box'],
+    ['--rule', 'overfull-box,undefined-reference', '--json'],
+    ['--rule', 'overfull-bo'],
+    ['--rule', 'nonexistent-rule-zzz'],
+    ['--checks', 'build'],
+    ['--checks', 'build,output', '--json'],
+    ['--checks', 'references'],
+    ['--checks', 'venue'],
+    ['--checks', 'accessibility', '--json'],
+    ['--checks', 'bogus'],
+    ['--checks', ''],
+    ['--profile', 'arxiv'],
+    ['--profile', 'double-blind', '--json'],
+    ['--profile', 'neurips-2026'],
+    ['--profile', 'nonexistent-venue'],
+    ['--json', '--sarif'],
+    ['--json', '--markdown', '--html'],
+    ['--watch', '--json'],
+    ['--with-fixes'],
+    ['--with-fixes', '--html'],
+    ['--engine', 'bogus'],
+    ['--engine', 'local', '--no-verapdf'],
+    ['--bogus'],
+    ['--mailto'],
+    ['--mailto', 'me@example.org', '--json'],
+    ['--refresh', '--json'],
+    ['--project-cache', '--json'],
+    ['main.tex'],
+    ['main.tex', '--json'],
+    ['other.tex', '--json'],
+    ['main.tex', 'other.tex'],
+    ['main.pdf', '--json'],
+    ['main.log', '--json'],
+    ['main.aux', '--json'],
+    ['missing.log'],
+    ['--log', 'missing.log'],
+    ['--pdf', 'missing.pdf'],
+    ['--aux', 'missing.aux'],
+    ['--bib', 'missing.bib'],
+    ['--bib', '../outside.bib'],
+    ['--log', '../outside.log'],
+    ['--main', 'nothere.tex', '--json'],
+    ['notes.txt'],
+    ['--config', 'missing.yml'],
+    ['--supplement', 'nonexistent-dir', '--json'],
+    ['--supplement', 'sup', '--json'],
+    ['--supplement', 'sup', '--supplement-max-mb', '0'],
+    ['--supplement', 'sup', '--supplement-max-mb', 'x'],
+    [
+      '--supplement',
+      'sup',
+      '--supplement-max-mb',
+      '0.000001',
+      '--supplement-author',
+      'Jane Doe,Rick Roe',
+    ],
+    ['--supplement', 'sup.zip', '--json'],
+    ['--write', 'json=out.json'],
+    [
+      '--write',
+      'json=out.json',
+      '--write',
+      'markdown=out.md',
+      '--write',
+      'sarif=out.sarif',
+      '--json',
+    ],
+    ['--write', 'html=report.html', '--markdown'],
+    ['--write', 'gcc=out.gcc', '--write', 'annotations=out.ann'],
+    ['--write', 'json'],
+    ['--write', '=x'],
+    ['--write', 'bogus=x'],
+    ['--write', 'json=../out.json'],
+  ];
+  const cases = [
+    ['overfull-hbox', {}],
+    ['undefined-reference', {}],
+    ['biblatex-undefined-citation', { 'refs.bib': BIB }],
+    ['clean-document', { 'refs.bib': BIB, 'other.tex': '\\documentclass{article}\n' }],
+  ];
+  for (const [id, extra] of cases) {
+    const dir = corpus(id, extra);
+    writeFileSync(
+      join(dir, 'sup.zip'),
+      storedZip({
+        'README.md': 'Jane Doe /home/jane/x\n',
+        '.git/config': 'x',
+        'a.py': 'print(1)\n',
+      }),
+    );
+    mkdirSync(join(dir, 'sup'));
+    writeFileSync(join(dir, 'sup', 'README.md'), 'Jane Doe wrote /home/jane/x\n');
+    mkdirSync(join(dir, 'sup', '.git'));
+    writeFileSync(join(dir, 'sup', 'a.py'), 'print(1)\n');
+    for (const args of flags) {
+      run(dir, args);
+      for (const f of ['out.json', 'out.md', 'out.sarif', 'report.html', 'out.gcc', 'out.ann']) {
+        if (args.some((a) => a.endsWith(`=${f}`))) seen(dir, f);
+      }
+    }
+  }
+  // Without overfull.yml: assumed main and venue; an empty folder; a style file for a venue.
+  const empty = w.dir();
+  run(empty, []);
+  run(empty, ['--json']);
+  run(empty, ['refs.bib']);
+  const bibOnly = w.dir();
+  writeFileSync(join(bibOnly, 'refs.bib'), BIB + INVENTED);
+  run(bibOnly, ['refs.bib']);
+  run(bibOnly, ['refs.bib', '--json']);
+  run(bibOnly, ['refs.bib', '--offline', '--json']);
+  run(bibOnly, ['--bib', 'refs.bib', '--checks', 'references', '--offline', '--sarif']);
+  const venue = corpus('clean-document', { 'neurips_2026.sty': '% style\n' });
+  run(venue, ['--json']);
+  run(venue, ['--offline']);
+  // Run from a subfolder of a project with overfull.yml.
+  const proj = corpus('overfull-hbox', { 'overfull.yml': 'main: main.tex\n', 'sub/x.txt': 'x' });
+  out.push(w.run(['check', '--offline'], { cwd: join(proj, 'sub'), env }));
+  out.push(w.run(['check', '--offline', '../main.tex', '--json'], { cwd: join(proj, 'sub'), env }));
+  // A broken overfull.yml and unknown keys.
+  for (const yml of [
+    'bogus: 1\n',
+    'checks: bogus\n',
+    'profile: nonexistent\n',
+    'main: nothere.tex\n',
+    'jobname: ../x\n',
+  ]) {
+    const d = corpus('overfull-hbox', { 'overfull.yml': yml });
+    run(d, ['--offline']);
+    run(d, ['--offline', '--json']);
+  }
+  return out;
+});
+
+// check with a built PDF: the PDF facts, accessibility, venue and page-only findings, with the
+// PDFs of the test fixtures (no veraPDF, no network).
+scenario('check-pdf', (w) => {
+  const out = [];
+  const env = { XDG_CACHE_HOME: join(w.dir(), 'cache') };
+  const pdfs = [
+    'packages/core/test/fixtures/pdf/noalt.pdf',
+    'packages/core/test/fixtures/pdf/tagged.pdf',
+    'packages/core/test/fixtures/pdf/untagged.pdf',
+    'packages/cli/test/fixtures/locate/ref/main.pdf',
+  ];
+  // Not twocolumn.pdf (pdf_oxide measures the right edge of some text runs differently, so
+  // text-outside-block differs) and not thesis.pdf: pdf_oxide joins "[?].Image" with a space where pdf.js does not, so the
+  // evidence text differs (see pdf-extract-diff.mjs).
+  const tex =
+    '\\documentclass{article}\n\\usepackage{graphicx}\n\\begin{document}\nHello \\includegraphics{x}\n\\end{document}\n';
+  for (const pdf of pdfs) {
+    for (const withLog of [false, true]) {
+      const dir = w.dir();
+      writeFileSync(join(dir, 'main.tex'), tex);
+      cpSync(join(ROOT, pdf), join(dir, 'main.pdf'));
+      if (withLog) cpSync(join(ROOT, 'corpus/clean-document/main.log'), join(dir, 'main.log'));
+      for (const args of [
+        [],
+        ['--json'],
+        ['--sarif'],
+        ['--markdown'],
+        ['--annotations'],
+        ['--gcc'],
+        ['--verbose'],
+        ['--no-verapdf', '--json'],
+        ['--engine', 'local', '--json'],
+        ['--profile', 'arxiv', '--json'],
+        ['--profile', 'double-blind', '--json'],
+        ['--profile', 'neurips-2026', '--json'],
+        ['--checks', 'output,accessibility,venue', '--json'],
+        ['--pdf', 'main.pdf', '--json'],
+        ['--synctex', 'main.synctex.gz', '--json'],
+      ])
+        out.push(w.run(['check', '--offline', ...args], { cwd: dir, env }));
+    }
+  }
+  const bad = w.dir();
+  writeFileSync(join(bad, 'main.tex'), tex);
+  writeFileSync(join(bad, 'main.pdf'), 'not a pdf');
+  out.push(w.run(['check', '--offline', '--json', '--checks', 'venue'], { cwd: bad, env }));
+  const dirAsPdf = w.dir();
+  writeFileSync(join(dirAsPdf, 'main.tex'), tex);
+  mkdirSync(join(dirAsPdf, 'main.pdf'));
+  out.push(w.run(['check', '--offline'], { cwd: dirAsPdf, env }));
+  return out;
+});
+
+// fix reads the build log through the check pipeline: preview, JSON, HTML and --apply.
+scenario('fix-check', (w) => {
+  const out = [];
+  for (const id of ['underscore-in-text', 'ampersand-in-text', 'overfull-hbox', 'clean-document']) {
+    const dir = w.dir();
+    cpSync(join(ROOT, 'corpus', id), dir, { recursive: true });
+    for (const args of [[], ['--json'], ['--html'], ['--rule', 'x'], ['--apply', '--force'], []]) {
+      out.push(w.run(['fix', ...args], { cwd: dir }));
+    }
+    out.push({ status: 0, stdout: readFileSync(join(dir, 'main.tex'), 'utf8'), stderr: '' });
+  }
+  const empty = w.dir();
+  out.push(w.run(['fix'], { cwd: empty }));
+  out.push(w.run(['fix', '--json'], { cwd: empty }));
   return out;
 });
 

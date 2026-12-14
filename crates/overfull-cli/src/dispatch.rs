@@ -96,11 +96,20 @@ fn run(argv: &[String], io: &Io) -> i32 {
     let json = rest.iter().any(|a| a == "--json");
     let result = match cmd {
         "explain" => explain_command(rest, io),
+        "check" => crate::commands::check::check_command(rest, io),
         "cite" => crate::commands::cite::cite_command(rest, io),
-        "fix" => crate::commands::fix::fix_command(rest, io, None),
+        "fix" => crate::commands::fix::fix_command(
+            rest,
+            io,
+            Some(&crate::commands::backend::CheckBackend),
+        ),
         "pages" => crate::commands::pages::pages_command(rest, io),
         "diff" => crate::commands::diff::diff_command(rest, io),
-        "pack" => crate::commands::pack::pack_command(rest, io, None),
+        "pack" => crate::commands::pack::pack_command(
+            rest,
+            io,
+            Some(&crate::commands::backend::ArxivArchiveChecker),
+        ),
         "build" => crate::commands::build::build_command(rest, io),
         "init" => crate::commands::init::init_command(rest, io),
         "adopt" => crate::commands::init::adopt_command(rest, io),
