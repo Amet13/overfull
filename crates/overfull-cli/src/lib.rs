@@ -22,6 +22,7 @@
 pub mod args;
 pub mod cache;
 pub mod closest;
+pub mod commands;
 pub mod config;
 pub mod data;
 pub mod dispatch;
