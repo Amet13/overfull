@@ -19,8 +19,10 @@
     clippy::case_sensitive_file_extension_comparisons
 )]
 
+pub mod adopt;
 pub mod args;
 pub mod cache;
+pub mod check;
 pub mod closest;
 pub mod commands;
 pub mod config;
@@ -29,12 +31,17 @@ pub mod dispatch;
 pub mod doctor;
 pub mod explain;
 pub mod gcc;
+pub mod git_remote;
 pub mod guard;
 pub mod io;
 pub mod jspath;
 pub mod locator;
+pub mod pdf_read;
 pub mod project;
+pub mod report;
 pub mod safety;
+pub mod safety_paths;
+pub mod supplement;
 pub mod text;
 pub mod tools;
 pub mod verapdf;

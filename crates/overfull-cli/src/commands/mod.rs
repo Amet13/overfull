@@ -1,6 +1,7 @@
 //! The commands that work on a project: `fix`, `pages`, `diff`.
 
 pub mod backend;
+pub mod check;
 pub mod diff;
 pub mod fix;
 pub mod pages;
