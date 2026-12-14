@@ -316,7 +316,7 @@ const makeHttp = () => {
   if (chance(0.3)) opts.mailto = 'a@b.example';
   if (chance(0.3)) opts.semanticScholarKey = true;
   for (const key of ['arxivIntervalMs', 'crossrefIntervalMs', 'dblpSparqlIntervalMs']) {
-    if (chance(0.5)) opts[key] = pick([0, 0, 4]);
+    opts[key] = pick([0, 0, 4]);
   }
   const used = Object.keys(script);
   const steps = Array.from({ length: 2 + int(6) }, () => {
@@ -519,9 +519,15 @@ const canon = (value) => {
 };
 const text = (value) => JSON.stringify(canon(value ?? null));
 
+if (process.env.VERIFY_FUZZ_DUMP) {
+}
 const cases = [...fixedCases(), ...Array.from({ length: rounds }, makeCase)];
 const expected = [];
-for (const c of cases) expected.push(await typescript(c));
+for (const [i, c] of cases.entries()) {
+  if (process.env.VERIFY_FUZZ_TRACE)
+    console.error(`case ${i} ${c.op} ${c.op === 'http' ? JSON.stringify(c.input) : ''}`);
+  expected.push(await typescript(c));
+}
 
 if (capture) {
   const file = join(ROOT, 'tests/golden/refs/verify.json');
