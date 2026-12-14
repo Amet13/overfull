@@ -119,6 +119,7 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
         .map(([k]) => k)
         .includes(key);
     expect(only(['crates/overfull-log/src/lib.rs'], 'rust')).toBe(true);
+    expect(only(['npm/bin/overfull.js'], 'rust')).toBe(true);
     expect(only(['README.md'], 'rust')).toBe(false);
     expect(only(['install.ps1'], 'windows')).toBe(true);
     expect(only(['packages/cli/src/check.ts'], 'windows')).toBe(false);

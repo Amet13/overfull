@@ -27,6 +27,9 @@ on:
     # not apply to tag pushes, so releases always build).
     paths:
       - "docker/**"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
       - "packages/**"
       - "templates/**"
       - "skills/**"

@@ -1,6 +1,6 @@
 # Runs the install script people actually use (the one on the website) on a fresh Linux
-# runner every night, in both modes, and checks that the installed program starts: the
-# overfull.cjs launcher (Node.js 22 or newer is on the runner) and the native executable.
+# runner every night and checks that the installed program starts (the native executable;
+# the script has no Node.js mode since the Rust binary replaced overfull.cjs).
 # A broken release asset, a bad checksum or a stale website script is found the next
 # morning, not by a user. Linux only: macOS runners cost minutes on a free plan, and
 # scripts/test-install.sh covers the other systems in ci. The watchdog opens an issue
@@ -21,10 +21,6 @@ jobs:
   install-sh:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [node, native]
     steps:
       # The website serves install.sh unchanged (pages.yml copies it), so the downloaded
       # script must match the one in the repository byte for byte; a mismatch means the
@@ -35,10 +31,7 @@ jobs:
           sparse-checkout: install.sh
           sparse-checkout-cone-mode: false
       - name: Install the latest release with the published script
-        env:
-          MODE: ${{ matrix.mode }}
         run: |
-          if [ "$MODE" = native ]; then export OVERFULL_NATIVE=1; fi
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/install.sh" https://amet13.github.io/overfull/install.sh
           expected=$(sha256sum install.sh | cut -d ' ' -f 1)
           echo "$expected  $RUNNER_TEMP/install.sh" | sha256sum -c -
