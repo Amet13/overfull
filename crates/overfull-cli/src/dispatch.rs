@@ -95,6 +95,7 @@ fn run(argv: &[String], io: &Io) -> i32 {
     let json = rest.iter().any(|a| a == "--json");
     let result = match cmd {
         "explain" => explain_command(rest, io),
+        "doctor" => crate::doctor::doctor_command(rest, io),
         _ => stub(cmd, rest, io),
     };
     match result {

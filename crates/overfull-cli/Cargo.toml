@@ -20,8 +20,16 @@ path = "src/main.rs"
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
 overfull-pdf = { path = "../overfull-pdf" }
+overfull-report = { version = "0.1.0", path = "../overfull-report" }
+overfull-venue = { version = "0.1.0", path = "../overfull-venue" }
 regex.workspace = true
+saphyr = "0.4.1"
+serde.workspace = true
 serde_json.workspace = true
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [lints]
 workspace = true
+
+[target."cfg(unix)".dependencies]
+libc = "0.2"
