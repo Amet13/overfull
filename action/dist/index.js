@@ -824,16 +824,16 @@ var init_scan = __esm({
     RAW_COMMAND = /^(?:(?:no)?[a-z]*cite[a-z]*|[a-z]*ref|label|input|include|subfile|includegraphics|includepdf|url|href|nolinkurl|path|bibliography|bibliographystyle|addbibresource|usepackage|RequirePackage|documentclass|LoadClass|usetikzlibrary|graphicspath|hypersetup|lstinputlisting|verbatiminput|lstset|setmainfont|setsansfont|setmonofont|newcommand|renewcommand|providecommand|DeclareRobustCommand|newenvironment|renewenvironment|def|edef|gdef|xdef|let|newif|setlength|addtolength|counterwithin|newcounter|setcounter|addtocounter|DeclareMathOperator|DeclareMathAlphabet|hyperlink|hypertarget|pdfbookmark|index|glossary|newglossaryentry|newacronym|bibitem|begin|end|pagestyle|thispagestyle|geometry|color|textcolor|definecolor|colorlet)\*?$/;
     isLetter = (c) => c !== void 0 && /[A-Za-z]/.test(c);
     Scanner = class {
-      constructor(src) {
-        this.src = src;
-        this.flags = new Uint8Array(src.length);
-      }
-      src;
       flags;
       stack = [];
       mathUntil;
       mathFrom = 0;
       alignFrom = -1;
+      src;
+      constructor(src) {
+        this.src = src;
+        this.flags = new Uint8Array(src.length);
+      }
       mark(from, to, f) {
         for (let k = from; k < to && k < this.flags.length; k++)
           this.flags[k] = this.flags[k] | f;
@@ -12877,7 +12877,7 @@ var init_venues_generated = __esm({
           "https://aclrollingreview.org/cfp",
           "https://acl-org.github.io/ACLPUB/formatting.html"
         ],
-        checkedOn: "2026-11-10",
+        checkedOn: "2026-12-14",
         paper: "a4",
         pageLimit: {
           max: 8,
@@ -12904,7 +12904,7 @@ var init_venues_generated = __esm({
             "review"
           ]
         },
-        notes: 'Short papers have 4 pages of content. Final versions of long papers get one more page (9). Missing a Limitations section is a desk-rejection reason. Use of generative AI for writing or coding must be disclosed in the Responsible NLP Checklist, with details in the Acknowledgements; some uses (language polishing, short-form input assistance) need no disclosure. The official style files are at https://github.com/acl-org/acl-style-files (not reachable from this session, so no file name or hash is recorded). acl.sty prints "Anonymous ACL submission" with the review option (https://github.com/acl-org/acl-style-files, read on 2026-11-17).'
+        notes: 'Short papers have 4 pages of content. Final versions of long papers get one more page (9). Missing a Limitations section is a desk-rejection reason. Use of generative AI for writing or coding must be disclosed in the Responsible NLP Checklist, with details in the Acknowledgements; some uses (language polishing, short-form input assistance) need no disclosure. The official style files are at https://github.com/acl-org/acl-style-files (not reachable from this session, so no file name or hash is recorded). The ARR call also says supplementary material and any repository links must be anonymized, and links to file hosting services that can track downloads (such as Dropbox) are not allowed. Overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review." (read at https://aclrollingreview.org/cfp on 2026-12-14). acl.sty prints "Anonymous ACL submission" with the review option (https://github.com/acl-org/acl-style-files, read on 2026-11-17).'
       },
       "acm-sigconf": {
         id: "acm-sigconf",
@@ -13077,7 +13077,7 @@ var init_venues_generated = __esm({
           "https://aclrollingreview.org/cfp",
           "https://acl-org.github.io/ACLPUB/formatting.html"
         ],
-        checkedOn: "2026-11-10",
+        checkedOn: "2026-12-14",
         deadline: "2026-05-25",
         paper: "a4",
         pageLimit: {
@@ -13105,7 +13105,7 @@ var init_venues_generated = __esm({
             "review"
           ]
         },
-        notes: 'Papers go through ACL Rolling Review and follow all ARR submission requirements; the EMNLP page lists long papers (8 pages) and short papers (4 pages). Final versions get one additional page (9 for long papers, 5 for short papers). Exclusions and the A4 size are from the ARR call and the ACL formatting guidelines it links. Writing-assistance disclosure follows the ARR policy. No style file name or hash is recorded because the official style repository was not reachable from this session. acl.sty prints "Anonymous ACL submission" with the review option (https://github.com/acl-org/acl-style-files, read on 2026-11-17).'
+        notes: 'Papers go through ACL Rolling Review and follow all ARR submission requirements; the EMNLP page lists long papers (8 pages) and short papers (4 pages). Final versions get one additional page (9 for long papers, 5 for short papers). Exclusions and the A4 size are from the ARR call and the ACL formatting guidelines it links. Writing-assistance disclosure follows the ARR policy. No style file name or hash is recorded because the official style repository was not reachable from this session. The ARR call also says supplementary material and any repository links must be anonymized, and links to file hosting services that can track downloads (such as Dropbox) are not allowed. Overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review." (read at https://aclrollingreview.org/cfp on 2026-12-14). acl.sty prints "Anonymous ACL submission" with the review option (https://github.com/acl-org/acl-style-files, read on 2026-11-17).'
       },
       "iclr-2027": {
         id: "iclr-2027",

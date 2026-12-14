@@ -11,17 +11,33 @@
     clippy::items_after_statements,
     clippy::needless_range_loop,
     clippy::unnecessary_wraps,
-    clippy::needless_pass_by_value
+    clippy::needless_pass_by_value,
+    clippy::result_unit_err,
+    clippy::similar_names,
+    clippy::cast_precision_loss,
+    clippy::doc_markdown,
+    clippy::case_sensitive_file_extension_comparisons
 )]
 
 pub mod args;
+pub mod cache;
 pub mod closest;
+pub mod config;
 pub mod data;
 pub mod dispatch;
+pub mod doctor;
 pub mod explain;
+pub mod gcc;
+pub mod guard;
 pub mod io;
+pub mod jspath;
+pub mod locator;
+pub mod project;
 pub mod safety;
 pub mod text;
+pub mod tools;
+pub mod verapdf;
+pub mod yaml;
 
 pub use dispatch::main_with;
 pub use io::{CliError, Io};
