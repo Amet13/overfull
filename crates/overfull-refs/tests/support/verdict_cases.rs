@@ -54,6 +54,7 @@ fn evidence(v: &Value) -> Evidence {
                 record: get::<WorkRecord>(&r["record"]),
                 newest: get::<WorkRecord>(&r["newest"]),
             }),
+        ..Evidence::default()
     }
 }
 
