@@ -1093,6 +1093,179 @@ scenario('pack', (w) => {
   return out;
 });
 
+// mcp: the JSON-RPC protocol (both eras), the tool list with every schema, argument validation
+// and the tools whose commands are in the Rust binary.
+scenario('mcp', (w) => {
+  const out = [];
+  const META = 'io.modelcontextprotocol/protocolVersion';
+  const CAPS = 'io.modelcontextprotocol/clientCapabilities';
+  const modern = (id, method, params = {}) => ({
+    jsonrpc: '2.0',
+    id,
+    method,
+    params: { ...params, _meta: { [META]: '2026-07-28', [CAPS]: {} } },
+  });
+  const legacy = (id, method, params) => ({ jsonrpc: '2.0', id, method, params });
+  const call = (id, name, args, mk = modern) => mk(id, 'tools/call', { name, arguments: args });
+  const dir = w.dir();
+  writeFileSync(join(dir, 'overfull.yml'), 'main: main.tex\n');
+  writeFileSync(join(dir, 'main.tex'), DOC);
+  writeFileSync(join(dir, 'main.fls'), `PWD ${dir}\nINPUT ${dir}/main.tex\n`);
+  const init = legacy(1, 'initialize', { protocolVersion: '2025-06-18' });
+  const ready = { jsonrpc: '2.0', method: 'notifications/initialized' };
+  const sessions = [
+    [init, ready, legacy(2, 'tools/list'), legacy(3, 'ping')],
+    [legacy(2, 'tools/list')],
+    [legacy(1, 'ping'), legacy(2, 'nope')],
+    [
+      legacy(1, 'initialize', { protocolVersion: '1999-01-01' }),
+      ready,
+      legacy(2, 'tools/list', {}),
+    ],
+    [legacy(1, 'initialize', {}), legacy(2, 'initialize', { protocolVersion: 5 })],
+    [modern(1, 'tools/list'), modern(2, 'ping'), modern(3, 'server/discover')],
+    [
+      legacy(1, 'server/discover'),
+      { ...modern(2, 'tools/list'), params: { _meta: { [META]: '2025-01-01' } } },
+    ],
+    [{ ...modern(1, 'tools/list'), params: { _meta: { [META]: '2026-07-28' } } }],
+    [{ ...modern(1, 'tools/list'), params: { _meta: { [META]: 5, [CAPS]: {} } } }],
+    [
+      modern(1, 'nope'),
+      modern('s', 'nope'),
+      { ...modern(2, 'ping'), params: 5 },
+      { ...modern(3, 'ping'), params: [] },
+    ],
+    [
+      call(1, 'explain', { rule: 'overfull-box' }),
+      call(2, 'explain', {}),
+      call(3, 'explain', { rule: '  ' }),
+      call(4, 'explain', { rule: 'no-such-rule' }),
+    ],
+    [
+      call(1, 'explain', { rule: 5 }),
+      call(2, 'explain', { bogus: 1 }),
+      call(3, 'explain', { rule: 'x'.repeat(101) }),
+      call(4, 'explain', null),
+    ],
+    [
+      call(1, 'nope', {}),
+      { ...modern(2, 'tools/call', {}) },
+      { ...modern(3, 'tools/call', { name: 5 }) },
+      call(4, 'explain', []),
+    ],
+    [
+      call(1, 'check', { profile: 'a b' }),
+      call(2, 'check', { checks: ['nope'] }),
+      call(3, 'check', { checks: 'x' }),
+      call(4, 'check', { maxProblems: 1.5 }),
+      call(5, 'check', { maxProblems: -1 }),
+      call(6, 'check', { cursor: 'x'.repeat(201) }),
+      call(7, 'check', { cursor: 'AAAA' }),
+      call(8, 'check', { main: '../x.tex' }),
+      call(9, 'check', { main: 'a b.tex' }),
+      call(10, 'check', { offline: 'yes' }),
+      call(11, 'check', { checks: new Array(6).fill('build') }),
+    ],
+    [
+      call(1, 'cite', {}),
+      call(2, 'cite', { query: '' }),
+      call(3, 'cite', { query: 'x', year: 999 }),
+      call(4, 'cite', { query: 'x', key: 'a b' }),
+      call(5, 'cite', { query: 'x'.repeat(501) }),
+    ],
+    [
+      call(1, 'pages', {}),
+      call(2, 'pages', { range: '1-30' }),
+      call(3, 'pages', { range: 'x' }),
+      call(4, 'pages', { range: '0' }),
+      call(5, 'pages', { range: '1-21' }),
+    ],
+    [
+      call(1, 'pack', { listOnly: true }),
+      call(2, 'pack', { listOnly: true, stripComments: true }),
+      call(3, 'pack', { main: 'nope.tex', listOnly: true }),
+      call(4, 'pack', { main: '../x.tex' }),
+      call(5, 'pack', { listOnly: 'yes' }),
+    ],
+    [call(1, 'fix_preview', { rule: 'BAD' }), call(2, 'fix_preview', { main: '../x' })],
+    [call(2, 'doctor', { x: 1 })],
+    [call(2, 'build', { main: '../x.tex' })],
+    [
+      init,
+      ready,
+      call(2, 'explain', { rule: 'overfull-box' }, legacy),
+      legacy(3, 'tools/call', { name: 'explain' }),
+    ],
+  ];
+  const raw = [
+    '',
+    'not json',
+    '[]',
+    '{}',
+    '{"jsonrpc":"2.0"}',
+    '{"jsonrpc":"2.0","id":1}',
+    '{"jsonrpc":"2.0","id":1,"result":{}}',
+    '{"jsonrpc":"2.0","id":null,"method":"ping"}',
+    '{"jsonrpc":"2.0","id":true,"method":"ping"}',
+    '{"jsonrpc":"2.0","id":1.5,"method":"ping"}',
+    '{"jsonrpc":"2.0","id":"a\\u00e9","method":"ping"}',
+    '{"jsonrpc":"2.0","id":1,"method":5}',
+    '{"jsonrpc":"1.0","id":1,"method":"ping"}',
+    '{"jsonrpc":"2.0","method":"ping"}',
+    '{"jsonrpc":"2.0","id":1,"method":"ping"}\r',
+    `{"jsonrpc":"2.0","id":1,"method":"${'m'.repeat(300)}"}`,
+    `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"${META}":"2026-07-28","${CAPS}":{}},"name":"${'n'.repeat(300)}"}}`,
+    '{"jsonrpc":"2.0","id":9007199254740993,"method":"ping"}',
+    '{"jsonrpc":"2.0","id":1e3,"method":"ping"}',
+    '{"jsonrpc":"2.0","id":1,"id":2,"method":"ping"}',
+    ' '.repeat(4 * 1024 * 1024 + 10),
+  ];
+  const texts = [
+    ...sessions.map((s) => s.map((m) => JSON.stringify(m)).join('\n')),
+    ...sessions.map((s) => `${s.map((m) => JSON.stringify(m)).join('\r\n')}\n`),
+    ...raw.map((r) => `${r}\n`),
+    ...raw.map((r) => r),
+    `${raw[1]}\n${JSON.stringify(sessions[5][0])}\n`,
+    '﻿{"jsonrpc":"2.0","id":1,"method":"ping"}\n',
+    '{"jsonrpc":"2.0","id":1,"method":"ping"}\n\n\n{"jsonrpc":"2.0","id":2,"method":"ping"}',
+  ];
+  for (const flags of [[], ['--allow-build']]) {
+    for (const t of texts) {
+      const r = w.run(['mcp', ...flags, '--cwd', dir], { cwd: dir, input: t });
+      // Replies of requests that wait for a tool come later than the others in the Node.js
+      // server; a client matches them by id, so the lines are compared as a set.
+      out.push([flags, { ...r, stdout: r.stdout.split('\n').sort().join('\n') }]);
+    }
+  }
+  for (const args of [
+    ['mcp', '--help'],
+    ['mcp', '-h'],
+    ['mcp', 'x'],
+    ['mcp', '--bogus'],
+    ['mcp', '--cwd'],
+    ['mcp', '--cwd', 'nope'],
+    ['mcp', '--cwd', 'main.tex'],
+    ['mcp', '--allow-build=1'],
+  ])
+    out.push([args, w.run(args, { cwd: dir, input: '' })]);
+  // From a subfolder the project above is found.
+  mkdirSync(join(dir, 'sub'));
+  out.push(
+    w.run(['mcp'], {
+      cwd: join(dir, 'sub'),
+      input: `${JSON.stringify(call(1, 'pack', { listOnly: true }))}\n`,
+    }),
+  );
+  out.push(
+    w.run(['mcp', '--cwd', 'sub'], {
+      cwd: dir,
+      input: `${JSON.stringify(call(1, 'pack', { listOnly: true }))}\n`,
+    }),
+  );
+  return out;
+});
+
 /** The part of `a` around where it first differs from `b` (all of it when short). */
 function around(a, b) {
   a = String(a);

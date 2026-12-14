@@ -6,5 +6,6 @@ pub mod cite;
 pub mod diff;
 pub mod fix;
 pub mod init;
+pub mod mcp;
 pub mod pack;
 pub mod pages;
