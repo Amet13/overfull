@@ -82,7 +82,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-function retryAfterMs(header: string | null, fallback: number): number {
+export function retryAfterMs(header: string | null, fallback: number): number {
   if (header === null) return fallback;
   const seconds = Number(header);
   if (Number.isFinite(seconds)) return Math.min(Math.max(0, seconds * 1000), MAX_RETRY_AFTER_MS);
