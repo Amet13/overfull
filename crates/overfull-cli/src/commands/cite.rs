@@ -718,7 +718,7 @@ mod tests {
         assert_eq!(code.unwrap(), 1);
         let v: Value = serde_json::from_str(&out).unwrap();
         assert_eq!(v["found"], false);
-        assert!(err.is_empty());
+        assert_eq!(err.len(), 0);
         let (code, _, err) = run(&dir, &["Deep learning"], Ok(None));
         assert_eq!(code.unwrap(), 1);
         assert!(err.starts_with("No confident match for \"Deep learning\". Nothing was added."));
