@@ -107,6 +107,22 @@ pub(crate) fn runner_trim_start(s: &str) -> &str {
     })
 }
 
+/// JavaScript whitespace (`\s`).
+#[must_use]
+pub fn is_js_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{0B}' | '\u{0C}' | '\r' | ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200A}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202F}'
+                | '\u{205F}'
+                | '\u{3000}'
+                | '\u{FEFF}'
+    )
+}
+
 /// `String.prototype.trim`.
 #[must_use]
 pub fn js_trim(s: &str) -> &str {
