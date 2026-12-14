@@ -616,7 +616,8 @@ function tree(dir) {
       else if (entry.isDirectory()) {
         lines.push(`${r}/`);
         walk(full, r);
-      } else lines.push(`${r} ${fileLine(full) ?? 'unreadable'}`);
+      } else if (/\.(fls|tar\.gz|tgz)$/.test(name)) lines.push(`${r} (varies)`);
+      else lines.push(`${r} ${fileLine(full) ?? 'unreadable'}`);
     }
   };
   walk(dir, '');
@@ -971,6 +972,124 @@ scenario('adopt-files', (w) => {
   }
   // The mailto offer is a question: only asked on a terminal, so a hint is printed here.
   go(['adopt', '--yes'], { 'main.tex': DOC }, { env: GIT_USER });
+  return out;
+});
+
+/** The files of an archive: unpacked into a new folder and listed like `tree`. */
+function untar(w, file) {
+  const dir = w.dir();
+  try {
+    execFileSync('tar', ['-xzf', file, '-C', dir], { stdio: 'ignore' });
+  } catch {
+    return undefined;
+  }
+  return tree(dir);
+}
+
+// pack: the archive of a built project, in many shapes of command line.
+scenario('pack', (w) => {
+  const out = [];
+  const bin = w.dir();
+  writeFileSync(
+    join(bin, 'pdflatex'),
+    '#!/bin/sh\nfor a; do last="$a"; done\ntouch "${last%.tex}.pdf"\n',
+    { mode: 0o755 },
+  );
+  const badBin = w.dir();
+  writeFileSync(
+    join(badBin, 'pdflatex'),
+    '#!/bin/sh\necho "main.tex:3: Undefined control sequence."\necho "! Emergency stop."\nexit 1\n',
+    { mode: 0o755 },
+  );
+  const sub = {
+    'main.tex':
+      '%!TEX root = main.tex\n\\documentclass{article} % Jane Doe wrote this\n\\begin{document}\n% a note from Alice Smith\n\\input{sec}\n\\includegraphics{fig/a.png}\n\\end{document}\n',
+    'sec.tex': 'Section % secret\n',
+    'fig/a.png': 'png',
+    'fig/unused.png': 'png',
+    'refs.bib': BIB,
+    'notes.txt': 'n',
+    'Main.TEX': 'x',
+    'main.aux': 'aux',
+    'overfull.yml': 'main: main.tex\nbib: [refs.bib]\n',
+    'main.bbl': '\\begin{thebibliography}{1}\\end{thebibliography}\n',
+    '.git/HEAD': 'ref',
+    '.hidden': 'h',
+    'node_modules/x/y.tex': 'x',
+  };
+  const built = (dir, fls) => {
+    writeFileSync(
+      join(dir, 'main.fls'),
+      fls ??
+        `PWD ${dir}\nINPUT ${dir}/main.tex\nINPUT ${dir}/sec.tex\nINPUT ${dir}/fig/a.png\nINPUT /usr/share/texlive/x.sty\nINPUT ${dir}/main.bbl\nINPUT ${dir}/main.aux\nINPUT ${dir}/../outside.tex\nOUTPUT ${dir}/main.pdf\n`,
+    );
+  };
+  const go = (args, files = sub, opts = {}) => {
+    const dir = w.dir();
+    for (const [f, text] of Object.entries(files)) {
+      if (text === undefined) continue;
+      mkdirSync(join(dir, f, '..'), { recursive: true });
+      writeFileSync(join(dir, f), text);
+    }
+    if (opts.built !== false) built(dir);
+    if (opts.setup) opts.setup(dir);
+    const r = w.run(args, { cwd: dir, env: opts.env });
+    const archives = [];
+    for (const a of ['overfull-pack.tar.gz', 'x.tgz', 'sub/y.tar.gz', 'out/z.tar.gz']) {
+      const t = untar(w, join(dir, a));
+      if (t) archives.push([a, t]);
+    }
+    out.push([args, r, tree(dir), archives]);
+  };
+  const withPdflatex = { PATH: `${bin}:${process.env.PATH}` };
+  const withBad = { PATH: `${badBin}:${process.env.PATH}` };
+  for (const args of [
+    ['pack'],
+    ['pack', '--json'],
+    ['pack', '--list'],
+    ['pack', '--list', '--json'],
+    ['pack', '--strip-comments'],
+    ['pack', '--strip-comments', '--json'],
+    ['pack', '--out', 'x.tgz'],
+    ['pack', '--out', 'sub/y.tar.gz', '--json'],
+    ['pack', '--out', '../escape.tgz'],
+    ['pack', '--main', 'sec.tex'],
+    ['pack', '--main', 'nope.tex'],
+    ['pack', '--main', '../x.tex'],
+    ['pack', '--main'],
+    ['pack', '--verify', '--list'],
+    ['pack', '--bogus'],
+    ['pack', '--help'],
+    ['pack', '-h'],
+    ['pack', 'extra'],
+    ['pack', '--config', 'nope.yml'],
+  ]) {
+    go(args);
+    go(args, sub, { env: withPdflatex });
+  }
+  for (const args of [
+    ['pack', '--verify'],
+    ['pack', '--verify', '--json'],
+    ['pack', '--verify', '--strip-comments'],
+  ]) {
+    // A verify that succeeds runs `check --profile arxiv` on the archive: not compared until
+    // `check` is in the Rust binary.
+    go(args, sub, { env: withBad });
+  }
+  go(['pack'], { 'main.tex': DOC }, { built: false });
+  go(['pack', '--json'], { 'main.tex': DOC }, { built: false });
+  go(['pack'], sub, { setup: (d) => rmSync(join(d, 'main.bbl')) });
+  go(['pack'], sub, { setup: (d) => symlinkSync('sec.tex', join(d, 'link.tex')) });
+  go(['pack'], sub, { setup: (d) => writeFileSync(join(d, 'overfull-pack.tar.gz'), 'old') });
+  go(['pack', '--out', 'out/z.tar.gz'], sub, {
+    setup: (d) => symlinkSync(tmpdir(), join(d, 'out')),
+  });
+  go(['pack', '--out', 'out/z.tar.gz'], sub);
+  go(['pack'], { ...sub, 'main.tex': undefined, 'a.tex': DOC, 'b.tex': DOC });
+  go(['pack', '--main', 'a.tex'], { 'a.tex': DOC, 'b.tex': DOC, 'overfull.yml': 'bib: []\n' });
+  go(['pack', '--json'], { ...sub, 'big.bin': 'x'.repeat(10 * 1024 * 1024 + 1) });
+  go(['pack'], { ...sub, 'Sec.tex': 'case', 'sec.TEX': 'x' });
+  go(['pack'], { ...sub, 'main.tex': `\\pdfoutput=1\n${sub['main.tex']}` });
   return out;
 });
 

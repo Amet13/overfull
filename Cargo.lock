@@ -1161,11 +1161,13 @@ dependencies = [
 name = "overfull-cli"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "libc",
  "overfull-bib",
  "overfull-fix",
  "overfull-log",
  "overfull-model",
+ "overfull-pack",
  "overfull-pdf",
  "overfull-refs",
  "overfull-report",
@@ -1175,6 +1177,7 @@ dependencies = [
  "serde",
  "serde_json",
  "ureq",
+ "url",
 ]
 
 [[package]]
