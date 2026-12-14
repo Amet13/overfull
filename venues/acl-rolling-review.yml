@@ -4,7 +4,7 @@ year: rolling
 source:
   - https://aclrollingreview.org/cfp
   - https://acl-org.github.io/ACLPUB/formatting.html
-checkedOn: 2026-11-10
+checkedOn: 2026-12-14
 extends: double-blind
 paper: a4
 pageLimit:
@@ -28,5 +28,9 @@ notes: >-
   the Acknowledgements; some uses (language polishing, short-form input assistance) need
   no disclosure. The official style files are at https://github.com/acl-org/acl-style-files
   (not reachable from this session, so no file name or hash is recorded).
+  The ARR call also says supplementary material and any repository links must be anonymized, and
+  links to file hosting services that can track downloads (such as Dropbox) are not allowed.
+  Overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review."
+  (read at https://aclrollingreview.org/cfp on 2026-12-14).
   acl.sty prints "Anonymous ACL submission" with the review option
   (https://github.com/acl-org/acl-style-files, read on 2026-11-17).
