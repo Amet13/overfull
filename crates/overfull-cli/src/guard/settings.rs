@@ -25,7 +25,7 @@ fn commands_of(group: &Value) -> Vec<String> {
 
 /// What `JSON.parse` followed by `JSON.stringify` does to a value: integral floats lose their
 /// fraction, and integer-like keys come first, in ascending order.
-fn js_normalize(v: Value) -> Value {
+pub(crate) fn js_normalize(v: Value) -> Value {
     match v {
         Value::Array(a) => Value::Array(a.into_iter().map(js_normalize).collect()),
         Value::Object(o) => {
