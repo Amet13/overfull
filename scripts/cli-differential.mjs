@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runCiteBuildScenarios } from './cli-differential-cite-build.mjs';
 import { runFixtureScenarios } from './cli-differential-fixtures.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -109,6 +110,10 @@ for (const args of cases) {
 const fixtures = runFixtureScenarios(ref, bin, process.env.OVERFULL_SCENARIO);
 n += fixtures.n;
 bad += fixtures.bad;
+// cite (recorded indexes) and build (stub latexmk/docker/tlmgr on PATH): offline, replayed.
+const citeBuild = runCiteBuildScenarios(ref, bin, process.env.OVERFULL_SCENARIO);
+n += citeBuild.n;
+bad += citeBuild.bad;
 if (bad) {
   console.error(`cli-differential: ${bad} of ${n} runs differ`);
   process.exit(1);
