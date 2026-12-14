@@ -208,9 +208,8 @@ pub fn real_lookup(
 
 /// `overfull cite` with the real network.
 pub fn cite_command(args: &[String], io: &Io) -> Result<i32, CliError> {
-    cite_with(args, io, &real_lookup, || {
-        Box::new(overfull_refs::ureq_client::UreqHttp::new())
-    })
+    let transport = crate::test_hooks::refs_transport(io)?;
+    cite_with(args, io, &real_lookup, move || transport)
 }
 
 #[allow(clippy::too_many_lines)]
@@ -303,7 +302,7 @@ pub fn cite_with(
     });
     let outcome: Rc<RefCell<Option<SearchOutcome>>> = Rc::new(RefCell::new(None));
     let sink = Rc::clone(&outcome);
-    let opts = RefsOptions {
+    let mut opts = RefsOptions {
         mailto,
         openalex_key: env("OPENALEX_API_KEY"),
         semantic_scholar_key: env("SEMANTIC_SCHOLAR_API_KEY"),
@@ -313,6 +312,7 @@ pub fn cite_with(
         })),
         ..RefsOptions::default()
     };
+    crate::test_hooks::refs_timing(io, &mut opts);
     let tracked = || {
         let o = outcome.borrow().clone().unwrap_or_default();
         let searched: Vec<String> = o.searched.iter().map(|s| source_label(s)).collect();

@@ -40,6 +40,7 @@ pub mod report;
 pub mod safety;
 pub mod supplement;
 pub mod templates;
+pub mod test_hooks;
 pub mod text;
 pub mod tools;
 pub mod verapdf;
