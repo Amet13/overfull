@@ -1188,10 +1188,7 @@ scenario('mcp', (w) => {
       call(4, 'pack', { main: '../x.tex' }),
       call(5, 'pack', { listOnly: 'yes' }),
     ],
-    [
-      call(1, 'fix_preview', { rule: 'BAD' }),
-      call(2, 'fix_preview', { main: '../x' }),
-    ],
+    [call(1, 'fix_preview', { rule: 'BAD' }), call(2, 'fix_preview', { main: '../x' })],
     [call(2, 'doctor', { x: 1 })],
     [call(2, 'build', { main: '../x.tex' })],
     [
