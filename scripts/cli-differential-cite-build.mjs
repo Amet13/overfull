@@ -166,10 +166,10 @@ scenario('cite-bib-states', (w) => {
       'Time, Clocks, and the Ordering of Events in a Distributed System',
       'Something else entirely',
     ),
-    'same-doi-escaped': LAMPORT.replace('10.1145/359545.359563', '10.1145/359545.359563').replace(
-      'lamport1978time',
-      'mine',
-    ),
+    'same-doi-escaped': LAMPORT.replace(
+      '10.1145/359545.359563',
+      'https://doi.org/10.1145/359545.359563',
+    ).replace('lamport1978time', 'mine'),
   };
   for (const [name, text] of Object.entries(states)) {
     for (const flags of [[], ['--json'], ['--key', 'mine'], ['--key', 'lamport1978time']]) {
