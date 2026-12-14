@@ -22,7 +22,9 @@ overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
 overfull-pdf = { path = "../overfull-pdf" }
 overfull-refs = { path = "../overfull-refs" }
+overfull-report = { path = "../overfull-report" }
 regex.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 
 [lints]

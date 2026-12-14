@@ -277,7 +277,9 @@ dependencies = [
  "overfull-model",
  "overfull-pdf",
  "overfull-refs",
+ "overfull-report",
  "regex",
+ "serde",
  "serde_json",
 ]
 

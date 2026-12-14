@@ -20,13 +20,16 @@
 )]
 
 pub mod args;
+pub mod cache;
 pub mod closest;
 pub mod data;
 pub mod dispatch;
 pub mod explain;
+pub mod gcc;
 pub mod guard;
 pub mod io;
 pub mod jspath;
+pub mod locator;
 pub mod safety;
 pub mod text;
 
