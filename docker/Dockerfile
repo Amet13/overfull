@@ -71,7 +71,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 COPY templates templates
 RUN --mount=type=cache,id=cargo-registry,target=/opt/cargo/registry \
-    --mount=type=cache,id=cargo-target-${TARGETARCH},target=/src/target \
+    --mount=type=cache,id=cargo-target,target=/src/target \
     --mount=type=secret,id=build_ca,required=false \
     export SSL_CERT_FILE=/run/secrets/build_ca CARGO_HTTP_CAINFO=/run/secrets/build_ca; \
     [ -s /run/secrets/build_ca ] || unset SSL_CERT_FILE CARGO_HTTP_CAINFO; \
@@ -315,7 +315,7 @@ LABEL org.opencontainers.image.title="overfull" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}"
 
-# The CLI last: it changes most often and is a few MB, so an update reuses every TeX layer
+# The CLI last: it changes most often and is about 16 MB, so an update reuses every TeX layer
 # above.
 COPY --from=builder /opt/overfull/overfull /usr/local/bin/overfull
 # git (already in the base image) is needed by `overfull diff`. Only the repository

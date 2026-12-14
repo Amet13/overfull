@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://amet13.github.io/overfull/install.sh | sh
 #
-# It installs the native executable (a Rust binary of a few MB, no Node.js needed).
+# It installs the native executable (a Rust binary of about 16 MB, no Node.js needed).
 # The overfull.cjs and Node.js launcher of an install made before the Rust switch
 # is replaced.
 #

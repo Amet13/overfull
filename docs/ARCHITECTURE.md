@@ -225,7 +225,7 @@ automation only reports changes (see `MAINTAINING.md`).
 ## Delivery
 
 - **Executables** for Linux, macOS and Windows: the Rust binary built from
-  `crates/overfull-cli` (a few MB; templates and venue data are embedded); a gzip copy ships next to
+  `crates/overfull-cli` (about 16 MB; templates and venue data are embedded); a gzip copy ships next to
   each. `install.sh` and `install.ps1` install it and check the download against `SHA256SUMS`.
   Homebrew and Scoop files are generated per release. Releases carry build provenance.
   `overfull-node.tgz` is the `npm/` launcher with the binaries in it, for tools that expect a
