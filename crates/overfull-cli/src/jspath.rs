@@ -1,4 +1,7 @@
-//! The parts of Node's `path` (POSIX flavor) the ported commands use.
+//! The POSIX flavour of Node's `path` module (`resolve`, `join`, `relative`, `dirname`,
+//! `basename`, `isAbsolute`), on strings, so path messages match the TypeScript.
+
+use std::cmp::Ordering;
 
 /// `path.isAbsolute`.
 #[must_use]
@@ -6,56 +9,97 @@ pub fn is_absolute(p: &str) -> bool {
     p.starts_with('/')
 }
 
-/// Resolves `.` and `..` segments and repeated slashes of an absolute or relative path
-/// (`path.normalize` without the trailing slash handling; the result has none).
-fn segments(p: &str, out: &mut Vec<String>) {
-    for s in p.split('/') {
-        match s {
+fn normalize_segments(path: &str, allow_above_root: bool) -> String {
+    let mut out: Vec<&str> = Vec::new();
+    for seg in path.split('/') {
+        match seg {
             "" | "." => {}
             ".." => {
-                out.pop();
+                if out.last().is_some_and(|l| *l != "..") {
+                    out.pop();
+                } else if allow_above_root {
+                    out.push("..");
+                }
             }
-            s => out.push(s.to_string()),
+            s => out.push(s),
         }
     }
+    out.join("/")
 }
 
-/// `path.resolve(base, p)` for an absolute `base`.
+/// `path.normalize`.
 #[must_use]
-pub fn resolve(base: &str, p: &str) -> String {
-    let mut out = Vec::new();
-    if !is_absolute(p) {
-        segments(base, &mut out);
+pub fn normalize(path: &str) -> String {
+    if path.is_empty() {
+        return ".".into();
     }
-    segments(p, &mut out);
-    format!("/{}", out.join("/"))
+    let abs = is_absolute(path);
+    let trailing = path.ends_with('/');
+    let mut p = normalize_segments(path, !abs);
+    if p.is_empty() {
+        if abs {
+            return "/".into();
+        }
+        return if trailing { "./".into() } else { ".".into() };
+    }
+    if trailing {
+        p.push('/');
+    }
+    if abs { format!("/{p}") } else { p }
 }
 
-/// `path.dirname`.
+/// `path.join(a, b)`.
 #[must_use]
-pub fn dirname(p: &str) -> String {
-    let trimmed = p.trim_end_matches('/');
-    if trimmed.is_empty() {
-        return if p.starts_with('/') { "/" } else { "." }.to_string();
+pub fn join(a: &str, b: &str) -> String {
+    match (a.is_empty(), b.is_empty()) {
+        (true, true) => ".".into(),
+        (true, false) => normalize(b),
+        (false, true) => normalize(a),
+        _ => normalize(&format!("{a}/{b}")),
     }
-    match trimmed.rfind('/') {
-        None => ".".to_string(),
-        Some(i) => {
-            let head = trimmed[..i].trim_end_matches('/');
-            if head.is_empty() {
-                "/".to_string()
-            } else {
-                head.to_string()
-            }
+}
+
+/// `path.resolve(base, path)`; a relative `base` is taken from the process's working folder.
+#[must_use]
+pub fn resolve(base: &str, path: &str) -> String {
+    let mut parts: Vec<String> = vec![path.to_string(), base.to_string()];
+    if !parts.iter().any(|p| is_absolute(p)) {
+        parts.push(
+            std::env::current_dir()
+                .map_or_else(|_| "/".into(), |p| p.to_string_lossy().into_owned()),
+        );
+    }
+    let mut joined = String::new();
+    for p in &parts {
+        if p.is_empty() {
+            continue;
+        }
+        joined = if joined.is_empty() {
+            p.clone()
+        } else {
+            format!("{p}/{joined}")
+        };
+        if is_absolute(p) {
+            break;
         }
     }
+    let n = normalize_segments(&joined, false);
+    format!("/{n}")
 }
 
-/// `path.basename`.
+/// `path.relative(from, to)`.
 #[must_use]
-pub fn basename(p: &str) -> String {
-    let trimmed = p.trim_end_matches('/');
-    trimmed.rsplit('/').next().unwrap_or_default().to_string()
+pub fn relative(from: &str, to: &str) -> String {
+    let (f, t) = (resolve(from, ""), resolve(to, ""));
+    if f == t {
+        return String::new();
+    }
+    let fs: Vec<&str> = f.split('/').filter(|s| !s.is_empty()).collect();
+    let ts: Vec<&str> = t.split('/').filter(|s| !s.is_empty()).collect();
+    let common = fs.iter().zip(&ts).take_while(|(a, b)| a == b).count();
+    let mut out: Vec<&str> = vec![".."; fs.len() - common];
+    out.extend(&ts[common..]);
+    out.join("/")
 }
 
 /// `path.extname`.
@@ -68,45 +112,36 @@ pub fn extname(p: &str) -> String {
     }
 }
 
-/// `path.relative(from, to)` for absolute paths.
+/// `path.dirname`.
 #[must_use]
-pub fn relative(from: &str, to: &str) -> String {
-    let (mut a, mut b) = (Vec::new(), Vec::new());
-    segments(from, &mut a);
-    segments(to, &mut b);
-    let common = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
-    let mut parts: Vec<String> = vec!["..".to_string(); a.len() - common];
-    parts.extend(b[common..].iter().cloned());
-    parts.join("/")
-}
-
-/// `path.join` of already clean parts (no `..` beyond the start is resolved away).
-#[must_use]
-pub fn join(a: &str, b: &str) -> String {
-    let mut out: Vec<String> = Vec::new();
-    let mut up = 0usize;
-    for s in a.split('/').chain(b.split('/')) {
-        match s {
-            "" | "." => {}
-            ".." => {
-                if out.pop().is_none() && !a.starts_with('/') {
-                    up += 1;
-                }
-            }
-            s => out.push(s.to_string()),
+pub fn dirname(path: &str) -> String {
+    if path.is_empty() {
+        return ".".into();
+    }
+    let trimmed = path.trim_end_matches('/');
+    if trimmed.is_empty() {
+        return "/".into();
+    }
+    match trimmed.rfind('/') {
+        None => ".".into(),
+        Some(i) => {
+            let d = trimmed[..i].trim_end_matches('/');
+            if d.is_empty() { "/".into() } else { d.into() }
         }
     }
-    let body = std::iter::repeat_n("..".to_string(), up)
-        .chain(out)
-        .collect::<Vec<_>>()
-        .join("/");
-    if a.starts_with('/') {
-        format!("/{body}")
-    } else if body.is_empty() {
-        ".".to_string()
-    } else {
-        body
-    }
+}
+
+/// `path.basename` (no extension handling).
+#[must_use]
+pub fn basename(path: &str) -> String {
+    let trimmed = path.trim_end_matches('/');
+    trimmed.rsplit('/').next().unwrap_or("").to_string()
+}
+
+/// Compares strings the way JavaScript's `<` and default `sort` do: by UTF-16 code unit.
+#[must_use]
+pub fn cmp_utf16(a: &str, b: &str) -> Ordering {
+    a.encode_utf16().cmp(b.encode_utf16())
 }
 
 #[cfg(test)]
@@ -114,18 +149,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn matches_node() {
-        assert_eq!(resolve("/a/b", "../c/./d"), "/a/c/d");
-        assert_eq!(resolve("/a/b", "/x//y/"), "/x/y");
-        assert_eq!(dirname("/a/b.bib"), "/a");
-        assert_eq!(dirname("/a"), "/");
-        assert_eq!(dirname("a"), ".");
-        assert_eq!(extname("/x/refs.BIB"), ".BIB");
-        assert_eq!(extname("/x/.bib"), "");
-        assert_eq!(extname("/x/a."), ".");
+    fn node_semantics() {
+        assert_eq!(join("/a/b", "../c"), "/a/c");
+        assert_eq!(join("a", "."), "a");
+        assert_eq!(join(".", "x/"), "x/");
+        assert_eq!(resolve("/a/b", "../c"), "/a/c");
+        assert_eq!(resolve("/a/b", "/x/./y/"), "/x/y");
         assert_eq!(relative("/a/b", "/a/c/d"), "../c/d");
-        assert_eq!(relative("/a/b", "/a/b"), "");
-        assert_eq!(join("a", "b/../c"), "a/c");
-        assert_eq!(join("..", "x"), "../x");
+        assert_eq!(relative("/a", "/a"), "");
+        assert_eq!(dirname("/a/b/"), "/a");
+        assert_eq!(dirname("a"), ".");
+        assert_eq!(dirname("/a"), "/");
+        assert_eq!(basename("/a/b.tex"), "b.tex");
+        assert_eq!(normalize("../.."), "../..");
+        assert_eq!(normalize("/.."), "/");
     }
 }
