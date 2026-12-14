@@ -7,6 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync,
+  chmodSync,
   closeSync,
   cpSync,
   fstatSync,
@@ -438,6 +439,144 @@ scenario('project-commands-usage', (w) => {
     ...inProj.map((c) => [c, w.run(c, { cwd: proj })]),
     ...inRepo.map((c) => [c, w.run(c, { cwd: repo })]),
   ];
+});
+
+const listing = (dir) =>
+  readdirSync(dir, { recursive: true })
+    .filter((f) => !String(f).startsWith('.git'))
+    .map(String)
+    .sort();
+
+// pages: real PDFs rendered with pdftoppm; the written files are compared by content.
+scenario('pages', (w) => {
+  const out = [];
+  const pdf = readFileSync(join(ROOT, 'packages/core/test/fixtures/pdf/tagged.pdf'));
+  const dir = w.dir();
+  writeFileSync(join(dir, 'overfull.yml'), 'main: main.tex\n');
+  writeFileSync(join(dir, 'main.tex'), 'x\n');
+  writeFileSync(join(dir, 'main.pdf'), pdf);
+  writeFileSync(join(dir, 'broken.pdf'), 'not a pdf');
+  mkdirSync(join(dir, 'sub'));
+  const seen = (c, cwd = dir) => {
+    const r = w.run(c, { cwd });
+    const files = listing(dir).filter((f) => f.endsWith('.png'));
+    return [
+      c,
+      r,
+      files,
+      files.map((f) =>
+        createHash('sha256')
+          .update(readFileSync(join(dir, f)))
+          .digest('hex'),
+      ),
+    ];
+  };
+  const cases = [
+    ['pages', '1'],
+    ['pages', '1', '--json'],
+    ['pages', '1', '--dpi', '50', '--out', 'o'],
+    ['pages', '1', '1', '--dpi', '30'],
+    ['pages', '99'],
+    ['pages', '1-'],
+    ['pages', '0'],
+    ['pages', 'x'],
+    ['pages', '1', '--pdf', 'nope.pdf'],
+    ['pages', '1', '--pdf', '../x.pdf'],
+    ['pages', '1', '--out', '../x'],
+    ['pages', '1', '--pdf', 'main.pdf', '--json'],
+  ];
+  for (const c of cases) out.push(seen(c));
+  out.push(seen(['pages', '1', '--dpi', '40'], join(dir, 'sub')));
+  out.push(seen(['pages', '1', '--pdf', 'main.pdf', '--out', 'p'], join(dir, 'sub')));
+  const bare = w.dir();
+  out.push(w.run(['pages', '1'], { cwd: bare }));
+  return out;
+});
+
+// diff with stand-ins for latexdiff-vc and latexmk (neither is installed on CI).
+scenario('diff', (w) => {
+  const out = [];
+  const bin = w.dir();
+  const script = (name, body) => {
+    writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`);
+    chmodSync(join(bin, name), 0o755);
+  };
+  script(
+    'latexdiff-vc',
+    `[ "$FAKE_MODE" = ldfail ] && { echo "latexdiff error line" >&2; exit 2; }
+[ "$FAKE_MODE" = ldfirst ] && case "$*" in *math-markup*) ;; *) echo first >&2; exit 2;; esac
+while [ $# -gt 0 ]; do case "$1" in -r) sha=$2; shift;; --*) ;; *) main=$1;; esac; shift; done
+stem=$(basename "$main" .tex); dir=$(dirname "$main")
+echo x > "$dir/$stem-diff$sha.tex"`,
+  );
+  script(
+    'latexmk',
+    `for a in "$@"; do case "$a" in -outdir=*) o=\${a#-outdir=};; -jobname=*) j=\${a#-jobname=};; esac; done
+mkdir -p "$o"
+[ "$FAKE_MODE" = mkfail ] && { echo failed >&2; exit 12; }
+echo pdf > "$o/$j.pdf"
+[ "$FAKE_MODE" = mkerr ] && exit 12
+exit 0`,
+  );
+  const env = (mode) => ({
+    PATH: `${bin}:${process.env.PATH}`,
+    OVERFULL_NO_DOCKER: '1',
+    ...(mode ? { FAKE_MODE: mode } : {}),
+  });
+  const repo = () => {
+    const dir = repoWith(w, { 'overfull.yml': 'main: main.tex\n', 'main.tex': 'one\n' });
+    git(dir, 'commit', '-q', '-m', 'one');
+    writeFileSync(join(dir, 'main.tex'), 'two\n');
+    git(dir, 'commit', '-q', '-am', 'two');
+    mkdirSync(join(dir, 'sub'));
+    return dir;
+  };
+  const seen = (dir, c, mode, cwd = dir) => {
+    const r = w.run(c, { cwd, env: env(mode) });
+    // The short sha differs between the two repositories: mask it.
+    const shas = ['HEAD~1', 'HEAD']
+      .flatMap((r) => {
+        try {
+          return [git(dir, 'rev-parse', r).trim(), git(dir, 'rev-parse', '--short', r).trim()];
+        } catch {
+          return [];
+        }
+      })
+      .sort((a, b) => b.length - a.length);
+    const mask = (t) => shas.reduce((acc, x) => acc.split(x).join('<SHA>'), t);
+    return [
+      c,
+      mode,
+      { ...r, stdout: mask(r.stdout), stderr: mask(r.stderr) },
+      listing(dir).map(mask),
+    ];
+  };
+  for (const mode of [undefined, 'ldfail', 'ldfirst', 'mkfail', 'mkerr']) {
+    for (const c of [
+      ['diff'],
+      ['diff', '--json'],
+      ['diff', '--base', 'HEAD~1', '--out', 'sub/o.pdf'],
+    ])
+      out.push(seen(repo(), c, mode));
+  }
+  out.push(seen(repo(), ['diff', '--out', '../x.pdf']));
+  out.push(seen(repo(), ['diff', '--base', 'nope']));
+  out.push(seen(repo(), ['diff', '--base', '-x']));
+  out.push(seen(repo(), ['diff', '--main', 'nope.tex']));
+  out.push(seen(repo(), ['diff', '--engine', 'local']));
+  {
+    const dir = repo();
+    out.push(seen(dir, ['diff'], undefined, join(dir, 'sub')));
+    const d2 = repoWith(w, { 'overfull.yml': 'main: main.tex\n', 'main.tex': 'one\n' });
+    out.push(seen(d2, ['diff']));
+    git(d2, 'commit', '-q', '-m', 'one');
+    out.push(seen(d2, ['diff']));
+    writeFileSync(join(d2, 'main.tex'), 'changed\n');
+    out.push(seen(d2, ['diff']));
+    const nogit = project(w, { 'main.tex': 'x\n' });
+    out.push([w.run(['diff'], { cwd: nogit, env: env() })]);
+  }
+  return out;
 });
 
 // guard --staged in real repositories (offline: the lookup is not part of the comparison).

@@ -1,15 +1,19 @@
-//! `commands/pages.ts`: render PDF pages to PNG. The range, resolution and PNG checks are here;
-//! the project and PDF layers it needs are not ported yet.
+//! `commands/pages.ts`: render PDF pages to PNG with pdftoppm (or Docker).
 
 use crate::args::{Opt, int, parse};
-use crate::commands::backend::{UNAVAILABLE, note_project};
+use crate::commands::backend::note_project;
 use crate::config::{load_config, locate_project, require_main};
 use crate::data;
-use crate::io::{CliError, EXIT_INTERNAL, Io};
-use crate::jspath::join;
-use crate::safety::inside_root;
+use crate::io::json_out;
+use crate::io::{CliError, Io};
+use crate::jspath::{join, relative};
+use crate::safety::{inside_root, inside_root_for_write};
 use crate::text::is_js_space;
+use crate::text::js_trim;
+use crate::tools::{RunOptions, WhichOptions, docker_available, docker_run_args, run, which};
+use overfull_pdf::extract_pdf_facts;
 use regex::Regex;
+use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::io::Read;
 use std::sync::OnceLock;
@@ -155,20 +159,16 @@ pub fn pages_command(args: &[String], io: &Io) -> Result<i32, CliError> {
     let location = locate_project(&io.cwd, p.str("config"));
     note_project(io, &location);
     let main_arg = p.str("main").filter(|m| !m.is_empty());
-    let config = load_config(
-        &location.root,
-        p.str("config"),
-        &io.env,
-        main_arg.map(|m| location.rebase(m)).as_deref(),
-    )?;
+    let rebased = main_arg.map(|m| location.rebase(m));
+    let config = load_config(&location.root, p.str("config"), &io.env, rebased.as_deref())?;
     let pdf_arg = p.str("pdf").filter(|m| !m.is_empty());
     if pdf_arg.is_none() {
         require_main(&config)?;
     }
-    let pdf_rel = match pdf_arg {
-        Some(a) => location.rebase(a),
-        None => join(&config.build.out_dir, &format!("{}.pdf", config.jobname)).replace('\\', "/"),
-    };
+    let pdf_rel = pdf_arg.map_or_else(
+        || join(&config.build.out_dir, &format!("{}.pdf", config.jobname)).replace('\\', "/"),
+        |a| location.rebase(a),
+    );
     // Like `check --pdf`: only a PDF inside the project is read.
     let pdf_at_root = inside_root(&config.root, &pdf_rel, "PDF")?;
     if !std::path::Path::new(&pdf_at_root).exists() {
@@ -177,10 +177,135 @@ pub fn pages_command(args: &[String], io: &Io) -> Result<i32, CliError> {
             None => format!("{pdf_rel} not found. Build first (`overfull build`) or pass --pdf."),
         }));
     }
-    // Counting the pages needs a PDF reader, which is not ported yet.
-    io.err(&format!("overfull pages: {UNAVAILABLE}\n"));
-    Ok(EXIT_INTERNAL)
+    let data = std::fs::read(&pdf_at_root).map_err(|e| CliError::Internal(e.to_string()))?;
+    let facts = extract_pdf_facts(&data).map_err(|e| CliError::Internal(e.0))?;
+    let nums = parse_range(&spec, Some(u64::from(facts.page_count)))?;
+    #[allow(clippy::cast_precision_loss)]
+    let dpi_f = dpi as f64;
+    let mut plan: Vec<(u64, (u64, u64))> = Vec::new();
+    for n in nums {
+        let page = facts
+            .pages
+            .get(usize::try_from(n - 1).unwrap_or(usize::MAX));
+        let (w, h) = page.map_or((0.0, 0.0), |q| (q.width_mm, q.height_mm));
+        plan.push((
+            n,
+            expected_pixels([0.0, 0.0, w / MM_PER_PT, h / MM_PER_PT], 0, dpi_f),
+        ));
+    }
+    let out_dir = inside_root_for_write(
+        &config.root,
+        &p.str("out")
+            .filter(|o| !o.is_empty())
+            .map_or_else(|| ".overfull/pages".to_string(), |o| location.rebase(o)),
+        "Output directory",
+    )?;
+    std::fs::create_dir_all(&out_dir).map_err(|e| CliError::Internal(e.to_string()))?;
+
+    let local = which("pdftoppm", &io.env, WhichOptions::default()).is_some();
+    if !local && !docker_available(&io.env) {
+        return Err(CliError::Usage(
+            "pdftoppm not found and Docker is not running. Install poppler (`brew install poppler` / `apt install poppler-utils`) or start Docker.".into(),
+        ));
+    }
+    let json = p.flag("json");
+    let mut written: Vec<(u64, String)> = Vec::new();
+    for (page, size) in plan {
+        let prefix = join(&out_dir, &format!("page-{page}"));
+        let tail = |pdf: &str, out: &str| -> Vec<String> {
+            [
+                "-png",
+                "-r",
+                &dpi.to_string(),
+                "-f",
+                &page.to_string(),
+                "-l",
+                &page.to_string(),
+                "-singlefile",
+                pdf,
+                out,
+            ]
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect()
+        };
+        let r = if local {
+            run(
+                "pdftoppm",
+                &tail(&pdf_at_root, &prefix),
+                RunOptions::default(),
+            )
+        } else {
+            let in_root = |abs: &str| relative(&config.root, abs);
+            if in_root(&out_dir).starts_with("..") || in_root(&pdf_at_root).starts_with("..") {
+                return Err(CliError::Usage(
+                    "With Docker, the PDF must be inside the project directory.".into(),
+                ));
+            }
+            let mut cmd = vec!["pdftoppm".to_string()];
+            cmd.extend(tail(&in_root(&pdf_at_root), &in_root(&prefix)));
+            run(
+                "docker",
+                &docker_run_args(&config.build.image, &config.root, &cmd, None, &[]),
+                RunOptions::default(),
+            )
+        };
+        let bad = if r.code == 0 {
+            bad_render(&format!("{prefix}.png"), size)
+        } else {
+            None
+        };
+        if r.code != 0 || bad.is_some() {
+            let message = match bad {
+                Some(b) => format!("Could not render page {page}: {b}."),
+                None => format!(
+                    "{}\nCould not render page {page}.",
+                    js_trim(r.error.as_deref().unwrap_or(&r.stderr))
+                ),
+            };
+            if json {
+                let mut e = Map::new();
+                e.insert("code".into(), "render-failed".into());
+                e.insert("message".into(), message.into());
+                e.insert("page".into(), page.into());
+                let mut m = Map::new();
+                m.insert("error".into(), Value::Object(e));
+                io.out(&json_out(m));
+            } else {
+                io.err(&format!("{message}\n"));
+            }
+            return Ok(1);
+        }
+        let png = format!("{prefix}.png");
+        let rel = relative(&io.cwd, &png);
+        written.push((page, if rel.is_empty() { png } else { rel }));
+    }
+    if json {
+        let mut m = Map::new();
+        m.insert(
+            "pages".into(),
+            Value::Array(
+                written
+                    .iter()
+                    .map(|(page, file)| serde_json::json!({"page": page, "file": file}))
+                    .collect(),
+            ),
+        );
+        io.out(&json_out(m));
+    } else {
+        io.out(&format!(
+            "{}\n",
+            written
+                .iter()
+                .map(|w| w.1.clone())
+                .collect::<Vec<_>>()
+                .join("\n")
+        ));
+    }
+    Ok(0)
 }
+
+const MM_PER_PT: f64 = 25.4 / 72.0;
 
 #[cfg(test)]
 mod tests {

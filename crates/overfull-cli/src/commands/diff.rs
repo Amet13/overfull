@@ -1,13 +1,19 @@
-//! `commands/diff.ts`: a PDF that marks what changed since a git revision (latexdiff). The
-//! revision choice is here; the project layer it needs is not ported yet.
+//! `commands/diff.ts`: a PDF that marks what changed since a git revision (latexdiff).
 
 use crate::args::{Opt, parse};
-use crate::commands::backend::{UNAVAILABLE, note_project};
+use crate::commands::backend::note_project;
+use crate::commands::build::resolve_engine;
 use crate::config::{load_config, locate_project, require_main};
 use crate::data;
-use crate::io::{CliError, EXIT_INTERNAL, Io};
-use crate::jspath::join;
-use crate::safety::{inside_root, safe_rel_path};
+use crate::io::{CliError, Io, json_out};
+use crate::jspath::{basename, dirname, join, relative};
+use crate::safety::{inside_root, inside_root_for_write, safe_rel_path};
+use crate::text::js_trim;
+use crate::tools::{
+    RunOptions, RunResult, WhichOptions, docker_available, docker_run_args, image_unavailable,
+    image_unavailable_message, run, which,
+};
+use serde_json::{Map, Value};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -155,20 +161,193 @@ pub fn diff_command(args: &[String], io: &Io) -> Result<i32, CliError> {
     if let Some(note) = auto.as_ref().and_then(|a| a.note.as_deref()) {
         io.err(&format!("{note}\n"));
     }
-    if git(
+    let Some(sha) = git(
         &["rev-parse", "--short", &format!("{base_ref}^{{commit}}")],
         &config.root,
-    )
-    .is_none()
-    {
+    ) else {
         return Err(CliError::Usage(format!(
             "Unknown revision \"{base_ref}\". Try `git log --oneline` to pick one."
         )));
+    };
+    let top = git(&["rev-parse", "--show-toplevel"], &config.root).unwrap_or_default();
+    let engine_arg = p.str("engine").filter(|e| !e.is_empty());
+    let engine = resolve_engine(engine_arg.unwrap_or(&config.build.engine), &io.env)?;
+    let local_diff =
+        engine == "local" && which("latexdiff-vc", &io.env, WhichOptions::default()).is_some();
+    if engine == "local" && !local_diff && !docker_available(&io.env) {
+        return Err(CliError::Usage(
+            "latexdiff-vc not found and Docker is not running. Install latexdiff (part of TeX Live) or start Docker.".into(),
+        ));
     }
-    // Choosing the engine, latexdiff and latexmk are not ported yet.
-    io.err(&format!("overfull diff: {UNAVAILABLE}\n"));
-    Ok(EXIT_INTERNAL)
+    let use_docker = !local_diff;
+    let sub = {
+        let r = relative(&top, &config.root);
+        if r.is_empty() { ".".to_string() } else { r }
+    };
+    let exec = |cmd: &[String]| -> RunResult {
+        if use_docker {
+            let env = [
+                ("GIT_CONFIG_COUNT".to_string(), "1".to_string()),
+                ("GIT_CONFIG_KEY_0".to_string(), "safe.directory".to_string()),
+                ("GIT_CONFIG_VALUE_0".to_string(), "/work".to_string()),
+            ];
+            run(
+                "docker",
+                &docker_run_args(&config.build.image, &top, cmd, Some(&sub), &env),
+                RunOptions::default(),
+            )
+        } else {
+            run(
+                &cmd[0],
+                &cmd[1..],
+                RunOptions {
+                    cwd: Some(&config.root),
+                    ..RunOptions::default()
+                },
+            )
+        }
+    };
+    let stem = {
+        let base = basename(&main);
+        match base.len().checked_sub(4) {
+            Some(i) if base.is_char_boundary(i) && base[i..].eq_ignore_ascii_case(".tex") => {
+                base[..i].to_string()
+            }
+            _ => base,
+        }
+    };
+    let diff_tex = join(&dirname(&main), &format!("{stem}-diff{sha}.tex")).replace('\\', "/");
+    let out_pdf = p
+        .str("out")
+        .filter(|o| !o.is_empty())
+        .map_or_else(|| "overfull-diff.pdf".to_string(), |o| location.rebase(o));
+    let out_abs = inside_root_for_write(&config.root, &out_pdf, "Output PDF")?;
+    let jobname = "overfull-diff";
+    let json = p.flag("json");
+    let docker_failed = |r: &RunResult| -> Result<(), CliError> {
+        if !use_docker || r.code != 125 {
+            return Ok(());
+        }
+        // Docker itself failed (image missing, daemon error): not a latexdiff problem.
+        io.err(&format!("{}\n", js_trim(&r.stderr)));
+        Err(CliError::Usage(if image_unavailable(&r.stderr) {
+            image_unavailable_message(&config.build.image)
+        } else {
+            format!(
+                "Docker could not start {}. Check --image, OVERFULL_IMAGE or build.image in overfull.yml.",
+                config.build.image
+            )
+        }))
+    };
+    let diff_abs = join(&config.root, &diff_tex);
+    let result = (|| -> Result<i32, CliError> {
+        let shown_base = if base_ref == sha
+            || (base_ref.len() == 40
+                && base_ref
+                    .bytes()
+                    .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+        {
+            sha.clone()
+        } else {
+            format!("{base_ref} ({sha})")
+        };
+        io.err(&format!(
+            "Comparing {main} with {shown_base}{}…\n",
+            if use_docker {
+                format!(" in {}", config.build.image)
+            } else {
+                String::new()
+            }
+        ));
+        let mut last_error = String::new();
+        for (idx, extra) in ATTEMPTS.iter().enumerate() {
+            let mut cmd: Vec<String> = ["latexdiff-vc", "--git", "--flatten", "--force"]
+                .iter()
+                .map(|s| (*s).to_string())
+                .collect();
+            cmd.extend(extra.iter().map(|s| (*s).to_string()));
+            cmd.extend(["-r".to_string(), sha.clone(), main.clone()]);
+            let ld = exec(&cmd);
+            docker_failed(&ld)?;
+            if ld.code != 0 || !std::path::Path::new(&diff_abs).exists() {
+                let text = js_trim(ld.error.as_deref().unwrap_or(&ld.stderr)).to_string();
+                let lines: Vec<&str> = text.split('\n').collect();
+                last_error = lines[lines.len().saturating_sub(8)..].join("\n");
+                continue;
+            }
+            std::fs::create_dir_all(join(&config.root, DIFF_DIR))
+                .map_err(|e| CliError::Internal(e.to_string()))?;
+            let produced = join(&join(&config.root, DIFF_DIR), &format!("{jobname}.pdf"));
+            let _ = std::fs::remove_file(&produced);
+            let rc = std::path::Path::new(&join(&config.root, ".latexmkrc")).exists();
+            let mut lcmd = vec!["latexmk".to_string()];
+            if !rc {
+                lcmd.push("-lualatex".into());
+            }
+            lcmd.extend([
+                "-interaction=nonstopmode".to_string(),
+                format!("-jobname={jobname}"),
+                format!("-outdir={DIFF_DIR}"),
+                format!("-auxdir={DIFF_DIR}"),
+                safe_rel_path(&diff_tex, "main file")?,
+            ]);
+            let lmk = exec(&lcmd);
+            docker_failed(&lmk)?;
+            if std::path::Path::new(&produced).exists()
+                && (lmk.code == 0 || idx == ATTEMPTS.len() - 1)
+            {
+                std::fs::create_dir_all(dirname(&out_abs))
+                    .map_err(|e| CliError::Internal(e.to_string()))?;
+                std::fs::rename(&produced, &out_abs)
+                    .map_err(|e| CliError::Internal(e.to_string()))?;
+                if lmk.code != 0 {
+                    io.err("The diff document had LaTeX errors; the PDF may be incomplete.\n");
+                }
+                let rel = relative(&io.cwd, &out_abs);
+                let shown = if rel.is_empty() { out_pdf.clone() } else { rel };
+                if json {
+                    let mut m = Map::new();
+                    m.insert("pdf".into(), shown.into());
+                    m.insert("base".into(), base_ref.clone().into());
+                    m.insert("sha".into(), sha.clone().into());
+                    m.insert("complete".into(), (lmk.code == 0).into());
+                    io.out(&json_out(m));
+                } else {
+                    io.out(&format!("{shown}\n"));
+                }
+                // An incomplete PDF is not a success, with or without --json.
+                return Ok(i32::from(lmk.code != 0));
+            }
+            last_error = format!("latexmk failed on {diff_tex} (see {DIFF_DIR}/{jobname}.log)");
+            if extra.len() < 2 {
+                io.err(&format!(
+                    "latexdiff markup did not compile; retrying with {}…\n",
+                    ATTEMPTS[idx + 1].join(" ")
+                ));
+            }
+        }
+        let message = format!(
+            "{last_error}\nCould not build a diff PDF. Try an older --base, or compare a smaller change."
+        );
+        if json {
+            let mut e = Map::new();
+            e.insert("code".into(), "diff-failed".into());
+            e.insert("message".into(), message.into());
+            let mut m = Map::new();
+            m.insert("error".into(), Value::Object(e));
+            io.out(&json_out(m));
+        } else {
+            io.err(&format!("{message}\n"));
+        }
+        Ok(1)
+    })();
+    // latexdiff writes <stem>-diff<sha>.tex next to the main file; it is removed afterwards.
+    let _ = std::fs::remove_file(&diff_abs);
+    result
 }
+
+/// Where latexmk writes the diff build (aux, log, PDF) so the project root stays clean.
+const DIFF_DIR: &str = ".overfull/diff";
 
 #[cfg(test)]
 mod tests {
