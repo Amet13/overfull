@@ -25,7 +25,10 @@ overfull-pdf = { path = "../overfull-pdf" }
 overfull-report = { version = "0.1.0", path = "../overfull-report" }
 overfull-venue = { version = "0.1.0", path = "../overfull-venue" }
 overfull-refs = { path = "../overfull-refs", features = ["ureq"] }
+<<<<<<< HEAD
 overfull-pack = { path = "../overfull-pack" }
+=======
+>>>>>>> origin/main
 regex.workspace = true
 saphyr = "0.4.1"
 serde.workspace = true
