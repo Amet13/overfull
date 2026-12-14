@@ -3,4 +3,5 @@
 pub mod backend;
 pub mod diff;
 pub mod fix;
+pub mod init;
 pub mod pages;
