@@ -99,7 +99,10 @@ class Scanner {
   private mathFrom = 0;
   private alignFrom = -1;
 
-  constructor(private readonly src: string) {
+  private readonly src: string;
+
+  constructor(src: string) {
+    this.src = src;
     this.flags = new Uint8Array(src.length);
   }
 

@@ -102,6 +102,16 @@ pub fn relative(from: &str, to: &str) -> String {
     out.join("/")
 }
 
+/// `path.extname`.
+#[must_use]
+pub fn extname(p: &str) -> String {
+    let base = basename(p);
+    match base.rfind('.') {
+        Some(i) if i > 0 && base != ".." => base[i..].to_string(),
+        _ => String::new(),
+    }
+}
+
 /// `path.dirname`.
 #[must_use]
 pub fn dirname(path: &str) -> String {
