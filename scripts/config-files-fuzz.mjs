@@ -47,8 +47,51 @@ const rnd = (n) => {
 const pick = (a) => a[rnd(a.length)];
 const many = (a, max) => Array.from({ length: rnd(max + 1) }, () => pick(a)).join('');
 
-const nameAtoms = ['a', 'b', 'main', '.tex', '.', '..', '/', '/', '-', '_', '\\', 'é', ' ', '1', 'x/y', '../', './', '--', '\n', '$', 'ß'];
-const imageAtoms = ['ghcr.io', '/', 'amet13', 'overfull', ':', '4-slim', '5000', '@sha256:' + 'a'.repeat(64), '@sha256:abc', '-', '--rm', '.', '_', '__', 'A', 'a', 'x', '', ' ', 'é'];
+const nameAtoms = [
+  'a',
+  'b',
+  'main',
+  '.tex',
+  '.',
+  '..',
+  '/',
+  '/',
+  '-',
+  '_',
+  '\\',
+  'é',
+  ' ',
+  '1',
+  'x/y',
+  '../',
+  './',
+  '--',
+  '\n',
+  '$',
+  'ß',
+];
+const imageAtoms = [
+  'ghcr.io',
+  '/',
+  'amet13',
+  'overfull',
+  ':',
+  '4-slim',
+  '5000',
+  `@sha256:${'a'.repeat(64)}`,
+  '@sha256:abc',
+  '-',
+  '--rm',
+  '.',
+  '_',
+  '__',
+  'A',
+  'a',
+  'x',
+  '',
+  ' ',
+  'é',
+];
 const cases = [];
 const expected = [];
 const tmp = mkdtempSync(join(tmpdir(), 'cfg-fuzz-'));
@@ -60,8 +103,61 @@ const caught = (f) => {
   }
 };
 
-const rcAtoms = ['$out_dir', '$aux_dir', '$jobname', ' = ', '=', "'build'", '"out/x"', "'../x'", "'/abs'", "'-x'", "'a b'", "'x$y'", ' # c', '#', '\\#', '$#', '\n', '\r', '\u2028', '\t', '\u00a0', '\ufeff', ';', 'x', "'.'", "'a.b-c_d'", '$out_dir=', "'é'"];
-const texAtoms = ['\\documentclass{article}', '\\documentclass', '\\documentclassx', '\\documentclass_', '%', '% ', '\\%', '\\\\%', '\n', '\r', '\u2028', 'x', '\\bibliography{refs}', '\\bibliography{a, b.bib,,c}', '\\addbibresource{r.bib}', '\\addbibresource[x]{ s.bib }', '\\bibliography{ }', '{', '}', 'é', '\\bibliography{../up/x}', '\\bibliography{/abs}', '\\bibliography{./a/../b}'];
+const rcAtoms = [
+  '$out_dir',
+  '$aux_dir',
+  '$jobname',
+  ' = ',
+  '=',
+  "'build'",
+  '"out/x"',
+  "'../x'",
+  "'/abs'",
+  "'-x'",
+  "'a b'",
+  "'x$y'",
+  ' # c',
+  '#',
+  '\\#',
+  '$#',
+  '\n',
+  '\r',
+  '\u2028',
+  '\t',
+  '\u00a0',
+  '\ufeff',
+  ';',
+  'x',
+  "'.'",
+  "'a.b-c_d'",
+  '$out_dir=',
+  "'é'",
+];
+const texAtoms = [
+  '\\documentclass{article}',
+  '\\documentclass',
+  '\\documentclassx',
+  '\\documentclass_',
+  '%',
+  '% ',
+  '\\%',
+  '\\\\%',
+  '\n',
+  '\r',
+  '\u2028',
+  'x',
+  '\\bibliography{refs}',
+  '\\bibliography{a, b.bib,,c}',
+  '\\addbibresource{r.bib}',
+  '\\addbibresource[x]{ s.bib }',
+  '\\bibliography{ }',
+  '{',
+  '}',
+  'é',
+  '\\bibliography{../up/x}',
+  '\\bibliography{/abs}',
+  '\\bibliography{./a/../b}',
+];
 const bases = ['main', 'paper', 'a', 'b', 'Paper', 'x-diff1234ab', 'overfull-diff', 'y-diff12'];
 const dirsPool = ['.', 'out', 'build'];
 
@@ -72,7 +168,11 @@ for (let i = 0; i < rounds; i++) {
     const what = pick(['main file', 'jobname', 'output directory']);
     for (const k of ['jobname', 'rel']) {
       cases.push({ op: 'name', kind: k, value, what });
-      expected.push(caught(() => (k === 'jobname' ? safety.safeJobname(value) : safety.safeRelPath(value, what))));
+      expected.push(
+        caught(() =>
+          k === 'jobname' ? safety.safeJobname(value) : safety.safeRelPath(value, what),
+        ),
+      );
     }
   } else if (kind === 1) {
     const value = many(imageAtoms, 7);
@@ -105,7 +205,8 @@ for (let i = 0; i < rounds; i++) {
     const main = pick(['main.tex', 'paper.tex', 'sub/main.tex', 'a/b/c.tex', 'x.tex']);
     mkdirSync(dirname(join(dir, main)), { recursive: true });
     writeFileSync(join(dir, main), many(texAtoms, 10));
-    for (let j = 0; j < rnd(4); j++) writeFileSync(join(dir, pick(['r.bib', 'a.bib', 'Z.bib', 'é.bib', 'x.BIB', 'n.txt'])), '');
+    for (let j = 0; j < rnd(4); j++)
+      writeFileSync(join(dir, pick(['r.bib', 'a.bib', 'Z.bib', 'é.bib', 'x.BIB', 'n.txt'])), '');
     cases.push({ op: 'bib', root: dir, main });
     expected.push(config.loadConfig(dir, undefined, {}, { main }).bib);
   }
@@ -113,7 +214,7 @@ for (let i = 0; i < rounds; i++) {
 
 const bin = process.env.OVERFULL_FILES || join(ROOT, 'target/release/examples/files');
 const r = spawnSync(bin, [], {
-  input: cases.map((c) => JSON.stringify(c)).join('\n') + '\n',
+  input: `${cases.map((c) => JSON.stringify(c)).join('\n')}\n`,
   encoding: 'utf8',
   maxBuffer: 1 << 28,
 });
@@ -121,19 +222,38 @@ if (r.error || r.status !== 0) {
   console.error(`config-files-fuzz: cannot run ${bin}: ${r.error?.message ?? r.stderr}`);
   process.exit(2);
 }
-const got = r.stdout.trim().split('\n').map((l) => JSON.parse(l));
+const got = r.stdout
+  .trim()
+  .split('\n')
+  .map((l) => JSON.parse(l));
 const norm = (v) => JSON.stringify(v, (_, x) => (x === undefined ? null : x));
 let bad = 0;
 for (let i = 0; i < cases.length; i++) {
   const e = expected[i];
-  const want = cases[i].op === 'rc' ? { outDir: e.outDir ?? null, auxDir: e.auxDir ?? null, jobname: e.jobname ?? null }
-    : cases[i].op === 'main' ? { main: e.main ?? null, how: e.how ?? null, candidates: e.candidates }
-    : e;
+  const want =
+    cases[i].op === 'rc'
+      ? { outDir: e.outDir ?? null, auxDir: e.auxDir ?? null, jobname: e.jobname ?? null }
+      : cases[i].op === 'main'
+        ? { main: e.main ?? null, how: e.how ?? null, candidates: e.candidates }
+        : e;
   if (norm(want) !== norm(got[i])) {
-    if (bad++ < 5) console.error(`config-files-fuzz: ${JSON.stringify(cases[i])}\n  node: ${norm(want)}\n  rust: ${norm(got[i])}`);
+    if (bad++ < 5)
+      console.error(
+        `config-files-fuzz: ${JSON.stringify(cases[i])}\n  node: ${norm(want)}\n  rust: ${norm(got[i])}`,
+      );
   }
 }
-if (process.env.FUZZ_STATS) console.error(JSON.stringify({rc: expected.filter((e,i)=>cases[i].op==="rc"&&(e.outDir||e.auxDir||e.jobname)).length, main: expected.filter((e,i)=>cases[i].op==="main"&&e.main).length, multi: expected.filter((e,i)=>cases[i].op==="main"&&e.candidates.length>1).length, bib: expected.filter((e,i)=>cases[i].op==="bib"&&e.length>1).length, okNames: expected.filter((e,i)=>cases[i].op==="name"&&e.ok!==undefined).length}));
+if (process.env.FUZZ_STATS)
+  console.error(
+    JSON.stringify({
+      rc: expected.filter((e, i) => cases[i].op === 'rc' && (e.outDir || e.auxDir || e.jobname))
+        .length,
+      main: expected.filter((e, i) => cases[i].op === 'main' && e.main).length,
+      multi: expected.filter((e, i) => cases[i].op === 'main' && e.candidates.length > 1).length,
+      bib: expected.filter((e, i) => cases[i].op === 'bib' && e.length > 1).length,
+      okNames: expected.filter((e, i) => cases[i].op === 'name' && e.ok !== undefined).length,
+    }),
+  );
 rmSync(tmp, { recursive: true, force: true });
 if (bad) {
   console.error(`config-files-fuzz: ${bad} of ${cases.length} differ`);
