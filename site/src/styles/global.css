@@ -306,7 +306,7 @@ hr {
   padding-inline: var(--pl-gutter);
 }
 
- /* Running head: where the page sits (a breadcrumb), in the sans, as in a
+/* Running head: where the page sits (a breadcrumb), in the sans, as in a
    book's header; no rule, no capitals. */
 .runhead {
   font-family: var(--sans);
