@@ -339,6 +339,36 @@ scenario('guard-usage', (w) => {
   return out;
 });
 
+// Option tables and early usage errors of fix, pages and diff (what runs before the project is read).
+scenario('project-commands-usage', (w) => {
+  const dir = w.dir();
+  const cases = [
+    ['fix', 'a.tex'],
+    ['fix', '--force'],
+    ['fix', '--bogus'],
+    ['fix', '--bogus', '--json'],
+    ['fix', '--rule'],
+    ['fix', '--json', 'x'],
+    ['fix', '--apply', '--force', 'x'],
+    ['pages'],
+    ['pages', '--dpi', '0'],
+    ['pages', '3', '--dpi', '601'],
+    ['pages', '3', '--dpi', 'x'],
+    ['pages', '3', '--dpi', '1.5'],
+    ['pages', '--bogus'],
+    ['pages', '--dpi'],
+    ['pages', '--out', '-x', '3'],
+    ['diff', '--engine', 'podman'],
+    ['diff', '--engine=x', '--json'],
+    ['diff', '--bogus'],
+    ['diff', '--base'],
+    ['pages', '--help'],
+    ['diff', '-h'],
+    ['fix', '--help'],
+  ];
+  return cases.map((c) => [c, w.run(c, { cwd: dir })]);
+});
+
 // guard --staged in real repositories (offline: the lookup is not part of the comparison).
 scenario('guard-staged', (w) => {
   const out = [];

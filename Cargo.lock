@@ -273,6 +273,7 @@ name = "overfull-cli"
 version = "0.1.0"
 dependencies = [
  "overfull-bib",
+ "overfull-fix",
  "overfull-log",
  "overfull-model",
  "overfull-pdf",

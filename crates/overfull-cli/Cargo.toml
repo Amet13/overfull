@@ -18,6 +18,7 @@ path = "src/main.rs"
 
 [dependencies]
 overfull-bib = { path = "../overfull-bib" }
+overfull-fix = { path = "../overfull-fix" }
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
 overfull-pdf = { path = "../overfull-pdf" }

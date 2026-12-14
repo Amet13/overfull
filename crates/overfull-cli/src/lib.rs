@@ -21,12 +21,14 @@
 
 pub mod args;
 pub mod closest;
+pub mod commands;
 pub mod data;
 pub mod dispatch;
 pub mod explain;
 pub mod guard;
 pub mod io;
 pub mod jspath;
+pub mod pathsafety;
 pub mod safety;
 pub mod text;
 
