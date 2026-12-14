@@ -62,7 +62,7 @@ const LAMPORT = `@article{lamport1978time,
 `;
 
 /** A scenario's world: temp folders, and runs of one binary with output masked. */
-function world(cmd) {
+export function world(cmd) {
   const dirs = [];
   const mask = (s) => {
     let out = s.replace(/overfull-[0-9a-f]{32}/g, 'overfull-TOKEN');
@@ -985,9 +985,14 @@ function around(a, b) {
 }
 
 export function runFixtureScenarios(ref, bin, only) {
+  return runScenarios(scenarios, ref, bin, only);
+}
+
+/** Runs the given scenarios (`{name, fn}`) with both binaries. */
+export function runScenarios(list, ref, bin, only) {
   let n = 0;
   let bad = 0;
-  for (const { name, fn } of scenarios) {
+  for (const { name, fn } of list) {
     if (only && !name.startsWith(only)) continue;
     const wr = world(ref);
     const wb = world(bin);
