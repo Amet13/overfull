@@ -5,4 +5,5 @@ pub mod build;
 pub mod cite;
 pub mod diff;
 pub mod fix;
+pub mod init;
 pub mod pages;
