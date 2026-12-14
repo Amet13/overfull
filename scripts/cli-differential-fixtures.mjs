@@ -7,9 +7,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   appendFileSync,
-  lstatSync,
+  closeSync,
+  fstatSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -578,35 +580,43 @@ scenario('guard-after', (w) => {
 });
 
 /** Runs every scenario with both binaries; returns the number of runs and of differences. */
+/** Size, hash and executable bit of a file, read through one descriptor; undefined if unreadable. */
+function fileLine(path) {
+  let fd;
+  try {
+    fd = openSync(path, 'r');
+    const st = fstatSync(fd);
+    const hash = createHash('sha256').update(readFileSync(fd)).digest('hex').slice(0, 16);
+    return `${st.size} ${hash}${st.mode & 0o111 ? ' x' : ''}`;
+  } catch {
+    return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
 /** What a folder holds, as a comparable step: files with their hashes, links with their targets. */
 function tree(dir) {
   const lines = [];
   const walk = (d, rel) => {
-    for (const name of readdirSync(d).sort()) {
+    const dirents = new Map(readdirSync(d, { withFileTypes: true }).map((e) => [e.name, e]));
+    for (const name of [...dirents.keys()].sort()) {
       const full = join(d, name);
       const r = rel ? `${rel}/${name}` : name;
       if (name === '.git') {
         // The repository itself differs by commit time; only a pre-commit hook is compared.
         lines.push(`${r}/`);
         const hook = join(full, 'hooks', 'pre-commit');
-        try {
-          const st = lstatSync(hook);
-          lines.push(
-            `${r}/hooks/pre-commit ${st.size} ${createHash('sha256').update(readFileSync(hook)).digest('hex').slice(0, 16)}${st.mode & 0o111 ? ' x' : ''}`,
-          );
-        } catch {}
+        const h = fileLine(hook);
+        if (h) lines.push(`${r}/hooks/pre-commit ${h}`);
         continue;
       }
-      const st = lstatSync(full);
-      if (st.isSymbolicLink()) lines.push(`${r} -> ${readlinkSync(full)}`);
-      else if (st.isDirectory()) {
+      const entry = dirents.get(name);
+      if (entry.isSymbolicLink()) lines.push(`${r} -> ${readlinkSync(full)}`);
+      else if (entry.isDirectory()) {
         lines.push(`${r}/`);
         walk(full, r);
-      } else {
-        lines.push(
-          `${r} ${st.size} ${createHash('sha256').update(readFileSync(full)).digest('hex').slice(0, 16)}${st.mode & 0o111 ? ' x' : ''}`,
-        );
-      }
+      } else lines.push(`${r} ${fileLine(full) ?? 'unreadable'}`);
     }
   };
   walk(dir, '');
