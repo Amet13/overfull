@@ -29,6 +29,7 @@ pub mod io;
 pub mod jspath;
 pub mod safety;
 pub mod text;
+pub mod tools;
 
 pub use dispatch::main_with;
 pub use io::{CliError, Io};
