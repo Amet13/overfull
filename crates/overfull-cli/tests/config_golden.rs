@@ -20,10 +20,29 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// Internal errors carry system messages; only their kind is compared.
+/// Internal errors carry system messages and YAML errors the parser's wording: only the kind and
+/// the "invalid YAML:" start are compared. Null fields are the same as absent ones.
 fn comparable(v: &Value) -> Value {
-    match v.pointer("/error/kind").and_then(Value::as_str) {
-        Some("internal") => serde_json::json!({ "error": { "kind": "internal" } }),
+    match v {
+        Value::Object(o) => {
+            let mut m = serde_json::Map::new();
+            for (k, x) in o {
+                if x.is_null() {
+                    continue;
+                }
+                m.insert(k.clone(), comparable(x));
+            }
+            if m.get("kind").and_then(Value::as_str) == Some("internal") {
+                m.remove("message");
+            }
+            if let Some(Value::String(msg)) = m.get_mut("message")
+                && let Some(i) = msg.find("invalid YAML:")
+            {
+                msg.truncate(i + "invalid YAML:".len());
+            }
+            Value::Object(m)
+        }
+        Value::Array(a) => Value::Array(a.iter().map(comparable).collect()),
         _ => v.clone(),
     }
 }

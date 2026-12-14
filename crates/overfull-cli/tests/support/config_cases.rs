@@ -1,6 +1,7 @@
 //! Runs one case of `scripts/config-fuzz.mjs` (an operation on a project folder) and returns its
 //! result as JSON, the same shape the TypeScript side produces. Shared by the golden test and the
 //! differential example.
+#![allow(clippy::too_many_lines, clippy::map_unwrap_or)]
 
 use overfull_cli::cache::{refs_cache_mode, refs_cache_path, symlink_on_path, user_cache_dir};
 use overfull_cli::config::{latexmkrc_dirs, load_config, locate_project};

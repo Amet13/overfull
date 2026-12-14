@@ -325,19 +325,31 @@ function configObject() {
   };
   set(
     'main',
-    mostly(['main.tex', 'paper.tex', 'sub/doc.tex', '../x.tex', '-x.tex', 'a b.tex', '', 'doc\\x.tex']),
+    mostly([
+      'main.tex',
+      'paper.tex',
+      'sub/doc.tex',
+      '../x.tex',
+      '-x.tex',
+      'a b.tex',
+      '',
+      'doc\\x.tex',
+    ]),
   );
   set('jobname', mostly(['job', 'my.job', 'a b', '../j', '-j', '', 'x/y']));
   set('bib', mostly(['refs.bib', ['a.bib', 'b.bib'], [], ['x y'], '']));
   set(
     'profile',
-    chance(0.75) ? mostly(['generic', 'paper', 'thesis', 'arxiv', 'double-blind', ...VENUES]) : venueObject(),
+    chance(0.75)
+      ? mostly(['generic', 'paper', 'thesis', 'arxiv', 'double-blind', ...VENUES])
+      : venueObject(),
   );
   set('checks', mostly([['build'], ['build', 'venue'], 'output', ['bogus'], []]));
   set('references', mostly([{}, referencesObject()], 0.9));
   set('venue', chance(0.85) ? venueObject() : anyValue());
   set('build', mostly([{}, buildObject()], 0.9));
-  if (chance(0.1)) o[pick(['mian', 'profil', 'bibb', 'check', 'jobnam', 'venues', 'zzz'])] = anyValue();
+  if (chance(0.1))
+    o[pick(['mian', 'profil', 'bibb', 'check', 'jobnam', 'venues', 'zzz'])] = anyValue();
   return o;
 }
 
@@ -345,7 +357,9 @@ function configObject() {
 function toYaml(v, indent = 0) {
   const pad = ' '.repeat(indent);
   const plain = (s) =>
-    typeof s === 'string' && /^[A-Za-z][A-Za-z0-9_.@/-]*$/.test(s) && !/^(true|false|null|yes|no|on|off|y|n|~)$/i.test(s);
+    typeof s === 'string' &&
+    /^[A-Za-z][A-Za-z0-9_.@/-]*$/.test(s) &&
+    !/^(true|false|null|yes|no|on|off|y|n|~)$/i.test(s);
   const inline = (x) => (plain(x) && chance(0.6) ? x : JSON.stringify(x));
   if (v === null || typeof v !== 'object') return inline(v);
   if (Array.isArray(v)) {
@@ -358,7 +372,8 @@ function toYaml(v, indent = 0) {
     .map(([k, x]) => {
       const key = plain(k) ? k : JSON.stringify(k);
       const body = toYaml(x, indent + 2);
-      const nested = typeof x === 'object' && x !== null && !body.startsWith('{') && !body.startsWith('[');
+      const nested =
+        typeof x === 'object' && x !== null && !body.startsWith('{') && !body.startsWith('[');
       return `\n${pad}${key}:${nested ? '' : ' '}${body}`;
     })
     .join('');
@@ -462,11 +477,21 @@ const QUIRKS = [
   'main: \u{1F600}.tex\n',
 ];
 
-const TEX = (extra = '') => `\\documentclass{article}\n${extra}\\begin{document}\nx\n\\end{document}\n`;
+const TEX = (extra = '') =>
+  `\\documentclass{article}\n${extra}\\begin{document}\nx\n\\end{document}\n`;
 
 function projectFiles() {
   const f = {};
-  if (chance(0.6)) f['main.tex'] = TEX(pick(['', '\\bibliography{refs,extra}\n', '\\addbibresource[x=y]{lib.bib}\n', '% \\bibliography{no}\n', '\\bibliography{sub/a.bib}\n']));
+  if (chance(0.6))
+    f['main.tex'] = TEX(
+      pick([
+        '',
+        '\\bibliography{refs,extra}\n',
+        '\\addbibresource[x=y]{lib.bib}\n',
+        '% \\bibliography{no}\n',
+        '\\bibliography{sub/a.bib}\n',
+      ]),
+    );
   if (chance(0.3)) f['paper.tex'] = TEX();
   if (chance(0.25)) f['thesis.tex'] = TEX('% comment\n');
   if (chance(0.2)) f['notes.tex'] = '\\section{x}\n';
@@ -488,7 +513,7 @@ function projectFiles() {
       "$out_dir = '../up';\n",
       "$jobname = '-bad';\n",
       "$aux_dir='a b';\n",
-      "$out_dir = $ENV{X};\n",
+      '$out_dir = $ENV{X};\n',
       "$out_dir = 'x#y'; # note\n",
     ]);
   if (chance(0.1)) f['latexmkrc'] = "$out_dir = 'rc';\n";
@@ -521,7 +546,8 @@ function loadCase() {
   const c = { op: 'load', files };
   if (chance(0.15)) c.cwd = 'sub';
   if (chance(0.12)) c.explicit = pick(['conf/custom.yml', 'missing.yml', 'overfull.yml', '']);
-  if (chance(0.15)) c.main = pick(['main.tex', 'paper.tex', 'nope.tex', '-x', 'sub/doc.tex', '../x']);
+  if (chance(0.15))
+    c.main = pick(['main.tex', 'paper.tex', 'nope.tex', '-x', 'sub/doc.tex', '../x']);
   const env = {};
   if (chance(0.15)) env.OVERFULL_MAILTO = pick(['env@example.org', '']);
   if (chance(0.15)) env.OVERFULL_IMAGE = pick(['overfull:dev', 'Bad Image', '']);
@@ -581,26 +607,79 @@ function toolCase() {
     case 0:
       return { ...base, op: 'safeJobname', value: pick(WEIRD) };
     case 1:
-      return { ...base, op: 'safeRelPath', value: pick(WEIRD), what: pick(['main file', 'output directory']) };
+      return {
+        ...base,
+        op: 'safeRelPath',
+        value: pick(WEIRD),
+        what: pick(['main file', 'output directory']),
+      };
     case 2:
-      return { ...base, op: 'safeImage', value: pick(IMAGES), where: pick(['image', 'build.image in overfull.yml']) };
+      return {
+        ...base,
+        op: 'safeImage',
+        value: pick(IMAGES),
+        where: pick(['image', 'build.image in overfull.yml']),
+      };
     case 3:
     case 4: {
       files.link = { symlink: pick(['/tmp', '..', 'sub', 'main.tex', 'missing']) };
       files['sub/in'] = { symlink: pick(['../main.tex', '/etc', '.']) };
-      return { ...base, op: pick(['insideRoot', 'insideRootForWrite']), path: pick(['a', 'main.tex', '..', '../a', '/etc/passwd', 'link', 'link/x', 'sub/in', 'sub/in/x', 'a/../../b', 'new/dir/file', 'ünï', 'missing/x']) };
+      return {
+        ...base,
+        op: pick(['insideRoot', 'insideRootForWrite']),
+        path: pick([
+          'a',
+          'main.tex',
+          '..',
+          '../a',
+          '/etc/passwd',
+          'link',
+          'link/x',
+          'sub/in',
+          'sub/in/x',
+          'a/../../b',
+          'new/dir/file',
+          'ünï',
+          'missing/x',
+        ]),
+      };
     }
     case 5:
       files['rep/link.json'] = { symlink: pick(['/tmp/x', 'real.json', 'missing']) };
-      return { ...base, op: 'reportTarget', path: pick(['r.json', 'rep/link.json', 'rep/new.sarif', '/tmp/overfull-x.json', '../r.json', '/etc/x', 'a/../r.json']) };
+      return {
+        ...base,
+        op: 'reportTarget',
+        path: pick([
+          'r.json',
+          'rep/link.json',
+          'rep/new.sarif',
+          '/tmp/overfull-x.json',
+          '../r.json',
+          '/etc/x',
+          'a/../r.json',
+        ]),
+      };
     case 6:
-      return { ...base, op: 'detect', outputDirs: pick([['.'], ['.', 'out'], ['.', 'out', 'aux']]) };
+      return {
+        ...base,
+        op: 'detect',
+        outputDirs: pick([['.'], ['.', 'out'], ['.', 'out', 'aux']]),
+      };
     case 7:
-      files['main.aux'] = pick(['\\@input{ch1.aux}\n\\@input{../x.aux}\n', 'plain\n', '\\@input{sub/ch.aux}']);
+      files['main.aux'] = pick([
+        '\\@input{ch1.aux}\n\\@input{../x.aux}\n',
+        'plain\n',
+        '\\@input{sub/ch.aux}',
+      ]);
       files['ch1.aux'] = 'chapter\n';
       files['sub/ch.aux'] = 'sub\n';
       files['dir.aux'] = { dir: true };
-      return { ...base, op: 'aux', jobname: pick(['main', 'dir', 'paper', '../main']), auxDir: pick(['.', 'sub', 'missing', '..']) };
+      return {
+        ...base,
+        op: 'aux',
+        jobname: pick(['main', 'dir', 'paper', '../main']),
+        auxDir: pick(['.', 'sub', 'missing', '..']),
+      };
     case 8:
       return { ...base, op: 'list', max: pick([3, 5, 12, 20000]) };
     case 9:
@@ -613,28 +692,53 @@ function toolCase() {
       files['a/b/c'] = '';
       files.lnk = { symlink: 'a' };
       files.lnk2 = { symlink: 'missing' };
-      return { ...base, op: 'symlinkOnPath', file: pick(['a/b/c', 'lnk/b/c', 'lnk2', 'missing/x']) };
+      return {
+        ...base,
+        op: 'symlinkOnPath',
+        file: pick(['a/b/c', 'lnk/b/c', 'lnk2', 'missing/x']),
+      };
     }
     default:
-      return { ...base, op: 'readIfExists', path: pick(['main.tex', 'dir.tex', 'pipe.sty', 'missing', 'sub', 'ünï.tex']) };
+      return {
+        ...base,
+        op: 'readIfExists',
+        path: pick(['main.tex', 'dir.tex', 'pipe.sty', 'missing', 'sub', 'ünï.tex']),
+      };
   }
 }
 
 function pureCase() {
   const env = {};
   for (const k of ['HOME', 'USERPROFILE', 'XDG_CACHE_HOME', 'LOCALAPPDATA', 'OVERFULL_REFS_CACHE'])
-    if (chance(0.5)) env[k] = pick(['/home/u', '', 'C:\\Users\\u', '/x/', ' Project ', 'project', 'USER']);
+    if (chance(0.5))
+      env[k] = pick(['/home/u', '', 'C:\\Users\\u', '/x/', ' Project ', 'project', 'USER']);
   switch (rnd(6)) {
     case 0:
       return { op: 'refsCacheMode', flag: pick([true, false, undefined]), env, files: {} };
     case 1:
-      return { op: 'userCacheDir', env: { HOME: '/home/u', ...env }, platform: pick(['linux', 'win32']), files: {} };
+      return {
+        op: 'userCacheDir',
+        env: { HOME: '/home/u', ...env },
+        platform: pick(['linux', 'win32']),
+        files: {},
+      };
     case 2:
       return { op: 'refsCachePath', mode: 'project', env, files: {} };
     case 3:
-      return { op: 'refsCachePath', mode: 'user', env: { HOME: '/home/u', ...env }, files: { 'a.tex': '' } };
+      return {
+        op: 'refsCachePath',
+        mode: 'user',
+        env: { HOME: '/home/u', ...env },
+        files: { 'a.tex': '' },
+      };
     case 4:
-      return { op: 'locate', files: { 'overfull.yml': 'main: a.tex\n', 'sub/deep/x.tex': '', '.git/HEAD': '' }, cwd: pick(['sub', 'sub/deep', '.']), explicit: pick([undefined, undefined, 'x.yml']), paths: ['a.tex', 'sub/x.tex', '../x', '.', '', '/abs/p', 'sub/..'] };
+      return {
+        op: 'locate',
+        files: { 'overfull.yml': 'main: a.tex\n', 'sub/deep/x.tex': '', '.git/HEAD': '' },
+        cwd: pick(['sub', 'sub/deep', '.']),
+        explicit: pick([undefined, undefined, 'x.yml']),
+        paths: ['a.tex', 'sub/x.tex', '../x', '.', '', '/abs/p', 'sub/..'],
+      };
     default:
       return gccCase();
   }
@@ -661,7 +765,11 @@ function gccCase() {
     status: 'warn',
     problems: Array.from({ length: rnd(3) }, problem).map((p) => ({ ...p, check })),
   }));
-  return { op: 'gcc', files: {}, report: { tool: 'overfull', version: '4.3.0', status: 'warn', checks } };
+  return {
+    op: 'gcc',
+    files: {},
+    report: { tool: 'overfull', version: '4.3.0', status: 'warn', checks },
+  };
 }
 
 function randomCase() {
@@ -675,7 +783,10 @@ function randomCase() {
 // Curated cases (golden only)
 
 const curated = () => {
-  const yml = (text, extra = {}) => ({ op: 'load', files: { 'overfull.yml': text, 'main.tex': TEX(), ...extra } });
+  const yml = (text, extra = {}) => ({
+    op: 'load',
+    files: { 'overfull.yml': text, 'main.tex': TEX(), ...extra },
+  });
   return [
     { op: 'load', files: {} },
     { op: 'load', files: { 'main.tex': TEX('\\bibliography{refs}\n'), 'refs.bib': '' } },
@@ -690,7 +801,10 @@ const curated = () => {
     yml('main: x.tex\nmain: y.tex\n'),
     yml('- a\n- b\n'),
     yml('profile:\n  extends: arxiv\n  pageLimit: { max: 6, endLabel: overfull:main-end }\n'),
-    { op: 'load', files: { 'overfull.yml': 'jobname: out\n', 'a.tex': TEX(), 'b.tex': TEX(), 'b.pdf': '' } },
+    {
+      op: 'load',
+      files: { 'overfull.yml': 'jobname: out\n', 'a.tex': TEX(), 'b.tex': TEX(), 'b.pdf': '' },
+    },
     { op: 'load', files: { 'a.tex': TEX(), 'b.tex': TEX() } },
     { op: 'load', files: { 'overfull.yml': 'main: nope.tex\n', 'sub/x': '' }, cwd: 'sub' },
     { op: 'safeJobname', files: {}, value: '../x' },
@@ -729,7 +843,10 @@ if (capture) {
   const cases = [...curated(), ...Array.from({ length: 900 }, randomCase)];
   const out = cases
     .map((c, n) => ({ files: c.files ?? {}, case: stripFiles(c), expected: expectedOf(c, n) }))
-    .filter((o) => !arrayEnum(o.expected))
+    // The user cache path hashes the folder, which differs per run.
+    .filter(
+      (o) => !arrayEnum(o.expected) && !(o.case.op === 'refsCachePath' && o.case.mode === 'user'),
+    )
     .slice(0, 760);
   const file = join(ROOT, 'tests/golden/cli-config/cases.json');
   mkdirSync(dirname(file), { recursive: true });
@@ -767,14 +884,18 @@ for (const [n, c] of cases.entries()) {
   }
 }
 if (bad) process.exit(1);
-console.log(`${rounds - skipped} cases agree (${skipped} skipped: a list where a word is expected)`);
+console.log(
+  `${rounds - skipped} cases agree (${skipped} skipped: a list where a word is expected)`,
+);
 
 /** The TypeScript keeps `paper: [a4]` as given (String([a4]) passes its check); the Rust profile cannot. */
 function arrayEnum(result) {
   const venue = result.ok?.venue ?? {};
-  return ['paper', 'disclosure', 'accessibility', 'reviewRecords', 'leftovers'].some((k) =>
-    Array.isArray(venue[k]),
-  ) || Array.isArray(venue.figures?.severity);
+  return (
+    ['paper', 'disclosure', 'accessibility', 'reviewRecords', 'leftovers'].some((k) =>
+      Array.isArray(venue[k]),
+    ) || Array.isArray(venue.figures?.severity)
+  );
 }
 
 function fixRust(v) {
@@ -817,7 +938,11 @@ function doctorDifferential() {
     biber: 'echo "biber version: 2.20"',
     pdftoppm: 'echo "pdftoppm version 24.02.0" >&2; echo Copyright >&2',
     pdffonts: 'echo "pdffonts version 24.02.0" >&2',
-    verapdf: pick(['echo "veraPDF 1.26.2"', 'echo "x".repeat', 'echo "a very long first line that goes on and on and on and on and on and on and on"']),
+    verapdf: pick([
+      'echo "veraPDF 1.26.2"',
+      'echo "x".repeat',
+      'echo "a very long first line that goes on and on and on and on and on and on and on"',
+    ]),
     'latexdiff-vc': pick(['echo "latexdiff-vc 1.3.4"', 'echo "1.2"']),
     git: pick(['echo "git version 2.43.0"', 'echo "git version 2.43.0.windows.1"']),
   };
@@ -831,7 +956,16 @@ function doctorDifferential() {
       writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`);
       chmodSync(join(bin, name), 0o755);
     }
-    const dockerMode = pick(['none', 'none', 'off', 'down', 'local', 'remote', 'unavailable', 'unknown']);
+    const dockerMode = pick([
+      'none',
+      'none',
+      'off',
+      'down',
+      'local',
+      'remote',
+      'unavailable',
+      'unknown',
+    ]);
     if (!['none', 'off'].includes(dockerMode)) {
       const script = {
         down: 'exit 1',
@@ -856,7 +990,10 @@ function doctorDifferential() {
     if (cfg !== undefined) writeFileSync(join(project, 'overfull.yml'), cfg);
     if (chance(0.5)) writeFileSync(join(project, 'paper.tex'), TEX());
     const cwd = chance(0.3) ? join(project, 'sub') : project;
-    const args = ['doctor', ...pick([[], ['--json'], ['--json'], ['--config', 'nope.yml'], ['--config', 'overfull.yml']])];
+    const args = [
+      'doctor',
+      ...pick([[], ['--json'], ['--json'], ['--config', 'nope.yml'], ['--config', 'overfull.yml']]),
+    ];
     const env = {
       PATH: bin,
       HOME: dirA,
@@ -864,13 +1001,20 @@ function doctorDifferential() {
       NO_COLOR: '1',
     };
     const go = (cmd) => {
-      const r = spawnSync(cmd[0], [...cmd.slice(1), ...args], { cwd, env, encoding: 'utf8', timeout: 120000 });
+      const r = spawnSync(cmd[0], [...cmd.slice(1), ...args], {
+        cwd,
+        env,
+        encoding: 'utf8',
+        timeout: 120000,
+      });
       return { status: r.status, out: doctorNormalize(r.stdout, dirA), err: r.stderr };
     };
     const want = go(ref);
     const got = go(rust);
     if (JSON.stringify(want) !== JSON.stringify(got)) {
-      console.error(`DIVERGENCE in doctor case ${n}: ${args.join(' ')} cwd=${cwd} docker=${dockerMode} config=${JSON.stringify(cfg)}`);
+      console.error(
+        `DIVERGENCE in doctor case ${n}: ${args.join(' ')} cwd=${cwd} docker=${dockerMode} config=${JSON.stringify(cfg)}`,
+      );
       console.error(` rust: ${JSON.stringify(got)}\n node: ${JSON.stringify(want)}`);
       if (++bad >= 3) process.exit(1);
     }
