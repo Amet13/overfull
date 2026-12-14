@@ -211,10 +211,12 @@ The Rust CI is built to be fast on the free tier:
 
 ## Risks and how they are handled
 
-- **PDF parsing.** `pdf.js` is mature and `lopdf` is not. Phase 3 begins with a
-  spike that runs both on the corpus PDFs and the templates. If a gap is large,
-  the fallback is `pdfium` natively and the pure-Rust path in WASM, as proofback
-  already does.
+- **PDF parsing (spike done, see "PDF fact extraction").** `pdf.js` is mature; the Rust
+  path is `pdf_oxide` (pure Rust, MIT or Apache-2.0), which agrees with `pdf.js` on every
+  fact that drives a rule on the 16 PDFs of the repository. Open: run the differential on
+  the `tests/papers` PDFs (needs `pdflatex`, absent in the session that did the spike), on
+  scanned and encrypted files, and on files with Type 3 fonts or rotated text. If a gap
+  shows up there, the fallback below applies.
 - **Reference checks are network code.** Verdict logic is pure and tested
   against recorded answers; only the HTTP client differs between the CLI
   (`ureq` with rustls) and the browser (`fetch`).
@@ -281,7 +283,77 @@ Measured PDF checks ported (`overfull-pdf`: `parse_pdfimages`, `low_resolution_i
 
 Phase 4, network side (`overfull-refs`): the polite HTTP client of `http.ts` (`HttpClient` over the `HttpGet` trait and the `Clock` trait: first-byte and total timeouts, one retry on 429/5xx honoring `Retry-After`, per-host spacing, the circuit breaker, `get_json`, `list_in`, `retry_after_ms`), the index fetchers of `sources/*` (`fetch.rs`), `search.rs` (cached lookups, `title_search` in waves), `lookup.rs` (`query_kind`, `pick_title_match`, `lookup`), `find_retractions`/`attach_retractions` (`retraction.rs`) and the orchestration `verify_entries` of `verify.ts`. The network is a trait: `replay::ReplayHttp` answers from the recordings of `packages/core/test/fixtures/refs` (offline tests), and `ureq_client::UreqHttp` (feature `ureq`, rustls, blocking, no async runtime) is the real one. Time and sleeping are the injectable `Clock` (`ManualClock` in tests). `tests/golden/refs/verify.json` and `scripts/verify-fuzz.mjs` replay the recordings through the TypeScript `verifyEntries` and `lookup` (one entry at a time, as `bench/refs/run.mjs`) and through Rust and compare the RefResult lists, the requests made and the cache keys written; scripted answers cover the HTTP client, random input the pure helpers. Deliberate differences: entries are verified one at a time (the concurrent lanes, the per-host in-flight limits and the single probe request of an unproven host only matter with concurrency); the sources of one search wave are asked in order and their answers visited afterwards; `Date.parse` reads the HTTP date formats and ISO 8601 only; the dblp tie-break `localeCompare` is ICU's root order for ASCII; a date without a zone is read as UTC. The TypeScript only gained an export (`retryAfterMs`). The CI job list gets `verify-fuzz.mjs` in a later change, because a `.github` edit needs a human merge.
 
+Status of `init` and `adopt` (phase 5): `overfull init [thesis|paper] [dir]`, `init --here` and `adopt` are ported (`adopt.rs`: detection of main file, engine, bibliography, backend and venue profile, the `overfull.yml`, `.latexmkrc`, Makefile and workflow renderers, the plan and its application with symlink guards and hook-settings merge; `templates.rs` and `build.rs`: the `templates/` folder is compiled into the binary, with the agent kit and the typo hint for template names; `commands/init.rs`: argument handling, `git init`, the `references.mailto` offer, `--json`). `scripts/cli-differential-fixtures.mjs` runs about 13,000 invocations in temporary folders (the `init-template`, `adopt-detect` and `adopt-files` scenarios) against both binaries and compares stdout, stderr, exit codes and the created files byte for byte (hashes of every file, link targets, a `pre-commit` hook); all agree. The question about `references.mailto` and the three yes/no questions need a terminal and are not part of the comparison.
+
 Status of `cite` (phase 5): `commands/cite.rs` in `overfull-cli` ports `commands/cite.ts` on top of `overfull-refs::lookup` and the blocking `ureq` transport (the `ureq` feature of `overfull-refs`): the query and flag checks, `--key`/`--year` validation (JavaScript `Number()` for the year), the project and bibliography location, the existing-entry check (DOI, eprint, key with a similar title), unique keys, the file's line endings, the `x-overfull` provenance marker, the ambiguous and not-found outputs and the `--json` shapes. The lookup is injected, so the Rust tests (`commands::cite::tests`) run offline with fakes. Left in phase 5: `check`, `build`, `pack`, `init`/`adopt`, `mcp`, and the project layers `pages` and `diff` wait for.
+
 Status of phase 5 (report renderer): `overfull-cli::report` ports `report.ts` (`render_report` for json, markdown, annotations, sarif, html and gcc, with the SARIF fallback file read through `load_config`, and the rule table of `explain` as the SARIF rule registry) and `exitCodeFor` of `check.ts` (`exit_code_for`), checked by `crates/overfull-cli/tests/report.rs`. Left for `check` and `build`: the `runCheck` orchestration, which waits for the PDF fact extraction.
 
 Status of `build` (phase 5, `overfull-cli::commands::build`): `build.ts` is ported, with latexmk arguments, engine resolution (local, Docker, the `.bat` refusal), the up-to-date check from the `.fls` file, progress lines, install-on-demand with `tlmgr` (local, or one Docker container; self-update, retries, frozen repositories after a TeX Live rollover), bibliography attribution, the report and `--json`. Not ported: reading PDF facts (pdf.js, pdffonts, pdfimages) into the output check; the Rust `build` reports the log's output check alone, as the TypeScript does for an unreadable PDF. `scripts/cli-differential.mjs` now also runs offline scenarios for `cite` and `build` (`scripts/cli-differential-cite-build.mjs`): `cite` answers from the recorded indexes through `OVERFULL_TEST_RECORDINGS` (honoured only with `NODE_ENV=test`, like `OVERFULL_TEST_NO_SPACING`; `scripts/cli-differential-replay.mjs` gives the Node.js CLI the same hook, `overfull-cli::test_hooks` the Rust one), and `build` runs against stub `latexmk`, `docker` and `tlmgr` scripts on `PATH` that write the logs of `corpus/`.
+## PDF fact extraction (phase 3 spike)
+
+`overfull_pdf::extract_pdf_facts(&[u8]) -> Result<PdfFacts, ExtractError>` is the port of
+`extractPdfFacts` (`packages/core/src/pdf/extract.ts`). `scripts/pdf-extract-diff.mjs` is the
+oracle: it runs the TypeScript (pdf.js) and the `extract` example of `overfull-pdf` on every
+PDF in the repository, on the `tests/papers` PDFs when `pdflatex` is installed, and on 11
+synthetic PDFs it writes (small and scaled text, two columns, rotation, crop box, UTF-16
+info strings, XMP, viewer preferences, a struct tree with a role map, Alt text and figures on
+two pages, an empty struct tree). Result: 16 PDFs, 12 identical, 4 with tolerated differences
+only, 0 failing. Not in CI yet: `pdf_oxide` builds a cdylib and a staticlib as well, so a cold release build took more than the 15 minute limit of the `rust-fuzz` job and cancelled it. The extraction is therefore the opt-in cargo feature `extract` of `overfull-pdf` (`cargo test -p overfull-pdf --features extract`; the script builds it itself). A follow-up that edits `.github/` should add a job that runs the script on a cached build, then make the feature default.
+
+**Crates evaluated** (pure Rust and licence compatible unless noted):
+
+| Crate | Licence | Verdict |
+| --- | --- | --- |
+| `pdf_oxide` 0.3 | MIT or Apache-2.0 | Chosen. Spans with font size, baseline and width; struct tree; XMP; mark info; object access (`load_object`, `catalog`, `trailer`). 172 crates in the tree, builds without system libraries. Its text is in its own reading order; `TextSpan::sequence` restores content-stream order. |
+| `lopdf` 0.48 | MIT | Object model only. Text needs our own font encoding, ToUnicode and glyph advance code, which is most of the work. Fine as a second reader later. |
+| `hayro-syntax`/`hayro-interpret` 0.10 | Apache-2.0 or MIT | Glyph-level interpreter (good basis if `pdf_oxide` ever falls short), no text assembly, no struct tree API. 65 crates. |
+| `pdfium-render` | MIT or Apache-2.0 | Needs the pdfium binary: a system library on CI. Rejected. |
+| `mupdf` | AGPL-3.0 | Licence incompatible. Rejected. |
+| `pdf-extract` | MIT | Built on `lopdf`, no positions. Rejected. |
+
+**What agrees** (exact): page count, page size in mm (crop box, media box, inheritance,
+`/Rotate`), tagged flag, `hasStructTree`, language (`/Lang`, then XMP), title (Info, then XMP),
+`displayDocTitle` (including the absent-dictionary case), PDF/UA part, Info and XMP fields,
+`figures` with their Alt text and page (UTF-16 and PDFDocEncoding strings, one `RoleMap`
+step), `smallText` (sizes and words), page size and text of rotated pages, text box (mm,
+tenths) and the four text edges (text), on all 16 files.
+
+**Accepted deviations** (reported as tolerated by the script):
+
+1. Page text white space: `pdf.js` joins items with `hasEOL` and no space at some item
+   borders ("Section 1.Image"); Rust inserts a space or a line break by position, and
+   keeps a leading or trailing space that is in the file. The words and their order agree,
+   so the rules that scan text (`??`, placeholders, anonymity, page-limit) agree.
+2. Edge rectangles differ by up to 3 pt at a line end (glyph advance of the last
+   character) and by float precision (`f32` spans). The text box in mm agrees.
+3. Text beyond the page edge: `pdf.js` drops glyphs that start outside the page; Rust keeps
+   them, so an overfull line is measured to its true end (`textBox.rightMm` is then larger
+   than the page width, and `margin` findings are more accurate than the TypeScript).
+4. Struct tree: figures are listed per page in structure order (pdf.js uses MCID order); a
+   figure with no marked content is not listed on any page; `/OBJR` kids do not count as
+   content; XMP `dc:title` takes the `x-default` entry (pdf.js concatenates all language
+   entries, which `dedupeRepeat` only repairs when they are equal).
+
+**Known gaps** (not exercised by the 16 files; the first run on a larger corpus should check them):
+
+- Text order on pages where the content stream is not in reading order, and `hasEOL`-style
+  line breaks on rotated or vertical text: only unrotated pages get a text box, as in the
+  TypeScript, but `smallText` on rotated text depends on `pdf_oxide`'s `font_size` being
+  the effective size (checked for `cm` scaling, not for `Tm` scaling with `Tf 1`).
+- Encrypted files (pdf.js tries the empty password; `pdf_oxide` opens RC4 and AES with it
+  too, untested here), damaged xref tables (both recover, differently) and files whose
+  page tree has loops (guarded by a depth limit).
+- `images` (`pdfimages -list`) and `fonts` (`pdffonts`) were never part of
+  `extractPdfFacts`: the CLI adds them from the poppler tools, and `parse_pdffonts` and
+  `parse_pdfimages` port those parsers. The Rust CLI keeps shelling out to them.
+- Speed and size: `pdf_oxide` adds 172 crates (about 2 minutes of cold dev build) and a
+  cdylib and staticlib of several GB in `target/`. A cold release build of the example
+  takes 4 to 6 minutes on a multi-core machine, hence the opt-in feature.
+
+**Fallback if the larger corpus shows a gap.** Keep `pdf_oxide` for metadata, page boxes,
+tagged flag and struct tree (all exact), and take page text and small text from
+`pdftotext -bbox-layout` and `pdffonts`, which the TypeScript already shells out to when
+poppler is installed. That changes the contract in one way: `facts` would depend on poppler
+being present for text rules, so those rules would need the same "tool missing" note that
+`figure-text-too-small` and `low-resolution-image` already give when `pdfimages` is absent.
