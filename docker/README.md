@@ -90,7 +90,7 @@ Stages: `builder` (compiles the CLI with Rust, installed by `rustup-init` checke
 against its SHA-256; no TeX Live, so a code change never rebuilds a TeX layer), `verapdf` (veraPDF, and a
 Java runtime cut down with `jlink` for the check image), `texbase-full` /
 `texbase-slim`, `tex` (+ fonts, poppler, qpdf, veraPDF), `check`, and `overfull`
-(the default target). The CLI is the last, small layer.
+(the default target). The CLI is the last, small layer. `docker build -f docker/Dockerfile --target binary --output type=local,dest=out .` writes just the binary (`out/overfull`): release.yml builds the Linux executables that way.
 
 The builds are pinned so a rebuild gives the same image: base images by digest
 (Dependabot moves them), `rustup-init` and veraPDF by SHA-256, the Rust toolchain by version (`RUST_VERSION`), and the Debian packages of

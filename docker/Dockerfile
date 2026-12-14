@@ -8,6 +8,7 @@
 #   builder         Rust toolchain (rustup-init, checksum-verified): compiles the CLI into
 #                   one binary (templates embedded). No TeX Live here, so a code change
 #                   never rebuilds or re-downloads a TeX layer.
+#   binary          scratch + the CLI binary alone (the Linux release executables)
 #   verapdf         veraPDF (CLI only), and for the check image a Java runtime cut down
 #                   with jlink to the modules veraPDF uses
 #   texbase-full    TeX Live 2026, scheme-full (pinned digest). No image is built on it
@@ -79,6 +80,12 @@ RUN --mount=type=cache,id=cargo-registry,target=/opt/cargo/registry \
  && mkdir -p /opt/overfull \
  && cp target/release/overfull /opt/overfull/overfull \
  && /opt/overfull/overfull --version
+
+# binary: only the CLI, for `docker build --target binary --output type=local,dest=out .`.
+# The Linux release executables are built this way (release.yml), so they link the
+# C library of this Debian release rather than the runner's.
+FROM scratch AS binary
+COPY --from=builder /opt/overfull/overfull /overfull
 
 # ---------------------------------------------------------------------------
 # verapdf: veraPDF, installed once for every image, and a small Java runtime
