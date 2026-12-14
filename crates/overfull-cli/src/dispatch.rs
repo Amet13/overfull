@@ -4,6 +4,7 @@
 use crate::closest::closest;
 use crate::data;
 use crate::explain::explain_command;
+use crate::guard::command::{guard_command, read_process_stdin};
 use crate::io::{CliError, EXIT_INTERNAL, Io, json_out};
 use crate::safety::{in_github_actions, neutralizing_writer, stop_commands};
 use crate::text::{one_line, safe_lines};
@@ -95,6 +96,7 @@ fn run(argv: &[String], io: &Io) -> i32 {
     let json = rest.iter().any(|a| a == "--json");
     let result = match cmd {
         "explain" => explain_command(rest, io),
+        "guard" => guard_command(rest, io, &|| read_process_stdin(io)),
         _ => stub(cmd, rest, io),
     };
     match result {

@@ -11,7 +11,12 @@
     clippy::items_after_statements,
     clippy::needless_range_loop,
     clippy::unnecessary_wraps,
-    clippy::needless_pass_by_value
+    clippy::needless_pass_by_value,
+    clippy::result_unit_err,
+    clippy::similar_names,
+    clippy::cast_precision_loss,
+    clippy::doc_markdown,
+    clippy::case_sensitive_file_extension_comparisons
 )]
 
 pub mod args;
@@ -19,7 +24,9 @@ pub mod closest;
 pub mod data;
 pub mod dispatch;
 pub mod explain;
+pub mod guard;
 pub mod io;
+pub mod jspath;
 pub mod safety;
 pub mod text;
 
