@@ -85,6 +85,8 @@ pub struct CheckOptions {
     pub env: Env,
     /// The GitHub Action never runs veraPDF itself, so its advice differs.
     pub runner_action: bool,
+    /// Do not try to map page-only findings to the source (`locator: null`).
+    pub no_locator: bool,
 }
 
 fn problem(rule: &str, check: CheckId, severity: Severity, message: String) -> Problem {
@@ -1090,7 +1092,7 @@ fn truncated_problem() -> Problem {
 fn add_supplement(results: &mut Vec<CheckResult>, root: &str, opts: &CheckOptions) {
     let path = resolve(&opts.cwd, opts.supplement.as_deref().unwrap_or_default());
     let problems = match read_supplement(&path) {
-        Err(p) => vec![p],
+        Err(p) => vec![*p],
         Ok(entries) => {
             let mut authors = opts.supplement_authors.clone().unwrap_or_default();
             authors.extend(git_user_names(root));
@@ -1274,7 +1276,9 @@ pub fn run_check(opts: &CheckOptions) -> Result<Report, CliError> {
     }
     results.sort_by_key(|r| CheckId::ALL.iter().position(|c| *c == r.check));
     merge_duplicate_findings(&mut results);
-    locate_sources(&mut inp, &mut results, opts);
+    if !opts.no_locator {
+        locate_sources(&mut inp, &mut results, opts);
+    }
     for r in &mut results {
         r.problems = sort_problems(&r.problems).into_iter().cloned().collect();
     }

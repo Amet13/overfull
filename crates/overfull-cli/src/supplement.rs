@@ -1,26 +1,25 @@
-//! `supplement.ts`: the entries of a supplement folder or zip for `check --supplement`.
+//! `supplement.ts`: reads a supplement folder or zip into the entries the supplement rules
+//! (`overfull-pack`) look at.
 
+use flate2::read::DeflateDecoder;
 use overfull_model::{CheckId, Problem, Severity};
 use overfull_pack::SupplementEntry;
 use regex::Regex;
 use std::fs;
 use std::io::Read;
-use std::sync::OnceLock;
+use std::path::Path;
+use std::sync::LazyLock;
 
 const MAX_ENTRIES: usize = 20_000;
 const MAX_TEXT_BYTES: u64 = 200_000;
 const MAX_ZIP_BYTES: u64 = 2_000_000_000;
-const TEXT_EXT: &str = r"(?i)\.(?:py|ipynb|md|markdown|txt|rst|cfg|ini|toml|ya?ml|json|sh|bash|r|jl|m|c|cc|cpp|h|hpp|cu|java|js|ts|rs|go|tex|bib|csv|tsv|html|xml|bat|ps1)$|(?:^|/)(?:readme|license|makefile|dockerfile|requirements\.txt)[^/]*$";
 
-fn text_ext(path: &str) -> bool {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(TEXT_EXT).expect("static pattern"))
-        .is_match(path)
-}
-
-/// Why a supplement could not be read.
-#[derive(Debug)]
-struct SupplementError(String);
+static TEXT_EXT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"\.(?:(?i-u:py|ipynb|md|markdown|txt|rst|cfg|ini|toml|ya?ml|json|sh|bash|r|jl|m|c|cc|cpp|h|hpp|cu|java|js|ts|rs|go|tex|bib|csv|tsv|html|xml|bat|ps1))$|(?:^|/)(?i-u:readme|license|makefile|dockerfile|requirements\.txt)[^/]*$",
+    )
+    .expect("static pattern")
+});
 
 fn unreadable(path: &str, why: &str) -> Problem {
     Problem {
@@ -37,8 +36,9 @@ fn unreadable(path: &str, why: &str) -> Problem {
     }
 }
 
-/// A regular file's size and, when it is at most `max_bytes`, its bytes. `None` for anything that
-/// is not a regular file or cannot be read.
+/// A regular file's bytes (read through one handle), or just its size when it is over
+/// `max_bytes`; `None` for anything that is not a regular file. `max_bytes` `None` means no
+/// bytes are wanted (the size only).
 fn read_regular(path: &str, max_bytes: Option<u64>) -> Option<(u64, Option<Vec<u8>>)> {
     let mut f = fs::File::open(path).ok()?;
     let meta = f.metadata().ok()?;
@@ -46,151 +46,172 @@ fn read_regular(path: &str, max_bytes: Option<u64>) -> Option<(u64, Option<Vec<u
         return None;
     }
     let size = meta.len();
-    if max_bytes.is_some_and(|m| size <= m) {
-        let mut data = Vec::new();
-        f.read_to_end(&mut data).ok()?;
-        Some((size, Some(data)))
-    } else {
-        Some((size, None))
+    match max_bytes {
+        Some(max) if size <= max => {
+            let mut data = Vec::new();
+            f.read_to_end(&mut data).ok()?;
+            Some((size, Some(data)))
+        }
+        _ => Some((size, None)),
     }
 }
 
 fn looks_text(buf: &[u8]) -> bool {
-    !buf.iter().take(4096).any(|b| *b == 0)
+    !buf[..buf.len().min(4096)].contains(&0)
 }
 
-fn walk(root: &str) -> Result<Vec<SupplementEntry>, SupplementError> {
-    fn visit(dir: &str, rel: &str, out: &mut Vec<SupplementEntry>) -> Result<(), SupplementError> {
-        let mut names: Vec<String> = fs::read_dir(dir)
-            .map_err(|e| SupplementError(e.to_string()))?
-            .filter_map(Result::ok)
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .collect();
-        names.sort();
-        for name in names {
-            if out.len() >= MAX_ENTRIES {
-                return Err(SupplementError(format!("more than {MAX_ENTRIES} files")));
-            }
-            let full = format!("{dir}/{name}");
-            let path = if rel.is_empty() {
-                name.clone()
-            } else {
-                format!("{rel}/{name}")
-            };
-            let meta = fs::symlink_metadata(&full).map_err(|e| SupplementError(e.to_string()))?;
-            if meta.file_type().is_symlink() {
-                continue;
-            }
-            if meta.is_dir() {
-                // A folder entry keeps `.git` and caches visible to the rules without reading
-                // inside them.
-                if [".git", ".hg", ".svn", "node_modules", ".venv"].contains(&name.as_str()) {
-                    out.push(SupplementEntry {
-                        path: format!("{path}/"),
-                        size: 0.0,
-                        text: None,
-                    });
-                    continue;
-                }
-                visit(&full, &path, out)?;
-            } else if meta.is_file() {
-                let max = text_ext(&path).then_some(MAX_TEXT_BYTES);
-                let Some((size, data)) = read_regular(&full, max) else {
-                    continue;
-                };
-                let text = data
-                    .filter(|d| looks_text(d))
-                    .map(|d| String::from_utf8_lossy(&d).into_owned());
-                #[allow(clippy::cast_precision_loss)]
-                out.push(SupplementEntry {
-                    path,
-                    size: size as f64,
-                    text,
-                });
-            }
-        }
-        Ok(())
-    }
+fn walk(root: &str) -> Result<Vec<SupplementEntry>, String> {
     let mut out = Vec::new();
     visit(root, "", &mut out)?;
     Ok(out)
 }
 
-fn u16le(b: &[u8], at: usize) -> Option<usize> {
-    Some(u16::from_le_bytes(b.get(at..at + 2)?.try_into().ok()?) as usize)
+fn visit(dir: &str, rel: &str, out: &mut Vec<SupplementEntry>) -> Result<(), String> {
+    let mut names: Vec<String> = fs::read_dir(dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::ok)
+        .filter_map(|e| e.file_name().into_string().ok())
+        .collect();
+    names.sort_by(|a, b| a.as_bytes().cmp(b.as_bytes()));
+    for name in names {
+        if out.len() >= MAX_ENTRIES {
+            return Err(format!("more than {MAX_ENTRIES} files"));
+        }
+        let full = format!("{dir}/{name}");
+        let path = if rel.is_empty() {
+            name.clone()
+        } else {
+            format!("{rel}/{name}")
+        };
+        let st = fs::symlink_metadata(&full).map_err(|e| e.to_string())?;
+        if st.file_type().is_symlink() {
+            continue;
+        }
+        if st.is_dir() {
+            // A folder entry keeps `.git` and caches visible to the rules without reading inside them.
+            if [".git", ".hg", ".svn", "node_modules", ".venv"].contains(&name.as_str()) {
+                out.push(SupplementEntry {
+                    path: format!("{path}/"),
+                    size: 0.0,
+                    text: None,
+                });
+                continue;
+            }
+            visit(&full, &path, out)?;
+        } else if st.is_file() {
+            let want = TEXT_EXT.is_match(&path).then_some(MAX_TEXT_BYTES);
+            let Some((size, data)) = read_regular(&full, want) else {
+                continue;
+            };
+            let text = data
+                .filter(|d| looks_text(d))
+                .map(|d| String::from_utf8_lossy(&d).into_owned());
+            out.push(SupplementEntry {
+                path,
+                size: size as f64,
+                text,
+            });
+        }
+    }
+    Ok(())
 }
 
-fn u32le(b: &[u8], at: usize) -> Option<usize> {
-    Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?) as usize)
+fn range_error(buf: &[u8], offset: usize, width: usize) -> String {
+    if buf.len() < width {
+        "Attempt to access memory outside buffer bounds".into()
+    } else {
+        format!(
+            "The value of \"offset\" is out of range. It must be >= 0 and <= {}. Received {offset}",
+            buf.len() - width
+        )
+    }
+}
+
+fn u16_at(buf: &[u8], o: usize) -> Result<u16, String> {
+    buf.get(o..o + 2)
+        .map(|b| u16::from_le_bytes([b[0], b[1]]))
+        .ok_or_else(|| range_error(buf, o, 2))
+}
+
+fn u32_at(buf: &[u8], o: usize) -> Result<u32, String> {
+    buf.get(o..o + 4)
+        .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        .ok_or_else(|| range_error(buf, o, 4))
+}
+
+/// The text of one zip entry, when it is a stored or deflated text file; `None` for anything else
+/// (an entry that cannot be read is simply not scanned).
+fn entry_text(buf: &[u8], local: usize, method: u16, csize: usize) -> Option<String> {
+    let start = local
+        + 30
+        + usize::from(u16_at(buf, local + 26).ok()?)
+        + usize::from(u16_at(buf, local + 28).ok()?);
+    let end = (start + csize).min(buf.len());
+    let data = buf.get(start.min(buf.len())..end)?;
+    let raw: Vec<u8> = match method {
+        0 => data.to_vec(),
+        8 => {
+            let mut out = Vec::new();
+            DeflateDecoder::new(data).read_to_end(&mut out).ok()?;
+            out
+        }
+        _ => return None,
+    };
+    looks_text(&raw).then(|| String::from_utf8_lossy(&raw).into_owned())
 }
 
 /// Entries of a zip, from its central directory. Stored and deflated entries only.
-fn read_zip(buf: &[u8]) -> Result<Vec<SupplementEntry>, SupplementError> {
-    let damaged = || SupplementError("damaged zip (bad central directory)".into());
-    let mut eocd = None;
+pub fn read_zip(buf: &[u8]) -> Result<Vec<SupplementEntry>, String> {
+    let mut eocd: Option<usize> = None;
     if buf.len() >= 22 {
         let low = (buf.len() - 22).saturating_sub(65_535);
-        for i in (low..=buf.len() - 22).rev() {
-            if u32le(buf, i) == Some(0x0605_4b50) {
+        let mut i = buf.len() - 22;
+        loop {
+            if u32_at(buf, i)? == 0x0605_4b50 {
                 eocd = Some(i);
                 break;
             }
+            if i == low {
+                break;
+            }
+            i -= 1;
         }
     }
     let Some(eocd) = eocd else {
-        return Err(SupplementError(
-            "not a zip file (no end-of-archive record)".into(),
-        ));
+        return Err("not a zip file (no end-of-archive record)".into());
     };
-    let count = u16le(buf, eocd + 10).ok_or_else(damaged)?;
-    let mut p = u32le(buf, eocd + 16).ok_or_else(damaged)?;
+    let count = u16_at(buf, eocd + 10)?;
+    let mut p = u32_at(buf, eocd + 16)? as usize;
     let mut out = Vec::new();
     for _ in 0..count {
-        if p + 46 > buf.len() || u32le(buf, p) != Some(0x0201_4b50) {
-            return Err(damaged());
+        if p + 46 > buf.len() || u32_at(buf, p)? != 0x0201_4b50 {
+            return Err("damaged zip (bad central directory)".into());
         }
-        let method = u16le(buf, p + 10).ok_or_else(damaged)?;
-        let csize = u32le(buf, p + 20).ok_or_else(damaged)?;
-        let size = u32le(buf, p + 24).ok_or_else(damaged)?;
-        let nlen = u16le(buf, p + 28).ok_or_else(damaged)?;
-        let xlen = u16le(buf, p + 30).ok_or_else(damaged)?;
-        let clen = u16le(buf, p + 32).ok_or_else(damaged)?;
-        let local = u32le(buf, p + 42).ok_or_else(damaged)?;
-        let name = buf
-            .get(p + 46..(p + 46 + nlen).min(buf.len()))
-            .unwrap_or(&[]);
-        let path = String::from_utf8_lossy(name).replace('\\', "/");
+        let method = u16_at(buf, p + 10)?;
+        let csize = u32_at(buf, p + 20)? as usize;
+        let size = u32_at(buf, p + 24)?;
+        let nlen = usize::from(u16_at(buf, p + 28)?);
+        let xlen = usize::from(u16_at(buf, p + 30)?);
+        let clen = usize::from(u16_at(buf, p + 32)?);
+        let local = u32_at(buf, p + 42)? as usize;
+        let name_end = (p + 46 + nlen).min(buf.len());
+        let path =
+            String::from_utf8_lossy(&buf[(p + 46).min(name_end)..name_end]).replace('\\', "/");
         p += 46 + nlen + xlen + clen;
         if out.len() >= MAX_ENTRIES {
-            return Err(SupplementError(format!("more than {MAX_ENTRIES} files")));
+            return Err(format!("more than {MAX_ENTRIES} files"));
         }
-        let mut text = None;
-        if !path.ends_with('/') && (size as u64) <= MAX_TEXT_BYTES && text_ext(&path) {
-            let start = (|| Some(local + 30 + u16le(buf, local + 26)? + u16le(buf, local + 28)?))();
-            if let Some(start) = start {
-                let data = buf
-                    .get(start.min(buf.len())..(start + csize).min(buf.len()))
-                    .unwrap_or(&[]);
-                let raw: Option<Vec<u8>> = match method {
-                    0 => Some(data.to_vec()),
-                    8 => {
-                        let mut v = Vec::new();
-                        flate2::read::DeflateDecoder::new(data)
-                            .read_to_end(&mut v)
-                            .ok()
-                            .map(|_| v)
-                    }
-                    _ => None,
-                };
-                if let Some(raw) = raw.filter(|r| looks_text(r)) {
-                    text = Some(String::from_utf8_lossy(&raw).into_owned());
-                }
-            }
-        }
-        #[allow(clippy::cast_precision_loss)]
+        let text = if !path.ends_with('/')
+            && u64::from(size) <= MAX_TEXT_BYTES
+            && TEXT_EXT.is_match(&path)
+        {
+            entry_text(buf, local, method, csize)
+        } else {
+            None
+        };
         out.push(SupplementEntry {
             path,
-            size: size as f64,
+            size: f64::from(size),
             text,
         });
     }
@@ -198,69 +219,84 @@ fn read_zip(buf: &[u8]) -> Result<Vec<SupplementEntry>, SupplementError> {
 }
 
 /// The entries of a supplement folder or zip, or the problem that stops it from being read.
-#[allow(clippy::result_large_err)]
-pub fn read_supplement(path: &str) -> Result<Vec<SupplementEntry>, Problem> {
-    if !std::path::Path::new(path).exists() {
-        return Err(unreadable(path, "no such file or folder"));
+pub fn read_supplement(path: &str) -> Result<Vec<SupplementEntry>, Box<Problem>> {
+    let bad = |why: &str| Box::new(unreadable(path, why));
+    if !Path::new(path).exists() {
+        return Err(bad("no such file or folder"));
     }
-    let meta = fs::symlink_metadata(path).map_err(|e| unreadable(path, &e.to_string()))?;
-    // `lstat` of a symlink to a folder is not a folder; the TypeScript reports it the same way.
-    if meta.is_dir() {
-        return walk(path).map_err(|e| unreadable(path, &e.0));
+    let st = fs::symlink_metadata(path).map_err(|e| bad(&e.to_string()))?;
+    if st.is_dir() {
+        return walk(path).map_err(|e| bad(&e));
     }
-    if !meta.is_file() {
-        return Err(unreadable(path, "not a folder or a zip file"));
+    if !st.is_file() {
+        return Err(bad("not a folder or a zip file"));
     }
-    if meta.len() > MAX_ZIP_BYTES {
-        return Err(unreadable(path, "zip file is too large to read"));
+    if st.len() > MAX_ZIP_BYTES {
+        return Err(bad("zip file is too large to read"));
     }
     let Some((_, data)) = read_regular(path, Some(MAX_ZIP_BYTES)) else {
-        return Err(unreadable(path, "not a folder or a zip file"));
+        return Err(bad("not a folder or a zip file"));
     };
     let Some(data) = data else {
-        return Err(unreadable(path, "zip file is too large to read"));
+        return Err(bad("zip file is too large to read"));
     };
-    read_zip(&data).map_err(|e| unreadable(path, &e.0))
+    read_zip(&data).map_err(|e| bad(&e))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn temp(name: &str) -> String {
-        let dir = std::env::temp_dir().join(format!("overfull-sup-{name}-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).expect("temp dir");
-        dir.to_string_lossy().into_owned()
+    /// A zip with one stored entry `a.py` holding `print(1)`.
+    fn stored_zip() -> Vec<u8> {
+        let name = b"a.py";
+        let data = b"print(1)";
+        let mut z = Vec::new();
+        z.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
+        z.extend_from_slice(&[20, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        z.extend_from_slice(&0u32.to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(name.len() as u16).to_le_bytes());
+        z.extend_from_slice(&0u16.to_le_bytes());
+        z.extend_from_slice(name);
+        z.extend_from_slice(data);
+        let cd = z.len() as u32;
+        z.extend_from_slice(&0x0201_4b50u32.to_le_bytes());
+        z.extend_from_slice(&[20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        z.extend_from_slice(&0u32.to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(name.len() as u16).to_le_bytes());
+        z.extend_from_slice(&[0; 12]);
+        z.extend_from_slice(&0u32.to_le_bytes());
+        z.extend_from_slice(name);
+        let size = z.len() as u32 - cd;
+        z.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
+        z.extend_from_slice(&[0, 0, 0, 0, 1, 0, 1, 0]);
+        z.extend_from_slice(&size.to_le_bytes());
+        z.extend_from_slice(&cd.to_le_bytes());
+        z.extend_from_slice(&0u16.to_le_bytes());
+        z
     }
 
     #[test]
-    fn missing_path_is_a_problem() {
-        let p = read_supplement("/nonexistent/overfull-supplement").expect_err("no such path");
-        assert_eq!(p.rule, "supplement-unreadable");
-        assert!(p.message.ends_with("no such file or folder"));
+    fn reads_a_stored_entry() {
+        let e = read_zip(&stored_zip()).expect("zip");
+        assert_eq!(e.len(), 1);
+        assert_eq!(e[0].path, "a.py");
+        assert_eq!(e[0].text.as_deref(), Some("print(1)"));
     }
 
     #[test]
-    fn folder_keeps_git_and_reads_text() {
-        let dir = temp("walk");
-        fs::create_dir_all(format!("{dir}/.git")).expect("git dir");
-        fs::write(format!("{dir}/README.md"), "hello").expect("write");
-        fs::write(format!("{dir}/data.bin"), [0u8, 1, 2]).expect("write");
-        let entries = read_supplement(&dir).expect("readable");
-        let paths: Vec<&str> = entries.iter().map(|e| e.path.as_str()).collect();
-        assert_eq!(paths, [".git/", "README.md", "data.bin"]);
-        assert_eq!(entries[1].text.as_deref(), Some("hello"));
-        assert_eq!(entries[2].text, None);
-        let _ = fs::remove_dir_all(dir);
-    }
-
-    #[test]
-    fn not_a_zip_is_a_problem() {
-        let dir = temp("zip");
-        fs::write(format!("{dir}/x.zip"), "not a zip").expect("write");
-        let p = read_supplement(&format!("{dir}/x.zip")).expect_err("not a zip");
-        assert!(p.message.contains("not a zip file"));
-        let _ = fs::remove_dir_all(dir);
+    fn rejects_other_data() {
+        assert_eq!(
+            read_zip(b"nope").unwrap_err(),
+            "not a zip file (no end-of-archive record)"
+        );
+        let mut z = stored_zip();
+        let n = z.len();
+        z[n - 6] = 9;
+        assert!(read_zip(&z).unwrap_err().starts_with("damaged zip"));
     }
 }

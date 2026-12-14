@@ -21,19 +21,19 @@ overfull-bib = { path = "../overfull-bib" }
 overfull-fix = { path = "../overfull-fix" }
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
+overfull-pack = { path = "../overfull-pack" }
 overfull-pdf = { path = "../overfull-pdf", features = ["extract"] }
 overfull-report = { version = "0.1.0", path = "../overfull-report" }
 overfull-venue = { version = "0.1.0", path = "../overfull-venue" }
 overfull-refs = { path = "../overfull-refs", features = ["ureq"] }
-overfull-pack = { path = "../overfull-pack" }
+flate2 = "1"
+ctrlc = "3.5.4"
 regex.workspace = true
 saphyr = "0.4.1"
 serde.workspace = true
 serde_json.workspace = true
-ureq = { version = "3", default-features = false, features = ["rustls"] }
 url = "2"
-ctrlc = "3.5.4"
-flate2 = "1.1.11"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [lints]
 workspace = true

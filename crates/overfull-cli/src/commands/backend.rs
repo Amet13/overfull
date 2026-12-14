@@ -105,3 +105,61 @@ impl Backend for CheckBackend {
         })
     }
 }
+
+/// `check --profile arxiv` on the rebuilt archive of `pack --verify`: the PDF and log it just
+/// produced, no network.
+#[derive(Debug, Clone, Copy)]
+pub struct ArxivArchiveChecker;
+
+impl super::pack::ArchiveChecker for ArxivArchiveChecker {
+    fn check(&self, dir: &str, main: &str, io: &Io) -> super::pack::ArchiveCheck {
+        use super::pack::{ArchiveCheck, ArchiveProblem};
+        let opts = CheckOptions {
+            cwd: dir.to_string(),
+            env: io.env.clone(),
+            main: Some(main.to_string()),
+            profile: Some("arxiv".into()),
+            checks: Some(vec!["output".to_string(), "venue".to_string()]),
+            offline: true,
+            no_verapdf: true,
+            no_locator: true,
+            ..CheckOptions::default()
+        };
+        match run_check(&opts) {
+            Ok(report) => ArchiveCheck {
+                profile: "arxiv".into(),
+                status: serde_json::to_value(report.status)
+                    .ok()
+                    .and_then(|v| v.as_str().map(str::to_string))
+                    .unwrap_or_default(),
+                problems: report
+                    .checks
+                    .iter()
+                    .flat_map(|c| {
+                        c.problems.iter().map(move |p| ArchiveProblem {
+                            check: serde_json::to_value(c.check)
+                                .ok()
+                                .and_then(|v| v.as_str().map(str::to_string))
+                                .unwrap_or_default(),
+                            severity: serde_json::to_value(p.severity)
+                                .ok()
+                                .and_then(|v| v.as_str().map(str::to_string))
+                                .unwrap_or_default(),
+                            rule: p.rule.clone(),
+                            message: p.message.clone(),
+                        })
+                    })
+                    .collect(),
+                error: None,
+            },
+            Err(e) => ArchiveCheck {
+                profile: "arxiv".into(),
+                status: "skipped".into(),
+                problems: Vec::new(),
+                error: Some(match e {
+                    CliError::Usage(m) | CliError::Internal(m) => m,
+                }),
+            },
+        }
+    }
+}

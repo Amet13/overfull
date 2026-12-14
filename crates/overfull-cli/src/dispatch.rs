@@ -105,6 +105,12 @@ fn run(argv: &[String], io: &Io) -> i32 {
         ),
         "pages" => crate::commands::pages::pages_command(rest, io),
         "diff" => crate::commands::diff::diff_command(rest, io),
+        "pack" => crate::commands::pack::pack_command(
+            rest,
+            io,
+            Some(&crate::commands::backend::ArxivArchiveChecker),
+        ),
+        "build" => crate::commands::build::build_command(rest, io),
         "init" => crate::commands::init::init_command(rest, io),
         "adopt" => crate::commands::init::adopt_command(rest, io),
         "doctor" => crate::doctor::doctor_command(rest, io),
