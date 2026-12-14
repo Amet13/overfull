@@ -517,6 +517,7 @@ version = "0.1.0"
 dependencies = [
  "libc",
  "overfull-bib",
+ "overfull-fix",
  "overfull-log",
  "overfull-model",
  "overfull-pdf",
