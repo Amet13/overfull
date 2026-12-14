@@ -9,7 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
-<<<<<<< HEAD
 name = "aes"
 version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -21,8 +20,6 @@ dependencies = [
 ]
 
 [[package]]
-=======
->>>>>>> origin/main
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -364,7 +361,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
-<<<<<<< HEAD
 name = "cpubits"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -380,8 +376,6 @@ dependencies = [
 ]
 
 [[package]]
-=======
->>>>>>> origin/main
 name = "crc32fast"
 version = "1.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -391,7 +385,6 @@ dependencies = [
 ]
 
 [[package]]
-<<<<<<< HEAD
 name = "crossbeam-deque"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -449,8 +442,6 @@ dependencies = [
 ]
 
 [[package]]
-=======
->>>>>>> origin/main
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -582,11 +573,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
 dependencies = [
  "crc32fast",
-<<<<<<< HEAD
  "miniz_oxide 0.9.1",
-=======
- "miniz_oxide",
->>>>>>> origin/main
  "zlib-rs",
 ]
 
@@ -1056,7 +1043,6 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "miniz_oxide"
-<<<<<<< HEAD
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
@@ -1067,8 +1053,6 @@ dependencies = [
 
 [[package]]
 name = "miniz_oxide"
-=======
->>>>>>> origin/main
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
@@ -1078,7 +1062,6 @@ dependencies = [
 ]
 
 [[package]]
-<<<<<<< HEAD
 name = "moxcms"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1089,8 +1072,6 @@ dependencies = [
 ]
 
 [[package]]
-=======
->>>>>>> origin/main
 name = "multiversion_no_op"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2413,7 +2394,6 @@ dependencies = [
 ]
 
 [[package]]
-<<<<<<< HEAD
 name = "zip"
 version = "9.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2434,8 +2414,6 @@ dependencies = [
 ]
 
 [[package]]
-=======
->>>>>>> origin/main
 name = "zlib-rs"
 version = "0.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
