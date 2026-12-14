@@ -88,7 +88,7 @@ const envs = [
 ];
 let bad = 0;
 let n = 0;
-for (const args of cases) {
+for (const args of process.env.OVERFULL_SCENARIO ? [] : cases) {
   // The id-by-id cases need only the default environment.
   for (const env of args[0] === 'explain' && ids.includes(args[1]) ? envs.slice(0, 1) : envs) {
     n++;

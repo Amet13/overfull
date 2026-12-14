@@ -4,19 +4,24 @@
 // function that makes its own folders and returns what it saw; the temporary paths are masked.
 
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync,
+  closeSync,
+  fstatSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   symlinkSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -61,7 +66,11 @@ function world(cmd) {
   const dirs = [];
   const mask = (s) => {
     let out = s.replace(/overfull-[0-9a-f]{32}/g, 'overfull-TOKEN');
-    for (const [i, d] of dirs.entries()) out = out.split(d).join(`<DIR${i}>`);
+    for (const [i, d] of dirs.entries()) {
+      out = out.split(d).join(`<DIR${i}>`);
+      // A path relative to a sibling folder (../ovf-diff-xxx/p) holds only the base name.
+      out = out.split(basename(d)).join(`<DIR${i}>`);
+    }
     return out;
   };
   const w = {
@@ -571,6 +580,410 @@ scenario('guard-after', (w) => {
 });
 
 /** Runs every scenario with both binaries; returns the number of runs and of differences. */
+/** Size, hash and executable bit of a file, read through one descriptor; undefined if unreadable. */
+function fileLine(path) {
+  let fd;
+  try {
+    fd = openSync(path, 'r');
+    const st = fstatSync(fd);
+    const hash = createHash('sha256').update(readFileSync(fd)).digest('hex').slice(0, 16);
+    return `${st.size} ${hash}${st.mode & 0o111 ? ' x' : ''}`;
+  } catch {
+    return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+/** What a folder holds, as a comparable step: files with their hashes, links with their targets. */
+function tree(dir) {
+  const lines = [];
+  const walk = (d, rel) => {
+    const dirents = new Map(readdirSync(d, { withFileTypes: true }).map((e) => [e.name, e]));
+    for (const name of [...dirents.keys()].sort()) {
+      const full = join(d, name);
+      const r = rel ? `${rel}/${name}` : name;
+      if (name === '.git') {
+        // The repository itself differs by commit time; only a pre-commit hook is compared.
+        lines.push(`${r}/`);
+        const hook = join(full, 'hooks', 'pre-commit');
+        const h = fileLine(hook);
+        if (h) lines.push(`${r}/hooks/pre-commit ${h}`);
+        continue;
+      }
+      const entry = dirents.get(name);
+      if (entry.isSymbolicLink()) lines.push(`${r} -> ${readlinkSync(full)}`);
+      else if (entry.isDirectory()) {
+        lines.push(`${r}/`);
+        walk(full, r);
+      } else lines.push(`${r} ${fileLine(full) ?? 'unreadable'}`);
+    }
+  };
+  walk(dir, '');
+  return { status: 0, stdout: `${lines.join('\n')}\n`, stderr: '' };
+}
+
+const GIT_USER = {
+  GIT_CONFIG_COUNT: '2',
+  GIT_CONFIG_KEY_0: 'user.name',
+  GIT_CONFIG_VALUE_0: 'T',
+  GIT_CONFIG_KEY_1: 'user.email',
+  GIT_CONFIG_VALUE_1: 't@example.org',
+};
+
+const DOC = '\\documentclass{article}\n\\begin{document}\nx\n\\end{document}\n';
+
+// init: a new project from a template, in many shapes of command line.
+scenario('init-template', (w) => {
+  const out = [];
+  const step = (args, setup, env) => {
+    const dir = w.dir();
+    if (setup) setup(dir);
+    out.push([args, w.run(args, { cwd: dir, env }), tree(dir)]);
+  };
+  for (const args of [
+    ['init'],
+    ['init', 'paper'],
+    ['init', 'thesis', 'out'],
+    ['init', 'paper', 'a/b/c'],
+    ['init', 'my-thesis'],
+    ['init', 'papr'],
+    ['init', 'thesiss', 'x'],
+    ['init', 'slides'],
+    ['init', 'slides', 'x'],
+    ['init', 'foo', 'bar'],
+    ['init', 'a', 'b', 'c'],
+    ['init', '--here', 'x'],
+    ['init', '--main', 'x'],
+    ['init', '--agents'],
+    ['init', '--dry-run'],
+    ['init', '--bogus'],
+    ['init', '--json'],
+    ['init', 'paper', '--json'],
+    ['init', '--no-git', '--json'],
+    ['init', '--no-git'],
+    ['init', '--yes'],
+    ['init', '-y', 'paper'],
+    ['init', '--help'],
+    ['init', '-h'],
+    ['init', '.'],
+    ['init', 'x\u001b[31m'],
+  ]) {
+    step(args);
+    step(args, undefined, GIT_USER);
+  }
+  step(['init', 'paper', 'full'], (d) => {
+    mkdirSync(join(d, 'full'));
+    writeFileSync(join(d, 'full', 'keep.txt'), 'k\n');
+  });
+  step(['init', 'paper', 'full', '--force'], (d) => {
+    mkdirSync(join(d, 'full'));
+    writeFileSync(join(d, 'full', 'keep.txt'), 'k\n');
+    writeFileSync(join(d, 'full', 'main.tex'), 'old\n');
+  });
+  step(['init', '.'], (d) => writeFileSync(join(d, 'x'), '1'));
+  step(['init', '.', '--force'], (d) => writeFileSync(join(d, 'x'), '1'));
+  step(['init', 'paper', 'empty'], (d) => mkdirSync(join(d, 'empty')));
+  {
+    // A target outside the current folder: an absolute path into another temporary folder.
+    const dir = w.dir();
+    const elsewhere = w.dir();
+    const args = ['init', 'paper', join(elsewhere, 'p')];
+    out.push([w.run(args, { cwd: dir }), tree(dir), tree(elsewhere)]);
+    out.push([w.run(['init', 'paper', '../..'], { cwd: join(dir) }), tree(dir)]);
+  }
+  step(['init', 'paper', 'link/x'], (d) => symlinkSync(tmpdir(), join(d, 'link')));
+  step(['init', 'paper', 'dangle'], (d) => symlinkSync('/nonexistent-ovf/x', join(d, 'dangle')));
+  step(['init', 'paper', 'sub'], (d) => {
+    git(d, 'init', '-q', '-b', 'main');
+  });
+  return out;
+});
+
+const ADOPT_FLAGS = [
+  [],
+  ['--json'],
+  ['--dry-run'],
+  ['--dry-run', '--json'],
+  ['--yes'],
+  ['--agents'],
+  ['--ci'],
+  ['--make'],
+  ['--hooks'],
+  ['--vscode'],
+  ['--all'],
+  ['--all', '--json'],
+  ['--all', '--dry-run'],
+  ['--all', '--vscode'],
+  ['--agents', '--ci', '--make', '--force'],
+];
+
+// init --here and adopt: detection and the files written, in projects of many shapes.
+scenario('adopt-detect', (w) => {
+  const out = [];
+  const projects = {
+    plain: { 'main.tex': DOC },
+    'named-paper': { 'paper.tex': DOC, 'refs.bib': BIB },
+    'two-roots': { 'a.tex': DOC, 'b.tex': DOC },
+    'two-with-pdf': { 'a.tex': DOC, 'b.tex': DOC, 'b.pdf': '%PDF-1.5\n' },
+    empty: {},
+    biblatex: {
+      'main.tex':
+        '\\documentclass{article}\n\\usepackage[backend=bibtex]{biblatex}\n\\addbibresource{lib/refs.bib}\n\\begin{document}\n\\printbibliography\n\\end{document}\n',
+      'lib/refs.bib': BIB,
+    },
+    'biblatex-biber': {
+      'main.tex':
+        '\\documentclass{article}\n\\usepackage{biblatex}\n\\addbibresource[location=local]{a.bib}\n\\addbibresource{https://x.org/b.bib}\n\\addbibresource{../up.bib}\n\\begin{document}\nx\n\\end{document}\n',
+      'a.bib': BIB,
+    },
+    bibtex: {
+      'main.tex':
+        '\\documentclass{article}\n\\begin{document}\n\\bibliographystyle{plain}\n\\bibliography{one, two.bib,,/abs}\n\\end{document}\n',
+      'one.bib': BIB,
+    },
+    'bib-in-subdir-main': {
+      'sub/main.tex':
+        '\\documentclass{article}\n\\begin{document}\n\\bibliography{refs}\n\\end{document}\n',
+      'main.tex': DOC,
+    },
+    'root-bibs': { 'main.tex': DOC, 'z.bib': BIB, 'a.bib': BIB, 'dir.bib/x': 'x' },
+    fontspec: {
+      'main.tex':
+        '\\documentclass{article}\n\\usepackage{fontspec}\n\\begin{document}\nx\n\\end{document}\n',
+    },
+    xetex: {
+      'main.tex':
+        '\\documentclass{article}\n\\usepackage[a]{unicode-math}\n\\XeTeX\n\\begin{document}\nx\n\\end{document}\n',
+    },
+    xecjk: {
+      'main.tex':
+        '\\documentclass{article}\n\\usepackage{fontspec}\n\\usepackage{xeCJK}\n\\begin{document}\nx\n\\end{document}\n',
+    },
+    docmeta: {
+      'main.tex':
+        '\\DocumentMetadata{lang=en}\n\\documentclass{article}\n\\usepackage{luacode}\n\\begin{document}\nx\n\\end{document}\n',
+    },
+    'magic-xe': { 'main.tex': `% !TEX program = XeLaTeX\n${DOC}` },
+    'magic-ts': { 'main.tex': `%!TeX TS-program = pdftex\n${DOC}` },
+    'magic-latex': { 'main.tex': `% !TEX program = latex\n${DOC}` },
+    'rc-mode4': { 'main.tex': DOC, '.latexmkrc': '$pdf_mode = 4;\n' },
+    'rc-mode5': { 'main.tex': DOC, latexmkrc: '$pdf_mode=5; # note\n' },
+    'rc-mode1': { 'main.tex': DOC, '.latexmkrc': '$pdf_mode = 1;\n' },
+    'rc-named': {
+      'main.tex': DOC,
+      '.latexmkrc': "$pdflatex = 'xelatex -interaction=nonstopmode %O %S';\n",
+    },
+    'rc-lua': {
+      'main.tex': DOC,
+      '.latexmkrc': '$pdflatex = "lualatex %O %S";\n',
+    },
+    'rc-commented': { 'main.tex': DOC, '.latexmkrc': '# $pdf_mode = 4;\n$out_dir = "build";\n' },
+    'rc-jobname': { 'main.tex': DOC, '.latexmkrc': "$jobname = 'thesis';\n$out_dir='out';\n" },
+    'rc-unsafe-jobname': { 'main.tex': DOC, '.latexmkrc': "$jobname = '-x y';\n" },
+    'rc-empty': { 'main.tex': DOC, '.latexmkrc': '\n' },
+    thesis: {
+      'main.tex': '\\documentclass{report}\n\\begin{document}\n\\chapter{A}\nx\n\\end{document}\n',
+    },
+    'thesis-name': {
+      'main.tex': '\\documentclass{mythesis}\n\\begin{document}\nx\n\\end{document}\n',
+    },
+    acm: {
+      'main.tex': '\\documentclass[sigconf]{acmart}\n\\begin{document}\nx\n\\end{document}\n',
+    },
+    neurips: {
+      'main.tex':
+        '\\documentclass{article}\n\\usepackage{neurips_2025}\n\\begin{document}\nx\n\\end{document}\n',
+      'neurips_2025.sty': '%\n',
+    },
+    'style-files': {
+      'main.tex': DOC,
+      'llncs.cls': '%\n',
+      'sub/IEEEtran.cls': '%\n',
+      'sub/x.bst': '%\n',
+    },
+    'comments-only': {
+      'main.tex': '% \\documentclass{article}\n\\documentclass{article}\n% \\bibliography{no}\n',
+    },
+    'crlf-tex': { 'main.tex': DOC.replace(/\n/g, '\r\n') },
+    'unicode-names': { 'tésis.tex': DOC, 'x y.tex': DOC.replace('article', 'book') },
+    'space-name': { 'my paper.tex': DOC },
+    'upper-ext': { 'Paper.TEX': DOC },
+    'no-class': { 'main.tex': 'hello\n' },
+    'hidden-dirs': { 'main.tex': DOC, '.git/x': 'x', 'node_modules/p/x.tex': DOC },
+    'with-end-label': {
+      'main.tex': `\\documentclass{article}\n\\usepackage{iclr2026_conference}\n\\begin{document}\n\\end{document}\n`,
+      'iclr2026_conference.sty': '%\n',
+    },
+  };
+  for (const [name, files] of Object.entries(projects)) {
+    for (const flags of ADOPT_FLAGS) {
+      for (const cmd of [['init', '--here'], ['adopt']]) {
+        // Both spellings only for the plain flag sets; the rest use init --here.
+        if (cmd[0] === 'adopt' && flags.length > 1) continue;
+        const dir = w.dir();
+        for (const [f, text] of Object.entries(files)) {
+          mkdirSync(join(dir, f, '..'), { recursive: true });
+          writeFileSync(join(dir, f), text);
+        }
+        const args = [...cmd, ...flags];
+        out.push([name, args, w.run(args, { cwd: dir }), tree(dir)]);
+        // A second run changes nothing.
+        out.push([name, args, 'again', w.run(args, { cwd: dir }), tree(dir)]);
+      }
+    }
+  }
+  return out;
+});
+
+// init --here: --main, usage errors, existing files, merge of hook settings, git hooks.
+scenario('adopt-files', (w) => {
+  const out = [];
+  const make = (files = {}, git_ = false) => {
+    const dir = git_ ? repoWith(w, {}, false) : w.dir();
+    for (const [f, text] of Object.entries(files)) {
+      mkdirSync(join(dir, f, '..'), { recursive: true });
+      writeFileSync(join(dir, f), text);
+    }
+    return dir;
+  };
+  const go = (args, files, opts = {}) => {
+    const dir = make(files, opts.git);
+    if (opts.setup) opts.setup(dir);
+    out.push([args, w.run(args, { cwd: dir, env: opts.env }), tree(dir)]);
+  };
+  const base = { 'main.tex': DOC, 'other.tex': DOC };
+  for (const args of [
+    ['init', '--here', '--main', 'other.tex'],
+    ['init', '--here', '--main', 'nope.tex'],
+    ['init', '--here', '--main', '../x.tex'],
+    ['init', '--here', '--main', 'a b.tex'],
+    ['init', '--here', '--main'],
+    ['init', '--here', '--main', '-x'],
+    ['init', '--here', 'foo'],
+    ['init', '--here', '--bogus'],
+    ['adopt', '--main', 'other.tex', '--json'],
+    ['adopt', '--help'],
+    ['adopt', '-h'],
+    ['adopt', 'x'],
+    ['adopt', '--no-git'],
+  ])
+    go(args, base);
+  const settings = JSON.stringify({ permissions: { allow: ['Bash(ls)'] } }, null, 2);
+  for (const args of [
+    ['adopt', '--agents'],
+    ['adopt', '--agents', '--force'],
+    ['adopt', '--agents', '--json'],
+    ['adopt', '--all', '--force'],
+  ]) {
+    go(args, { 'main.tex': DOC, '.claude/settings.json': settings });
+    go(args, { 'main.tex': DOC, '.claude/settings.json': 'not json' });
+    go(args, { 'main.tex': DOC, '.claude/settings.json': '[]' });
+    go(args, { 'main.tex': DOC, '.claude/settings.json': '{"hooks": 1}' });
+    go(args, { 'main.tex': DOC, 'AGENTS.md': 'mine\n', 'CLAUDE.md': 'mine\n' });
+    go(args, { 'main.tex': DOC, 'overfull.yml': 'main: main.tex\n' });
+    go(args, { 'main.tex': DOC, Makefile: 'all:\n\techo\n', '.vscode/tasks.json': '{}' });
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        setup: (d) => {
+          mkdirSync(join(d, '.claude'));
+          symlinkSync('elsewhere', join(d, '.claude', 'skills'));
+        },
+      },
+    );
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        setup: (d) => {
+          mkdirSync(join(d, '.claude', 'skills'), { recursive: true });
+        },
+      },
+    );
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        setup: (d) => {
+          mkdirSync(join(d, '.claude'));
+          symlinkSync('../.agents/skills', join(d, '.claude', 'skills'));
+        },
+      },
+    );
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        setup: (d) => {
+          symlinkSync('main.tex', join(d, 'AGENTS.md'));
+          mkdirSync(join(d, 'Makefile'));
+        },
+      },
+    );
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        setup: (d) => {
+          symlinkSync(tmpdir(), join(d, '.github'));
+        },
+      },
+    );
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        setup: (d) => {
+          symlinkSync('/nonexistent-ovf/x', join(d, '.github'));
+        },
+      },
+    );
+  }
+  for (const args of [
+    ['adopt', '--hooks'],
+    ['adopt', '--hooks', '--dry-run'],
+    ['adopt', '--hooks', '--json'],
+    ['adopt', '--all', '--json'],
+  ]) {
+    go(args, { 'main.tex': DOC }, { git: true });
+    go(args, { 'main.tex': DOC });
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        git: true,
+        setup: (d) => {
+          mkdirSync(join(d, '.git', 'hooks'), { recursive: true });
+          writeFileSync(join(d, '.git', 'hooks', 'pre-commit'), '#!/bin/sh\nexit 0\n');
+        },
+      },
+    );
+    go(
+      args,
+      { 'main.tex': DOC },
+      {
+        git: true,
+        setup: (d) => git(d, 'config', 'core.hooksPath', '/tmp/ovf-hooks-never'),
+      },
+    );
+  }
+  // The mailto offer is a question: only asked on a terminal, so a hint is printed here.
+  go(['adopt', '--yes'], { 'main.tex': DOC }, { env: GIT_USER });
+  return out;
+});
+
+/** The part of `a` around where it first differs from `b` (all of it when short). */
+function around(a, b) {
+  a = String(a);
+  b = String(b);
+  if (a.length < 600) return JSON.stringify(a);
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return `...${JSON.stringify(a.slice(Math.max(0, i - 200), i + 300))}`;
+}
+
 export function runFixtureScenarios(ref, bin, only) {
   let n = 0;
   let bad = 0;
@@ -599,7 +1012,12 @@ export function runFixtureScenarios(ref, bin, only) {
         if (x[k] !== y?.[k]) {
           if (bad++ < 8)
             console.error(
-              `cli-differential: scenario ${name} step ${i}: ${k} differs\n  node: ${JSON.stringify(x[k])}\n  rust: ${JSON.stringify(y?.[k])}`,
+              `cli-differential: scenario ${name} step ${i} (${
+                fa
+                  .slice(0, i)
+                  .reverse()
+                  .find((t) => Array.isArray(t) || typeof t === 'string') ?? ''
+              }): ${k} differs\n  node: ${around(x[k], y?.[k])}\n  rust: ${around(y?.[k], x[k])}`,
             );
           break;
         }
