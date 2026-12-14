@@ -75,6 +75,18 @@ impl Year {
     }
 }
 
+/// Thresholds and severity of `low-resolution-image` and `figure-text-too-small`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FigureSettings {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_dpi: Option<Number>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_text_pt: Option<Number>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub severity: Option<Leftovers>,
+}
+
 /// Page limit. `end_label` counts pages up to the page of `\label{end_label}`; `counts` and
 /// `excludes` describe in words what the venue counts.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -179,6 +191,8 @@ macro_rules! define_profile {
             pub leftovers_allow: Option<Vec<String>>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub leftovers: Option<Leftovers>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            pub figures: Option<FigureSettings>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pub checks: Option<Vec<String>>,
             #[serde(default, skip_serializing_if = "Option::is_none")]

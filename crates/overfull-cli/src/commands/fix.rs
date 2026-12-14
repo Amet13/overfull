@@ -1,11 +1,12 @@
 //! `commands/fix.ts`: the changes that fix what the build log reports, as a diff; `--apply`
 //! writes them.
 
-use super::backend::{Backend, BuildCheck, Location, UNAVAILABLE};
+use super::backend::{Backend, BuildCheck, UNAVAILABLE, note_project};
 use crate::args::{Opt, parse};
+use crate::config::locate_project;
 use crate::data;
 use crate::io::{CliError, EXIT_INTERNAL, Io, json_out};
-use crate::pathsafety::inside_root;
+use crate::safety::inside_root;
 use crate::text::js_trim;
 use overfull_fix::{Edit, Patch, Skipped, apply_edits, propose_fixes};
 use overfull_model::{Problem, Severity};
@@ -216,9 +217,9 @@ pub fn fix_command(
         io.err(&format!("overfull fix: {UNAVAILABLE}\n"));
         return Ok(EXIT_INTERNAL);
     };
-    let location = Location::locate(&io.cwd, p.str("config"));
+    let location = locate_project(&io.cwd, p.str("config"));
     let root = location.root.clone();
-    location.note(io);
+    note_project(io, &location);
     let rebase = |v: Option<&str>| v.map(|v| location.rebase(v));
     let run = backend.build_check(
         io,

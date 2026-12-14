@@ -2,9 +2,12 @@
 //! the project and PDF layers it needs are not ported yet.
 
 use crate::args::{Opt, int, parse};
-use crate::commands::backend::UNAVAILABLE;
+use crate::commands::backend::{UNAVAILABLE, note_project};
+use crate::config::{load_config, locate_project, require_main};
 use crate::data;
 use crate::io::{CliError, EXIT_INTERNAL, Io};
+use crate::jspath::join;
+use crate::safety::inside_root;
 use crate::text::is_js_space;
 use regex::Regex;
 use std::collections::BTreeSet;
@@ -148,6 +151,33 @@ pub fn pages_command(args: &[String], io: &Io) -> Result<i32, CliError> {
             "--dpi must be at most {MAX_DPI}, got {dpi}"
         )));
     }
+    // Run from a subfolder, the project is the folder of the nearest overfull.yml above.
+    let location = locate_project(&io.cwd, p.str("config"));
+    note_project(io, &location);
+    let main_arg = p.str("main").filter(|m| !m.is_empty());
+    let config = load_config(
+        &location.root,
+        p.str("config"),
+        &io.env,
+        main_arg.map(|m| location.rebase(m)).as_deref(),
+    )?;
+    let pdf_arg = p.str("pdf").filter(|m| !m.is_empty());
+    if pdf_arg.is_none() {
+        require_main(&config)?;
+    }
+    let pdf_rel = match pdf_arg {
+        Some(a) => location.rebase(a),
+        None => join(&config.build.out_dir, &format!("{}.pdf", config.jobname)).replace('\\', "/"),
+    };
+    // Like `check --pdf`: only a PDF inside the project is read.
+    let pdf_at_root = inside_root(&config.root, &pdf_rel, "PDF")?;
+    if !std::path::Path::new(&pdf_at_root).exists() {
+        return Err(CliError::Usage(match pdf_arg {
+            Some(a) => format!("{a} not found."),
+            None => format!("{pdf_rel} not found. Build first (`overfull build`) or pass --pdf."),
+        }));
+    }
+    // Counting the pages needs a PDF reader, which is not ported yet.
     io.err(&format!("overfull pages: {UNAVAILABLE}\n"));
     Ok(EXIT_INTERNAL)
 }

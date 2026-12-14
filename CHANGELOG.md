@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Venue profiles `acl-rolling-review` and `emnlp-2026`: notes now record the ARR rules that anonymized supplements and repository links are required, download-tracking file hosts such as Dropbox are not allowed, and overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review." Re-read on 2026-12-14.
 - Site: the pipeline bar links the paper workflow guide next to the four tools. Part of #346.
 - Site: one design system for all four tool sites (`site/pipeline.shared.css`, shared byte for byte): the same pipeline bar on top, header, sections, terminal, table and pipeline cards, one accent colour per tool, one shared theme choice across the four sites. Changing it needs all four repositories updated together; a check records its hash.
 

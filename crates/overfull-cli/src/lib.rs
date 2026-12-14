@@ -20,17 +20,25 @@
 )]
 
 pub mod args;
+pub mod cache;
 pub mod closest;
 pub mod commands;
+pub mod config;
 pub mod data;
 pub mod dispatch;
+pub mod doctor;
 pub mod explain;
+pub mod gcc;
 pub mod guard;
 pub mod io;
 pub mod jspath;
-pub mod pathsafety;
+pub mod locator;
+pub mod project;
 pub mod safety;
 pub mod text;
+pub mod tools;
+pub mod verapdf;
+pub mod yaml;
 
 pub use dispatch::main_with;
 pub use io::{CliError, Io};

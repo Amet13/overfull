@@ -2,9 +2,12 @@
 //! revision choice is here; the project layer it needs is not ported yet.
 
 use crate::args::{Opt, parse};
-use crate::commands::backend::UNAVAILABLE;
+use crate::commands::backend::{UNAVAILABLE, note_project};
+use crate::config::{load_config, locate_project, require_main};
 use crate::data;
 use crate::io::{CliError, EXIT_INTERNAL, Io};
+use crate::jspath::join;
+use crate::safety::{inside_root, safe_rel_path};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -16,7 +19,7 @@ pub const ATTEMPTS: [&[&str]; 3] = [
 ];
 
 /// Runs git (20 s at most); its trimmed output when it succeeds.
-fn git(args: &[&str], cwd: &str) -> Option<String> {
+pub(crate) fn git(args: &[&str], cwd: &str) -> Option<String> {
     let mut child = Command::new("git")
         .args(args)
         .current_dir(cwd)
@@ -109,6 +112,60 @@ pub fn diff_command(args: &[String], io: &Io) -> Result<i32, CliError> {
             "--engine must be auto, local or docker, got \"{e}\""
         )));
     }
+    let location = locate_project(&io.cwd, p.str("config"));
+    note_project(io, &location);
+    let config = load_config(&location.root, p.str("config"), &io.env, None)?;
+    let main_arg = p.str("main").filter(|m| !m.is_empty());
+    if main_arg.is_none() {
+        require_main(&config)?;
+    }
+    let main = safe_rel_path(
+        &main_arg.map_or_else(|| config.main.clone(), |m| location.rebase(m)),
+        "main file",
+    )?;
+    inside_root(&config.root, &main, "Main file")?;
+    if !std::path::Path::new(&join(&config.root, &main)).exists() {
+        return Err(CliError::Usage(format!("{main} not found. Pass --main.")));
+    }
+    if git(&["rev-parse", "--show-toplevel"], &config.root).is_none() {
+        return Err(CliError::Usage(
+            "Not a git repository: `overfull diff` compares against a git revision.".into(),
+        ));
+    }
+    let explicit = p.str("base").filter(|b| !b.is_empty());
+    if let Some(b) = explicit.filter(|b| b.starts_with('-')) {
+        return Err(CliError::Usage(format!("Invalid revision \"{b}\".")));
+    }
+    let auto = if explicit.is_some() {
+        None
+    } else {
+        default_base(&config.root)
+    };
+    let Some(base_ref) = explicit
+        .map(str::to_string)
+        .or_else(|| auto.as_ref().map(|a| a.reference.clone()))
+    else {
+        let head = git(&["rev-parse", "--verify", "--quiet", "HEAD"], &config.root);
+        return Err(CliError::Usage(if head.is_some() {
+            "No earlier revision to compare with: this repository has one commit and no uncommitted changes. Change the document and run `overfull diff --base HEAD` to see the changes, or pass `--base <ref>`.".into()
+        } else {
+            "No commit to compare with yet. Commit the document, change it, then run `overfull diff --base HEAD`.".into()
+        }));
+    };
+    if let Some(note) = auto.as_ref().and_then(|a| a.note.as_deref()) {
+        io.err(&format!("{note}\n"));
+    }
+    if git(
+        &["rev-parse", "--short", &format!("{base_ref}^{{commit}}")],
+        &config.root,
+    )
+    .is_none()
+    {
+        return Err(CliError::Usage(format!(
+            "Unknown revision \"{base_ref}\". Try `git log --oneline` to pick one."
+        )));
+    }
+    // Choosing the engine, latexdiff and latexmk are not ported yet.
     io.err(&format!("overfull diff: {UNAVAILABLE}\n"));
     Ok(EXIT_INTERNAL)
 }

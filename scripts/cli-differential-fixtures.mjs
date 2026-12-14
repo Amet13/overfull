@@ -366,7 +366,28 @@ scenario('project-commands-usage', (w) => {
     ['diff', '-h'],
     ['fix', '--help'],
   ];
-  return cases.map((c) => [c, w.run(c, { cwd: dir })]);
+  // In a project: the checks that come after the config is read.
+  const proj = project(w, {
+    'main.tex': '\\documentclass{article}\\begin{document}x\\end{document}\n',
+  });
+  const inProj = [
+    ['pages', '3'],
+    ['pages', '3', '--pdf', 'nope.pdf'],
+    ['pages', '3', '--pdf', '../x.pdf'],
+    ['pages', '3', '--main', 'other.tex'],
+    ['diff'],
+    ['diff', '--base', '-x'],
+    ['diff', '--main', 'nope.tex'],
+    ['diff', '--main', '../x.tex'],
+    ['diff', '--main', 'a b.tex'],
+  ];
+  const repo = repoWith(w, { 'main.tex': 'x\n', 'overfull.yml': 'main: main.tex\n' });
+  const inRepo = [['diff'], ['diff', '--base', 'nope'], ['diff', '--base', 'HEAD']];
+  return [
+    ...cases.map((c) => [c, w.run(c, { cwd: dir })]),
+    ...inProj.map((c) => [c, w.run(c, { cwd: proj })]),
+    ...inRepo.map((c) => [c, w.run(c, { cwd: repo })]),
+  ];
 });
 
 // guard --staged in real repositories (offline: the lookup is not part of the comparison).

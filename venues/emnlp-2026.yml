@@ -5,7 +5,7 @@ source:
   - https://2026.emnlp.org/calls/main_conference_papers/
   - https://aclrollingreview.org/cfp
   - https://acl-org.github.io/ACLPUB/formatting.html
-checkedOn: 2026-11-10
+checkedOn: 2026-12-14
 deadline: 2026-05-25
 extends: double-blind
 paper: a4
@@ -30,5 +30,9 @@ notes: >-
   are from the ARR call and the ACL formatting guidelines it links. Writing-assistance
   disclosure follows the ARR policy. No style file name or hash is recorded because the
   official style repository was not reachable from this session.
+  The ARR call also says supplementary material and any repository links must be anonymized, and
+  links to file hosting services that can track downloads (such as Dropbox) are not allowed.
+  Overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review."
+  (read at https://aclrollingreview.org/cfp on 2026-12-14).
   acl.sty prints "Anonymous ACL submission" with the review option
   (https://github.com/acl-org/acl-style-files, read on 2026-11-17).

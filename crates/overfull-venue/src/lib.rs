@@ -88,6 +88,6 @@ pub use tex::{
     strip_comments,
 };
 pub use types::{
-    AnonymizedByClass, ChecklistSpec, Leftovers, Level, PageLimit, Paper, ProfileData,
-    RequiredSection, ReviewRecords, StyleFile, TextBlock, VenueProfile, Year,
+    AnonymizedByClass, ChecklistSpec, FigureSettings, Leftovers, Level, PageLimit, Paper,
+    ProfileData, RequiredSection, ReviewRecords, StyleFile, TextBlock, VenueProfile, Year,
 };
