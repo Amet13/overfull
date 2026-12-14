@@ -96,6 +96,7 @@ fn run(argv: &[String], io: &Io) -> i32 {
     let json = rest.iter().any(|a| a == "--json");
     let result = match cmd {
         "explain" => explain_command(rest, io),
+        "cite" => crate::commands::cite::cite_command(rest, io),
         "fix" => crate::commands::fix::fix_command(rest, io, None),
         "pages" => crate::commands::pages::pages_command(rest, io),
         "diff" => crate::commands::diff::diff_command(rest, io),
