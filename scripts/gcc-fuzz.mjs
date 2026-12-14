@@ -96,7 +96,9 @@ const rust = JSON.parse(run.stdout.toString());
 for (let i = 0; i < reports.length; i++) {
   const expected = formatGcc(reports[i]);
   if (rust[i] !== expected) {
-    console.error(`DIVERGENCE case ${i}\nreport: ${JSON.stringify(reports[i])}\nts:   ${JSON.stringify(expected)}\nrust: ${JSON.stringify(rust[i])}`);
+    console.error(
+      `DIVERGENCE case ${i}\nreport: ${JSON.stringify(reports[i])}\nts:   ${JSON.stringify(expected)}\nrust: ${JSON.stringify(rust[i])}`,
+    );
     process.exit(1);
   }
 }
