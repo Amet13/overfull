@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runFixtureScenarios } from './cli-differential-fixtures.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const split = (c) => c.trim().split(/\s+/);
@@ -104,6 +105,10 @@ for (const args of cases) {
     }
   }
 }
+// Commands that work on a project: fixture repositories in temporary folders (guard, ...).
+const fixtures = runFixtureScenarios(ref, bin, process.env.OVERFULL_SCENARIO);
+n += fixtures.n;
+bad += fixtures.bad;
 if (bad) {
   console.error(`cli-differential: ${bad} of ${n} runs differ`);
   process.exit(1);

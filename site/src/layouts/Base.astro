@@ -7,6 +7,7 @@ import '@fontsource/libertinus-sans/latin-700.css';
 import '@fontsource/commit-mono/latin-400.css';
 import serif400 from '@fontsource/libertinus-serif/files/libertinus-serif-latin-400-normal.woff2?url';
 import '../styles/global.css';
+import '../styles/pipeline.shared.css';
 import { REPO_URL, url } from '../lib/paths';
 
 interface Props {
@@ -37,7 +38,7 @@ const nav = [
 ];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tool="overfull">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,8 +48,8 @@ const nav = [
     <link rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17160f" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -62,7 +63,7 @@ const nav = [
     <script is:inline>
       (function () {
         try {
-          var t = localStorage.getItem('overfull-theme');
+          var t = localStorage.getItem('pipeline-theme') || localStorage.getItem('overfull-theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
         } catch (e) {}
       })();
@@ -71,6 +72,7 @@ const nav = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <div class="pl-bar"><nav aria-label="The paper pipeline"><span>The paper pipeline</span><ol><li><a data-t="paperlock" href="https://amet13.github.io/paperlock/">paperlock</a></li><li><a data-t="overfull" href="https://amet13.github.io/overfull/" aria-current="page">overfull</a></li><li><a data-t="proofback" href="https://amet13.github.io/proofback/">proofback</a></li><li><a data-t="shipout" href="https://amet13.github.io/shipout/">shipout</a></li></ol></nav></div>
     <div class="sheet-paper">
       <div class="frame">
         <header class="masthead">
@@ -115,6 +117,7 @@ const nav = [
             </ul>
           </div>
           <p class="pair">Before you submit: overfull. After they read it: <a href="https://amet13.github.io/proofback/">proofback</a>. Also in the paper pipeline: <a href="https://amet13.github.io/paperlock/">paperlock</a> (numbers match results) and <a href="https://amet13.github.io/shipout/">shipout</a> (send it out clean).</p>
+          <nav class="pl-cards" aria-label="The four pipeline tools"><a class="pl-card" data-t="paperlock" href="https://amet13.github.io/paperlock/"><b>paperlock</b><span>experiment results</span></a><a class="pl-card" data-t="overfull" href="https://amet13.github.io/overfull/" aria-current="page"><b>overfull</b><span>layout and checks</span></a><a class="pl-card" data-t="proofback" href="https://amet13.github.io/proofback/"><b>proofback</b><span>reviewer comments</span></a><a class="pl-card" data-t="shipout" href="https://amet13.github.io/shipout/"><b>shipout</b><span>camera-ready</span></a></nav>
         </footer>
       </div>
     </div>
@@ -131,7 +134,7 @@ const nav = [
         const next = current() === 'dark' ? 'light' : 'dark';
         root.dataset.theme = next;
         try {
-          localStorage.setItem('overfull-theme', next);
+          localStorage.setItem('pipeline-theme', next);
         } catch {
           /* storage unavailable: theme lasts for this page only */
         }
