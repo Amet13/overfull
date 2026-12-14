@@ -4,6 +4,6 @@ pub mod backend;
 pub mod cite;
 pub mod diff;
 pub mod fix;
-pub mod pack;
 pub mod init;
+pub mod pack;
 pub mod pages;

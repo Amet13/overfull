@@ -257,7 +257,9 @@ fn unavailable_check() -> ArchiveCheck {
         profile: "arxiv".into(),
         status: "skipped".into(),
         problems: Vec::new(),
-        error: Some("not available in the Rust binary yet; use the Node.js build of overfull.".into()),
+        error: Some(
+            "not available in the Rust binary yet; use the Node.js build of overfull.".into(),
+        ),
     }
 }
 
@@ -320,7 +322,14 @@ fn archive_warnings(
     }))
 }
 
-const PRUNE: [&str; 6] = [".git", ".hg", ".svn", ".overfull", "node_modules", "__MACOSX"];
+const PRUNE: [&str; 6] = [
+    ".git",
+    ".hg",
+    ".svn",
+    ".overfull",
+    "node_modules",
+    "__MACOSX",
+];
 
 fn walk(root: &str, dir: &str, out: &mut Vec<PackCandidate>) {
     let abs = if dir.is_empty() {
@@ -449,10 +458,10 @@ pub fn pack_command(
         .collect();
     let warnings = archive_warnings(&root, &main, &inputs.files, &files, &include, strip)?;
 
-    let out_arg = p
-        .str("out")
-        .filter(|o| !o.is_empty())
-        .map_or_else(|| "overfull-pack.tar.gz".to_string(), |o| location.rebase(o));
+    let out_arg = p.str("out").filter(|o| !o.is_empty()).map_or_else(
+        || "overfull-pack.tar.gz".to_string(),
+        |o| location.rebase(o),
+    );
     let archive = if p.flag("list") {
         None
     } else {

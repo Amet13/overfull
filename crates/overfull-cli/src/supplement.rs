@@ -142,7 +142,9 @@ fn u32_at(buf: &[u8], o: usize) -> Result<u32, String> {
 /// The text of one zip entry, when it is a stored or deflated text file; `None` for anything else
 /// (an entry that cannot be read is simply not scanned).
 fn entry_text(buf: &[u8], local: usize, method: u16, csize: usize) -> Option<String> {
-    let start = local + 30 + usize::from(u16_at(buf, local + 26).ok()?)
+    let start = local
+        + 30
+        + usize::from(u16_at(buf, local + 26).ok()?)
         + usize::from(u16_at(buf, local + 28).ok()?);
     let end = (start + csize).min(buf.len());
     let data = buf.get(start.min(buf.len())..end)?;
@@ -193,12 +195,16 @@ pub fn read_zip(buf: &[u8]) -> Result<Vec<SupplementEntry>, String> {
         let clen = usize::from(u16_at(buf, p + 32)?);
         let local = u32_at(buf, p + 42)? as usize;
         let name_end = (p + 46 + nlen).min(buf.len());
-        let path = String::from_utf8_lossy(&buf[(p + 46).min(name_end)..name_end]).replace('\\', "/");
+        let path =
+            String::from_utf8_lossy(&buf[(p + 46).min(name_end)..name_end]).replace('\\', "/");
         p += 46 + nlen + xlen + clen;
         if out.len() >= MAX_ENTRIES {
             return Err(format!("more than {MAX_ENTRIES} files"));
         }
-        let text = if !path.ends_with('/') && u64::from(size) <= MAX_TEXT_BYTES && TEXT_EXT.is_match(&path) {
+        let text = if !path.ends_with('/')
+            && u64::from(size) <= MAX_TEXT_BYTES
+            && TEXT_EXT.is_match(&path)
+        {
             entry_text(buf, local, method, csize)
         } else {
             None
@@ -237,3 +243,60 @@ pub fn read_supplement(path: &str) -> Result<Vec<SupplementEntry>, Box<Problem>>
     read_zip(&data).map_err(|e| bad(&e))
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A zip with one stored entry `a.py` holding `print(1)`.
+    fn stored_zip() -> Vec<u8> {
+        let name = b"a.py";
+        let data = b"print(1)";
+        let mut z = Vec::new();
+        z.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
+        z.extend_from_slice(&[20, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        z.extend_from_slice(&0u32.to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(name.len() as u16).to_le_bytes());
+        z.extend_from_slice(&0u16.to_le_bytes());
+        z.extend_from_slice(name);
+        z.extend_from_slice(data);
+        let cd = z.len() as u32;
+        z.extend_from_slice(&0x0201_4b50u32.to_le_bytes());
+        z.extend_from_slice(&[20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        z.extend_from_slice(&0u32.to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        z.extend_from_slice(&(name.len() as u16).to_le_bytes());
+        z.extend_from_slice(&[0; 12]);
+        z.extend_from_slice(&0u32.to_le_bytes());
+        z.extend_from_slice(name);
+        let size = z.len() as u32 - cd;
+        z.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
+        z.extend_from_slice(&[0, 0, 0, 0, 1, 0, 1, 0]);
+        z.extend_from_slice(&size.to_le_bytes());
+        z.extend_from_slice(&cd.to_le_bytes());
+        z.extend_from_slice(&0u16.to_le_bytes());
+        z
+    }
+
+    #[test]
+    fn reads_a_stored_entry() {
+        let e = read_zip(&stored_zip()).expect("zip");
+        assert_eq!(e.len(), 1);
+        assert_eq!(e[0].path, "a.py");
+        assert_eq!(e[0].text.as_deref(), Some("print(1)"));
+    }
+
+    #[test]
+    fn rejects_other_data() {
+        assert_eq!(
+            read_zip(b"nope").unwrap_err(),
+            "not a zip file (no end-of-archive record)"
+        );
+        let mut z = stored_zip();
+        let n = z.len();
+        z[n - 6] = 9;
+        assert!(read_zip(&z).unwrap_err().starts_with("damaged zip"));
+    }
+}
