@@ -100,6 +100,7 @@ fn run(argv: &[String], io: &Io) -> i32 {
         "fix" => crate::commands::fix::fix_command(rest, io, None),
         "pages" => crate::commands::pages::pages_command(rest, io),
         "diff" => crate::commands::diff::diff_command(rest, io),
+        "pack" => crate::commands::pack::pack_command(rest, io, None),
         "doctor" => crate::doctor::doctor_command(rest, io),
         "guard" => guard_command(rest, io, &|| read_process_stdin(io)),
         _ => stub(cmd, rest, io),
