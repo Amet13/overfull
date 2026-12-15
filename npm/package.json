@@ -1,0 +1,29 @@
+{
+  "name": "overfull",
+  "version": "4.3.0",
+  "private": true,
+  "description": "Thin Node launcher for the overfull binary (built from crates/overfull-cli). Shipped as overfull-node.tgz on GitHub Releases, not on npm.",
+  "license": "MIT",
+  "homepage": "https://amet13.github.io/overfull/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amet13/overfull.git",
+    "directory": "npm"
+  },
+  "type": "module",
+  "bin": {
+    "overfull": "bin/overfull.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "vendor/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -2,24 +2,14 @@
 # what the Dockerfile copies. Add a path here when you add a COPY line.
 *
 
-!package.json
-!pnpm-lock.yaml
-!pnpm-workspace.yaml
-!tsconfig.base.json
-!scripts/build-standalone.mjs
-!docker/pnpm/package.json
-!docker/pnpm/package-lock.json
+!Cargo.toml
+!Cargo.lock
+!crates/
 !docker/verapdf-auto-install.xml
-!docker/overfull
-!packages/core/
-!packages/cli/
 !templates/
 
-# Inside the allowed directories: no build output, dependencies or tests.
-**/node_modules/
-**/dist/
-**/test/
-**/*.tsbuildinfo
+# Inside the allowed directories: no build output.
+**/target/
 **/.overfull/
 **/.DS_Store
 
