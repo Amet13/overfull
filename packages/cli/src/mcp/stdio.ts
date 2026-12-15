@@ -12,8 +12,11 @@ export class LineSplitter {
   private chunks: Buffer[] = [];
   private size = 0;
   private skipping = false;
+  private readonly limit: number;
 
-  constructor(private readonly limit = MAX_MESSAGE_BYTES) {}
+  constructor(limit = MAX_MESSAGE_BYTES) {
+    this.limit = limit;
+  }
 
   push(chunk: Buffer): LineEvent[] {
     const events: LineEvent[] = [];

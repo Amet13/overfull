@@ -93,8 +93,10 @@ function storedAt(value: unknown): number | undefined {
 export class FileCache implements RefCache {
   private data: Record<string, unknown> = {};
   private dirty = false;
+  private readonly path: string;
 
-  constructor(private readonly path: string) {
+  constructor(path: string) {
+    this.path = path;
     try {
       const parsed = JSON.parse(readFileSync(path, 'utf8')) as unknown;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
