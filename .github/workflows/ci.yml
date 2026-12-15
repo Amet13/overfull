@@ -183,6 +183,9 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # The npm/ launcher and the neutral contract test through it, against the debug binary.
+      - run: cargo build --locked -p overfull-cli
+      - run: OVERFULL_RUST_BIN="$PWD/target/debug/overfull" sh scripts/test-npm-wrapper.sh
 
   # Differential fuzzing of the Rust crates against the TypeScript code (phases 1 and 2 of the
   # rewrite). Fixed seeds and modest rounds, so a failure always reproduces.
@@ -243,6 +246,93 @@ jobs:
       - run: node scripts/cache-fuzz.mjs --rounds 2000 --seed 1
       - run: node scripts/hygiene-fuzz.mjs --rounds 2000 --seed 1
       - run: node scripts/verdict-fuzz.mjs --rounds 2000 --seed 1
+
+  # The rest of the differential fuzzers (refs check/entry/problems/verify, pdf measured,
+  # venue identity, fix, pack and config), in their own job so each stays under its timeout.
+  rust-fuzz-more:
+    name: Rust differential fuzz (more)
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 5
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: rust-fuzz-more-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-fuzz-more-${{ runner.os }}-
+      - run: >-
+          cargo build --release --locked
+          -p overfull-refs --example check --example entry --example problems --example verify
+          -p overfull-pdf --example measured
+          -p overfull-venue --example identity
+          -p overfull-fix --example fix
+          -p overfull-pack --example pack
+          -p overfull-cli --example config
+      - run: node scripts/check-refs-fuzz.mjs --rounds 500 --seed 1
+      - run: node scripts/measured-fuzz.mjs --rounds 200 --seed 1
+      - run: node scripts/entry-fuzz.mjs --rounds 500 --seed 1
+      - run: node scripts/problems-fuzz.mjs --rounds 500 --seed 1
+      - run: node scripts/identity-fuzz.mjs --rounds 900 --seed 1
+      - run: node scripts/fix-fuzz.mjs --rounds 500 --seed 1
+      - run: node scripts/pack-fuzz.mjs --rounds 500 --seed 1
+      - run: node scripts/verify-fuzz.mjs --rounds 300 --seed 1
+      - run: node scripts/config-fuzz.mjs --rounds 2000 --seed 1
+
+  # PDF fact extraction (the opt-in `extract` feature adds pdf_oxide and a slow cold build, so
+  # it has its own job and cache): the crate's tests, then the field-level comparison with
+  # pdf.js on the synthetic PDFs and every PDF in the repository.
+  rust-extract:
+    name: Rust PDF extraction
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        timeout-minutes: 5
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: rust-extract-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rust-extract-${{ runner.os }}-
+      - run: cargo test -p overfull-pdf --features extract --locked
+      - run: cargo build --release --locked -p overfull-pdf --features extract --example extract
+      - run: node scripts/pdf-extract-diff.mjs
+        env:
+          OVERFULL_PDF_EXTRACT: ${{ github.workspace }}/target/release/examples/extract
 
   changes:
     name: What changed
@@ -495,7 +585,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [node, rust, rust-fuzz, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
+    needs: [node, rust, rust-fuzz, rust-fuzz-more, rust-extract, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

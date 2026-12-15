@@ -53,7 +53,7 @@ any() { grep -qE "$1" <<< "$files" && echo true || echo false; }
 echo "code=$(any "^(packages/|action/|scripts/|bench/|evals/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
 echo "tex=$(any "^(docker/|packages/|action/|templates/|skills/|shared/|venues/|scripts/e2e-templates\.sh$|action\.yml$|$deps$)")"
 echo "corpus=$(any "^(corpus/|packages/core/src/log/|scripts/corpus\.mjs$|docker/Dockerfile$)")"
-echo "rust=$(any "^(crates/|Cargo\.(toml|lock)$|packages/core/src/|scripts/[a-z-]*fuzz\.mjs$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
+echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|packages/core/src/|scripts/[a-z-]*fuzz\.mjs$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
 echo "windows=$(any "^(install\.ps1$|scripts/test-install\.ps1$|scripts/build-standalone\.mjs$|packaging/)")"
 echo "arm64=$(any "^(docker/|action/|action\.yml$)")"
 echo "site=$(any "^(site/|docs/|packages/core/|bench/refs/results\.json$|evals/results/|README\.md$|$deps$)")"
