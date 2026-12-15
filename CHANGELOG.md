@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- The browser check on the website runs the Rust code of `overfull check` as WebAssembly, in a worker, instead of the TypeScript build: the same checks, rules and wording as the command line, PDFs read by the Rust PDF reader (pdf.js is no longer shipped), and online reference lookups through the same lookup code. The page loads about the same size.
 - Docs and site: the pipeline is three tools (paperlock, overfull, proofback) plus the paper-pipeline hub (formerly shipout), which has no site: the header strip and cards link to its GitHub repository. Links, the site header strip and the `pipeline` skill follow; shipout is described as folding into `overfull pack`.
 
 ## [v0.3.0] - 2026-12-15

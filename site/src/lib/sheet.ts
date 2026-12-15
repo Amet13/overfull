@@ -3,7 +3,7 @@
  * build time for the landing page sample and in the browser on /check/, so
  * both look identical. Everything user-supplied is escaped.
  */
-import type { CheckResult, Problem, Report, Severity } from '@overfull/core';
+import type { CheckResult, Problem, Report, Severity } from './types';
 
 export function esc(s: unknown): string {
   return String(s ?? '')

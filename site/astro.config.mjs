@@ -19,7 +19,7 @@ export default defineConfig({
   // Strict Content-Security-Policy, emitted by Astro as a <meta> tag on every
   // page with hashes for its own inline scripts and styles (no 'unsafe-inline'
   // for scripts). The browser check only talks to the reference indexes it
-  // asks (core's sources 'crossref', 'doi.org' and 'openalex'): CrossRef,
+  // asks (the sources 'crossref', 'doi.org' and 'openalex'): CrossRef,
   // doi.org and where doi.org redirects a lookup (CrossRef's and DataCite's
   // metadata hosts), and OpenAlex. arXiv and dblp send no CORS headers, so the
   // page never calls them.
@@ -36,7 +36,8 @@ export default defineConfig({
         "base-uri 'self'",
         "form-action 'self'",
       ],
-      scriptDirective: { resources: ["'self'"] },
+      // 'wasm-unsafe-eval' lets the page compile the WebAssembly build of Overfull.
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"] },
       // Inline style attributes (e.g. widths set by the page) need 'unsafe-inline'
       // on style-src-attr only; <style> elements are hashed.
       styleDirective: {

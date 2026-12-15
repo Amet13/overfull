@@ -1,6 +1,6 @@
 ---
-import { formatHuman, VERSION } from '@overfull/core';
 import Base from '../layouts/Base.astro';
+import { formatTerminal, VERSION } from '../lib/overfull';
 import { CHECK_LABELS, REPO_URL, url } from '../lib/paths';
 import { benchHeadline } from '../lib/results';
 import { rulesByCheck } from '../lib/rules';
@@ -13,7 +13,7 @@ const ruleCount = (check: string) => groups.find((g) => g.check === check)?.rule
 const checks = ['build', 'output', 'references', 'accessibility', 'venue'] as const;
 // What `overfull check` prints for the sample report, from the CLI's own formatter:
 // the terminal panel in the hero shows real output, not a mock-up.
-const terminal = formatHuman(sampleReport(), { color: false }).trimEnd().split('\n');
+const terminal = formatTerminal(sampleReport()).trimEnd().split('\n');
 const lineKind = (l: string) =>
   /^\s+✕/.test(l) || /FAIL$/.test(l)
     ? 'bad'

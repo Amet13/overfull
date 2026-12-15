@@ -1,28 +1,28 @@
 /**
  * The browser check. Everything runs here, in the page: files (also a project
  * .zip or a dropped folder, unpacked by ./zip) are read with the File API and
- * analysed by @overfull/core in ./pipeline (which has no DOM). The only network
+ * analysed by the WebAssembly build of Overfull (the same Rust code as `overfull check`), run in a
+ * worker by ./pipeline (which has no DOM). The only network
  * requests are reference lookups, when the user leaves "Verify references online"
- * on: core's sources 'crossref', 'doi.org' and 'openalex'. CrossRef gets each title with the first
+ * on: the sources 'crossref', 'doi.org' and 'openalex'. CrossRef gets each title with the first
  * author's surname and year; doi.org gets each DOI (and arXiv's DOI for an
  * arXiv id) and redirects it to the DOI's registration agency (CrossRef or
  * DataCite); OpenAlex gets a DOI or title that the others could not settle.
  * arXiv and dblp send no CORS headers, so they are never asked (see the CSP in
- * astro.config.mjs). pdf.js is loaded only when a PDF is checked.
+ * astro.config.mjs).
  */
-import {
-  formatHtml,
-  formatJson,
-  formatMarkdown,
-  isReviewRoundFile,
-  MAX_ROUND_BYTES,
-  type PdfjsLike,
-  type RefCache,
-  type Report,
-} from '@overfull/core';
 import { esc, renderSheet } from '../lib/sheet';
+import type { Report } from '../lib/types';
 import { readWithinLimits } from './loose';
-import { DETECT_PROFILE, emptyFiles, type Kind, type Loaded, runBrowserCheck } from './pipeline';
+import { callWasm, stopWasm } from './overfull-client';
+import {
+  DETECT_PROFILE,
+  emptyFiles,
+  type Kind,
+  type Loaded,
+  type RefCache,
+  runBrowserCheck,
+} from './pipeline';
 import {
   CONFIG_FILE,
   chooseMain,
@@ -74,17 +74,18 @@ function sessionCache(): RefCache {
   };
 }
 
-let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null;
-async function loadPdfjs() {
-  pdfjsPromise ??= (async () => {
-    const [pdfjs, worker] = await Promise.all([
-      import('pdfjs-dist'),
-      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-    ]);
-    pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-    return pdfjs;
-  })();
-  return pdfjsPromise;
+/** What a person can ask the report to be turned into. */
+type Format = 'json' | 'markdown' | 'html';
+async function formatReport(report: Report, format: Format): Promise<string> {
+  return callWasm<string>('render', JSON.stringify(report), format);
+}
+
+/** Round files of proofback the venue check reads (the same limit as `overfull check`). */
+const MAX_ROUND_BYTES = 2 * 1024 * 1024;
+/** A proofback round file (`.proofback/rounds/<name>.json`), as the venue check reads them. */
+function isReviewRoundFile(path: string): boolean {
+  const name = path.startsWith('.proofback/rounds/') ? path.slice('.proofback/rounds/'.length) : '';
+  return name.endsWith('.json') && name.length > 5 && !name.includes('/');
 }
 
 export function initCheck(): void {
@@ -662,17 +663,17 @@ export function initCheck(): void {
   }
   $<HTMLButtonElement>('#copy-json')?.addEventListener(
     'click',
-    () => report && void copy(formatJson(report), 'JSON'),
+    () => report && void formatReport(report, 'json').then((t) => copy(t, 'JSON')),
   );
   $<HTMLButtonElement>('#copy-md')?.addEventListener(
     'click',
-    () => report && void copy(formatMarkdown(report), 'Markdown'),
+    () => report && void formatReport(report, 'markdown').then((t) => copy(t, 'Markdown')),
   );
   // The same self-contained page as `overfull check --html`: to keep, print or send to
   // a co-author. Built here, so nothing leaves the computer.
-  $<HTMLButtonElement>('#save-html')?.addEventListener('click', () => {
+  $<HTMLButtonElement>('#save-html')?.addEventListener('click', async () => {
     if (!report) return;
-    const blob = new Blob([formatHtml(report)], { type: 'text/html' });
+    const blob = new Blob([await formatReport(report, 'html')], { type: 'text/html' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'overfull-report.html';
@@ -724,7 +725,7 @@ export function initCheck(): void {
               .filter((f) => f.kind !== 'pdf' || f === pdfs[0])
               .map((f) => f.name)
               .join(', '),
-        loadPdfjs: async () => (await loadPdfjs()) as unknown as PdfjsLike,
+        stop: stopWasm,
         ...(project?.records ? { project: project.records } : {}),
         cache,
         signal,
@@ -762,7 +763,7 @@ export function initCheck(): void {
       ruleHref: (r) => `${rulesBase}${r}/`,
       headingLevel: 3,
     });
-    jsonOut.textContent = formatJson(report);
+    jsonOut.textContent = await formatReport(report, 'json');
     tools.hidden = false;
     runBtn.disabled = false;
     const n = checks.flatMap((c) => c.problems);

@@ -3,7 +3,14 @@
   "root": false,
   "extends": "//",
   "files": {
-    "includes": ["**", "!.astro", "!dist", "!test-screenshots", "!src/styles/pipeline.shared.css"]
+    "includes": [
+      "**",
+      "!.astro",
+      "!dist",
+      "!test-screenshots",
+      "!src/wasm",
+      "!src/styles/pipeline.shared.css"
+    ]
   },
   "overrides": [
     {

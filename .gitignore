@@ -48,3 +48,6 @@ dist-standalone/
 /out/
 /assets/
 target/
+
+# The WebAssembly build the site loads (scripts/build-wasm.sh).
+site/src/wasm/
