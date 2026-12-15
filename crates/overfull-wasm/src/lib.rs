@@ -8,7 +8,10 @@
 use overfull_bib::{cited_keys, parse_bib_with_issues};
 use overfull_log::{AnalyzeLogOptions, analyze_log};
 use overfull_model::{CheckStatus, Report, Severity, report_status, status_of};
-use overfull_pdf::{AccessibilityOptions, CheckLevel, PdfFacts, VeraPdfInput, accessibility_check};
+use overfull_pdf::{
+    AccessibilityOptions, CheckLevel, PdfFacts, VeraPdfInput, accessibility_check,
+    extract_pdf_facts,
+};
 use overfull_refs::check::{RefsCheckOptions, missing_keys, refs_check};
 use overfull_refs::http::{HttpGet, ManualClock, RawResponse, Request, TransportError};
 use overfull_refs::options::RefsOptions;
@@ -271,6 +274,17 @@ pub fn check_accessibility(input_json: &str) -> Result<String, String> {
     serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
 }
 
+/// Reads the facts of a PDF from its bytes (`extractPdfFacts` of the TypeScript, which uses
+/// pdf.js in the browser) and returns them as JSON, the `facts` input of `check_venue` and
+/// `check_accessibility`.
+///
+/// # Errors
+/// When the bytes are not a readable PDF.
+pub fn pdf_facts(data: &[u8]) -> Result<String, String> {
+    let facts = extract_pdf_facts(data).map_err(|e| e.to_string())?;
+    serde_json::to_string(&facts).map_err(|e| e.to_string())
+}
+
 /// Renders a JSON report (from `check_log` or `overfull check --json`) as
 /// `json`, `markdown`, `html` or `human`.
 pub fn render(report_json: &str, format: &str) -> Result<String, String> {
@@ -338,6 +352,13 @@ mod wasm {
     #[wasm_bindgen(js_name = checkAccessibility)]
     pub fn check_accessibility(input: &str) -> Result<String, JsError> {
         super::check_accessibility(input).map_err(|e| JsError::new(&e))
+    }
+
+    /// The facts of a PDF, as JSON for `checkVenue` and `checkAccessibility`; throws when the
+    /// bytes are not a readable PDF.
+    #[wasm_bindgen(js_name = pdfFacts)]
+    pub fn pdf_facts(data: &[u8]) -> Result<String, JsError> {
+        super::pdf_facts(data).map_err(|e| JsError::new(&e))
     }
 
     /// Renders a JSON report as `json`, `markdown`, `html` or `human`; throws on a bad input.
