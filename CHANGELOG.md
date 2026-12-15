@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- Docs and site: the pipeline is three tools (paperlock, overfull, proofback) plus the paper-pipeline hub (formerly shipout). Links, the site header strip and the `pipeline` skill follow; shipout is described as folding into `overfull pack`.
+
 ## [v0.3.0] - 2026-12-15
 
 First release on the shared version line of the paper pipeline: overfull, proofback, paperlock and shipout are now released together as 0.3.0. The earlier 4.x numbers are retired (the entries below stay as history); nothing about the contract changes because of the new number.

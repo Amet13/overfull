@@ -194,13 +194,14 @@ between, while you answer the reviews.
 
 ## The paper pipeline
 
-overfull is one of four tools that cover a paper from experiment to camera-ready:
+overfull is one of three tools that cover a paper from experiment to camera-ready:
 [paperlock](https://github.com/Amet13/paperlock) checks that the numbers in the paper match
 your results, overfull checks the build and the venue's rules before you submit,
-[proofback](https://github.com/Amet13/proofback) handles the reviews, and
-[shipout](https://github.com/Amet13/shipout) packs the final source for the venue and arXiv.
+[proofback](https://github.com/Amet13/proofback) handles the reviews. overfull also packs the final
+source for the venue and arXiv (`overfull pack`; the `shipout` packer in the
+[paper-pipeline](https://github.com/Amet13/paper-pipeline) hub is folding into it).
 Each works alone and they share one contract (exit codes, `file:line  rule-id  message`, `--json`).
-See [the pipeline](https://github.com/Amet13/shipout/blob/main/docs/pipeline.md).
+See [the pipeline](https://github.com/Amet13/paper-pipeline/blob/main/docs/pipeline.md).
 
 ## License
 
