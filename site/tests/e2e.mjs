@@ -492,7 +492,7 @@ try {
       fail(`check page: unsupported file not reported: ${noticeText}`);
     if (!/One PDF at a time; checking the first: a\.pdf/.test(noticeText))
       fail(`check page: second PDF not reported: ${noticeText}`);
-    if (!/a\.pdf: This file isn’t a readable PDF \(pdf\.js: /.test(noticeText))
+    if (!/a\.pdf: This file isn’t a readable PDF \(/.test(noticeText))
       fail(`check page: unreadable PDF not explained: ${noticeText}`);
 
     // Keyboard: the drop zone's button is reachable and labelled

@@ -7,7 +7,7 @@
 
 use overfull_bib::{cited_keys, parse_bib_with_issues};
 use overfull_log::{AnalyzeLogOptions, analyze_log};
-use overfull_model::{CheckStatus, Report, Severity, report_status, status_of};
+use overfull_model::{CheckResult, CheckStatus, Report, Severity, report_status, status_of};
 use overfull_pdf::{
     AccessibilityOptions, CheckLevel, PdfFacts, VeraPdfInput, accessibility_check,
     extract_pdf_facts,
@@ -21,10 +21,12 @@ use overfull_report::{
     format_markdown,
 };
 use overfull_venue::{
-    Level, ProfileRef, ReviewRound, TexFile, VenueContext, resolve_profile, venue_check,
-    venue_profile_data,
+    Level, ProfileRef, ReviewRound, TexFile, VenueContext, VenueProfile, resolve_profile,
+    venue_check, venue_profile_data,
 };
 use std::rc::Rc;
+
+pub mod browser;
 
 /// The version of the tool, as `overfull --version` prints it.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -67,7 +69,7 @@ pub struct KindedFile {
 }
 
 /// The transport of an offline run: it is never asked.
-struct NoNetwork;
+pub(crate) struct NoNetwork;
 
 impl HttpGet for NoNetwork {
     fn get(&self, _req: &Request<'_>) -> Result<RawResponse, TransportError> {
@@ -238,13 +240,19 @@ pub fn check_accessibility(input_json: &str) -> Result<String, String> {
         serde_json::from_str(input_json).map_err(|e| format!("bad accessibility input: {e}"))?;
     let profile = resolve_profile(ProfileRef::Name(&input.profile), venue_profile_data())
         .map_err(|e| e.to_string())?;
+    let result = accessibility_of(&input.facts, &profile);
+    serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
+}
+
+/// The accessibility check of the browser for resolved `facts` and `profile`.
+pub(crate) fn accessibility_of(facts: &PdfFacts, profile: &VenueProfile) -> CheckResult {
     let level = match profile.accessibility {
         Some(Level::Required) | None => CheckLevel::Required,
         Some(Level::Recommended) => CheckLevel::Recommended,
         Some(Level::Off) => CheckLevel::Off,
     };
     let mut result = accessibility_check(
-        &input.facts,
+        facts,
         &AccessibilityOptions {
             verapdf: VeraPdfInput::NotAvailable,
             level,
@@ -271,7 +279,7 @@ pub fn check_accessibility(input_json: &str) -> Result<String, String> {
             if counted == 1 { "" } else { "s" }
         )
     });
-    serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
+    result
 }
 
 /// Reads the facts of a PDF from its bytes (`extractPdfFacts` of the TypeScript, which uses
@@ -294,6 +302,13 @@ pub fn render(report_json: &str, format: &str) -> Result<String, String> {
         "json" => Ok(format_json(&report)),
         "markdown" => Ok(format_markdown(&report, &MarkdownOptions::default())),
         "html" => Ok(format_html(&report, &HtmlOptions::default())),
+        "terminal" => Ok(format_human(
+            &report,
+            HumanOptions {
+                color: false,
+                verbose: false,
+            },
+        )),
         "human" => Ok(format_human(
             &report,
             HumanOptions {
@@ -302,9 +317,92 @@ pub fn render(report_json: &str, format: &str) -> Result<String, String> {
             },
         )),
         other => Err(format!(
-            "unknown format \"{other}\"; use json, markdown, html or human"
+            "unknown format \"{other}\"; use json, markdown, html, terminal or human"
         )),
     }
+}
+
+/// The rule registry (`overfull explain --list --json`), from the data the CLI is built with.
+static CLI_DATA: &str = include_str!("../../overfull-cli/data/cli.json");
+
+fn every_rule() -> Vec<serde_json::Map<String, serde_json::Value>> {
+    let data: serde_json::Value = serde_json::from_str(CLI_DATA).unwrap_or_default();
+    data.get("rules")
+        .and_then(serde_json::Value::as_array)
+        .map(|rules| {
+            rules
+                .iter()
+                .filter_map(|r| r.as_object().cloned())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Every rule as a JSON array of `{id, check, severity, title, summary, fix, corpus?}`.
+pub fn rules() -> String {
+    serde_json::to_string(&every_rule()).unwrap_or_else(|_| "[]".to_string())
+}
+
+/// One rule as JSON, or `None`. `verapdf-8-2-5-26` is the generic veraPDF rule explained for
+/// that clause (`overfull explain`).
+pub fn rule(id: &str) -> Option<String> {
+    let all = every_rule();
+    let by_id = |want: &str| {
+        all.iter()
+            .find(|r| r.get("id").and_then(|v| v.as_str()) == Some(want))
+    };
+    let found = if let Some(r) = by_id(id) {
+        r.clone()
+    } else {
+        let clause = id.strip_prefix("verapdf-").filter(|c| {
+            c.starts_with(|ch: char| ch.is_ascii_digit())
+                && c.chars()
+                    .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+        })?;
+        let mut out = by_id("verapdf")?.clone();
+        let clause = clause.replace('-', ".");
+        out.insert("id".into(), id.into());
+        if let Some(info) = overfull_pdf::vera_pdf_clause_info(&clause) {
+            out.insert(
+                "title".into(),
+                format!("PDF/UA clause {clause}: {} (veraPDF)", info.title).into(),
+            );
+            out.insert("summary".into(), info.summary.into());
+            out.insert("fix".into(), info.fix.into());
+        } else {
+            out.insert(
+                "title".into(),
+                format!("PDF/UA clause {clause} failed (veraPDF)").into(),
+            );
+        }
+        out
+    };
+    serde_json::to_string(&found).ok()
+}
+
+/// The veraPDF clause families with a page of their own, as JSON.
+pub fn vera_pdf_clauses() -> String {
+    serde_json::to_string(overfull_pdf::vera_pdf_clauses()).unwrap_or_else(|_| "[]".to_string())
+}
+
+/// The profiles `overfull check --profile` takes, for the page's menu: the built-in ones, then
+/// the venues by name, as `{general: [{id, name}], venues: [{id, name}]}`.
+pub fn profiles() -> String {
+    let general: Vec<serde_json::Value> = overfull_venue::builtin_profiles()
+        .into_iter()
+        .map(|p| serde_json::json!({ "id": p.id, "name": p.name }))
+        .collect();
+    let mut venues: Vec<(String, String)> = venue_profile_data()
+        .0
+        .iter()
+        .map(|(id, d)| (id.clone(), d.name.clone().unwrap_or_else(|| id.clone())))
+        .collect();
+    venues.sort_by_key(|v| v.1.to_lowercase());
+    let venues: Vec<serde_json::Value> = venues
+        .into_iter()
+        .map(|(id, name)| serde_json::json!({ "id": id, "name": name }))
+        .collect();
+    serde_json::json!({ "general": general, "venues": venues }).to_string()
 }
 
 mod wasm {
@@ -365,5 +463,144 @@ mod wasm {
     #[wasm_bindgen]
     pub fn render(report_json: &str, format: &str) -> Result<String, JsError> {
         super::render(report_json, format).map_err(|e| JsError::new(&e))
+    }
+
+    #[wasm_bindgen]
+    extern "C" {
+        /// `overfullSyncGet(url, accept, headersJson, firstByteMs, totalMs)`: one blocking GET
+        /// (a synchronous request in a worker); returns `{status, body, contentType,
+        /// retryAfter}` or `{error: "timeout-first" | "timeout-total" | "network", message}`.
+        #[wasm_bindgen(js_name = overfullSyncGet)]
+        fn js_sync_get(
+            url: &str,
+            accept: &str,
+            headers: &str,
+            first_byte_ms: f64,
+            total_ms: f64,
+        ) -> String;
+        #[wasm_bindgen(js_name = overfullNow)]
+        fn js_now() -> f64;
+        #[wasm_bindgen(js_name = overfullSleep)]
+        fn js_sleep(ms: f64);
+    }
+
+    struct JsHttp;
+
+    impl overfull_refs::http::HttpGet for JsHttp {
+        #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+        fn get(
+            &self,
+            req: &overfull_refs::http::Request<'_>,
+        ) -> Result<overfull_refs::http::RawResponse, overfull_refs::http::TransportError> {
+            use overfull_refs::http::{RawResponse, TransportError};
+            let headers = serde_json::to_string(req.headers).unwrap_or_else(|_| "[]".into());
+            let answer = js_sync_get(
+                req.url,
+                req.accept,
+                &headers,
+                req.first_byte_ms as f64,
+                req.total_ms as f64,
+            );
+            let v: serde_json::Value = serde_json::from_str(&answer)
+                .map_err(|e| TransportError::Network(format!("bad transport answer: {e}")))?;
+            if let Some(kind) = v.get("error").and_then(|e| e.as_str()) {
+                return Err(match kind {
+                    "timeout-first" => TransportError::Timeout { total: false },
+                    "timeout-total" => TransportError::Timeout { total: true },
+                    _ => TransportError::Network(
+                        v.get("message")
+                            .and_then(|m| m.as_str())
+                            .unwrap_or("network error")
+                            .to_string(),
+                    ),
+                });
+            }
+            let text = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+            Ok(RawResponse {
+                status: v
+                    .get("status")
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(0) as u16,
+                body: text("body"),
+                content_type: text("contentType"),
+                retry_after: v
+                    .get("retryAfter")
+                    .and_then(|x| x.as_str())
+                    .map(str::to_string),
+            })
+        }
+    }
+
+    struct JsClock;
+
+    impl overfull_refs::http::Clock for JsClock {
+        fn now_ms(&self) -> f64 {
+            js_now()
+        }
+        fn sleep_ms(&self, ms: f64) {
+            js_sleep(ms);
+        }
+    }
+
+    /// Every check the browser can run on the files given: JSON in, `{report, profile}` out.
+    #[wasm_bindgen(js_name = checkAll)]
+    pub fn check_all(input: &str) -> Result<String, JsError> {
+        super::browser::check_all(input).map_err(|e| JsError::new(&e))
+    }
+
+    /// How many entries the online lookups go through for these files (a JSON file list).
+    #[wasm_bindgen(js_name = referencesToCheck)]
+    pub fn references_to_check(files: &str) -> Result<usize, JsError> {
+        super::browser::references_to_check(files).map_err(|e| JsError::new(&e))
+    }
+
+    /// Looks up `count` entries from `start`; returns the results as JSON. Needs the page to
+    /// define `overfullSyncGet`, `overfullNow` and `overfullSleep`.
+    #[wasm_bindgen(js_name = verifyReferences)]
+    pub fn verify_references(
+        files: &str,
+        start: usize,
+        count: usize,
+        options: &str,
+    ) -> Result<String, JsError> {
+        super::browser::verify_references(
+            files,
+            start,
+            count,
+            options,
+            Box::new(JsHttp),
+            std::rc::Rc::new(JsClock),
+        )
+        .map_err(|e| JsError::new(&e))
+    }
+
+    /// A proofback round file, whose text the venue check reads.
+    #[wasm_bindgen(js_name = isReviewRoundFile)]
+    pub fn is_review_round_file(path: &str) -> bool {
+        overfull_venue::is_review_round_file(path)
+    }
+
+    /// Every rule as JSON.
+    #[wasm_bindgen]
+    pub fn rules() -> String {
+        super::rules()
+    }
+
+    /// One rule as JSON, or `undefined`.
+    #[wasm_bindgen]
+    pub fn rule(id: &str) -> Option<String> {
+        super::rule(id)
+    }
+
+    /// The veraPDF clause families as JSON.
+    #[wasm_bindgen(js_name = veraPdfClauses)]
+    pub fn vera_pdf_clauses() -> String {
+        super::vera_pdf_clauses()
+    }
+
+    /// The profile menu as JSON.
+    #[wasm_bindgen]
+    pub fn profiles() -> String {
+        super::profiles()
     }
 }

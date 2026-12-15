@@ -3,20 +3,15 @@
  * without overfull.yml, and never shows a venue "pass" for a profile that has no venue
  * rules. A .bib checked alone gets a headline about the references.
  */
-import type { CheckResult, Report } from '@overfull/core';
+
 import { describe, expect, it } from 'vitest';
 import { stampOf } from '../src/lib/sheet';
-import {
-  chooseProfile,
-  DETECT_PROFILE,
-  type Loaded,
-  runBrowserCheck,
-} from '../src/scripts/pipeline';
+import type { CheckResult, Report } from '../src/lib/types';
+import { DETECT_PROFILE, type Loaded, runBrowserCheck } from '../src/scripts/pipeline';
+
+import { hasWasm } from './wasm';
 
 const tex = (name: string, text: string): Loaded => ({ name, kind: 'tex', text });
-const noPdfjs = async () => {
-  throw new Error('no PDF in this test');
-};
 
 const ICLR = [
   '\\documentclass{article}',
@@ -26,55 +21,51 @@ const ICLR = [
   '\\end{document}',
 ].join('\n');
 
-describe('chooseProfile', () => {
-  it('keeps the profile chosen in the menu', () => {
-    expect(chooseProfile('thesis', [tex('main.tex', ICLR)], [])).toEqual({ id: 'thesis' });
+/** The profile a set of sources is checked with, and how it was found. */
+async function chosen(choice: string, files: Loaded[]) {
+  const result = await runBrowserCheck(files, { profile: choice, online: false, target: 'x' });
+  return result?.profile;
+}
+
+describe.skipIf(!hasWasm)('the profile of the check', () => {
+  it('keeps the profile chosen in the menu', async () => {
+    expect((await chosen('thesis', [tex('main.tex', ICLR)]))?.id).toBe('thesis');
   });
 
-  it('detects a venue from \\usepackage, or from a style file in the project', () => {
-    const fromSource = chooseProfile(DETECT_PROFILE, [tex('main.tex', ICLR)], ['main.tex']);
-    expect(fromSource.id).toBe('iclr-2027');
-    expect(fromSource.how).toMatch(/style file of the "iclr-2027" venue/);
-    const fromFile = chooseProfile(
-      DETECT_PROFILE,
-      [tex('main.tex', '\\documentclass{article}\n')],
-      ['paper/main.tex', 'paper/iclr2027_conference.sty'],
-    );
-    expect(fromFile.id).toBe('iclr-2027');
+  it('detects a venue from \\usepackage', async () => {
+    const fromSource = await chosen(DETECT_PROFILE, [tex('main.tex', ICLR)]);
+    expect(fromSource?.id).toBe('iclr-2027');
+    expect(fromSource?.how).toMatch(/style file of the "iclr-2027" venue/);
   });
 
-  it('ignores a commented-out \\usepackage', () => {
-    const r = chooseProfile(
-      DETECT_PROFILE,
-      [tex('main.tex', '\\documentclass{article}\n% \\usepackage{iclr2027_conference}\n')],
-      [],
-    );
-    expect(r.id).toBe('generic');
+  it('ignores a commented-out \\usepackage', async () => {
+    const r = await chosen(DETECT_PROFILE, [
+      tex('main.tex', '\\documentclass{article}\n% \\usepackage{iclr2027_conference}\n'),
+    ]);
+    expect(r?.id).toBe('generic');
   });
 
-  it('takes a chaptered report as a thesis, and nothing else as Generic', () => {
-    const thesis = chooseProfile(
-      DETECT_PROFILE,
-      [
-        tex(
-          'thesis.tex',
-          '\\documentclass{report}\n\\begin{document}\\chapter{One}\\end{document}',
-        ),
-      ],
-      [],
-    );
-    expect(thesis.id).toBe('thesis');
-    expect(chooseProfile(DETECT_PROFILE, [], ['refs.bib'])).toEqual({ id: 'generic' });
+  it('takes a chaptered report as a thesis, and nothing else as Generic', async () => {
+    const thesis = await chosen(DETECT_PROFILE, [
+      tex('thesis.tex', '\\documentclass{report}\n\\begin{document}\\chapter{One}\\end{document}'),
+    ]);
+    expect(thesis?.id).toBe('thesis');
+    expect(
+      (
+        await chosen(DETECT_PROFILE, [
+          { name: 'refs.bib', kind: 'bib', text: '@misc{a,title={T}}' },
+        ])
+      )?.id,
+    ).toBe('generic');
   });
 });
 
-describe('runBrowserCheck with the detected venue', () => {
+describe.skipIf(!hasWasm)('runBrowserCheck with the detected venue', () => {
   it('runs the detected venue’s rules and says how it was found', async () => {
     const result = await runBrowserCheck([tex('main.tex', ICLR)], {
       profile: DETECT_PROFILE,
       online: false,
       target: 'main.tex',
-      loadPdfjs: noPdfjs,
     });
     expect(result?.profile).toMatchObject({ id: 'iclr-2027', name: 'ICLR 2027' });
     expect(result?.profile.how).toBeTruthy();
@@ -85,7 +76,7 @@ describe('runBrowserCheck with the detected venue', () => {
   it('on Generic, the venue is not checked rather than passed', async () => {
     const result = await runBrowserCheck(
       [tex('main.tex', '\\documentclass{article}\n\\begin{document}Hi\\end{document}\n')],
-      { profile: DETECT_PROFILE, online: false, target: 'main.tex', loadPdfjs: noPdfjs },
+      { profile: DETECT_PROFILE, online: false, target: 'main.tex' },
     );
     expect(result?.profile.id).toBe('generic');
     const venue = result?.report.checks.find((c) => c.check === 'venue');

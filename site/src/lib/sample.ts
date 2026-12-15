@@ -4,16 +4,9 @@
  * reports for a draft with one invented reference, one figure without alt text
  * and a page too many.
  */
-import {
-  analyzeLog,
-  type CheckResult,
-  type Problem,
-  type Report,
-  reportStatus,
-  statusOf,
-  VERSION,
-} from '@overfull/core';
+import { analyzeLog, reportStatusOf, VERSION } from './overfull';
 import { readText } from './repo';
+import { type CheckResult, type Problem, type Report, statusOf } from './types';
 
 function check(
   c: CheckResult['check'],
@@ -26,7 +19,7 @@ function check(
 
 export function sampleReport(): Report {
   const log = readText('corpus/undefined-reference/main.log') ?? '';
-  const { build, output } = analyzeLog(log, { root: '.' });
+  const { build, output } = analyzeLog(log);
   // The corpus log is a one-page document; the sample stands for a 10-page
   // paper.pdf, so the page-specific parts are restated to match.
   const outputProblems = output.problems.map((p) => {
@@ -100,7 +93,7 @@ export function sampleReport(): Report {
     tool: 'overfull',
     version: VERSION,
     target: 'paper.pdf',
-    status: reportStatus(checks),
+    status: reportStatusOf(checks),
     checks,
   };
 }

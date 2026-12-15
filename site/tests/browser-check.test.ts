@@ -1,10 +1,8 @@
-/** Pure helpers of the browser check: loose-file limits, overfull.yml, reference hints, tables. */
-import { type CheckResult, parseBib } from '@overfull/core';
+/** Pure helpers of the browser check: loose-file limits, overfull.yml, tables. */
 import { describe, expect, it } from 'vitest';
 import { wrapTables } from '../src/lib/tables';
 import { readWithinLimits } from '../src/scripts/loose';
 import { profileFromConfig } from '../src/scripts/project';
-import { browserRefHints } from '../src/scripts/refs-hints';
 
 const file = (name: string, text: string) => Object.assign(new Blob([text]), { name });
 const limits = { maxEntryBytes: 100, maxTotalBytes: 150 };
@@ -52,33 +50,6 @@ describe('profileFromConfig', () => {
     expect(profileFromConfig('profile:\n  extends: paper\n')).toBeUndefined();
     expect(profileFromConfig('venue:\n  profile: paper\n')).toBeUndefined();
     expect(profileFromConfig('main: main.tex\n')).toBeUndefined();
-  });
-});
-
-describe('browserRefHints', () => {
-  const entries = parseBib(`
-@misc{arx, title = {T}, eprint = {2001.01234}, archiveprefix = {arXiv}}
-@article{withdoi, title = {T}, doi = {10.1000/x}}
-@article{bare, title = {T}}`);
-  const problem = (key: string) => ({
-    rule: 'reference-lookup-failed',
-    check: 'references' as const,
-    severity: 'warning' as const,
-    message: `\`${key}\` could not be checked`,
-    fix: 'OpenAlex could not answer. Add the DOI or arXiv id to the entry.',
-    data: { key },
-  });
-  it('points entries that have an identifier to overfull check', () => {
-    const check: CheckResult = {
-      check: 'references',
-      status: 'warn',
-      problems: [problem('arx'), problem('withdoi'), problem('bare')],
-    };
-    browserRefHints(check, entries);
-    const [a, d, b] = check.problems;
-    expect(a?.fix).toMatch(/the browser cannot reach arXiv; run `overfull check`/);
-    expect(d?.fix).toMatch(/already has a DOI.*run `overfull check`/);
-    expect(b?.fix).toMatch(/Add the DOI/);
   });
 });
 

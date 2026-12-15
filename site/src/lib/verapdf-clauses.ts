@@ -1,4 +1,5 @@
-import { getRule, type RuleInfo, veraPdfClauses } from '@overfull/core';
+import { getRule, veraPdfClauses } from './overfull';
+import type { RuleInfo } from './types';
 
 /**
  * veraPDF failures have rule ids `verapdf-<clause>` (`8.2.5.26` →
@@ -17,7 +18,7 @@ function clauseSlug(clause: string): string {
 
 /** Clause ids with a page: core's clause families, plus the docs' example. */
 export function clauseRuleIds(): string[] {
-  const ids = veraPdfClauses.map((c) => `verapdf-${clauseSlug(c.clause)}`);
+  const ids = veraPdfClauses().map((c) => `verapdf-${clauseSlug(c.clause)}`);
   // The example in the docs and in `overfull explain verapdf`.
   ids.push('verapdf-8-2-5-26');
   return [...new Set(ids)];

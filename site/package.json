@@ -13,9 +13,7 @@
     "@fontsource/commit-mono": "5.3.1",
     "@fontsource/libertinus-sans": "5.3.1",
     "@fontsource/libertinus-serif": "5.3.1",
-    "@overfull/core": "workspace:*",
-    "astro": "7.4.14",
-    "pdfjs-dist": "6.5.438"
+    "astro": "7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

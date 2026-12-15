@@ -1308,6 +1308,7 @@ dependencies = [
  "overfull-refs",
  "overfull-report",
  "overfull-venue",
+ "regex",
  "serde",
  "serde_json",
  "wasm-bindgen",

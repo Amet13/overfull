@@ -1,12 +1,12 @@
 ---
 import { Code } from 'astro:components';
-import type { RuleInfo } from '@overfull/core';
 import Base from '../../layouts/Base.astro';
 import { type CorpusCase, caseForRule, texMessage } from '../../lib/corpus';
 import { CHECK_LABELS, REPO_URL, url } from '../../lib/paths';
 import { rules } from '../../lib/rules';
 import { inline } from '../../lib/sheet';
 import { galleyTheme } from '../../lib/shiki-theme.mjs';
+import type { RuleInfo } from '../../lib/types';
 import { clauseRules } from '../../lib/verapdf-clauses';
 
 export function getStaticPaths() {

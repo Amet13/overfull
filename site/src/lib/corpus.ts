@@ -2,7 +2,7 @@
  * Reads corpus/<id>/{case.json, main.tex, main.log} at build time. Each case is
  * a minimal LaTeX document that CI compiles on TeX Live to prove a rule fires.
  */
-import { analyzeLog } from '@overfull/core';
+import { analyzeLog } from './overfull';
 import { listDirs, readText } from './repo';
 
 export interface CorpusCase {

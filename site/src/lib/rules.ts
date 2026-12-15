@@ -1,5 +1,6 @@
-import { allRules, type RuleInfo } from '@overfull/core';
 import { caseForRule } from './corpus';
+import { allRules } from './overfull';
+import type { RuleInfo } from './types';
 
 const CHECK_ORDER = ['build', 'output', 'references', 'accessibility', 'venue'] as const;
 

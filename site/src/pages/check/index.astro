@@ -1,6 +1,6 @@
 ---
-import { builtinProfiles, venueProfileData } from '@overfull/core';
 import Base from '../../layouts/Base.astro';
+import { profiles } from '../../lib/overfull';
 import { url } from '../../lib/paths';
 import { readText } from '../../lib/repo';
 import sampleAux from '../../samples/sample.aux?raw';
@@ -32,10 +32,7 @@ const samples = [
   },
 ].filter((s) => s.files.every((f) => f.text));
 // The same profiles `overfull check --profile` takes: the built-in ones, then the venues.
-const general = Object.values(builtinProfiles).map((p) => ({ id: p.id, name: p.name }));
-const venues = Object.entries(venueProfileData)
-  .map(([id, v]) => ({ id, name: v.name }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+const { general, venues } = profiles();
 ---
 <Base title="Check a LaTeX project, log, .bib or PDF in your browser" description="Check a LaTeX project in your browser, nothing uploaded: drop a .zip, log, .bib or PDF for TeX errors, unverified citations, accessibility and venue rules." section="check">
   <div class="check-page">

@@ -45,10 +45,26 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         timeout-minutes: 5
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: wasm-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: wasm-${{ runner.os }}-
+      - name: Build the WebAssembly module the site and its tests load
+        run: |
+          sh scripts/install-wasm-tools.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          sh scripts/build-wasm.sh
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test:coverage
+        env:
+          OVERFULL_REQUIRE_WASM: "1"
       - name: Templates are in sync with skills/ and shared/
         run: pnpm templates:check
       - name: Venue profiles are valid and the generated module is current
@@ -555,7 +571,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         timeout-minutes: 5
-      - run: pnpm --filter @overfull/core build
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: wasm-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: wasm-${{ runner.os }}-
+      - name: Build the WebAssembly module the site and its tests load
+        run: |
+          sh scripts/install-wasm-tools.sh
+          export PATH="$HOME/.local/bin:$PATH"
+          sh scripts/build-wasm.sh
       - run: pnpm --filter site check
       - run: pnpm --filter site build
       # Only the browser, not Ubuntu packages: --with-deps needs the Ubuntu mirrors, and a

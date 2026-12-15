@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- The browser check on the website runs the Rust code of `overfull check` as WebAssembly, in a worker, instead of the TypeScript build: the same checks, rules and wording as the command line, PDFs read by the Rust PDF reader (pdf.js is no longer shipped), and online reference lookups through the same lookup code. The page loads about the same size.
 - The GitHub Action is a composite action: it installs the `overfull` executable that matches its version and runs `overfull check` and `overfull pack`. Inputs and outputs are unchanged. It needs a Linux or macOS runner (on Windows, install `install.ps1` and run it in a step). The bundled Node 24 build in `action/dist` is gone.
 - Docs and site: the pipeline is three tools (paperlock, overfull, proofback). The header strip, cards, footer, `pipeline` skill and README no longer mention the shared hub repository or shipout.
 
