@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/Amet13/overfull/main/docs/schema/finding.v1.schema.json",
   "title": "paper-pipeline/finding/v1",
-  "description": "One finding in the shared format of the paper pipeline (paperlock, overfull, proofback, and shipout until it moves into overfull pack). `overfull check --json` lists them in the top-level `findings` array, in reading order. Additive within v1: readers must ignore fields they do not know.",
+  "description": "One finding in the shared format of the paper pipeline (paperlock, overfull, proofback). `overfull check --json` lists them in the top-level `findings` array, in reading order. Additive within v1: readers must ignore fields they do not know.",
   "type": "object",
   "required": ["tool", "rule", "severity", "message"],
   "properties": {
