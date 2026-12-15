@@ -21345,7 +21345,7 @@ var VERSION;
 var init_version = __esm({
   "../packages/cli/src/version.ts"() {
     "use strict";
-    VERSION = true ? "4.3.0" : readVersion();
+    VERSION = true ? "0.3.0" : readVersion();
   }
 });
 
@@ -22190,7 +22190,7 @@ var init_config = __esm({
     init_io();
     init_project();
     init_safety();
-    DEFAULT_IMAGE = "ghcr.io/amet13/overfull:4-slim";
+    DEFAULT_IMAGE = "ghcr.io/amet13/overfull:0-slim";
     CONFIG_FILE = "overfull.yml";
     TOP_KEYS = ["main", "jobname", "bib", "profile", "checks", "references", "venue", "build"];
     VENUE_KEYS = [
@@ -126083,7 +126083,7 @@ Uses a local latexmk if installed, otherwise the Overfull Docker image.
 Options:
   --engine e      auto (default), local or docker
   --image name    Docker image. Precedence: --image, then $OVERFULL_IMAGE, then
-                  build.image in overfull.yml, then ghcr.io/amet13/overfull:4-slim
+                  build.image in overfull.yml, then ghcr.io/amet13/overfull:0-slim
   --verbose, -v   Show latexmk output and fixes for each problem
   --force         Rebuild even when nothing changed since the last build
   --json          Print the report as JSON (same shape as \`overfull check --json\`)

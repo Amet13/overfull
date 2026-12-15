@@ -62,7 +62,7 @@ Keep the reports as job artifacts, and let the job fail on exit code 1:
 
 ```yaml
 overfull:
-  image: ghcr.io/amet13/overfull:4-check
+  image: ghcr.io/amet13/overfull:0-check
   script:
     - overfull check --offline --write html=overfull.html --write json=overfull.json
   artifacts:

@@ -206,7 +206,7 @@ venue:                     # overrides on top of the profile
   disclosure: required
 build:
   engine: auto             # local latexmk if present, else Docker
-  image: ghcr.io/amet13/overfull:4-slim
+  image: ghcr.io/amet13/overfull:0-slim
 ```
 
 API keys come from the environment only: `OPENALEX_API_KEY`,
@@ -230,7 +230,7 @@ automation only reports changes (see `MAINTAINING.md`).
   Homebrew and Scoop files are generated per release. Releases carry build provenance.
   `overfull-node.tgz` is the `npm/` launcher with the binaries in it, for tools that expect a
   Node entry point (not published to npm).
-- **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:4-slim` (TeX Live's
+- **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:0-slim` (TeX Live's
   basic scheme plus LuaTeX, the recommended LaTeX packages and fonts, and what the
   templates use, at pinned digests, with fonts, poppler, qpdf, veraPDF, latexdiff,
   and the CLI; `overfull build` installs other packages from CTAN on demand)
@@ -238,7 +238,7 @@ automation only reports changes (see `MAINTAINING.md`).
   0001); the corpus compiles on the TeX Live image the Dockerfile pins as
   `texbase-full`. The CLI is one bundled file added last, so a code change touches
   only that layer; a release retags the images built on `main` instead of rebuilding.
-- **GitHub Action** (`uses: amet13/overfull@v4`): `overfull check` on what an
+- **GitHub Action** (`uses: amet13/overfull@v0`): `overfull check` on what an
   earlier step built; annotations, job summary, optional SARIF, outputs `status`
   and `report`. Bundled to `action/dist` (Node 24).
 - **Agents**: `AGENTS.md` and skills from `init --here --agents`, the Claude Code

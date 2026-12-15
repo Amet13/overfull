@@ -1,7 +1,7 @@
 # Overfull Docker images
 
 Two images, each multi-arch (linux/amd64, linux/arm64) with a build provenance
-attestation (`gh attestation verify oci://ghcr.io/amet13/overfull:4-slim --repo amet13/overfull`).
+attestation (`gh attestation verify oci://ghcr.io/amet13/overfull:0-slim --repo amet13/overfull`).
 Tags follow the release: the major (`4`), the minor (`4.0`) and the full version
 (`4.0.<patch>`), plus `edge` (main) and `sha-<commit>`, each with the image's suffix.
 v4 has no full TeX Live image: the `:3` tags, the full one included,
@@ -9,14 +9,14 @@ stay in the registry as they were.
 
 | Image | What it has | Download |
 | --- | --- | --- |
-| `ghcr.io/amet13/overfull:4-slim` | TeX Live's basic scheme + LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex/biber, latexdiff, the venue classes and common packages; installs any other package from CTAN on demand | about 0.7 GB |
-| `ghcr.io/amet13/overfull:4-check` | no TeX Live: checks a PDF, log and bibliography built elsewhere | about 0.18 GB |
+| `ghcr.io/amet13/overfull:0-slim` | TeX Live's basic scheme + LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex/biber, latexdiff, the venue classes and common packages; installs any other package from CTAN on demand | about 0.7 GB |
+| `ghcr.io/amet13/overfull:0-check` | no TeX Live: checks a PDF, log and bibliography built elsewhere | about 0.18 GB |
 
 Both have the `overfull` CLI (one native binary, no Node.js), veraPDF
 (command line only, run by OpenJDK 25), poppler and git. The TeX images add fonts (Microsoft core fonts,
 GNU FreeFont, TeX Gyre), qpdf, latexmk, biber and latexdiff.
 
-`docker run --rm ghcr.io/amet13/overfull:4-slim overfull --version` prints the CLI
+`docker run --rm ghcr.io/amet13/overfull:0-slim overfull --version` prints the CLI
 version, which matches the tag. The working directory is `/work`, marked as a safe
 git directory for `overfull diff`.
 
@@ -54,9 +54,9 @@ that user a writable home:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:4-slim overfull build
+  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:0-slim overfull build
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:4-check overfull check
+  -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:0-check overfull check
 ```
 
 This is what the CLI (`build --engine docker`, `diff`, `pages`) and the template

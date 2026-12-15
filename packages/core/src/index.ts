@@ -11,4 +11,4 @@ export * from './supplement/index.js';
 export * from './types.js';
 export * from './venue/index.js';
 
-export const VERSION = '4.3.0';
+export const VERSION = '0.3.0';

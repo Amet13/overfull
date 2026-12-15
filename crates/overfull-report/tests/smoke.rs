@@ -6,7 +6,7 @@ use overfull_report::{HtmlOptions, MarkdownOptions, format_html, format_json, fo
 
 fn report() -> Report {
     serde_json::from_value(serde_json::json!({
-        "tool": "overfull", "version": "4.3.0", "status": "pass", "checks": []
+        "tool": "overfull", "version": "0.3.0", "status": "pass", "checks": []
     }))
     .expect("report")
 }
@@ -15,7 +15,7 @@ fn report() -> Report {
 fn json_starts_with_tool_and_schema_version() {
     let text = format_json(&report());
     assert!(text.starts_with(
-        "{\n  \"tool\": \"overfull\",\n  \"version\": \"4.3.0\",\n  \"schema_version\""
+        "{\n  \"tool\": \"overfull\",\n  \"version\": \"0.3.0\",\n  \"schema_version\""
     ));
     assert!(text.ends_with("}\n"));
 }

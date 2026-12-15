@@ -28,7 +28,7 @@ const { values } = parseArgs({
     variant: { type: 'string', default: 'all' },
     image: {
       type: 'string',
-      default: process.env.OVERFULL_IMAGE ?? 'ghcr.io/amet13/overfull:4-slim',
+      default: process.env.OVERFULL_IMAGE ?? 'ghcr.io/amet13/overfull:0-slim',
     },
     task: { type: 'string', multiple: true },
     runs: { type: 'string', default: '1' },

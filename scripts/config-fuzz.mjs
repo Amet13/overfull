@@ -308,7 +308,7 @@ const buildObject = () => {
   if (chance(0.5)) o.engine = mostly(['auto', 'local', 'docker', 'podman']);
   if (chance(0.5))
     o.image = mostly([
-      'ghcr.io/amet13/overfull:4-slim',
+      'ghcr.io/amet13/overfull:0-slim',
       'overfull:dev',
       'localhost:5000/a/b:tag',
       '-x',
@@ -582,7 +582,7 @@ const WEIRD = [
   'x'.repeat(40),
 ];
 const IMAGES = [
-  'ghcr.io/amet13/overfull:4-slim',
+  'ghcr.io/amet13/overfull:0-slim',
   'overfull:dev',
   'a',
   'A',
@@ -772,7 +772,7 @@ function gccCase() {
   return {
     op: 'gcc',
     files: {},
-    report: { tool: 'overfull', version: '4.3.0', status: 'warn', checks },
+    report: { tool: 'overfull', version: '0.3.0', status: 'warn', checks },
   };
 }
 

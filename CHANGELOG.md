@@ -6,9 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-15
+
+First release on the shared version line of the paper pipeline: overfull, proofback, paperlock and shipout are now released together as 0.3.0. The earlier 4.x numbers are retired (the entries below stay as history); nothing about the contract changes because of the new number.
+
 ### Changed
 
-- The `overfull` binary that releases, `install.sh`, `install.ps1`, Homebrew, Scoop, Nix and the Docker images ship is now the Rust build (`crates/overfull-cli`), as 4.x with an unchanged contract: commands, flags, exit codes, report formats and the `schema_version` stay as they were, which `scripts/contract.mjs`, the CLI goldens and a 16,820-run differential against the TypeScript build check. A `check` takes about 10 ms instead of 82 ms. The binary is about 16 MB (7 MB gzipped) and needs no Node.js; the images no longer carry Node.js; the installers replace the `overfull.cjs` and launcher of an earlier install. Release asset names are unchanged except that `overfull.cjs` is gone. Phase 8 of `docs/design/rust-rewrite.md`.
+- Version line: `0.3.0` replaces `4.3.0` everywhere: the binary, `package.json` files, the Action, the MCP registry entry, `CITATION.cff` and the report `version` field. Action and image references move from `@v4` and `:4` to `@v0` and `:0`.
+- The `overfull` binary that releases, `install.sh`, `install.ps1`, Homebrew, Scoop, Nix and the Docker images ship is now the Rust build (`crates/overfull-cli`), with an unchanged contract: commands, flags, exit codes, report formats and the `schema_version` stay as they were, which `scripts/contract.mjs`, the CLI goldens and a 16,820-run differential against the TypeScript build check. A `check` takes about 10 ms instead of 82 ms. The binary is about 16 MB (7 MB gzipped) and needs no Node.js; the images no longer carry Node.js; the installers replace the `overfull.cjs` and launcher of an earlier install. Release asset names are unchanged except that `overfull.cjs` is gone. Phase 8 of `docs/design/rust-rewrite.md`.
 
 ### Added
 

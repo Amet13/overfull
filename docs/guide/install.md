@@ -18,7 +18,7 @@ Pick one. All of them run the same checks.
 
 ## Docker only
 
-Start with `ghcr.io/amet13/overfull:4-slim`. It has TeX Live's basic scheme plus
+Start with `ghcr.io/amet13/overfull:0-slim`. It has TeX Live's basic scheme plus
 LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex and Biber,
 latexdiff, the classes of the built-in venue profiles (IEEEtran, acmart, llncs,
 elsarticle, REVTeX), common packages and the Fira and Inconsolata fonts, along with
@@ -29,9 +29,9 @@ uses this image by default, and the templates' workflows use it too.
 
 The other images:
 
-- `ghcr.io/amet13/overfull:4-check` has no TeX Live and only checks.
+- `ghcr.io/amet13/overfull:0-check` has no TeX Live and only checks.
 
-v4 has no full TeX Live image: slim installs what a document needs.
+There is no full TeX Live image: slim installs what a document needs.
 The last full image, `ghcr.io/amet13/overfull:3`, stays available for a document
 that must build without network access, but gets no more updates. See
 [the Docker README](https://github.com/amet13/overfull/blob/main/docker/README.md).
@@ -55,7 +55,7 @@ the files it writes belong to you:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$PWD":/work -w /work ghcr.io/amet13/overfull:4-slim overfull check
+  -v "$PWD":/work -w /work ghcr.io/amet13/overfull:0-slim overfull check
 ```
 
 `HOME=/tmp` gives that user a writable home. The images also work with a read-only
@@ -98,7 +98,7 @@ irm https://amet13.github.io/overfull/install.ps1 | iex
 ```
 
 The installer prints a `PATH` line if the directory is not on your `PATH`.
-Set `OVERFULL_VERSION=v4.0.0` to install a specific release and
+Set `OVERFULL_VERSION=v0.3.0` to install a specific release and
 `OVERFULL_INSTALL_DIR` to install somewhere else. Native builds exist for Linux
 (x64, arm64), macOS (Apple silicon and Intel) and Windows (x64); anywhere else
 (FreeBSD, Linux on RISC-V), use Docker or build from source (`cargo build --release -p overfull-cli`).

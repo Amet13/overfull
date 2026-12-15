@@ -103,7 +103,7 @@ printed as text, never run.
   `npm install overfull`. Release downloads and the Docker image
   carry GitHub build provenance attestations:
   `gh attestation verify overfull-linux-x64 --repo amet13/overfull` or
-  `gh attestation verify oci://ghcr.io/amet13/overfull:4-slim --repo amet13/overfull`.
+  `gh attestation verify oci://ghcr.io/amet13/overfull:0-slim --repo amet13/overfull`.
   Each release also lists `SHA256SUMS`. The installers check `SHA256SUMS`
   always, and the attestation too when the GitHub CLI is installed and logged in.
 - Dependabot updates Actions (including the template workflows), Docker and
