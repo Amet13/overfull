@@ -218,10 +218,10 @@ jobs:
               echo "open a bug issue that lists the real entries reported as not found (job summary)."
             fi
           } > "$RUNNER_TEMP/body.md"
-          bash .github/scripts/automation-pr.sh benchmark "Benchmark results ($(date -u +%Y-%m-%d))" "$RUNNER_TEMP/body.md"
           if jq -e '[.sources[] | select(.skippedByBreaker > 0)] | length > 0' bench/refs/results.json > /dev/null; then
-            gh pr edit automation/benchmark --remove-label automerge
+            export AUTOMATION_NO_AUTOMERGE=1
           fi
+          bash .github/scripts/automation-pr.sh benchmark "Benchmark results ($(date -u +%Y-%m-%d))" "$RUNNER_TEMP/body.md"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bench-results
