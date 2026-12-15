@@ -29,8 +29,8 @@ The skills cover starting a paper and moving to a venue's style kit
 (`add-citation`), fixing the build (`fix-build`), adding figures (`add-figure`),
 accessibility (`make-accessible`), page limits (`fit-page-limit`), arXiv
 (`prepare-arxiv`), AI disclosure (`write-disclosure`), preparing a PR
-(`review-changes`) responding to reviewers (`respond-to-reviewers`) and running the four
-paper-pipeline tools in order (`pipeline`).
+(`review-changes`) responding to reviewers (`respond-to-reviewers`) and running the three
+pipeline tools in order (`pipeline`).
 
 ## Setting up each agent
 
