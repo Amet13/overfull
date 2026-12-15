@@ -71,9 +71,14 @@ const K: [u32; 64] = [
 
 /// Hex SHA-256 of the UTF-8 bytes of `text`.
 #[must_use]
-#[allow(clippy::many_single_char_names)]
 pub fn sha256_hex(text: &str) -> String {
-    let msg = text.as_bytes();
+    sha256_hex_bytes(text.as_bytes())
+}
+
+/// Hex SHA-256 of `msg`.
+#[must_use]
+#[allow(clippy::many_single_char_names)]
+pub fn sha256_hex_bytes(msg: &[u8]) -> String {
     let bit_len = (msg.len() as u64) * 8;
     let total = (msg.len() + 9).div_ceil(64) * 64;
     let mut buf = vec![0u8; total];

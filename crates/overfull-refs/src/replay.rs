@@ -1,5 +1,5 @@
 //! An [`HttpGet`] that answers from recorded responses (`http.json`, as
-//! `packages/core/test/fixtures/refs/record.mjs` and `bench/refs/run.mjs --record` write
+//! `tests/fixtures/core/refs/record.mjs` and `bench/refs/run.mjs --record` write
 //! them), so tests and benchmarks run offline. A request without a recording is a network
 //! error, kept in `misses`.
 

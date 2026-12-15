@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Speed benchmark for the Rust rewrite (docs/design/rust-rewrite.md, phase 0).
 #
-#   bench/speed/run.sh                      # the TypeScript reference build
-#   OVERFULL_BIN=target/release/overfull bench/speed/run.sh
+#   bench/speed/run.sh                      # target/release/overfull
+#   OVERFULL_BIN=/path/to/overfull bench/speed/run.sh
 #
 # Needs `hyperfine` (https://github.com/sharkdp/hyperfine). Prints a Markdown table of the
 # median of RUNS runs (default 20) for the commands the design doc sets targets for.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-bin="${OVERFULL_BIN:-node $root/packages/cli/dist/bin.js}"
+bin="${OVERFULL_BIN:-$root/target/release/overfull}"
 runs="${RUNS:-20}"
 
 if ! command -v hyperfine >/dev/null 2>&1; then

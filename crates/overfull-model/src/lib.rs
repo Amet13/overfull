@@ -7,7 +7,7 @@
 //! the contract.
 
 mod sha256;
-pub use sha256::sha256_hex;
+pub use sha256::{sha256_hex, sha256_hex_bytes};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};

@@ -1,13 +1,13 @@
 // Builds task input files from the recorded fixtures of the repository, never from memory.
 //
-// A fixture bibliography (packages/core/test/fixtures/refs/real.bib) holds entries that were
+// A fixture bibliography (tests/fixtures/core/refs/real.bib) holds entries that were
 // recorded from the indexes. Generators turn chosen entries into the files a task needs, and
 // alter a DOI mechanically where a task needs a wrong one: the last digit is replaced by the
 // next digit (0 to 1, ..., 9 to 0).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const FIXTURE_BIB = 'packages/core/test/fixtures/refs/real.bib';
+const FIXTURE_BIB = 'tests/fixtures/core/refs/real.bib';
 
 /** Minimal BibTeX reader for the fixture files: `{…}` values with nested braces, one entry per `@type{key,`. */
 export function parseSimpleBib(text) {

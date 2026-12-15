@@ -25,7 +25,7 @@ if (!next || !/^\d+\.\d+\.\d+$/.test(next)) {
 }
 
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
-const current = JSON.parse(read('packages/cli/package.json')).version;
+const current = JSON.parse(read('crates/overfull-cli/data/cli.json')).version;
 const [oldMajor] = current.split('.');
 const [newMajor] = next.split('.');
 
@@ -44,15 +44,16 @@ function mustEdit(rel, re, replacement) {
 }
 
 for (const rel of [
-  'packages/cli/package.json',
-  'packages/core/package.json',
   'gemini-extension.json',
   'npm/package.json',
   'crates/overfull-cli/data/cli.json',
 ]) {
   mustEdit(rel, /("version":\s*")[^"]+(")/, `$1${next}$2`);
 }
-mustEdit('packages/core/src/index.ts', /(export const VERSION = ')[^']+(')/, `$1${next}$2`);
+// The Rust workspace version (`overfull --version` of the crates, the WASM module) and the
+// crates in Cargo.lock.
+mustEdit('Cargo.toml', /(\[workspace\.package\]\s*\nversion = ")[^"]+(")/, `$1${next}$2`);
+mustEdit('Cargo.lock', /(name = "overfull-[a-z-]+"\nversion = ")[^"]+(")/g, `$1${next}$2`);
 mustEdit('CITATION.cff', /^(version:\s*")[^"]+(")/m, `$1${next}$2`);
 mustEdit(
   'CITATION.cff',

@@ -121,6 +121,9 @@ static EDU: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(^|\.)(edu|ac\.[a-z]{2}|edu\.[a-z]{2})$").expect("regex"));
 static AND: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("[,;&]|{B_START}and{B_END}")).expect("regex"));
+/// An account made for the submission ("anonymous-cvpr", "anon-2027") names nobody.
+static ANON_ACCOUNT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)^anon(?:ymous|ymized)?(?:[-_.0-9]|$)").expect("regex"));
 static ANONYM: LazyLock<Regex> = LazyLock::new(|| Regex::new(&ci("anonym")).expect("regex"));
 
 /// What a link points to, and whose it is when the URL names someone.
@@ -149,6 +152,9 @@ fn target(url: &Url) -> Option<Target> {
         .map(|c| c[1].to_string());
     if USER_HOSTS.contains(&host) {
         let user = path.split('/').find(|s| !s.is_empty())?;
+        if ANON_ACCOUNT.is_match(user).unwrap_or(false) {
+            return None;
+        }
         return Some(Target {
             what: format!("a {host} page of \"{user}\""),
             owner: Some(user.to_string()),

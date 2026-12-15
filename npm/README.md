@@ -11,8 +11,5 @@ It is not on npm and never will be (see docs/guide/install.md). Releases attach 
 Environment:
 
 - `OVERFULL_RUST_BIN`: run this binary instead of the one in `vendor/`.
-- `OVERFULL_ENGINE=node` with `OVERFULL_NODE_CLI=<overfull.cjs or bin.js>`: run the
-  TypeScript build instead, for comparing the two until it is removed.
 
-Test: `npm test` here; `scripts/test-npm-wrapper.sh` runs the neutral contract test
-(`scripts/contract.mjs`) through the launcher.
+Test: `npm test` here; `scripts/test-npm-wrapper.sh` checks that the version and exit code come through the launcher.

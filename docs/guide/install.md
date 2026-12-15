@@ -12,7 +12,7 @@ Pick one. All of them run the same checks.
 | --- | --- |
 | Docker only | The Docker image and the template Makefile |
 | No Docker | The [one-line installer](#one-line-install), [Homebrew, Scoop or Nix](#homebrew-scoop-and-nix), or the single-file download from GitHub Releases; builds then need a local TeX Live |
-| Git, Rust and Docker (Node.js 22+ and pnpm for the TypeScript packages still in the repository) | [From source](#from-source), to work on Overfull itself |
+| Git, Rust and Docker | [From source](#from-source), to work on Overfull itself |
 | VS Code + Docker | The Dev Container |
 | Overleaf | Git sync to a local or GitHub copy |
 
@@ -71,13 +71,7 @@ Installs `overfull` for your system, checks it against the release's
 `SHA256SUMS`, and puts it in `~/.local/bin` (Windows: `%LOCALAPPDATA%\overfull\bin`).
 No `sudo`. If the checksum does not match, nothing is installed.
 
-On Linux and macOS with Node.js 22 or newer on `PATH`, it installs `overfull.cjs`
-(2.6 MB) and a two-line `overfull` launcher that runs it with that Node.js: about a
-second to install. Otherwise, and always on Windows, it installs the executable
-that carries its own Node.js (a 50 MB download, 150 MB on disk). Set
-`OVERFULL_NATIVE=1` to get the executable anyway, for example if you switch Node.js
-versions often. If Node.js later goes missing, the launcher says so and prints that
-command.
+It installs the native executable (about 16 MB; it needs no Node.js).
 
 When the [GitHub CLI](https://cli.github.com/) is installed and logged in
 (`gh auth login`), the installer also runs
@@ -105,14 +99,13 @@ Set `OVERFULL_VERSION=v0.3.0` to install a specific release and
 
 To do it by hand, download your file from
 [GitHub Releases](https://github.com/amet13/overfull/releases)
-(`overfull.cjs`, run with `node overfull.cjs`; or `overfull-linux-x64`, `overfull-linux-arm64`, `overfull-darwin-arm64`, `overfull-darwin-x64`,
+(`overfull-linux-x64`, `overfull-linux-arm64`, `overfull-darwin-arm64`, `overfull-darwin-x64`,
 `overfull-win-x64.exe`), check it with `sha256sum -c --ignore-missing SHA256SUMS`
 (and, with the GitHub CLI, `gh attestation verify overfull-linux-x64 --repo amet13/overfull`),
 and rename an executable to `overfull` and make it executable.
 
-Each executable is about 150 MB, almost all of it the Node.js runtime it carries.
-Since 3.1.1 every release also has a gzip copy (`overfull-linux-x64.gz` and so on,
-about 50 MB, also listed in `SHA256SUMS`); the installers download that one and
+Each executable is about 16 MB. Every release also has a gzip copy (`overfull-linux-x64.gz` and so on,
+also listed in `SHA256SUMS`); the installers download that one and
 check both the compressed file and the unpacked executable. By hand:
 `gzip -d overfull-linux-x64.gz`.
 
@@ -188,15 +181,15 @@ steps and for moving builds to GitHub Actions.
 ```sh
 git clone https://github.com/amet13/overfull.git
 cd overfull
-pnpm install && pnpm build
+cargo build --release -p overfull-cli
 make image IMAGE=overfull:dev      # builds the Docker image locally (9–10 GB on disk)
 ```
 
-`node packages/cli/dist/bin.js` is the `overfull` command. Make it short with an
+`target/release/overfull` is the `overfull` command. Make it short with an
 alias, and point builds at your local image:
 
 ```sh
-alias overfull="node $PWD/packages/cli/dist/bin.js"
+alias overfull="$PWD/target/release/overfull"
 export OVERFULL_IMAGE=overfull:dev
 overfull doctor                    # what is installed, what is missing
 overfull init paper ../my-paper

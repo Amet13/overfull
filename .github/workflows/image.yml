@@ -30,7 +30,6 @@ on:
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "packages/**"
       - "templates/**"
       - "skills/**"
       - "shared/**"
@@ -90,7 +89,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v') || inputs.version
         env:
           WANT: ${{ inputs.version || github.ref_name }}
-        run: test "${WANT#v}" = "$(jq -r .version packages/cli/package.json)"
+        run: test "${WANT#v}" = "$(jq -r .version crates/overfull-cli/data/cli.json)"
       - name: Labels for this image
         id: labels
         env:
@@ -148,7 +147,7 @@ jobs:
             echo "::error::the check image must not contain TeX Live"; exit 1
           fi
           set +e
-          docker run --rm -v "$PWD/packages/cli/test/fixtures/project:/work" -w /work "$IMAGE@$DIGEST" overfull check --offline
+          docker run --rm -v "$PWD/tests/fixtures/cli/project:/work" -w /work "$IMAGE@$DIGEST" overfull check --offline
           code=$?
           echo "overfull check exited with $code"
           # 0 (clean) and 1 (problems found) are fine; 2 is a failure to run.

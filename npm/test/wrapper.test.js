@@ -24,12 +24,8 @@ test('OVERFULL_RUST_BIN wins; a missing vendor binary is an error', () => {
   assert.match(nativeBinary({}, 'plan9', 'x64').error, /no overfull binary/);
 });
 
-test('engine selection', () => {
+test('the plan runs the binary', () => {
   assert.equal(plan({ OVERFULL_RUST_BIN: '/b' }).command, '/b');
-  assert.match(plan({ OVERFULL_ENGINE: 'node' }).error, /OVERFULL_NODE_CLI/);
-  const node = plan({ OVERFULL_ENGINE: 'node', OVERFULL_NODE_CLI: '/c.cjs' });
-  assert.deepEqual(node.args, ['/c.cjs']);
-  assert.match(plan({ OVERFULL_ENGINE: 'wasm' }).error, /rust or node/);
 });
 
 function fake(body) {

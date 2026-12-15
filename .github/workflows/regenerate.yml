@@ -37,7 +37,6 @@ jobs:
         timeout-minutes: 5
       - name: Rebuild
         run: |
-          pnpm build
           node scripts/sync-templates.mjs
           node scripts/build-venues.mjs
       - name: Open a pull request

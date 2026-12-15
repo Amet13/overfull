@@ -10,7 +10,6 @@ on:
   push:
     branches: [main, 'claude/**', 'dependabot/**']
     paths:
-      - "packages/**"
       - "scripts/**"
       - "site/**"
       - ".github/**"
@@ -52,7 +51,7 @@ jobs:
           config: |
             paths-ignore:
               - "**/node_modules"
-              - packages/core/test/fixtures
+              - tests/fixtures/core
               # Maintenance scripts that record live lookups into fixtures on purpose.
               - evals/fixtures
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

@@ -60,9 +60,10 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           sh scripts/build-wasm.sh
       - run: pnpm lint
-      - run: pnpm build
       - run: pnpm typecheck
-      - run: pnpm test:coverage
+      - name: Build the command (the contract test starts its MCP server)
+        run: cargo build --locked -p overfull-cli
+      - run: pnpm test
         env:
           OVERFULL_REQUIRE_WASM: "1"
       - name: Templates are in sync with skills/ and shared/
@@ -81,40 +82,6 @@ jobs:
         run: node scripts/bump-version.mjs 99.0.0 --dry-run > /dev/null
       - name: install.sh works (local fake release)
         run: sh scripts/test-install.sh
-
-  # engines.node is >=22: the oldest supported Node lines run the unit tests and the
-  # single-file CLI (overfull.cjs), which people run with whatever Node they have.
-  node-versions:
-    name: Node ${{ matrix.node }}
-    needs: changes
-    # Pull requests run Node 26 (the node job); 22 and 24 run on main and weekly.
-    if: needs.changes.outputs.code == 'true' && github.event_name != 'pull_request' && github.ref_name == 'main' || github.event_name == 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [22, 24]
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 5
-      - run: pnpm build
-      - run: pnpm test
-      - name: Standalone CLI runs, creates a project and checks it
-        run: |
-          node scripts/build-standalone.mjs
-          node dist-standalone/overfull.cjs --version
-          node dist-standalone/overfull.cjs init paper "$RUNNER_TEMP/sa-paper" --no-git
-          test -f "$RUNNER_TEMP/sa-paper/main.tex"
-          cd "$RUNNER_TEMP/sa-paper" && node "$GITHUB_WORKSPACE/dist-standalone/overfull.cjs" check references.bib --offline --fail-on never
 
   # Windows on every commit that changes code. macOS only in the weekly scheduled run: GitHub
   # often has no macOS runner free (a job then waits, or is cancelled and fails the run),
@@ -146,16 +113,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
         timeout-minutes: 5
-      - run: pnpm build
       - run: pnpm test
-      - name: Standalone CLI runs and creates a project
-        shell: bash
-        run: |
-          node scripts/build-standalone.mjs
-          node dist-standalone/overfull.cjs --version
-          node dist-standalone/overfull.cjs init paper "$RUNNER_TEMP/sa-paper" --no-git
-          test -f "$RUNNER_TEMP/sa-paper/main.tex"
-          test -f "$RUNNER_TEMP/sa-paper/.agents/skills/add-citation/SKILL.md"
       - name: install.sh works (local fake release)
         if: runner.os != 'Windows'
         run: sh scripts/test-install.sh
@@ -197,118 +155,8 @@ jobs:
       - name: The Action's script runs the binary and writes its outputs
         run: bash action/test.sh "$PWD/target/debug/overfull"
 
-  # Differential fuzzing of the Rust crates against the TypeScript code (phases 1 and 2 of the
-  # rewrite). Fixed seeds and modest rounds, so a failure always reproduces.
-  rust-fuzz:
-    name: Rust differential fuzz
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    env:
-      CARGO_TERM_COLOR: always
-      CARGO_INCREMENTAL: "0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 5
-      - run: rustup toolchain install stable --profile minimal
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            target
-          key: rust-fuzz-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: rust-fuzz-${{ runner.os }}-
-      - run: >-
-          cargo build --release --locked
-          -p overfull-log --example analyze --example attribute
-          -p overfull-bib --example bib
-          -p overfull-report --example report
-          -p overfull-pdf --example output --example verapdf --example accessibility
-          -p overfull-venue --example venue --example tex --example checks
-          -p overfull-refs --example normalize --example kind --example matching --example sources --example clients --example sparql --example cache --example hygiene --example verdict
-      - run: node scripts/log-fuzz.mjs --rounds 100 --seed 1
-      - run: node scripts/bibliography-fuzz.mjs --rounds 100 --seed 1
-      - run: node scripts/bib-fuzz.mjs --rounds 200 --seed 1
-      - run: node scripts/bib-fuzz.mjs --verify
-      - run: node scripts/report-fuzz.mjs --rounds 100 --seed 1
-      - run: node scripts/pdf-fuzz.mjs --rounds 200 --seed 1
-      - run: node scripts/verapdf-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/accessibility-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/venue-fuzz.mjs --rounds 1000 --seed 1
-      - run: node scripts/tex-fuzz.mjs --rounds 1000 --seed 1
-      - run: node scripts/checks-fuzz.mjs --rounds 1000 --seed 1
-      - run: node scripts/normalize-fuzz.mjs --rounds 1000 --seed 1
-      - run: node scripts/kind-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/match-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/sources-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/clients-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/sparql-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/cache-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/hygiene-fuzz.mjs --rounds 2000 --seed 1
-      - run: node scripts/verdict-fuzz.mjs --rounds 2000 --seed 1
-
-  # The rest of the differential fuzzers (refs check/entry/problems/verify, pdf measured,
-  # venue identity, fix, pack and config), in their own job so each stays under its timeout.
-  rust-fuzz-more:
-    name: Rust differential fuzz (more)
-    needs: changes
-    if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    env:
-      CARGO_TERM_COLOR: always
-      CARGO_INCREMENTAL: "0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 5
-      - run: rustup toolchain install stable --profile minimal
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            target
-          key: rust-fuzz-more-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: rust-fuzz-more-${{ runner.os }}-
-      - run: >-
-          cargo build --release --locked
-          -p overfull-refs --example check --example entry --example problems --example verify
-          -p overfull-pdf --example measured
-          -p overfull-venue --example identity
-          -p overfull-fix --example fix
-          -p overfull-pack --example pack
-          -p overfull-cli --example config
-      - run: node scripts/check-refs-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/measured-fuzz.mjs --rounds 200 --seed 1
-      - run: node scripts/entry-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/problems-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/identity-fuzz.mjs --rounds 900 --seed 1
-      - run: node scripts/fix-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/pack-fuzz.mjs --rounds 500 --seed 1
-      - run: node scripts/verify-fuzz.mjs --rounds 300 --seed 1
-      - run: node scripts/config-fuzz.mjs --rounds 2000 --seed 1
-
   # PDF fact extraction (the opt-in `extract` feature adds pdf_oxide and a slow cold build, so
-  # it has its own job and cache): the crate's tests, then the field-level comparison with
-  # pdf.js on the synthetic PDFs and every PDF in the repository.
+  # it has its own job and cache): the crate's tests, 
   rust-extract:
     name: Rust PDF extraction
     needs: changes
@@ -322,13 +170,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 5
       - run: rustup toolchain install stable --profile minimal
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -339,10 +180,6 @@ jobs:
           key: rust-extract-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: rust-extract-${{ runner.os }}-
       - run: cargo test -p overfull-pdf --features extract --locked
-      - run: cargo build --release --locked -p overfull-pdf --features extract --example extract
-      - run: node scripts/pdf-extract-diff.mjs
-        env:
-          OVERFULL_PDF_EXTRACT: ${{ github.workspace }}/target/release/examples/extract
 
   changes:
     name: What changed
@@ -385,7 +222,7 @@ jobs:
   # main's entries out of the repository's 10 GB cache.
   # The corpus compiles each case on the TeX Live that docker/Dockerfile pins for its full
   # stage (the one the committed logs were recorded with), one container per case with no
-  # network. No full Overfull image is built since v4.
+  # network. 
   image-full:
     name: Corpus on TeX Live 2026
     needs: changes
@@ -399,6 +236,16 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+      - run: rustup toolchain install stable --profile minimal
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: corpus-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: corpus-${{ runner.os }}-
+      - run: cargo build --release --locked -p overfull-cli
       - name: Pull the pinned TeX Live image
         run: docker pull --quiet "$(node scripts/corpus.mjs --print-image)"
         timeout-minutes: 15
@@ -505,7 +352,7 @@ jobs:
         run: |
           docker run --rm overfull:ci-check sh -c 'overfull --version && verapdf --version && ! command -v lualatex'
           code=0
-          docker run --rm -v "$PWD/packages/cli/test/fixtures/project:/work" -w /work \
+          docker run --rm -v "$PWD/tests/fixtures/cli/project:/work" -w /work \
             overfull:ci-check overfull check --offline || code=$?
           echo "overfull check exit code: $code"
           test "$code" -le 1
@@ -614,7 +461,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [node, rust, rust-fuzz, rust-fuzz-more, rust-extract, node-versions, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
+    needs: [node, rust, rust-extract, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

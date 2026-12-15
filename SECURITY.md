@@ -16,7 +16,7 @@ You will get an acknowledgment within 72 hours and a resolution target of 30 day
 
 ## Scope
 
-- The `overfull` CLI and `@overfull/core`: they read local files (logs, PDFs,
+- The `overfull` CLI: they read local files (logs, PDFs,
   BibTeX) that may come from untrusted sources, and send reference identifiers,
   titles, first authors and years to public indexes. The full list of services
   and what each receives is in

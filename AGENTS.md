@@ -5,15 +5,16 @@ Instructions for agents working on the Overfull repository itself. The
 
 ## Layout
 
-- `packages/core`: the checks (log, PDF, references, venue rules).
-- `packages/cli`: the `overfull` command; `action/`: the GitHub Action.
+- `crates/`: the Rust workspace: the checks (log, PDF, references, venue rules), the `overfull`
+  command (`overfull-cli`) and the WebAssembly module the website runs (`overfull-wasm`).
+  `action/` and `action.yml`: the GitHub Action (a shell script around the binary).
 - `templates/`: the thesis and paper templates.
 - `skills/` and `shared/agents/`: the agent skills and agent files that are
   copied into every template. Edit them there, never the copies in
   `templates/*/.agents/`, `templates/*/AGENTS.md` or the other synced files.
   Then run `pnpm templates:sync` and commit the copies.
 - `venues/`: venue profiles; `node scripts/build-venues.mjs` regenerates
-  `packages/core/src/venue/venues.generated.ts` (never edit it by hand).
+  `crates/overfull-venue/data/venues.json` (never edit it by hand).
 - `docs/guide/`: the user documentation; `CHANGELOG.md`: add a line under
   `## [Unreleased]` for every user-visible change.
 - Releases need no approval: `RELEASING.md` is the process (cadence, goals, checklists, gates). When its
@@ -25,12 +26,13 @@ Run what CI runs and push only when it passes; a red push costs free CI minutes.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm lint && pnpm build && pnpm typecheck && pnpm test:coverage && pnpm templates:check && pnpm venues:check
+pnpm lint && pnpm typecheck && pnpm test && pnpm templates:check && pnpm venues:check
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
 ```
 
-Add or update Vitest tests for every behaviour change; never skip or loosen one. If you
+Add or update tests (Rust, or Vitest for scripts and the site) for every behaviour change; never skip or loosen one. If you
 change `action/run.sh`, run `bash action/test.sh "$PWD/target/debug/overfull"`.
 A template change must still build in the slim image: `bash scripts/e2e-templates.sh <image> out`.
 Move `target/` away before `pnpm lint`. CI uses the newest stable clippy (prefer
@@ -39,10 +41,7 @@ Move `target/` away before `pnpm lint`. CI uses the newest stable clippy (prefer
 ## Style
 
 Plain, short English in docs, messages and comments. Biome formats the code
-(`pnpm fmt`). Biome also caps cognitive complexity in `packages/*/src` and
-`action/src` (`maxAllowedComplexity` in `biome.json`): split a long function into
-named steps instead of raising the cap, and lower the cap when you bring the
-maximum down. `packages/core` must not use Node APIs; its typecheck enforces it. See `CONTRIBUTING.md` for the rest.
+(`pnpm fmt`). Clippy (`-D warnings`) is the bar for Rust. See `CONTRIBUTING.md` for the rest.
 
 ## CI minutes (free plan)
 

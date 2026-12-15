@@ -10,13 +10,11 @@
 //
 // The TeX Live image is the one docker/Dockerfile pins for its texbase-full stage (read from
 // the Dockerfile, so the corpus and the images cannot drift apart); OVERFULL_TEX_IMAGE
-// overrides it. Runs with plain `node` (22.18 or newer): the TypeScript sources of
-// @overfull/core are loaded through Node's built-in type stripping.
+// overrides it. The logs are read by the `overfull` binary (OVERFULL_BIN, default target/release/overfull).
 
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,29 +41,8 @@ const ENGINES = new Set(['lualatex', 'pdflatex', 'xelatex']);
 /** Files that describe a case rather than belong to the document. */
 const CASE_ONLY_FILES = new Set(['case.json', 'main.log', 'fixed.tex']);
 
-// The core sources use `.js` import specifiers (TypeScript NodeNext style). Map them to the `.ts`
-// files so Node's type stripping can load the sources directly, without a build step.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    try {
-      return nextResolve(specifier, context);
-    } catch (error) {
-      const relative = specifier.startsWith('./') || specifier.startsWith('../');
-      if (error?.code === 'ERR_MODULE_NOT_FOUND' && relative && specifier.endsWith('.js')) {
-        return nextResolve(`${specifier.slice(0, -3)}.ts`, context);
-      }
-      throw error;
-    }
-  },
-});
-
-const originalEmit = process.emit;
-process.emit = function quietTypeStripping(event, warning, ...rest) {
-  if (event === 'warning' && warning?.name === 'ExperimentalWarning') return false;
-  return originalEmit.call(this, event, warning, ...rest);
-};
-
-const { analyzeLog } = await import('../packages/core/src/log/index.ts');
+/** The overfull executable that reads the logs (OVERFULL_BIN, else the release build). */
+const OVERFULL = process.env.OVERFULL_BIN ?? join(ROOT, 'target/release/overfull');
 
 async function loadCases(ids) {
   const names = (await readdir(CORPUS, { withFileTypes: true }))
@@ -142,12 +119,27 @@ async function compile(testCase, { fixed = false } = {}) {
   }
 }
 
+/** The rules `overfull check` finds in a build log, by check. */
 function rulesIn(log) {
-  const { build, output } = analyzeLog(log);
-  return {
-    build: new Set(build.problems.map((p) => p.rule)),
-    output: new Set(output.problems.map((p) => p.rule)),
-  };
+  const dir = mkdtempSync(join(tmpdir(), 'overfull-corpus-log-'));
+  try {
+    writeFileSync(join(dir, 'main.log'), log);
+    writeFileSync(
+      join(dir, 'main.tex'),
+      '\\documentclass{article}\\begin{document}\\end{document}\n',
+    );
+    const json = execFileSync(
+      OVERFULL,
+      ['check', '--json', '--offline', '--checks', 'build,output', '--fail-on', 'never'],
+      { cwd: dir, encoding: 'utf8', env: { ...process.env, CI: '', GITHUB_ACTIONS: '' } },
+    );
+    const checks = JSON.parse(json).checks;
+    const rules = (id) =>
+      new Set(checks.find((c) => c.check === id)?.problems.map((p) => p.rule) ?? []);
+    return { build: rules('build'), output: rules('output') };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 /** Compares fired rules with the case's expectations. Returns a list of failure reasons. */

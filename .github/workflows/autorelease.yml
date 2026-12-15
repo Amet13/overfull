@@ -44,11 +44,11 @@ jobs:
       - id: need
         name: Is a release due?
         run: |
-          v="$(jq -r .version packages/cli/package.json)"
+          v="$(jq -r .version crates/overfull-cli/data/cli.json)"
           if ! git rev-parse -q --verify "refs/tags/v$v" > /dev/null; then
             echo "v$v is not released yet; the publish step handles it."; echo "due=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --quiet "v$v" HEAD -- packages templates skills shared docker action action.yml venues scripts package.json pnpm-lock.yaml; then
+          if git diff --quiet "v$v" HEAD -- crates npm templates skills shared docker action action.yml venues scripts package.json pnpm-lock.yaml; then
             echo "Nothing shipped changed since v$v."; echo "due=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Cadence (RELEASING.md): patch >= 7 days after the last release, minor >= 14 days.
@@ -76,7 +76,6 @@ jobs:
           pnpm install --frozen-lockfile
           next="$(node scripts/release-notes.mjs --write)"
           node scripts/bump-version.mjs "$next"
-          pnpm build
           node scripts/sync-templates.mjs
           echo "next=$next" >> "$GITHUB_OUTPUT"
       - if: steps.need.outputs.due == 'true'
@@ -106,7 +105,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v="$(jq -r .version packages/cli/package.json)"
+          v="$(jq -r .version crates/overfull-cli/data/cli.json)"
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$v" > /dev/null 2>&1; then
             echo "v$v is already released."; exit 0
           fi

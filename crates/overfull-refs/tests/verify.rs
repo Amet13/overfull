@@ -1,7 +1,7 @@
 //! The network side of the reference checks must equal the TypeScript
 //! (`tests/golden/refs/verify.json`, captured by `scripts/verify-fuzz.mjs --capture`):
 //! the polite HTTP client, `lookup` and `verify_entries` replayed on the recordings of
-//! `packages/core/test/fixtures/refs`, and the pure helpers.
+//! `tests/fixtures/core/refs`, and the pure helpers.
 
 #[path = "support/verify_cases.rs"]
 mod verify_cases;

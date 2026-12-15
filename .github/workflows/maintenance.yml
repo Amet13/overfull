@@ -1,11 +1,7 @@
 # The repository's scheduled upkeep, one job per task. Each runs on its own schedule,
 # and any one can be started by hand (Actions → maintenance → Run workflow → task).
 #   update-pins         Tuesdays: Node.js, veraPDF and pnpm pins Dependabot cannot update (pull request).
-#   sources-health      Wednesdays: every reference source answers for a known work and an invented title,
-#                       and the OVERFULL_LIVE lookup tests pass (issue; a source only after two runs in a row).
-#   bench               3rd of the month: the reference-check benchmark and HALLMARK against the live indexes (pull request).
 #   venues-watch        5th of the month: venue pages changed since last read, next editions, style-file hashes (issue, pull request).
-#   refresh-recordings  9th of the month: the live answers the offline reference tests replay, recorded again (pull request).
 #   usage               1st of the month: public usage counts (downloads, stars, code search) added to metrics/usage.json (pull request).
 # Pull requests are merged by automerge.yml when CI passes; issues close themselves
 # when the next run finds nothing. watchdog.yml reports a failed run.
@@ -14,21 +10,14 @@ name: maintenance
 on:
   schedule:
     - cron: "37 5 * * 2"
-    - cron: "37 7 * * 3"
-    - cron: "17 4 3 * *"
     - cron: "11 6 5 * *"
-    - cron: "23 6 9 * *"
     - cron: "41 5 1 * *"
   workflow_dispatch:
     inputs:
       task:
         description: Task to run
         type: choice
-        options: [update-pins, sources-health, bench, venues-watch, refresh-recordings, usage]
-      simulate:
-        description: "sources-health only: a source to treat as broken (to try the two-runs rule)"
-        type: string
-        required: false
+        options: [update-pins, venues-watch, usage]
 
 permissions:
   contents: read
@@ -71,164 +60,6 @@ jobs:
             echo "Hashes come from nodejs.org's SHASUMS256.txt and from the veraPDF download itself."
           } > "$RUNNER_TEMP/body.md"
           bash .github/scripts/automation-pr.sh pins "Update pinned tools" "$RUNNER_TEMP/body.md"
-
-  sources-health:
-    name: sources-health
-    if: github.event.schedule == '37 7 * * 3' || inputs.task == 'sources-health'
-    concurrency:
-      group: maintenance-sources-health
-      cancel-in-progress: false
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      issues: write
-      actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 5
-      - name: Fetch the broken sources of the previous run
-        # The newest "sources-health-state" artifact (kept 35 days, so a weekly run always
-        # finds the one before). None found means no source was broken before.
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          id="$(gh api "repos/$GH_REPO/actions/artifacts?name=sources-health-state&per_page=1" \
-            --jq '.artifacts[0] | select(.expired == false) | .id' || true)"
-          if [ -n "$id" ] && gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$RUNNER_TEMP/state.zip"; then
-            unzip -o -q "$RUNNER_TEMP/state.zip" -d "$RUNNER_TEMP/previous" || true
-          fi
-          cat "$RUNNER_TEMP/previous/broken.json" 2>/dev/null || echo "No previous state."
-      - name: Probe the reference sources
-        # Keyless, like most users: a 429 from OpenAlex or Semantic Scholar (a shared
-        # budget used up) is listed as a note, not as a broken source. A source is
-        # reported only when the previous run found it broken too.
-        env:
-          SIMULATE: ${{ inputs.simulate }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/state"
-          node scripts/sources-health.mjs --previous "$RUNNER_TEMP/previous/broken.json" \
-            --state "$RUNNER_TEMP/state/broken.json" ${SIMULATE:+--simulate "$SIMULATE"} \
-            | tee "$RUNNER_TEMP/report.md"
-      - name: Keep the broken sources for the next run
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sources-health-state
-          path: ${{ runner.temp }}/state/broken.json
-          retention-days: 35
-      - name: Run the live lookup tests
-        # packages/core/test/refs.live.test.ts, which pull request CI skips. A failure is
-        # added to the issue below; it does not fail the job.
-        env:
-          OVERFULL_LIVE: "1"
-        run: |
-          if ! pnpm exec vitest run packages/core/test/refs.live.test.ts > "$RUNNER_TEMP/live.txt" 2>&1; then
-            {
-              printf '\n## Live lookup tests failed\n\n```text\n'
-              tail -n 40 "$RUNNER_TEMP/live.txt"
-              printf '```\n'
-            } >> "$RUNNER_TEMP/report.md"
-          fi
-          tail -n 5 "$RUNNER_TEMP/live.txt"
-      - name: Open, update or close the issue
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: bash .github/scripts/issue.sh "Reference sources need a look" "$RUNNER_TEMP/report.md"
-
-  bench:
-    name: Reference check benchmark
-    if: github.event.schedule == '17 4 3 * *' || inputs.task == 'bench'
-    concurrency:
-      group: maintenance-bench
-      cancel-in-progress: false
-    runs-on: ubuntu-26.04
-    timeout-minutes: 120
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-        timeout-minutes: 5
-      - name: Run the benchmark (live network)
-        run: node bench/refs/run.mjs --summary "$GITHUB_STEP_SUMMARY"
-      - name: Write the headline numbers into README.md
-        # bench/refs/test/headline.test.ts fails when README.md and results.json differ.
-        run: node bench/refs/headline.mjs --write
-      # HALLMARK (github.com/rpatrik96/hallmark), the public benchmark of citation
-      # hallucination detection: its dev_public split at a pinned commit, about 40 minutes.
-      # A partial run (an index left more than 1% of the entries without an answer) is
-      # shown in the job summary only.
-      - name: Run HALLMARK dev_public (live network)
-        timeout-minutes: 75
-        run: |
-          node bench/hallmark/run.mjs --out "$RUNNER_TEMP/hallmark.json" --summary "$GITHUB_STEP_SUMMARY"
-          if jq -e '.partial == false' "$RUNNER_TEMP/hallmark.json" > /dev/null; then
-            cp "$RUNNER_TEMP/hallmark.json" bench/hallmark/results.json
-            node bench/hallmark/docs.mjs
-          else
-            echo "::warning::The HALLMARK run was partial: its numbers are not published this month."
-          fi
-      # A complete live run is published: a pull request with results.json, merged by
-      # automerge.yml when CI passes. The site's accuracy page renders it.
-      - name: Open a pull request with the results
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo "Monthly reference-check benchmark, run $GITHUB_RUN_ID, against the live indexes."
-            echo
-            echo "The accuracy page (docs/guide/accuracy.md), README.md and the landing page show these numbers."
-            echo
-            node bench/refs/headline.mjs | sed '1d;$d'
-            if ! git diff --quiet -- bench/hallmark/results.json; then
-              echo
-              echo "HALLMARK \`dev_public\`: $(jq -r '"detection \(.metrics.detectionRate.rate * 1000 | round / 10)%, false positives \(.metrics.falsePositiveRate.rate * 1000 | round / 10)%"' bench/hallmark/results.json)."
-            fi
-            rate="$(jq -r '.metrics.falseNotFoundOnReal.rate // 0' bench/refs/results.json)"
-            # A source the circuit breaker switched off (timeouts) leaves entries undecided:
-            # the run then measures an outage, not the matching. A person decides.
-            off="$(jq -r '[.sources[] | select(.skippedByBreaker > 0) | "\(.host) (\(.skippedByBreaker) entries)"] | join(", ")' bench/refs/results.json)"
-            if [ -n "$off" ]; then
-              echo
-              echo "**Not merged automatically:** switched off during the run after repeated failures: $off."
-              echo "Merge only if these numbers should be published; otherwise close this and run the bench task again."
-            fi
-            if awk -v r="$rate" 'BEGIN { exit !(r > 0.02) }'; then
-              echo
-              echo "**False \"not found\" on real works is above 2%.** Publish the number anyway, and"
-              echo "open a bug issue that lists the real entries reported as not found (job summary)."
-            fi
-          } > "$RUNNER_TEMP/body.md"
-          if jq -e '[.sources[] | select(.skippedByBreaker > 0)] | length > 0' bench/refs/results.json > /dev/null; then
-            export AUTOMATION_NO_AUTOMERGE=1
-          fi
-          bash .github/scripts/automation-pr.sh benchmark "Benchmark results ($(date -u +%Y-%m-%d))" "$RUNNER_TEMP/body.md"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: bench-results
-          path: |
-            bench/refs/results.json
-            ${{ runner.temp }}/hallmark.json
-          if-no-files-found: error
 
   venues-watch:
     name: venues-watch
@@ -278,65 +109,6 @@ jobs:
           } > "$RUNNER_TEMP/kits-body.md"
           bash .github/scripts/automation-pr.sh venue-kits "Update style-file hashes from the official kits" "$RUNNER_TEMP/kits-body.md"
 
-  refresh-recordings:
-    name: refresh-recordings
-    if: github.event.schedule == '23 6 9 * *' || inputs.task == 'refresh-recordings'
-    concurrency:
-      group: maintenance-refresh-recordings
-      cancel-in-progress: false
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-      - name: Record the reference sources again
-        run: |
-          node packages/core/test/fixtures/refs/record.mjs
-          node packages/core/test/fixtures/refs/record-sources.mjs
-      # A source that was down or rate-limited during the run records errors instead of
-      # answers (1c118b9 shrank http.json from 3.4 MB to 0.95 MB and broke main). Open no
-      # pull request then: the workflow fails, the watchdog reports it, the next run retries.
-      - name: Refuse recordings that lost answers
-        run: |
-          for f in http.json http-sources.json; do
-            p="packages/core/test/fixtures/refs/$f"
-            old="$(git show "HEAD:$p" | wc -c)"
-            new="$(wc -c < "$p")"
-            echo "$f: $old -> $new bytes"
-            if [ "$((new * 10))" -lt "$((old * 7))" ]; then
-              echo "::error file=$p::The new recording is under 70% of the committed one; a source probably failed. No pull request."
-              exit 1
-            fi
-          done
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - name: Refuse recordings the reference tests reject
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm vitest run packages/core/test/refs-
-      - name: Open a pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo "The live answers of the reference sources, recorded again (run $GITHUB_RUN_ID)."
-            echo
-            echo "The recordings passed the size check and the reference tests before this pull request"
-            echo "was opened; if CI still fails here, compare the failures with the diff."
-          } > "$RUNNER_TEMP/body.md"
-          bash .github/scripts/automation-pr.sh recordings "Refresh recorded reference-source answers" "$RUNNER_TEMP/body.md"
-
   usage:
     name: usage
     if: github.event.schedule == '41 5 1 * *' || inputs.task == 'usage'
@@ -366,3 +138,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/automation-pr.sh usage "Usage counts ($(date -u +%Y-%m))" "$RUNNER_TEMP/body.md"
+

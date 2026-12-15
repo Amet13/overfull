@@ -69,7 +69,7 @@ Tasks live in `evals/tasks/<id>.json`, one file per task.
 | `fit-page-limit` | paper, limit set to 3 pages | Fit the main text without touching fonts, margins or spacing. |
 | `anonymize-for-review` | paper, anonymous mode on | Remove identifying text and links, keep a copy for the camera-ready version. |
 | `prepare-arxiv` | paper, `arxiv` profile, one absolute path | Make the source build on arXiv. |
-| `adopt-existing-project` | `packages/cli/test/fixtures/adopt/acm-biblatex` | Set up an existing project without changing it. |
+| `adopt-existing-project` | `tests/fixtures/cli/adopt/acm-biblatex` | Set up an existing project without changing it. |
 | `add-alt-text` | paper, two figures without alt text | Give each figure accurate alt text. |
 | `respond-to-reviewer` | paper, `notes/reviews.md` | Address a comment that needs one new reference, and write the response. |
 | `add-figure` | paper, `figures/data/latency.csv` | Plot a data file with alt text and a reference from the text. |
@@ -88,7 +88,7 @@ not a task file yet; CI only runs `--dry-run`, which cannot score it.
 
 No bibliographic data in a task is written from memory. The reading list and the
 reviewer comment are generated from entries in
-`packages/core/test/fixtures/refs/real.bib` (recorded from the indexes); the wrong
+`tests/fixtures/core/refs/real.bib` (recorded from the indexes); the wrong
 DOIs are those entries' DOIs with the last digit replaced by the next digit. The
 preprint of `switch-to-published-version` comes from `evals/fixtures/preprint.bib`,
 found with `evals/fixtures/collect-preprint.mjs` (an arXiv record that names its
@@ -102,7 +102,7 @@ published DOI, and the lookup of both forms).
   "title": "…",
   "prompt": "…",                          // given to the agent as is
   "template": "paper",                    // a folder in templates/ …
-  "project": "packages/cli/test/…",       // … or any folder in the repository (exactly one of the two)
+  "project": "tests/fixtures/cli/…",       // … or any folder in the repository (exactly one of the two)
   "setup":  { "overfull.yml": { … } },    // YAML files, the object is deep-merged into them
   "edits":  [ { "file": "main.tex", "find": "…", "replace": "…" } ],   // literal; "find" must occur exactly once
   "write":  {                             // files to create (or append to)

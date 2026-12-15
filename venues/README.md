@@ -1,7 +1,7 @@
 # Venue profiles
 
 One YAML file per venue profile, named `<id>.yml`. `node scripts/build-venues.mjs`
-checks every file and writes `packages/core/src/venue/venues.generated.ts`, which
+checks every file and writes `crates/overfull-venue/data/venues.json`, which
 is committed. CI runs `node scripts/build-venues.mjs --check` (`pnpm venues:check`).
 Never edit the generated file by hand.
 

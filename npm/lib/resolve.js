@@ -32,21 +32,9 @@ export function nativeBinary(env = process.env, platform = process.platform, arc
 
 /**
  * What to run: `{ command, args }` (args go before the user's), or `{ error }`.
- * `OVERFULL_ENGINE=node` runs the TypeScript build named by `OVERFULL_NODE_CLI`
- * (overfull.cjs or packages/cli/dist/bin.js) while it still exists; anything else runs
- * the native binary.
+ * Always the native binary.
  */
 export function plan(env = process.env, platform = process.platform, arch = process.arch) {
-  const engine = env.OVERFULL_ENGINE || 'rust';
-  if (engine === 'node') {
-    if (!env.OVERFULL_NODE_CLI) {
-      return {
-        error: 'OVERFULL_ENGINE=node needs OVERFULL_NODE_CLI (path to overfull.cjs or bin.js)',
-      };
-    }
-    return { command: process.execPath, args: [env.OVERFULL_NODE_CLI] };
-  }
-  if (engine !== 'rust') return { error: `OVERFULL_ENGINE must be rust or node, not "${engine}"` };
   const bin = nativeBinary(env, platform, arch);
   if (bin.error) return { error: bin.error };
   return { command: bin.path, args: [] };

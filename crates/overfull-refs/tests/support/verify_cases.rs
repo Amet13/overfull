@@ -1,7 +1,7 @@
 //! Runs one `{"op":…,"input":…}` case of the network side of the reference checks (shared
 //! by the example that `scripts/verify-fuzz.mjs` drives and by the golden test): the polite
 //! HTTP client, `lookup`, `verify_entries` on the recordings of
-//! `packages/core/test/fixtures/refs`, and the pure helpers of `http.ts` and `lookup.ts`.
+//! `tests/fixtures/core/refs`, and the pure helpers of `http.ts` and `lookup.ts`.
 use overfull_bib::{BibEntry, parse_bib};
 use overfull_refs::fetch::locale_compare;
 use overfull_refs::http::{
@@ -22,7 +22,7 @@ use std::rc::Rc;
 const NOW: f64 = 1_800_000_000_000.0;
 
 fn fixtures() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/core/test/fixtures/refs")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/core/refs")
 }
 
 fn read_fixture(name: &str) -> String {

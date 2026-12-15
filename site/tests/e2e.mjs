@@ -9,7 +9,7 @@
  *    no horizontal overflow, axe-core with zero serious/critical violations;
  *  - checks every internal link (and #fragment) resolves;
  *  - runs the browser check with a sample log and a sample .bib, offline;
- *  - drops a project .zip (built here from packages/cli/test/fixtures/project)
+ *  - drops a project .zip (built here from tests/fixtures/cli/project)
  *    and a folder, and checks the main file and .bib are found, a choice is
  *    offered when the main file is ambiguous, and bad zips are explained;
  *  - looks up a DataCite DOI and an arXiv id with the network mocked, so the
@@ -90,7 +90,7 @@ function makeZip(entries, flags = 0) {
   eocd.writeUInt32LE(offset, 16);
   return Buffer.concat([...parts, cd, eocd]);
 }
-const projectDir = join(here, '..', '..', 'packages', 'cli', 'test', 'fixtures', 'project');
+const projectDir = join(here, '..', '..', 'tests', 'fixtures', 'cli', 'project');
 const projectFiles = () =>
   readdirSync(projectDir)
     .filter((f) => statSync(join(projectDir, f)).isFile())

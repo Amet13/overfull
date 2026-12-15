@@ -153,7 +153,7 @@ export function buildRelease({ changelog, version, subjects, date }) {
 function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-  const pkg = JSON.parse(readFileSync(join(root, 'packages/cli/package.json'), 'utf8'));
+  const pkg = JSON.parse(readFileSync(join(root, 'crates/overfull-cli/data/cli.json'), 'utf8'));
   const subjects = git('log', '--no-merges', '--format=%s', `v${pkg.version}..HEAD`).split('\n');
   const path = join(root, 'CHANGELOG.md');
   const result = buildRelease({
