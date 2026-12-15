@@ -4,6 +4,7 @@
     "includes": [
       "**",
       "!!**/dist",
+      "!!target",
       "!**/node_modules",
       "!site/.astro",
       "!corpus/**/*.log",
