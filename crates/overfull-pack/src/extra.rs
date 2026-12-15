@@ -259,16 +259,17 @@ mod tests {
             sources: &sources,
             has_bbl: true,
         });
-        assert!(some.is_empty());
+        assert_eq!(some.len(), 0);
         let commented = [source("main.tex", "% \\bibliography{refs}\n")];
-        assert!(
+        assert_eq!(
             source_warnings(&SourceWarningInput {
                 main: "main.tex",
                 files: &files,
                 sources: &commented,
                 has_bbl: false,
             })
-            .is_empty()
+            .len(),
+            0
         );
     }
 

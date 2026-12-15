@@ -90,7 +90,7 @@ function makeZip(entries, flags = 0) {
   eocd.writeUInt32LE(offset, 16);
   return Buffer.concat([...parts, cd, eocd]);
 }
-const projectDir = join(here, '..', '..', 'packages', 'cli', 'test', 'fixtures', 'project');
+const projectDir = join(here, '..', '..', 'tests', 'fixtures', 'cli', 'project');
 const projectFiles = () =>
   readdirSync(projectDir)
     .filter((f) => statSync(join(projectDir, f)).isFile())
