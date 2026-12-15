@@ -69,7 +69,7 @@ jobs:
           fi
           # The launcher's package.json and the version the Rust binary prints
           # (crates/overfull-cli/data/cli.json) are bumped with the others.
-          for f in packages/core/package.json action/package.json npm/package.json crates/overfull-cli/data/cli.json; do
+          for f in packages/core/package.json npm/package.json crates/overfull-cli/data/cli.json; do
             got="$(jq -r .version "$f")"
             [ "$got" = "$version" ] || { echo "::error file=$f::version $got, expected $version (run scripts/bump-version.mjs)"; exit 1; }
           done

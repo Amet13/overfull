@@ -29,14 +29,9 @@ export default defineConfig({
     // drops below these floors, set a little under the measured numbers.
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**/*.ts', 'action/src/**/*.ts'],
-      // Entry points that only call into tested code: bin.ts runs main(), the Action's
-      // index.ts runs run() from action/src/main.ts.
-      exclude: [
-        'packages/*/src/**/*.generated.ts',
-        'packages/cli/src/bin.ts',
-        'action/src/index.ts',
-      ],
+      include: ['packages/*/src/**/*.ts'],
+      // Entry points that only call into tested code: bin.ts runs main().
+      exclude: ['packages/*/src/**/*.generated.ts', 'packages/cli/src/bin.ts'],
       reporter: ['text-summary'],
       thresholds: { lines: 94, branches: 82, functions: 95, statements: 92 },
     },
