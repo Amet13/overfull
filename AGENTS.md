@@ -63,8 +63,13 @@ routines read that issue each run and fix every alert listed in code, never by d
 
 ## Keeping PRs conflict-free
 
-Before new work, bring your open `claude/*` PRs up to date by merging `origin/main`
-(never rebase or force-push), and repeat right before the final push.
+Do not bring a green PR up to date with `main`: it is not a required-up-to-date branch
+(strict policy off), and a green PR that is behind merges as it is (squash). Never use
+"Update branch", the update-branch API or any workflow step using `GITHUB_TOKEN` to merge
+`main` into a branch: commits made with `GITHUB_TOKEN` start no push or pull_request run,
+so the required `CI passed` check never reports and automerge stalls. Only on a real
+conflict, merge `origin/main` locally (never rebase or force-push) and push with your own
+git credentials, which starts a push run.
 
 - On a conflict in generated files (`tests/golden/**`, `action/dist/**`, `pnpm-lock.yaml`,
   generated `CHANGELOG` blocks) take `main`'s version and regenerate it with its script.

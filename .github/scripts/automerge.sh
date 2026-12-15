@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Merges the open same-repository pull request for <branch> labelled `automerge` when its
-# head is <sha>, every check run on <sha> passed and the branch is not behind main, then
+# head is <sha>, every check run on <sha> passed (a branch behind main is merged as it is), then
 # starts on main what the merge would have started (a merge made with GITHUB_TOKEN starts
 # no workflows by itself): ci, codeql and regenerate always, image and pages when a
 # changed file matches their push path filters.
 #
-# A branch behind main was tested without main's newest commits, so it is not merged:
-# main is merged into it and ci starts again on it (that run merges it when it passes).
+# This script never updates a branch: a commit made with GITHUB_TOKEN starts no push or
+# pull_request run, so the required "CI passed" check would never report on it.
 #
 # A pull request that adds a pre-release version to pnpm-lock.yaml is not merged:
 # prerelease-guard.sh removes its label and comments with the versions.
@@ -125,29 +125,10 @@ if ! bash "$here/prerelease-guard.sh" "$pr"; then
 fi
 
 behind_title="Automation pull request #$pr is behind main"
-behind="$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .behind_by)"
-# main is not a required-up-to-date branch (strict policy off), and updating a claude/*
-# branch with GITHUB_TOKEN would only give it a dispatch-started ci that cannot merge it:
-# merge it as it is; GitHub refuses a real conflict and the issue below says so.
-case "$branch" in claude/*) behind=0 ;; esac
-if [ "$behind" -gt 0 ]; then
-  if gh api -X PUT "repos/$GH_REPO/pulls/$pr/update-branch" -f expected_head_sha="$sha" > /dev/null; then
-    gh workflow run ci.yml --ref "$branch"
-    echo "#$pr is $behind commit(s) behind main: merged main into $branch and started ci on it; that run merges it."
-    exit 0
-  fi
-  # GITHUB_TOKEN cannot write a merge that changes workflow files, for one.
-  body="$(mktemp)"
-  {
-    echo "Pull request #$pr passed CI but is $behind commit(s) behind main, and the automation"
-    echo "could not merge main into \`$branch\`. Press \"Update branch\" on the pull request (CI"
-    echo "then runs again and the pull request merges itself), or close it."
-    echo
-    echo "This issue closes itself when the pull request is merged."
-  } > "$body"
-  bash "$here/issue.sh" "$behind_title" "$body"
-  exit 0
-fi
+# A branch behind main is merged as it is: main is not a required-up-to-date branch (strict
+# policy off) and the squash merge is checked by CI on main. Never update a branch here: a
+# commit made with GITHUB_TOKEN starts no push/pull_request run, so it would never get the
+# required "CI passed" check and the merge would stall for good.
 
 # Does a push of these files start <workflow>? Yes when it has no push path filter (or one
 # this cannot read), or when a file matches one of its paths. "**" is read as "*", which

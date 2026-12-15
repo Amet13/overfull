@@ -13,7 +13,6 @@ interface Options {
   prs?: unknown[];
   checks?: { name: string; status?: string; conclusion?: string | null; suite?: number }[];
   behind?: number;
-  updateFails?: boolean;
   files?: string[];
 }
 
@@ -43,11 +42,6 @@ function automerge(o: Options = {}, env: Record<string, string> = {}) {
       },
     },
     { match: '^api repos/owner/repo/compare/main\\.\\.\\.a+', out: { behind_by: o.behind ?? 0 } },
-    {
-      match: '^api -X PUT repos/owner/repo/pulls/12/update-branch',
-      code: o.updateFails ? 1 : 0,
-      out: '{}',
-    },
     {
       match: '^api repos/owner/repo/pulls/12/files',
       out: (o.files ?? ['packages/core/src/index.ts']).map((filename) => ({ filename })),
@@ -116,23 +110,10 @@ describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
     expect(calls).toContain(`pr merge 12 --squash --delete-branch --match-head-commit ${SHA}`);
   });
 
-  it('brings a branch behind main up to date and starts ci on it instead of merging', () => {
-    const { calls, out } = automerge({ behind: 3 });
-    expect(calls.some((c) => c.startsWith('pr merge'))).toBe(false);
-    expect(calls).toContain(
-      `api -X PUT repos/owner/repo/pulls/12/update-branch -f expected_head_sha=${SHA}`,
-    );
-    expect(calls).toContain('workflow run ci.yml --ref automation/pins');
-    expect(out).toContain('3 commit(s) behind main');
-  });
-
-  it('opens an issue when the branch cannot be brought up to date', () => {
-    const { calls } = automerge({ behind: 1, updateFails: true });
-    expect(calls.some((c) => c.startsWith('pr merge'))).toBe(false);
-    expect(calls.some((c) => c.startsWith('workflow run'))).toBe(false);
-    expect(calls.find((c) => c.startsWith('issue create'))).toContain(
-      'Automation pull request #12 is behind main',
-    );
+  it('merges a branch behind main as it is and never updates it', () => {
+    const { calls } = automerge({ behind: 3 });
+    expect(calls).toContain(`pr merge 12 --squash --delete-branch --match-head-commit ${SHA}`);
+    expect(calls.some((c) => c.includes('update-branch'))).toBe(false);
   });
 
   it('starts image only when a changed file matches its path filters', () => {
