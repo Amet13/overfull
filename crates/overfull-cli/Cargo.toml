@@ -23,8 +23,8 @@ overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
 overfull-pack = { path = "../overfull-pack" }
 overfull-pdf = { path = "../overfull-pdf", features = ["extract"] }
-overfull-report = { version = "0.3.0", path = "../overfull-report" }
-overfull-venue = { version = "0.3.0", path = "../overfull-venue" }
+overfull-report = { path = "../overfull-report" }
+overfull-venue = { path = "../overfull-venue" }
 overfull-refs = { path = "../overfull-refs", features = ["ureq"] }
 flate2 = "1"
 ctrlc = "3.5.4"
