@@ -29,7 +29,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The CLI sources import all of @overfull/core, which uses TypeScript parameter properties.
-if (!process.execArgv.includes('--experimental-transform-types')) {
+// Newer Node.js versions dropped the flag (they transform by default): then run as is.
+if (
+  process.allowedNodeEnvironmentFlags.has('--experimental-transform-types') &&
+  !process.execArgv.includes('--experimental-transform-types')
+) {
   const again = spawnSync(
     process.execPath,
     ['--experimental-transform-types', '--no-warnings', ...process.argv.slice(1)],
