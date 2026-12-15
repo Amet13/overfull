@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { proportion } from '../../evals/lib/stats.mjs';
+import { proportion } from './lib/stats.mjs';
 import { FABRICATED } from './score.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1,5 +1,5 @@
 //! BibTeX and biblatex support, ported from `packages/core/src/bib`
-//! (docs/design/rust-rewrite.md, phase 2): the parser, name splitting, TeX-to-text,
+//! the parser, name splitting, TeX-to-text,
 //! cited keys from `.aux`/`.bcf` files and entry formatting.
 
 pub mod cited;

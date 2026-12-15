@@ -1,5 +1,5 @@
 //! The report formats of Overfull, ported from `packages/core/src/report`
-//! (docs/design/rust-rewrite.md, phase 2): human, JSON, Markdown, SARIF, HTML and GitHub
+//! human, JSON, Markdown, SARIF, HTML and GitHub
 //! annotations, plus the helpers that limit and merge findings.
 
 #![allow(

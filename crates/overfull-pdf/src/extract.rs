@@ -4,8 +4,7 @@
 //! with font size and position, the XMP packet, the mark info and the object graph. The
 //! rest (page boxes, the information dictionary, the structure tree with `Alt` text, the
 //! viewer preferences) is read from the object graph, because `pdf_oxide` either hides it
-//! or reads it differently from pdf.js. The deviations from pdf.js are listed in
-//! `docs/design/rust-rewrite.md` (section "PDF fact extraction").
+//! or reads it differently from pdf.js. The deviations from pdf.js are small and covered by the golden tests.
 
 #![allow(clippy::cast_precision_loss, clippy::doc_markdown)]
 

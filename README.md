@@ -168,7 +168,7 @@ from the venue's author kit and run `overfull init --here` in it.
 The repository is a Rust workspace in `crates/` (the checks, the command and the
 MCP server, and the WebAssembly build the website runs), with `venues/`
 (venue profiles as data), `templates/`, `skills/`, `corpus/` (failing LaTeX
-documents that prove each log rule on TeX Live 2026), `bench/` and `evals/`,
+documents that prove each log rule on TeX Live 2026), and `bench/`,
 and `site/`. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Adding a venue is the most useful
 contribution: [Adding a venue](CONTRIBUTING.md#adding-a-venue).
