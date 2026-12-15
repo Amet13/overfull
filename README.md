@@ -4,7 +4,7 @@
 
 **Preflight for the paper you already have.**
 
-Part of the paper pipeline: [paperlock](https://github.com/Amet13/paperlock) → overfull → [proofback](https://github.com/Amet13/proofback)
+Before you submit: overfull. After they read it: [proofback](https://github.com/Amet13/proofback).
 
 [Website](https://amet13.github.io/overfull/) ·
 [Guide](https://amet13.github.io/overfull/docs/) ·
