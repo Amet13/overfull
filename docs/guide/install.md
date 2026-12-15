@@ -5,15 +5,14 @@ order: 2
 section: Start
 ---
 
-Overfull is not on npm and needs no Node.js install. Pick one. All of
-them run the same checks.
+Overfull is not on npm and needs no Node.js install: it is one native executable.
+Pick one. All of them run the same checks.
 
 | You have | Use |
 | --- | --- |
 | Docker only | The Docker image and the template Makefile |
-| Node.js 22 or newer | The [one-line installer](#one-line-install): on Linux and macOS it installs `overfull.cjs`, 2.6 MB; builds then need a local TeX Live or Docker |
-| No Docker, no Node | The [one-line installer](#one-line-install), [Homebrew, Scoop or Nix](#homebrew-scoop-and-nix), or the single-file download from GitHub Releases: an executable that carries its own Node.js; builds then need a local TeX Live |
-| Git, Node.js 22+, pnpm and Docker | [From source](#from-source), to work on Overfull itself |
+| No Docker | The [one-line installer](#one-line-install), [Homebrew, Scoop or Nix](#homebrew-scoop-and-nix), or the single-file download from GitHub Releases; builds then need a local TeX Live |
+| Git, Rust and Docker (Node.js 22+ and pnpm for the TypeScript packages still in the repository) | [From source](#from-source), to work on Overfull itself |
 | VS Code + Docker | The Dev Container |
 | Overleaf | Git sync to a local or GitHub copy |
 
@@ -23,7 +22,7 @@ Start with `ghcr.io/amet13/overfull:4-slim`. It has TeX Live's basic scheme plus
 LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex and Biber,
 latexdiff, the classes of the built-in venue profiles (IEEEtran, acmart, llncs,
 elsarticle, REVTeX), common packages and the Fira and Inconsolata fonts, along with
-poppler, qpdf, veraPDF, Node.js and the `overfull` CLI. You do not need to install
+poppler, qpdf, veraPDF and the `overfull` CLI (a single native binary). You do not need to install
 TeX or Node. When a document needs a package the image lacks, `overfull build`
 installs it from CTAN and builds again, for any user. `overfull build --engine docker`
 uses this image by default, and the templates' workflows use it too.
@@ -102,8 +101,7 @@ The installer prints a `PATH` line if the directory is not on your `PATH`.
 Set `OVERFULL_VERSION=v4.0.0` to install a specific release and
 `OVERFULL_INSTALL_DIR` to install somewhere else. Native builds exist for Linux
 (x64, arm64), macOS (Apple silicon and Intel) and Windows (x64); anywhere else
-(FreeBSD, Linux on RISC-V), `install.sh` works with Node.js 22 or newer, or use
-Docker.
+(FreeBSD, Linux on RISC-V), use Docker or build from source (`cargo build --release -p overfull-cli`).
 
 To do it by hand, download your file from
 [GitHub Releases](https://github.com/amet13/overfull/releases)
@@ -218,7 +216,7 @@ make check IMAGE=overfull:dev
 overfull doctor
 ```
 
-It reports the Node.js and Overfull versions, whether `latexmk`, LuaLaTeX, Biber,
+It reports the Overfull version, whether `latexmk`, LuaLaTeX, Biber,
 poppler, veraPDF, latexdiff, Git and Docker are available, whether the Docker
 image is pulled, whether CrossRef is reachable, whether `overfull.yml` is valid,
 and what each missing tool disables. It exits with 1 when nothing can build the

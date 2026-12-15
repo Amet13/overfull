@@ -12,7 +12,7 @@ stay in the registry as they were.
 | `ghcr.io/amet13/overfull:4-slim` | TeX Live's basic scheme + LuaLaTeX and XeLaTeX, the recommended LaTeX packages and fonts, biblatex/biber, latexdiff, the venue classes and common packages; installs any other package from CTAN on demand | about 0.7 GB |
 | `ghcr.io/amet13/overfull:4-check` | no TeX Live: checks a PDF, log and bibliography built elsewhere | about 0.18 GB |
 
-Both have the `overfull` CLI (one bundled file run by Node.js 26), veraPDF
+Both have the `overfull` CLI (one native binary, no Node.js), veraPDF
 (command line only, run by OpenJDK 25), poppler and git. The TeX images add fonts (Microsoft core fonts,
 GNU FreeFont, TeX Gyre), qpdf, latexmk, biber and latexdiff.
 
@@ -86,18 +86,18 @@ docker build -f docker/Dockerfile --build-arg TEX_FLAVOR=slim -t overfull:slim .
 docker build -f docker/Dockerfile --target check -t overfull:check .              # no TeX
 ```
 
-Stages: `node-dist` (the Node.js binary), `builder` (bundles the CLI into one file;
-no TeX Live, so a code change never rebuilds a TeX layer), `verapdf` (veraPDF, and a
+Stages: `builder` (compiles the CLI with Rust, installed by `rustup-init` checked
+against its SHA-256; no TeX Live, so a code change never rebuilds a TeX layer), `verapdf` (veraPDF, and a
 Java runtime cut down with `jlink` for the check image), `texbase-full` /
 `texbase-slim`, `tex` (+ fonts, poppler, qpdf, veraPDF), `check`, and `overfull`
-(the default target). The CLI and Node.js are the last, small layers.
+(the default target). The CLI is the last, small layer. `docker build -f docker/Dockerfile --target binary --output type=local,dest=out .` writes just the binary (`out/overfull`): release.yml builds the Linux executables that way.
 
 The builds are pinned so a rebuild gives the same image: base images by digest
-(Dependabot moves them), Node.js and veraPDF by SHA-256, and the Debian packages of
+(Dependabot moves them), `rustup-init` and veraPDF by SHA-256, the Rust toolchain by version (`RUST_VERSION`), and the Debian packages of
 the TeX images by a snapshot.debian.org date (`DEBIAN_SNAPSHOT`, at least as new as
 both TeX Live bases). The Microsoft core fonts are downloaded from SourceForge and
 checked against their SHA-256, so a missing or changed file fails the build.
-`scripts/update-pins.mjs` (weekly in `maintenance.yml`) moves the Node.js, veraPDF and
+`scripts/update-pins.mjs` (weekly in `maintenance.yml`) moves the Rust, veraPDF and
 snapshot pins.
 
 The check image's Java holds only the modules veraPDF uses. After a veraPDF update,
