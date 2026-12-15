@@ -3,6 +3,11 @@ name: pages
 on:
   push:
     branches: [main]
+  # A merge made with GITHUB_TOKEN starts no push workflow, so also deploy when CI finishes on main.
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +19,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
