@@ -103,7 +103,7 @@ Set these once; the workflows cannot set them:
    because `release.yml` creates `vX.Y.Z` and moves the major tag (`v4`) itself, after your
    approval. A pushed `vX.Y.Z` tag starts a release on its own; the ruleset keeps
    anyone else from pushing one or moving `v4`, the tag that every
-   `uses: amet13/overfull@v4` reads.
+   `uses: amet13/overfull@v0` reads.
 
 The `automerge` and `maintenance` labels are created by the workflows on first
 use.

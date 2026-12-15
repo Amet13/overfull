@@ -1,6 +1,6 @@
 ---
 title: GitHub Action
-description: Run Overfull checks in GitHub Actions with amet13/overfull@v4, its inputs and outputs, and how it differs from the template workflow that builds in Docker.
+description: Run Overfull checks in GitHub Actions with amet13/overfull@v0, its inputs and outputs, and how it differs from the template workflow that builds in Docker.
 order: 4
 section: Start
 ---
@@ -12,11 +12,11 @@ that does what you need.
   and bibliography your workflow built. veraPDF is not installed on the
   runner, so the accessibility check reports `verapdf-not-run` unless you
   install it.
-- **The `-check` image** (`ghcr.io/amet13/overfull:4-check`). The CLI, veraPDF
+- **The `-check` image** (`ghcr.io/amet13/overfull:0-check`). The CLI, veraPDF
   and poppler without TeX Live. Use it as a job container, or with
   `docker run`, when you build the PDF elsewhere but want the full
   accessibility check. It cannot build a document.
-- **The slim image** (`ghcr.io/amet13/overfull:4-slim`). Adds TeX Live's basic
+- **The slim image** (`ghcr.io/amet13/overfull:0-slim`). Adds TeX Live's basic
   scheme and the packages most papers need, so it also builds the PDF;
   `overfull build` installs any other package on demand. This is what the template
   workflow and `overfull init --here` use. v4 has no full TeX Live image.
@@ -25,12 +25,12 @@ that does what you need.
     steps:
       - uses: actions/checkout@v7
       # ... build paper.pdf elsewhere ...
-      - run: docker run --rm -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:4-check overfull check
+      - run: docker run --rm -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:0-check overfull check
 ```
 
 The rest of this page covers the Action and the template workflow.
 
-- **The Action** (`amet13/overfull@v4`) checks files your workflow already
+- **The Action** (`amet13/overfull@v0`) checks files your workflow already
   produced: the log, the PDF, the bibliography. Use it to add Overfull to an
   existing LaTeX workflow.
 - **The template workflow** (`.github/workflows/preflight.yml` in each template)
@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # ... your existing step that builds paper.pdf and paper.log ...
-      - uses: amet13/overfull@v4
+      - uses: amet13/overfull@v0
         id: overfull
         with:
           pdf: paper.pdf
@@ -74,7 +74,7 @@ then uses `<jobname>.pdf` and so on from `overfull.yml`. A file you name
 explicitly must exist: if it does not, the step fails with a message naming
 the missing file, so a wrong name cannot silently skip a check.
 
-**Pinning.** `@v4` follows every 4.x release (`@v3` stays on the last 3.x). For fully reproducible CI, pin
+**Pinning.** `@v0` follows every 0.x release. For fully reproducible CI, pin
 a release commit by its full 40-character SHA instead,
 `uses: amet13/overfull@<full commit SHA> # v4.0.0`; GitHub rejects short SHAs
 in `uses:`, and Dependabot keeps SHA pins up to date.
@@ -143,7 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # ... build the document, then:
-      - uses: amet13/overfull@v4
+      - uses: amet13/overfull@v0
         with:
           sarif: overfull.sarif
       - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
@@ -188,7 +188,7 @@ Variables) and, for OpenAlex title search, a secret `OPENALEX_API_KEY`, then pas
 them to the step:
 
 ```yaml
-      - uses: amet13/overfull@v4
+      - uses: amet13/overfull@v0
         with:
           mailto: ${{ vars.OVERFULL_MAILTO }}
         env:
@@ -214,7 +214,7 @@ default branch, so a pull request cannot change what later runs reuse:
           path: ~/.cache/overfull
           key: overfull-refs-${{ github.run_id }}
           restore-keys: overfull-refs-
-      - uses: amet13/overfull@v4
+      - uses: amet13/overfull@v0
       - if: ${{ !cancelled() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

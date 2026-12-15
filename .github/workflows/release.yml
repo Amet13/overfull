@@ -369,7 +369,7 @@ jobs:
           generate_release_notes: true
           make_latest: true
           files: assets/*
-      - name: "Move the major tag (v4) that `uses: amet13/overfull@v4` reads"
+      - name: "Move the major tag (v4) that `uses: amet13/overfull@v0` reads"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}

@@ -15,7 +15,7 @@ use std::fs;
 use std::path::Path;
 use std::sync::OnceLock;
 
-pub const DEFAULT_IMAGE: &str = "ghcr.io/amet13/overfull:4-slim";
+pub const DEFAULT_IMAGE: &str = "ghcr.io/amet13/overfull:0-slim";
 const CONFIG_FILE: &str = "overfull.yml";
 
 /// The check ids, in report order (`CHECK_IDS`).

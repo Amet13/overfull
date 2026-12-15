@@ -555,7 +555,7 @@ scenario('build-docker', (w) => {
   run('auto', []);
   run('auto-json', ['--json']);
   run('engine', ['--engine', 'docker']);
-  run('image', ['--engine', 'docker', '--image', 'ghcr.io/amet13/overfull:4']);
+  run('image', ['--engine', 'docker', '--image', 'ghcr.io/amet13/overfull:0']);
   run('image-env', [], { ...env, OVERFULL_IMAGE: 'example/img:1' });
   run('image-pull', [], { ...env, STUB_IMAGE: '1' });
   run(

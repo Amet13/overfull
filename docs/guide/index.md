@@ -92,7 +92,7 @@ overfull paper.pdf  WARN
 ```
 
 See [Configuration](./config.md) to point it at your files. In CI, add
-`uses: amet13/overfull@v4` or let `overfull init --here --ci` write a workflow
+`uses: amet13/overfull@v0` or let `overfull init --here --ci` write a workflow
 ([GitHub Action](./action.md)).
 
 **Starting a new document.** `overfull init paper my-paper` (or `thesis`) copies a
