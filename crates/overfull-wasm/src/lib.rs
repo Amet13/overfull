@@ -5,12 +5,18 @@
 //! The plain Rust functions (`check_log`, `render`) are what the tests call; the
 //! `wasm` module only wraps them for JavaScript.
 
+use overfull_bib::{cited_keys, parse_bib_with_issues};
 use overfull_log::{AnalyzeLogOptions, analyze_log};
-use overfull_model::{Report, report_status};
+use overfull_model::{CheckStatus, Report, report_status, status_of};
+use overfull_refs::check::{RefsCheckOptions, missing_keys, refs_check};
+use overfull_refs::http::{HttpGet, ManualClock, RawResponse, Request, TransportError};
+use overfull_refs::options::RefsOptions;
+use overfull_refs::verify::verify_entries;
 use overfull_report::{
     HtmlOptions, HumanOptions, MarkdownOptions, format_html, format_human, format_json,
     format_markdown,
 };
+use std::rc::Rc;
 
 /// The version of the tool, as `overfull --version` prints it.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -35,6 +41,127 @@ pub fn check_log(text: &str, target: &str) -> String {
         checks,
     };
     format_json(&report)
+}
+
+/// An input file of `check_references`: a name and its text.
+#[derive(Debug, serde::Deserialize)]
+pub struct InputFile {
+    pub name: String,
+    pub text: String,
+}
+
+/// A file as the browser passes it: `kind` is `bib` or `aux`.
+#[derive(Debug, serde::Deserialize)]
+pub struct KindedFile {
+    pub name: String,
+    pub kind: String,
+    pub text: String,
+}
+
+/// The transport of an offline run: it is never asked.
+struct NoNetwork;
+
+impl HttpGet for NoNetwork {
+    fn get(&self, _req: &Request<'_>) -> Result<RawResponse, TransportError> {
+        Err(TransportError::Network("offline".to_string()))
+    }
+}
+
+/// The offline references check of the browser (`runBrowserCheck` without lookups): the `.bib`
+/// files are parsed, the keys the `.aux` files cite are matched against them, and nothing is
+/// looked up. Returns the `references` check as JSON (the `--json` shape of one check).
+///
+/// # Errors
+/// When the report cannot be written as JSON.
+pub fn check_references(bibs: &[InputFile], auxes: &[InputFile]) -> Result<String, String> {
+    let mut entries = Vec::new();
+    let mut issues = Vec::new();
+    for b in bibs {
+        let parsed = parse_bib_with_issues(&b.text);
+        entries.extend(parsed.entries.into_iter().map(|mut e| {
+            e.file = Some(b.name.clone());
+            e
+        }));
+        issues.extend(parsed.issues);
+    }
+    let mut cited: Vec<String> = Vec::new();
+    for a in auxes {
+        for k in cited_keys(&a.text) {
+            if !cited.contains(&k) {
+                cited.push(k);
+            }
+        }
+    }
+    let result = if bibs.is_empty() {
+        overfull_model::CheckResult {
+            check: overfull_model::CheckId::References,
+            status: CheckStatus::Skipped,
+            problems: Vec::new(),
+            summary: None,
+            skipped_reason: Some(format!(
+                "{} cited keys found; add the .bib file to check them",
+                cited.len()
+            )),
+            stats: None,
+            omitted: None,
+        }
+    } else {
+        let extra = if cited.is_empty() {
+            Vec::new()
+        } else {
+            missing_keys(&cited, &entries, None)
+        };
+        let to_check: Vec<_> = if cited.is_empty() {
+            entries.clone()
+        } else {
+            entries
+                .iter()
+                .filter(|e| cited.contains(&e.key))
+                .cloned()
+                .collect()
+        };
+        let opts = RefsOptions {
+            offline: true,
+            ..RefsOptions::default()
+        };
+        let offline = verify_entries(
+            &to_check,
+            &opts,
+            Box::new(NoNetwork),
+            Rc::new(ManualClock::new(0.0)),
+        )
+        .map_err(|e| format!("{e:?}"))?;
+        let mut check = refs_check(
+            &offline,
+            &RefsCheckOptions {
+                entries: Some(entries.clone()),
+                issues,
+                bib_file: bibs.first().map(|b| b.name.clone()),
+                extra,
+                ..RefsCheckOptions::default()
+            },
+        );
+        let note = format!(
+            "Online verification is off: {} of {} entries parsed, none looked up",
+            to_check.len(),
+            entries.len()
+        );
+        if check.status == CheckStatus::Skipped
+            || offline
+                .iter()
+                .all(|r| r.reason.as_deref() == Some("offline"))
+        {
+            check.skipped_reason = Some(note.clone());
+            check.summary = Some(note);
+            check.status = if check.problems.is_empty() {
+                CheckStatus::Skipped
+            } else {
+                status_of(&check.problems)
+            };
+        }
+        check
+    };
+    serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
 }
 
 /// Renders a JSON report (from `check_log` or `overfull check --json`) as
@@ -72,6 +199,24 @@ mod wasm {
     #[wasm_bindgen(js_name = checkLog)]
     pub fn check_log(text: &str, target: &str) -> String {
         super::check_log(text, target)
+    }
+
+    /// The offline references check. `files` is a JSON array of `{name, kind, text}` with kind
+    /// `bib` or `aux`; returns the check as JSON and throws on a bad input.
+    #[wasm_bindgen(js_name = checkReferences)]
+    pub fn check_references(files: &str) -> Result<String, JsError> {
+        let all: Vec<super::KindedFile> =
+            serde_json::from_str(files).map_err(|e| JsError::new(&format!("bad files: {e}")))?;
+        let pick = |kind: &str| -> Vec<super::InputFile> {
+            all.iter()
+                .filter(|f| f.kind == kind)
+                .map(|f| super::InputFile {
+                    name: f.name.clone(),
+                    text: f.text.clone(),
+                })
+                .collect()
+        };
+        super::check_references(&pick("bib"), &pick("aux")).map_err(|e| JsError::new(&e))
     }
 
     /// Renders a JSON report as `json`, `markdown`, `html` or `human`; throws on a bad input.
