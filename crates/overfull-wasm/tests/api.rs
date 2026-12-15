@@ -60,7 +60,7 @@ fn offline_references_match_the_typescript_golden() {
         &fs::read_to_string(repo().join("tests/golden/wasm/references.json")).unwrap(),
     )
     .unwrap();
-    assert!(!cases.is_empty());
+    assert_ne!(cases.len(), 0, "golden has cases");
     for case in &cases {
         let pick = |kind: &str| -> Vec<InputFile> {
             case["files"]
