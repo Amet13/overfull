@@ -1301,9 +1301,12 @@ dependencies = [
 name = "overfull-wasm"
 version = "0.3.0"
 dependencies = [
+ "overfull-bib",
  "overfull-log",
  "overfull-model",
+ "overfull-refs",
  "overfull-report",
+ "serde",
  "serde_json",
  "wasm-bindgen",
 ]

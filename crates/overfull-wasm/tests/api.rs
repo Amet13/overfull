@@ -52,3 +52,30 @@ fn bad_input_is_an_error_not_a_panic() {
     let json = check_log("", "main.tex");
     assert!(render(&json, "pdf").unwrap_err().contains("unknown format"));
 }
+
+#[test]
+fn offline_references_match_the_typescript_golden() {
+    use overfull_wasm::{InputFile, check_references};
+    let cases: Vec<Value> = serde_json::from_str(
+        &fs::read_to_string(repo().join("tests/golden/wasm/references.json")).unwrap(),
+    )
+    .unwrap();
+    assert_ne!(cases.len(), 0, "golden has cases");
+    for case in &cases {
+        let pick = |kind: &str| -> Vec<InputFile> {
+            case["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|f| f["kind"] == kind)
+                .map(|f| InputFile {
+                    name: f["name"].as_str().unwrap().to_string(),
+                    text: f["text"].as_str().unwrap().to_string(),
+                })
+                .collect()
+        };
+        let got: Value =
+            serde_json::from_str(&check_references(&pick("bib"), &pick("aux")).unwrap()).unwrap();
+        assert_eq!(got, case["expected"], "{}", case["name"]);
+    }
+}

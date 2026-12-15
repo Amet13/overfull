@@ -29,3 +29,10 @@ for (const f of readdirSync(join(root, 'tests/golden/log'))) {
 assert.throws(() => wasm.render('{}', 'json'), /not an Overfull report/);
 assert.throws(() => wasm.render('{}', 'pdf'), /./);
 console.log(`wasm-smoke: ${n} corpus logs agree with the goldens (version ${wasm.version()})`);
+
+const cases = JSON.parse(readFileSync(join(root, 'tests/golden/wasm/references.json'), 'utf8'));
+for (const c of cases) {
+  assert.deepEqual(JSON.parse(wasm.checkReferences(JSON.stringify(c.files))), c.expected, c.name);
+}
+assert.throws(() => wasm.checkReferences('nope'), /bad files/);
+console.log(`wasm-smoke: ${cases.length} offline references cases agree with the TypeScript`);

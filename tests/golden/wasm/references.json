@@ -1,0 +1,658 @@
+[
+ {
+  "name": "biblatex-bibliographystyle/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "biblatex-bibliographystyle/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "biblatex-bibliographystyle/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "biblatex-rerun-biber/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "biblatex-rerun-biber/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "biblatex-rerun-biber/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "biblatex-undefined-citation/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "biblatex-undefined-citation/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "biblatex-undefined-citation/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "bibliography-stale/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n\n@book{lamport1994,\n  author    = {Lamport, Leslie},\n  title     = {{\\LaTeX}: A Document Preparation System},\n  publisher = {Addison-Wesley},\n  edition   = {2},\n  year      = {1994}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 2 of 2 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 2 of 2 entries parsed, none looked up",
+   "stats": {
+    "total": 2,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 2,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "bibliography-stale/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n\n@book{lamport1994,\n  author    = {Lamport, Leslie},\n  title     = {{\\LaTeX}: A Document Preparation System},\n  publisher = {Addison-Wesley},\n  edition   = {2},\n  year      = {1994}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 2 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 2 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "bibliography-stale/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "bibtex-undefined-citation/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "bibtex-undefined-citation/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "bibtex-undefined-citation/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "clean-document/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "clean-document/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "clean-document/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "empty-bibliography/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "empty-bibliography/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "empty-bibliography/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ },
+ {
+  "name": "natbib-cite-under-biblatex/bib",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "problems": [],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   }
+  }
+ },
+ {
+  "name": "natbib-cite-under-biblatex/bib+aux",
+  "files": [
+   {
+    "name": "references.bib",
+    "kind": "bib",
+    "text": "@book{knuth1984,\n  author    = {Knuth, Donald E.},\n  title     = {The {\\TeX}book},\n  publisher = {Addison-Wesley},\n  year      = {1984}\n}\n"
+   },
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n\\citation{ghost2099}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "fail",
+   "problems": [
+    {
+     "rule": "citation-key-missing",
+     "check": "references",
+     "severity": "error",
+     "message": "`ghost2099` is cited but not defined in any .bib file",
+     "fix": "Add it with `overfull cite <doi | arXiv:id | \"title\">` (then use the key it prints), fix the key in `\\cite{ghost2099}`, or remove the `\\cite` if the source is not known.",
+     "data": {
+      "key": "ghost2099"
+     }
+    }
+   ],
+   "summary": "Online verification is off: 1 of 1 entries parsed, none looked up",
+   "stats": {
+    "total": 1,
+    "verified": 0,
+    "mismatch": 0,
+    "notFound": 0,
+    "unverifiable": 1,
+    "error": 0
+   },
+   "skippedReason": "Online verification is off: 1 of 1 entries parsed, none looked up"
+  }
+ },
+ {
+  "name": "natbib-cite-under-biblatex/aux",
+  "files": [
+   {
+    "name": "main.aux",
+    "kind": "aux",
+    "text": "\\citation{knuth1984}\n"
+   }
+  ],
+  "expected": {
+   "check": "references",
+   "status": "skipped",
+   "problems": [],
+   "skippedReason": "1 cited keys found; add the .bib file to check them"
+  }
+ }
+]
