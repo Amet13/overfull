@@ -1,5 +1,5 @@
 //! Bib entries built from index metadata and the `x-overfull` provenance marker
-//! (`refs/entry.ts`, docs/design/rust-rewrite.md, phase 4), plus `isUnproven` and
+//! Also plus `isUnproven` and
 //! `hasValidProvenance` of `refs/verify.ts`.
 //!
 //! JavaScript details kept: `\s` and `trim()` use the set of `ids::is_js_space`, `/i` is

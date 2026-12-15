@@ -1,7 +1,6 @@
 # The repository's scheduled upkeep, one job per task. Each runs on its own schedule,
 # and any one can be started by hand (Actions → maintenance → Run workflow → task).
 #   venues-watch        5th of the month: venue pages changed since last read, next editions, style-file hashes (issue, pull request).
-#   usage               1st of the month: public usage counts (downloads, stars, code search) added to metrics/usage.json (pull request).
 # Pull requests are merged by automerge.yml when CI passes; issues close themselves
 # when the next run finds nothing. watchdog.yml reports a failed run.
 name: maintenance
@@ -9,13 +8,12 @@ name: maintenance
 on:
   schedule:
     - cron: "11 6 5 * *"
-    - cron: "41 5 1 * *"
   workflow_dispatch:
     inputs:
       task:
         description: Task to run
         type: choice
-        options: [venues-watch, usage]
+        options: [venues-watch]
 
 permissions:
   contents: read
@@ -68,34 +66,3 @@ jobs:
             echo "person read the venue's rules."
           } > "$RUNNER_TEMP/kits-body.md"
           bash .github/scripts/automation-pr.sh venue-kits "Update style-file hashes from the official kits" "$RUNNER_TEMP/kits-body.md"
-
-  usage:
-    name: usage
-    if: github.event.schedule == '41 5 1 * *' || inputs.task == 'usage'
-    concurrency:
-      group: maintenance-usage
-      cancel-in-progress: false
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-      # Only public numbers GitHub already shows; no telemetry. Code search with
-      # GITHUB_TOKEN may be refused or rate limited: that count is then null this month.
-      - name: Record this month's public usage counts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/usage-metrics.mjs --summary "$RUNNER_TEMP/body.md"
-      - name: Open a pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/automation-pr.sh usage "Usage counts ($(date -u +%Y-%m))" "$RUNNER_TEMP/body.md"
-

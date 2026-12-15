@@ -1,7 +1,7 @@
 ---
 import Docs from '../../layouts/Docs.astro';
 import { docHeadings, docSlug, rewriteDocLinks, sortedDocs } from '../../lib/docs';
-import { benchResultsHtml, evalResultsHtml } from '../../lib/results';
+import { benchResultsHtml } from '../../lib/results';
 import { wrapTables } from '../../lib/tables';
 
 export async function getStaticPaths() {
@@ -20,8 +20,7 @@ const html = wrapTables(
 const headings = docHeadings(current);
 // Measured results, rendered from the committed result files (empty until one exists).
 const slug = docSlug(current);
-const measured =
-  slug === 'accuracy' ? benchResultsHtml() : slug === 'evals' ? evalResultsHtml() : '';
+const measured = slug === 'accuracy' ? benchResultsHtml() : '';
 ---
 <Docs title={current.data.title} description={current.data.description ?? ''} docs={docs} current={current} headings={headings}>
   <Fragment set:html={html} />

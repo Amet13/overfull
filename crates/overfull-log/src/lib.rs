@@ -1,4 +1,4 @@
-//! Build-log analysis, ported from `packages/core/src/log` (docs/design/rust-rewrite.md, phase 1).
+//! Build-log analysis, ported from `packages/core/src/log`.
 //!
 //! [`parse_log`] extracts errors, warnings and facts about the run from a TeX log.
 

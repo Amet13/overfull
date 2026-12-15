@@ -17,7 +17,6 @@ is still yours.
 | Mondays | `scorecard.yml` | OpenSSF Scorecard of the repository settings and workflows. |
 | Mondays | `autorelease.yml` (propose) | When shipped files changed since the last release and the last release is old enough (7 days, 14 when `[Unreleased]` has `### Added` entries, see [RELEASING.md](RELEASING.md)), opens "Release vX.Y.Z": a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump (never a major one); a dated CHANGELOG section from `[Unreleased]` plus the commit subjects (dependency bumps folded into one line). |
 | Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with the executables. Everything is built first; the publishing job runs in the `release` environment, so it runs without an approval (the environment has no reviewer), then creates the tag and release. |
-| 1st of the month | `maintenance.yml` (usage) | Records public usage counts in `metrics/usage.json`, one entry per month, and opens a pull request: downloads of each release file, stars, forks, and code-search counts of public workflows using `amet13/overfull@` and public `.bib` files with the `x-overfull` marker. Only public numbers that GitHub already shows; Overfull itself sends nothing anywhere. ghcr pull counts are not in the API without a sign-in, so they are not recorded. |
 | 5th of the month | `maintenance.yml` (venues-watch) | Compares every venue profile's official pages (and arXiv's build pages) with the text stored when a person last read them, and puts the changed lines, the next edition's call for papers, and profiles not checked for a year in one issue: "Venue profiles need a look". Also checks each style file against the venue's official kit and opens a pull request when a hash changed. |
 | Thursdays | `interop.yml` | Compares `docs/interop.md` with proofback's copy (also on every pull request that touches the file). The watchdog opens an issue when they differ. |
 | After any of the above, and every six hours | `watchdog.yml` | Opens "Automation failed: <workflow>" when a run on `main`, a scheduled run, an automation branch or a release tag fails, and closes it when the newest run of that workflow there succeeds. When a ci, image or release job never got a runner (GitHub's macOS capacity, a lost runner), it re-runs the failed jobs once; a job that ran and failed is never re-run. The sweep every six hours does the same for the runs the automation starts itself (GitHub reports those to no other workflow), and cancels a run stuck in the queue for 20 minutes without a job, starts it again once and opens an issue. |
@@ -44,8 +43,6 @@ executables before every release. Nothing is merged on a red or missing check.
   correct paper. Only style-file hashes follow the official kit automatically.
 - **Issues the automation opens.** Each links the failing run. Fix the cause in a
   pull request; the issue closes itself on the next successful run.
-- **Agent evals.** They cost money and run only when you start them
-  (`evals/README.md`).
 
 ## Release policy
 

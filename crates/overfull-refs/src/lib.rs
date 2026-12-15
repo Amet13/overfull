@@ -1,5 +1,5 @@
 //! Reference checking, ported from `packages/core/src/refs`
-//! (docs/design/rust-rewrite.md, phase 4). This slice holds the text normalization and
+//! This slice holds the text normalization and
 //! similarity used to compare bib entries with index records (`normalize.ts`), the
 //! identifier parsers and the entry kinds (`kind.ts`), the matcher (`match.ts`), the record readers of the index clients (`sources/csl.ts`, `openalex.ts`, `semanticscholar.ts`) and of arXiv, dblp, Europe PMC and the ACL Anthology (`clients.rs`); dblp's SPARQL requests and rows (`sparql.rs`) and the CrossRef retraction reader (`retraction.rs`); the cache keys, freshness and SHA-256 (`cache.rs`); the verdict decisions that need no network (`verdict.rs`); the Problem builders of `extra.ts` (`problems.rs`); the entries built from index metadata and the provenance marker (`entry.rs`); and the network side: the polite HTTP client over the `HttpGet` and `Clock` traits (`http.rs`), the index fetchers (`fetch.rs`), the cached searches (`search.rs`), `lookup` (`lookup.rs`) and the orchestration `verify_entries` (`verify.rs`).
 

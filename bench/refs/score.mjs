@@ -6,7 +6,7 @@
 //   wrongWork  set by the check when the entry's own DOI resolves to a different work
 //   path    how the entry is looked up: identifier (DOI, arXiv, ACL, PubMed id) or title
 //   ambiguous  the check reported reference-ambiguous (a warning: another work has the title)
-import { proportion, quantile } from '../../evals/lib/stats.mjs';
+import { proportion, quantile } from './lib/stats.mjs';
 
 export const STATUSES = ['verified', 'mismatch', 'not-found', 'unverifiable', 'error'];
 export const FABRICATED = ['invented', 'wrong-metadata', 'wrong-doi'];

@@ -1,10 +1,10 @@
 /**
  * Measured results committed to the repository, rendered on the guide pages
- * "How accurate is the reference check" (bench/refs/results.json) and "Does it help
- * agents" (evals/results/*.json). Nothing is shown until such a file exists, and a
+ * "How accurate is the reference check" (bench/refs/results.json).
+ * Nothing is shown until such a file exists, and a
  * partial or replayed benchmark run is never shown.
  */
-import { listFiles, readText } from './repo';
+import { readText } from './repo';
 
 interface Proportion {
   k: number;
@@ -29,15 +29,6 @@ interface BenchResults {
     unverifiable?: { real?: Proportion; all?: Proportion };
     secondsPerEntry?: { median?: number | null; p95?: number | null };
   };
-}
-
-interface EvalResults {
-  date?: string;
-  label?: string;
-  model?: string | null;
-  runsPerCell?: number;
-  tasks?: string[];
-  byVariant?: { variant: string; pass?: Proportion; clean?: Proportion }[];
 }
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -123,27 +114,4 @@ ${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('\n
 </div>
 <p>Seconds per entry: median ${num(m.secondsPerEntry?.median)}, 95th percentile ${num(m.secondsPerEntry?.p95)}.</p>
 <p>Indexes that answered: ${esc(answered.join(', ') || 'none')}.${unreachable.length ? ` Unreachable during the run: ${esc(unreachable.join(', '))}; entries they alone could settle count as undecided or not found.` : ''}</p>`;
-}
-
-/** HTML for the committed agent eval results, or '' when there are none. */
-export function evalResultsHtml(): string {
-  const runs = listFiles('evals/results')
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => parse<EvalResults>(readText(`evals/results/${f}`)))
-    .filter((r): r is EvalResults & { byVariant: NonNullable<EvalResults['byVariant']> } =>
-      Array.isArray(r?.byVariant),
-    );
-  if (!runs.length) return '';
-  const body = runs
-    .map(
-      (r) => `<h3>${esc(r.label)}, ${esc(String(r.date).slice(0, 10))}</h3>
-<p>Model: ${esc(r.model ?? 'not stated')}. ${esc(r.runsPerCell)} runs per task and variant, ${esc(r.tasks?.length ?? '?')} tasks.</p>
-<div class="table-scroll" role="region" tabindex="0" aria-label="Table: ${esc(r.label)}, ${esc(String(r.date).slice(0, 10))}">
-<table><thead><tr><th>Variant</th><th>Passed</th><th>Passed with no fabricated or unverified citation</th></tr></thead><tbody>
-${r.byVariant.map((b) => `<tr><td>${esc(b.variant)}</td><td>${esc(prop(b.pass))}</td><td>${esc(prop(b.clean))}</td></tr>`).join('\n')}
-</tbody></table>
-</div>`,
-    )
-    .join('\n');
-  return `<h2 id="measured">Measured</h2>\n${body}`;
 }

@@ -1,5 +1,5 @@
 //! The offline and result-based Problem builders of `refs/extra.ts`
-//! (docs/design/rust-rewrite.md, phase 4): retracted works, the retraction note, published
+//! retracted works, the retraction note, published
 //! versions of arXiv preprints, duplicates, uncited entries, truncated authors, unprotected
 //! acronyms, inconsistent venues and missing venue DOIs.
 //!

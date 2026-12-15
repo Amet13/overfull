@@ -1,5 +1,5 @@
 //! The pure parts of the entry hygiene rules of `refs/extra.ts`: `truncatesAuthors` and
-//! `unprotectedAcronyms` (docs/design/rust-rewrite.md, phase 4). JavaScript's `/i` is
+//! `unprotectedAcronyms`. JavaScript's `/i` is
 //! ASCII-only here (no `u` flag) and its `\s` is the set in `ids::is_js_space`.
 
 use crate::ids::is_js_space;

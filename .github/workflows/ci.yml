@@ -70,8 +70,6 @@ jobs:
         run: pnpm templates:check
       - name: Venue profiles are valid and the generated module is current
         run: pnpm venues:check
-      - name: Every eval task and variant can be prepared
-        run: node evals/run.mjs --dry-run
       - name: Version bump script still finds every version
         run: node scripts/bump-version.mjs 99.0.0 --dry-run > /dev/null
       - name: install.sh works (local fake release)
@@ -116,7 +114,7 @@ jobs:
         shell: pwsh
         run: ./scripts/test-install.ps1
 
-  # The Rust rewrite (docs/design/rust-rewrite.md): Linux only, cached, and in parallel with
+  # The Rust workspace: Linux only, cached, and in parallel with
   # the Node jobs. Other operating systems are built on release only.
   rust:
     name: Rust

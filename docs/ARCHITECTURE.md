@@ -56,7 +56,6 @@ templates/         thesis, paper: accessible by default, agent-ready
 skills/, shared/   Agent Skills and AGENTS.md, synced into each template
 site/              Astro site on GitHub Pages: guide, rules, browser check
 bench/refs/        reference-check benchmark: real and fabricated entries and their results
-evals/             agent tasks scored by Overfull itself (run by hand; they cost money)
 packaging/         the npm/ launcher tarball
 scripts/           sync, release, maintenance and installer-test scripts
 .claude-plugin/    Claude Code plugin and marketplace manifests
@@ -67,7 +66,7 @@ scripts/           sync, release, maintenance and installer-test scripts
 Stable Rust, Node 26 for the
 scripts and the website, pnpm 12, Vitest 5, Biome 2, Astro 7. ESM only. The site stays on
 TypeScript 6 because `@astrojs/check` 0.9.12 accepts only 5 or 6. Rust tests live next to the
-crates, the rest in `site/tests/`, `bench/refs/test/`, `evals/test/`, `scripts/test/` and
+crates, the rest in `site/tests/`, `bench/refs/test/`, `scripts/test/` and
 `packaging/`.
 
 ## The result model

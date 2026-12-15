@@ -1,4 +1,4 @@
-// Small statistics helpers shared by the evals and the reference benchmark.
+// Small statistics helpers for the reference benchmark.
 
 const Z95 = 1.959963984540054;
 

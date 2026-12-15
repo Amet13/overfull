@@ -48,8 +48,8 @@ grep -qE '^\.github/(workflows/ci\.yml|scripts/ci-changes\.sh)$' <<< "$files" &&
 deps='package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig[^/]*\.json|vitest\.config\.ts|biome\.json'
 any() { grep -qE "$1" <<< "$files" && echo true || echo false; }
 
-echo "code=$(any "^(crates/|action/|scripts/|bench/|evals/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
+echo "code=$(any "^(crates/|action/|scripts/|bench/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
 echo "corpus=$(any "^(corpus/|crates/overfull-log/|scripts/corpus\.mjs$|corpus/Dockerfile$)")"
 echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
 echo "windows=$(any "^(install\.ps1$|scripts/test-install\.ps1$|packaging/)")"
-echo "site=$(any "^(site/|docs/|crates/|bench/refs/results\.json$|evals/results/|README\.md$|$deps$)")"
+echo "site=$(any "^(site/|docs/|crates/|bench/refs/results\.json$|README\.md$|$deps$)")"
