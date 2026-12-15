@@ -129,7 +129,7 @@ fn accessibility_check_matches_the_typescript_golden() {
 }
 
 fn fixture(name: &str) -> Vec<u8> {
-    fs::read(repo().join(format!("packages/core/test/fixtures/pdf/{name}.pdf"))).unwrap()
+    fs::read(repo().join(format!("tests/fixtures/core/pdf/{name}.pdf"))).unwrap()
 }
 
 #[test]

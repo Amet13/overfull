@@ -56,7 +56,7 @@ assert.throws(() => wasm.checkAccessibility('nope'), /bad accessibility input/);
 console.log(`wasm-smoke: ${access.length} accessibility cases agree with the TypeScript`);
 
 for (const name of ['tagged', 'untagged', 'noalt']) {
-  const pdf = readFileSync(join(root, 'packages/core/test/fixtures/pdf', `${name}.pdf`));
+  const pdf = readFileSync(join(root, 'tests/fixtures/core/pdf', `${name}.pdf`));
   const facts = JSON.parse(wasm.pdfFacts(new Uint8Array(pdf)));
   assert.ok(facts.pageCount >= 1, name);
   const input = JSON.stringify({ profile: 'neurips-2026', facts });

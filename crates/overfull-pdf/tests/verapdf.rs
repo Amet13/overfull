@@ -11,7 +11,7 @@ fn root() -> PathBuf {
 }
 
 fn fixture(name: &str) -> String {
-    fs::read_to_string(root().join("packages/core/test/fixtures/pdf").join(name)).unwrap()
+    fs::read_to_string(root().join("tests/fixtures/core/pdf").join(name)).unwrap()
 }
 
 #[test]
@@ -23,12 +23,7 @@ fn fixture_reports_match_the_golden_files() {
         let source = ["xml", "json"]
             .iter()
             .map(|ext| format!("{stem}.{ext}"))
-            .find(|n| {
-                root()
-                    .join("packages/core/test/fixtures/pdf")
-                    .join(n)
-                    .exists()
-            })
+            .find(|n| root().join("tests/fixtures/core/pdf").join(n).exists())
             .unwrap();
         let golden: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         let got = serde_json::to_value(parse_vera_pdf_report(&fixture(&source))).unwrap();

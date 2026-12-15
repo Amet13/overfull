@@ -44,7 +44,7 @@ function automerge(o: Options = {}, env: Record<string, string> = {}) {
     { match: '^api repos/owner/repo/compare/main\\.\\.\\.a+', out: { behind_by: o.behind ?? 0 } },
     {
       match: '^api repos/owner/repo/pulls/12/files',
-      out: (o.files ?? ['packages/core/src/index.ts']).map((filename) => ({ filename })),
+      out: (o.files ?? ['crates/overfull-log/src/lib.rs']).map((filename) => ({ filename })),
     },
     {
       match: '^api repos/owner/repo/pulls/12/commits',
@@ -157,7 +157,7 @@ describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
       '.npmrc',
       'install.sh',
     ]) {
-      const { calls, out } = automerge({ files: ['packages/core/src/index.ts', f] });
+      const { calls, out } = automerge({ files: ['crates/overfull-log/src/lib.rs', f] });
       expect(
         calls.some((c) => c.startsWith('pr merge')),
         f,

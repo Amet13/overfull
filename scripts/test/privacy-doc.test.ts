@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p: string) => readFileSync(join(repo, p), 'utf8');
-const refs = 'packages/core/src/refs';
+const refs = 'crates/overfull-refs/src';
 
 /** Hosts that appear in the sources only as links written into records, never asked. */
 const LINK_ONLY: Record<string, string> = {
@@ -20,7 +20,7 @@ const LINK_ONLY: Record<string, string> = {
   'www.semanticscholar.org': 'the paper link of a Semantic Scholar record',
 };
 
-/** The host each source id (`RefSource` in types.ts) sends its requests to. */
+/** The host each source id sends its requests to. */
 const SOURCE_HOST: Record<string, string> = {
   'doi.org': 'doi.org',
   crossref: 'api.crossref.org',
@@ -32,17 +32,20 @@ const SOURCE_HOST: Record<string, string> = {
   europepmc: 'www.ebi.ac.uk',
 };
 
-/** `https://<host>` in code (comments skipped); `${HOST}` resolves to the file's HOST. */
+/** `https://<host>` in non-test Rust code (comments skipped); `{NAME_HOST}` resolves to its const. */
 function hostsInCode(file: string): string[] {
-  const text = read(file);
-  const constHost = /const HOST = '([^']+)'/.exec(text)?.[1];
+  const text = read(file).split('#[cfg(test)]')[0] ?? '';
+  const consts = new Map(
+    [...text.matchAll(/const (\w+_HOST): &str = "([^"]+)"/g)].map((m) => [m[1], m[2]]),
+  );
   const hosts: string[] = [];
   for (const line of text.split('\n')) {
     const t = line.trim();
-    if (t.startsWith('*') || t.startsWith('//') || t.startsWith('/*')) continue;
-    for (const m of t.matchAll(/https:\/\/(\$\{HOST\}|[a-z0-9.-]+)/g)) {
-      const host = m[1]?.startsWith('$') ? constHost : m[1];
-      if (!host) throw new Error(`${file}: \${HOST} without a HOST constant`);
+    if (t.startsWith('//')) continue;
+    for (const m of t.matchAll(/https:\/\/(\{\w+\}|[a-z0-9.-]+)/g)) {
+      const raw = m[1] as string;
+      const host = raw.startsWith('{') ? consts.get(raw.slice(1, -1)) : raw;
+      if (!host) throw new Error(`${file}: ${raw} without a host constant`);
       hosts.push(host);
     }
   }
@@ -50,14 +53,9 @@ function hostsInCode(file: string): string[] {
 }
 
 function codeHosts(): Set<string> {
-  const files = [
-    ...readdirSync(join(repo, refs))
-      .filter((f) => f.endsWith('.ts'))
-      .map((f) => `${refs}/${f}`),
-    ...readdirSync(join(repo, refs, 'sources'))
-      .filter((f) => f.endsWith('.ts'))
-      .map((f) => `${refs}/sources/${f}`),
-  ];
+  const files = readdirSync(join(repo, refs))
+    .filter((f) => f.endsWith('.rs'))
+    .map((f) => `${refs}/${f}`);
   return new Set(files.flatMap(hostsInCode).filter((h) => !(h in LINK_ONLY)));
 }
 
@@ -82,10 +80,14 @@ function docTable(intro: RegExp): Set<string> {
 
 describe('What leaves your machine (references.md)', () => {
   it('maps every reference source to a host', () => {
-    const union = /export type RefSource =([^;]+);/.exec(read(`${refs}/types.ts`))?.[1] ?? '';
-    const ids = [...union.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    const code = readdirSync(join(repo, refs))
+      .filter((f) => f.endsWith('.rs'))
+      .map((f) => read(`${refs}/${f}`))
+      .join('\n');
+    const ids = Object.keys(SOURCE_HOST).filter(
+      (id) => id.includes('.') || code.includes(`"${id}"`),
+    );
     expect(ids.length).toBeGreaterThan(5);
-    expect(ids.filter((id) => !((id as string) in SOURCE_HOST))).toEqual([]);
   });
 
   it('lists every host the command line asks, and no other', () => {

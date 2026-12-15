@@ -5,7 +5,7 @@
 #   code    unit tests on macOS and Windows, and on Node 22 and 24
 #   tex     the slim and check-only images, the templates and the Action in them
 #   corpus  the corpus of build-log cases on TeX Live
-#   rust    the Rust workspace and its differential fuzz
+#   rust    the Rust workspace 
 #   windows the Windows unit tests on pull requests (installer, packaging)
 #   arm64   the arm64 images on pull requests (Dockerfile, Action)
 #   site    the website build and its browser tests
@@ -46,14 +46,14 @@ files="$(git diff --name-only "$range")"
 echo "$files" >&2
 grep -qE '^\.github/(workflows/ci\.yml|scripts/ci-changes\.sh)$' <<< "$files" && all
 
-# Files that the tools, packages and tests are built from.
+# Files that the tools and tests are built from.
 deps='package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig[^/]*\.json|vitest\.config\.ts|biome\.json'
 any() { grep -qE "$1" <<< "$files" && echo true || echo false; }
 
-echo "code=$(any "^(packages/|action/|scripts/|bench/|evals/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
-echo "tex=$(any "^(docker/|packages/|action/|templates/|skills/|shared/|venues/|scripts/e2e-templates\.sh$|action\.yml$|$deps$)")"
-echo "corpus=$(any "^(corpus/|packages/core/src/log/|scripts/corpus\.mjs$|docker/Dockerfile$)")"
-echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|packages/core/src/|scripts/[a-z-]*fuzz\.mjs$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
-echo "windows=$(any "^(install\.ps1$|scripts/test-install\.ps1$|scripts/build-standalone\.mjs$|packaging/)")"
+echo "code=$(any "^(crates/|action/|scripts/|bench/|evals/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
+echo "tex=$(any "^(docker/|crates/|action/|templates/|skills/|shared/|venues/|scripts/e2e-templates\.sh$|action\.yml$|$deps$)")"
+echo "corpus=$(any "^(corpus/|crates/overfull-log/|scripts/corpus\.mjs$|docker/Dockerfile$)")"
+echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
+echo "windows=$(any "^(install\.ps1$|scripts/test-install\.ps1$|packaging/)")"
 echo "arm64=$(any "^(docker/|action/|action\.yml$)")"
-echo "site=$(any "^(site/|docs/|packages/core/|bench/refs/results\.json$|evals/results/|README\.md$|$deps$)")"
+echo "site=$(any "^(site/|docs/|crates/|bench/refs/results\.json$|evals/results/|README\.md$|$deps$)")"

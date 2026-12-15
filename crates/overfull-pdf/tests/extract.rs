@@ -5,7 +5,7 @@ use overfull_pdf::extract_pdf_facts;
 
 fn facts(name: &str) -> overfull_pdf::PdfFacts {
     let path = format!(
-        "{}/../../packages/core/test/fixtures/pdf/{name}.pdf",
+        "{}/../../tests/fixtures/core/pdf/{name}.pdf",
         env!("CARGO_MANIFEST_DIR")
     );
     extract_pdf_facts(&std::fs::read(path).expect("fixture")).expect("facts")

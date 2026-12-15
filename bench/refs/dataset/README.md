@@ -5,7 +5,7 @@ separate labels file.
 
 | File | Class (`x-bench`) | Entries | How they were obtained |
 | --- | --- | --- | --- |
-| `real.bib` | `real` | 124 | Looked up, never written by hand. 51 come from `packages/core/test/fixtures/refs/real.bib` (recorded from the indexes on 2026-11-08). The rest were found through the indexes' own listings (CrossRef `sample` by type, CrossRef title searches at random offsets, arXiv category listings) and then fetched with Overfull's lookup on 2026-11-10. `x-bench-source` on each entry says which listing and which lookup. |
+| `real.bib` | `real` | 124 | Looked up, never written by hand. 51 come from `tests/fixtures/core/refs/real.bib` (recorded from the indexes on 2026-11-08). The rest were found through the indexes' own listings (CrossRef `sample` by type, CrossRef title searches at random offsets, arXiv category listings) and then fetched with Overfull's lookup on 2026-11-10. `x-bench-source` on each entry says which listing and which lookup. |
 | `fabricated.bib` | `invented` | 30 | Title words shuffled across three unrelated real titles, with the author list of a fourth work and no identifier. |
 | `fabricated.bib` | `wrong-metadata` | 30 | A real title with another work's authors and a year 3 to 9 years off, no identifier. |
 | `fabricated.bib` | `wrong-doi` | 30 | A real work's title, authors and year with the DOI of a different real work. |

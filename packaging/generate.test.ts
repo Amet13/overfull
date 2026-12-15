@@ -20,7 +20,6 @@ const files = [
   'overfull-linux-arm64',
   'overfull-linux-x64',
   'overfull-win-x64.exe',
-  'overfull.cjs',
 ];
 const sums = files.map((f, i) => `${String(i).repeat(64)}  ${f}`).join('\n');
 

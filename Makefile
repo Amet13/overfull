@@ -8,8 +8,8 @@ IMAGE ?= overfull:dev
 install: ## Install dependencies
 	pnpm install
 
-build: ## Build all packages
-	pnpm build
+build: ## Build the overfull executable
+	cargo build --release --locked
 
 test: ## Unit tests
 	pnpm test
@@ -17,7 +17,7 @@ test: ## Unit tests
 lint: ## Biome + markdownlint
 	pnpm lint
 
-typecheck: ## TypeScript
+typecheck: ## Type-check the website
 	pnpm typecheck
 
 image: ## Build the Overfull Docker image as $(IMAGE)
@@ -33,7 +33,7 @@ e2e: image ## Build every template in the image and run its preflight
 	bash scripts/e2e-templates.sh $(IMAGE) out
 
 site: ## Build the website
-	pnpm --filter @overfull/core build && pnpm --filter site build
+	bash scripts/build-wasm.sh && pnpm --filter site build
 
 help: ## Show targets
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z_-]+:.*##/ { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)

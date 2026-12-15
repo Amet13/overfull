@@ -1,7 +1,6 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { allRules } from '@overfull/core';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { alterDoi, expandPlaceholders, parseSimpleBib } from '../lib/generate.mjs';
 import { applyVariant } from '../lib/prepare.mjs';
@@ -23,7 +22,10 @@ describe('tasks on disk', () => {
     for (const t of tasks) expect(validateTask(root, t), t.id).toEqual([]);
   });
   it('names only rule ids the registry knows', () => {
-    const known = new Set(allRules().map((r) => r.id));
+    const cli = JSON.parse(
+      readFileSync(resolve(root, 'crates/overfull-cli/data/cli.json'), 'utf8'),
+    ) as { rules: { id: string }[] };
+    const known = new Set(cli.rules.map((r) => r.id));
     for (const t of tasks) {
       const expectRules = (t.expect ?? {}) as { noRules?: string[]; rules?: string[] };
       for (const id of [...(expectRules.noRules ?? []), ...(expectRules.rules ?? [])])

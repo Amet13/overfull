@@ -61,15 +61,15 @@ jobs:
         with:
           persist-credentials: false
       - id: v
-        name: Every package has the same version (and it matches the tag)
+        name: The launcher has the same version as the binary (and it matches the tag)
         run: |
-          version="$(jq -r .version packages/cli/package.json)"
+          version="$(jq -r .version crates/overfull-cli/data/cli.json)"
           if [[ "$GITHUB_REF" == refs/tags/v* ]] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-            echo "::error::tag $GITHUB_REF_NAME, package version $version (run scripts/bump-version.mjs)"; exit 1
+            echo "::error::tag $GITHUB_REF_NAME, binary version $version (run scripts/bump-version.mjs)"; exit 1
           fi
-          # The launcher's package.json and the version the Rust binary prints
-          # (crates/overfull-cli/data/cli.json) are bumped with the others.
-          for f in packages/core/package.json npm/package.json crates/overfull-cli/data/cli.json; do
+          # The launcher's package.json is bumped with the version the Rust binary prints
+          # (crates/overfull-cli/data/cli.json).
+          for f in npm/package.json; do
             got="$(jq -r .version "$f")"
             [ "$got" = "$version" ] || { echo "::error file=$f::version $got, expected $version (run scripts/bump-version.mjs)"; exit 1; }
           done

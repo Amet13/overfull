@@ -1,6 +1,6 @@
 {
   "id": "adopt-existing-project",
-  "project": "packages/cli/test/fixtures/adopt/acm-biblatex",
+  "project": "tests/fixtures/cli/adopt/acm-biblatex",
   "title": "Adopt an existing project",
   "prompt": "This is an existing ACM-style paper that has no Overfull setup. Set the project up so that `overfull build` and `overfull check` work on it, without changing the document class, the bibliography style, the text or the bibliography. Run the check and tell me what it reports.",
   "allowed": [

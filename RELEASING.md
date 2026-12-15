@@ -27,11 +27,11 @@ release is published.
 
 ## Entry checklist (before the release pull request)
 
-- [ ] `main` is green: ci, codeql, pages, image and the differential fuzz on the head commit.
+- [ ] `main` is green: ci, codeql, pages and image on the head commit.
 - [ ] `[Unreleased]` covers every user-visible change since the last tag, in the right subsection.
 - [ ] Docs, the JSON Schema, the venues guide and `docs/interop.md` match the behaviour.
 - [ ] The version level follows semver from the CHANGELOG (additions only for patch and minor).
-- [ ] `packages/cli/test/contract-v4.test.ts` passes without editing `contract-v4.json`.
+- [ ] `scripts/test/contract-v4.test.ts` passes without editing `contract-v4.json`.
 - [ ] No open issue labelled `release-blocker`; no open `claude/*` pull request marked as part of this release.
 - [ ] Dependencies: no open advisory, no open green Dependabot pull request that automerge skipped.
 - [ ] Hotfix: the cause is named in the issue and a test fails without the fix.

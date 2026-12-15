@@ -3,7 +3,7 @@
 Recorded before the Rust rewrite (`docs/design/rust-rewrite.md`, phase 0), so
 the Rust build is judged against a number and not a feeling.
 
-- Build: Overfull 4.2.0, `pnpm build`, run with `node packages/cli/dist/bin.js`.
+- Build: Overfull 4.2.0 (the TypeScript build, removed in v0.4.0).
 - Machine: a shared Linux cloud container, Node 22.23. Numbers are the median
   of 5 runs and are indicative only; the Rust phases re-measure both builds on
   the same runner with `hyperfine`.

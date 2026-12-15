@@ -9,7 +9,7 @@
  *    no horizontal overflow, axe-core with zero serious/critical violations;
  *  - checks every internal link (and #fragment) resolves;
  *  - runs the browser check with a sample log and a sample .bib, offline;
- *  - drops a project .zip (built here from packages/cli/test/fixtures/project)
+ *  - drops a project .zip (built here from tests/fixtures/cli/project)
  *    and a folder, and checks the main file and .bib are found, a choice is
  *    offered when the main file is ambiguous, and bad zips are explained;
  *  - looks up a DataCite DOI and an arXiv id with the network mocked, so the

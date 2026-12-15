@@ -3,13 +3,13 @@
 Status: approved. Steps 1 and 2 of the rollout are implemented (`fix` preview and
 `--apply`, two fixers); the HTML section and the MCP tool are not. Needs approval because it adds to the v4
 interface (a command, a JSON field, an MCP tool). Nothing here removes or
-renames anything, so `packages/cli/test/contract-v4.test.ts` stays valid.
+renames anything, so `scripts/test/contract-v4.test.ts` stays valid.
 
 ## What exists today
 
 - `overfull check --html` and `--write html=report.html` already print one
   self-contained HTML page (light and dark, printable, no scripts).
-  `packages/core/src/report/html.ts` renders it.
+  `crates/overfull-report` renders it.
 - There is no `overfull fix`. 33 of the 55 corpus cases have a `fixed.tex`
   that proves a mechanical fix exists, but nothing applies it.
 - Each problem has a text `fix` ("what to do"), not a change a tool can apply.

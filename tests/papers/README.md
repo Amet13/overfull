@@ -5,7 +5,7 @@ Small, invented projects that look like NeurIPS, ICML, CVPR and arXiv submission
 anonymity slips, draft leftovers). No third-party text is committed.
 
 Each folder has an `expected.json` with the venue profile and the exact problems
-`venueCheck` must report (`rule file:line`). `packages/core/test/ml-paper-corpus.test.ts`
+the venue check must report (`rule file:line`). `crates/overfull-venue/tests/papers.rs`
 runs them, so a false positive on `neurips-clean` or a missed slip fails the test.
 
 | Project | Profile | What it shows |
@@ -20,5 +20,5 @@ runs them, so a false positive on `neurips-clean` or a missed slip fails the tes
 | `neurips-tricky` | `neurips-2026` | Edge cases: a silenced `\todo` definition, a link to a public library, tikz red nodes, algorithm2e, `\citet` look-alikes. |
 
 To add a project: write the sources, put `{"profile": "...", "problems": []}` in
-`expected.json`, then run `CORPUS_CAPTURE=1 pnpm vitest run packages/core/test/ml-paper-corpus.test.ts`,
+`expected.json`, then run `CORPUS_CAPTURE=1 cargo test -p overfull-venue --test papers`,
 read the list it writes, and keep it only if every line is a true problem.

@@ -75,10 +75,10 @@ Each file records where its values came from, so you can check them:
 | `anonymizedByClass` | The class or style that prints "Anonymous" itself in review mode: `package`, and optionally `withOptions` (review mode needs one of them), `unlessOptions` and `unlessCommands` (these turn it off). While it is in review mode, names in `\author` are not reported. |
 | `notes` | Free text. |
 
-The files are checked and compiled into the generated module
-`packages/core/src/venue/venues.generated.ts` by `node scripts/build-venues.mjs`
-(`pnpm venues:check` in CI). The core library never reads YAML at run time, so
-it works in the browser. Adding a venue is described in
+The files are checked and compiled into the generated data
+`crates/overfull-venue/data/venues.json` by `node scripts/build-venues.mjs`
+(`pnpm venues:check` in CI). Overfull never reads YAML at run time, so
+it works in the browser too. Adding a venue is described in
 [CONTRIBUTING.md](https://github.com/amet13/overfull/blob/main/CONTRIBUTING.md).
 
 ### How a profile is resolved

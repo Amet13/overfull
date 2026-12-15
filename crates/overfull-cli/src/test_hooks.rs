@@ -4,7 +4,7 @@
 //!
 //! - `OVERFULL_TEST_NO_SPACING=1` removes the request spacing and the retry delay.
 //! - `OVERFULL_TEST_RECORDINGS` names comma-separated recording files
-//!   (`packages/core/test/fixtures/refs/http.json` and friends): the lookups answer from them
+//!   (`tests/fixtures/core/refs/http.json` and friends): the lookups answer from them
 //!   and never touch the network. `scripts/cli-differential-replay.mjs` gives the Node.js CLI
 //!   the same behaviour, so `scripts/cli-differential.mjs` compares both offline.
 

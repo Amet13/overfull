@@ -18,20 +18,18 @@ Product principles:
 
 Engineering principles, each held by a check rather than by convention:
 
-- **Clear boundaries.** `@overfull/core` runs in the browser, so it has no Node
-  APIs: its `tsconfig.json` loads no Node types (`"types": []`), and `pnpm typecheck`
-  fails on `process`, `Buffer` or a `node:` import there. Dependencies point one way:
-  the CLI and the Action use the core, never the reverse.
+- **Clear boundaries.** The checks are crates with no command-line code: the log, bibliography,
+  reference, PDF, venue, fix, pack and report crates take text or bytes and return values,
+  and `overfull-cli` is the only one that reads files, runs processes and prints. The
+  website runs the same crates as WebAssembly (`overfull-wasm`), so what the page reports is
+  what the command reports.
 - **Small, deep functions.** A long function is split into named steps, one per
-  decision (see `loadConfig` and `detectProject`). Biome's
-  `noExcessiveCognitiveComplexity` caps the shipped code (`packages/*/src`,
-  `action/src`) at the score of the most complex function left; when you split
-  that one, lower `maxAllowedComplexity` in `biome.json` to the new maximum. New
-  code aims for 25 or less. The cap never goes up.
+  decision. Clippy runs with `-D warnings` on every target.
 - **Fail fast, with a fix.** Unknown config keys, bad values and usage errors stop
   the run with a message that names the key and suggests the right one.
-- **Tested behaviour.** Coverage floors in `vitest.config.ts`; every behaviour
-  change comes with a test; a test is never skipped or loosened to get green.
+- **Tested behaviour.** Every behaviour change comes with a test; a test is never
+  skipped or loosened to get green. `tests/golden/` holds recorded answers that the
+  Rust crates must keep reproducing.
 - **Pinned supply chain.** Actions are pinned by commit SHA, workflows start with
   least-privilege `permissions`, pnpm installs only versions at least 7 days old,
   and releases carry build provenance.
@@ -39,46 +37,43 @@ Engineering principles, each held by a check rather than by convention:
 ## Repository layout
 
 ```text
-packages/core/     @overfull/core: browser-safe TypeScript, no Node APIs
-  src/types.ts     Problem, CheckResult, Report, RuleInfo: the contract
-  src/log/         build-log parser → build and output checks; .bbl attribution
-  src/bib/         BibTeX/biblatex parser and writer, cited keys from .aux/.bcf
-  src/refs/        reference verification and lookup, one module per source
-  src/pdf/         PDF facts (pdf.js injected) → output and accessibility checks
-  src/venue/       venue profiles and checks; venues.generated.ts comes from venues/*.yml
-  src/report/      human, JSON, Markdown, SARIF and GitHub-annotation output
-  src/rules.ts     every RuleInfo (allRules())
-packages/cli/      the `overfull` command and the API the Action uses
-  src/check.ts     runCheck: finds the inputs, runs the checks, builds the Report
-  src/adopt.ts     `init --here`: detect a project, write overfull.yml and extras
-  src/guard/       `guard --staged` (git pre-commit) and `guard --hook` (agent hooks)
-  src/mcp/         `overfull mcp`: Model Context Protocol server on stdio, no dependencies
-action/            the GitHub Action (action.yml at the root; action/dist is bundled)
+crates/            the Rust workspace
+  overfull-model   Problem, CheckResult, Report, RuleInfo: the contract
+  overfull-log     build-log parser → build and output checks
+  overfull-bib     BibTeX/biblatex parser and writer, cited keys from .aux/.bcf
+  overfull-refs    reference verification and lookup, one module per source
+  overfull-pdf     PDF facts → output and accessibility checks
+  overfull-venue   venue profiles and checks; data/venues.json comes from venues/*.yml
+  overfull-report  human, JSON, Markdown, SARIF and GitHub-annotation output
+  overfull-fix     mechanical fixes and source locations
+  overfull-pack    `pack`: the source upload and the supplement
+  overfull-cli     the `overfull` command, its MCP server and the guard
+  overfull-wasm    the same checks as WebAssembly, for the website
+action/            the GitHub Action (action.yml at the root; a shell script around the binary)
 venues/            venue profiles as data: one YAML file each, with sources and check date
 corpus/            one failing LaTeX document per log rule, proven on TeX Live 2026
 templates/         thesis, paper: accessible by default, agent-ready
 skills/, shared/   Agent Skills and AGENTS.md, synced into each template
 docker/            the images (below)
 site/              Astro site on GitHub Pages: guide, rules, browser check
-bench/refs/        reference-check benchmark: real and fabricated entries, monthly run
+bench/refs/        reference-check benchmark: real and fabricated entries and their results
 evals/             agent tasks scored by Overfull itself (run by hand; they cost money)
 packaging/         Homebrew formula and Scoop manifest, generated per release
-scripts/           build, sync, release, maintenance and installer-test scripts
+scripts/           sync, release, maintenance and installer-test scripts
 .claude-plugin/    Claude Code plugin and marketplace manifests
 ```
 
 ## Tooling
 
-Node 26 LTS, supported from Node 22 (`engines`; CI also runs the tests on 22 and 24, and
-the Action runs on Node 24, the newest Actions runtime), pnpm 12
-workspaces, TypeScript 7, Vitest 5 with coverage floors, Biome 2, Astro 7,
-pdf.js 6. ESM only. The site stays on TypeScript 6 because `@astrojs/check`
-0.9.12 accepts only 5 or 6. Tests live in `packages/*/test/`, `site/tests/`,
-`bench/refs/test/`, `evals/test/`, `scripts/test/` and `packaging/`.
+Stable Rust, Node 26 for the
+scripts and the website, pnpm 12, Vitest 5, Biome 2, Astro 7. ESM only. The site stays on
+TypeScript 6 because `@astrojs/check` 0.9.12 accepts only 5 or 6. Rust tests live next to the
+crates, the rest in `site/tests/`, `bench/refs/test/`, `evals/test/`, `scripts/test/` and
+`packaging/`.
 
 ## The result model
 
-`packages/core/src/types.ts`. Rule ids are stable kebab-case.
+`crates/overfull-model`. Rule ids are stable kebab-case.
 
 - Severity `error`: the paper is wrong or will be rejected (`??` in the PDF, a
   reference not found, over the page limit). `warning`: needs a person's look
@@ -90,13 +85,12 @@ pdf.js 6. ESM only. The site stays on TypeScript 6 because `@astrojs/check`
   is `skipped` ("nothing checked"), never `pass`, and the exit code is 1.
 - The same finding is never reported twice: a cited key with no `.bib` entry is
   `citation-key-missing` (references), not also `undefined-citation` (output)
-  (`report/dedupe.ts`).
+  (`overfull-report`).
 
-- PDF findings have a page only. `locate.ts` defines a `Locator` (proofback's
-  locate-v1 query and result); the core never imports one. The CLI injects
-  proofback's (`packages/cli/src/locator.ts`, an optional dependency loaded only
-  when a check produced a page-only problem and a SyncTeX file exists), and
-  `locateProblems` adds `file` and `line` for `exact` and `line` answers. Queries
+- PDF findings have a page only. `overfull-fix` defines the locate-v1 query and result
+  (proofback's); the CLI runs proofback (`crates/overfull-cli/src/locator.rs`, only when a
+  check produced a page-only problem and a SyncTeX file exists), and
+  the locator adds `file` and `line` for `exact` and `line` answers. Queries
   use `data.locate` (text from the hit onward), `evidence` and `data.rect` (the
   line at a text-box edge, from `PdfPage.textEdges`). The browser page can pass a
   locator through the same interface later.
@@ -108,9 +102,8 @@ pdf.js 6. ESM only. The site stays on TypeScript 6 because `@astrojs/check`
 Exit codes: 0 pass (or warnings without `--fail-on warning`), 1 fail or nothing
 checked, 2 usage error (Interop v1 shares 0, 1 and 2 with proofback), 70 internal
 error (`EXIT_INTERNAL`, since 4.0).
-The JSON report is the `Report` type, stable for agents and scripts; `formatJson`
-adds `schema_version` (`JSON_SCHEMA_VERSION`) after `version`, and every other
-`--json` object gets `tool`, `version` and `schema_version` from `jsonOut`.
+The JSON report is the `Report` type, stable for agents and scripts: it carries `tool`,
+`version` and `schema_version`, and so does every other `--json` object.
 
 ## Checks
 
@@ -123,11 +116,11 @@ adds `schema_version` (`JSON_SCHEMA_VERSION`) after `version`, and every other
 | venue | the PDF, `.aux`, `.tex`, style files | page limit (up to `\label{overfull:main-end}`), paper size, anonymity, AI-use disclosure, modified style file, layout tampering, text outside the text block, arXiv build rules |
 
 Errors inside the typeset bibliography are moved from the `.bbl` line to the
-`.bib` entry that caused them (`log/bibliography.ts`).
+`.bib` entry that caused them (`overfull-log`).
 
 ## References
 
-`refs/verify.ts` decides; `refs/search.ts` asks the sources; `refs/http.ts` is the
+`verify.rs` decides; `search.rs` asks the sources; `http.rs` is the
 polite client (first-byte 4 s, except Europe PMC, and total 10 s timeouts, one retry on 429/5xx with
 `Retry-After`, per-host spacing, and a circuit breaker: two failures, or one HTML
 answer from a JSON API, take a host out for the run).
@@ -144,7 +137,7 @@ Order for one entry:
    search API is behind a bot wall; when it cannot answer, dblp's SPARQL service is
    asked instead (after a wall, for the rest of the run): a word search for candidate
    titles, then the details of the five closest.
-3. `match.ts` compares title, authors and year: verified, mismatch (with the
+3. `matching.rs` compares title, authors and year: verified, mismatch (with the
    differing fields) or no match.
 
 **Not found** needs a quorum (`notFoundQuorum`): CrossRef plus at least one more
@@ -171,15 +164,15 @@ The browser check asks only the sources that allow requests from web pages:
 CrossRef, doi.org and OpenAlex. What each source receives is listed in
 [What leaves your machine](guide/references.md#what-leaves-your-machine), and
 `scripts/test/privacy-doc.test.ts` keeps that list in step with the request hosts
-in `refs/`.
+in `crates/overfull-refs`.
 
 ## Command line
 
 Commands: `init` (and `init --here`, alias `adopt`), `build`, `check`, `cite`,
 `guard`, `mcp`, `pages`, `diff`, `explain` and `doctor`, one module each in
-`packages/cli/src/commands/`, loaded only when that command runs. Each command's
+`crates/overfull-cli/src/commands/`. Each command's
 `--help` is the source of truth for its flags; [the CLI reference](guide/cli.md)
-documents them, and `packages/cli/test/docs-reference.test.ts` fails when the
+documents them, and a test in `overfull-cli` fails when the
 reference, the README's command list or `overfull --help` drift from it.
 
 Without `overfull.yml`, `check` finds the
@@ -219,7 +212,7 @@ in `venues/*.yml` (NeurIPS, ICLR, ICML, CVPR, AAAI, ACL Rolling Review, EMNLP,
 IEEE and ACM conferences, Springer LNCS, …): each extends a built-in profile and
 records its official `source` pages, `checkedOn` date and the SHA-256 of the
 official style files. `scripts/build-venues.mjs` validates them and generates
-`venues.generated.ts`. Rules are read from the official pages by a person;
+`crates/overfull-venue/data/venues.json`. Rules are read from the official pages by a person;
 automation only reports changes (see `MAINTAINING.md`).
 
 ## Delivery
@@ -236,15 +229,15 @@ automation only reports changes (see `MAINTAINING.md`).
   and the CLI; `overfull build` installs other packages from CTAN on demand)
   and `:4-check` (no TeX Live). Since v4 there is no full TeX Live image (decision
   0001); the corpus compiles on the TeX Live image the Dockerfile pins as
-  `texbase-full`. The CLI is one bundled file added last, so a code change touches
+  `texbase-full`. The CLI is one file added last, so a code change touches
   only that layer; a release retags the images built on `main` instead of rebuilding.
-- **GitHub Action** (`uses: amet13/overfull@v0`): `overfull check` on what an
-  earlier step built; annotations, job summary, optional SARIF, outputs `status`
-  and `report`. Bundled to `action/dist` (Node 24).
+- **GitHub Action** (`uses: amet13/overfull@v0`): a composite action that installs the
+  binary of its own version and runs `overfull check` on what an earlier step built;
+  annotations, job summary, optional SARIF, outputs `status` and `report`.
 - **Agents**: `AGENTS.md` and skills from `init --here --agents`, the Claude Code
   plugin (skills, guard hook, MCP server), the Gemini CLI extension, and
   `overfull mcp` for agents without a shell.
-- **Browser check** on the website: the core package in the page; a project
+- **Browser check** on the website: the same Rust checks as WebAssembly, in a worker; a project
   `.zip` or folder is checked without uploading anything.
 
 ## Templates

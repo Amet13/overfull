@@ -70,7 +70,11 @@ static PLACEHOLDER_KINDS: LazyLock<Vec<Kind>> = LazyLock::new(|| {
             in_pdf: false,
         },
         Kind {
-            re: re(r"\\(?:todo|missingfigure)(?![A-Za-z@])"),
+            // A definition (`\newcommand{\todo}[1]{}` silences the note) is not a note: the
+            // match then starts at the defining command and is dropped below.
+            re: re(
+                r"(?:\\(?:(?:re|provide)?newcommand|DeclareRobustCommand|def|let)\*?{WS}*\{?)?\\(?:todo|missingfigure)(?![A-Za-z@])",
+            ),
             what: "a `todonotes` note",
             fix: "Resolve the note and delete it, or load `todonotes` with the `disable` option",
             in_pdf: false,
@@ -160,7 +164,10 @@ pub fn placeholder_text_problems(
             }
         }
         for hit in grep_tex_code(files, &kind.re) {
-            if is_allowed(&hit.text, allow) {
+            let defines_the_note = !hit.text.starts_with("\\todo")
+                && !hit.text.starts_with("\\missingfigure")
+                && kind.what.contains("todonotes");
+            if defines_the_note || is_allowed(&hit.text, allow) {
                 continue;
             }
             out.push(problem(

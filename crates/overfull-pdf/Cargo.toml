@@ -21,9 +21,5 @@ serde_json.workspace = true
 # it is opt-in: `cargo test -p overfull-pdf --features extract`).
 extract = ["dep:pdf_oxide"]
 
-[[example]]
-name = "extract"
-required-features = ["extract"]
-
 [lints]
 workspace = true

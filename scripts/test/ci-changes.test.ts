@@ -71,17 +71,17 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
     expect(groups('push', ['docs/guide/faq.md']).site).toBe(true);
   });
 
-  it('a CLI change needs code and tex but not the corpus', () => {
-    expect(groups('pull_request', ['packages/cli/src/check.ts'])).toEqual({
+  it('a CLI change needs code, tex and the site but not the corpus', () => {
+    expect(groups('pull_request', ['crates/overfull-cli/src/check.rs'])).toEqual({
       code: true,
       tex: true,
       corpus: false,
-      site: false,
+      site: true,
     });
   });
 
   it('a log rule or a corpus case needs the corpus', () => {
-    expect(groups('push', ['packages/core/src/log/rules.ts'])).toEqual(ALL);
+    expect(groups('push', ['crates/overfull-log/src/rules.rs'])).toEqual(ALL);
     expect(groups('push', ['corpus/overfull-box/main.tex']).corpus).toBe(true);
   });
 
@@ -122,9 +122,9 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
     expect(only(['npm/bin/overfull.js'], 'rust')).toBe(true);
     expect(only(['README.md'], 'rust')).toBe(false);
     expect(only(['install.ps1'], 'windows')).toBe(true);
-    expect(only(['packages/cli/src/check.ts'], 'windows')).toBe(false);
+    expect(only(['crates/overfull-cli/src/check.rs'], 'windows')).toBe(false);
     expect(only(['docker/Dockerfile'], 'arm64')).toBe(true);
-    expect(only(['packages/cli/src/check.ts'], 'arm64')).toBe(false);
+    expect(only(['crates/overfull-cli/src/check.rs'], 'arm64')).toBe(false);
   });
 
   it('ci.yml uses the groups, and macOS runs only on the schedule', () => {

@@ -14,23 +14,20 @@ is still yours.
 | After each merge, and Wednesdays | `regenerate.yml` | Rebuilds the agent files in the templates and the venue module, and opens a pull request when they changed (Dependabot cannot rebuild them). |
 | When ci or codeql finishes | `automerge.yml` | Merges a same-repository pull request labelled `automerge`, opened by you, the repository's workflows or Dependabot, once every check on its head commit has passed (anyone else's pull request is never merged automatically, label or not). A pull request behind `main` is not merged: `main` is merged into it and ci runs again. After the merge it starts ci, codeql and regenerate on `main`, and image and pages when the changed files match their path filters (a merge made by a workflow starts no workflows by itself). image publishes `edge` and `sha-*` only once ci passed on that commit. A pull request that adds a pre-release version (`-alpha`, `-beta`, `-rc`, `-canary`, `-next`) to `pnpm-lock.yaml` is never merged or labelled: `.github/scripts/prerelease-guard.sh` removes the label and comments with the versions. |
 | Sundays | `ci.yml` | The full CI on `main`, macOS included, so a change outside the repository (runner images, registries) is noticed without a commit. |
-| Tuesdays | `codeql.yml` | CodeQL analysis of the TypeScript and the workflows on `main`. |
+| Tuesdays | `codeql.yml` | CodeQL analysis of the scripts, the website and the workflows on `main`. |
 | Mondays | `scorecard.yml` | OpenSSF Scorecard of the repository settings and workflows. |
 | Mondays | `autorelease.yml` (propose) | When shipped files changed since the last release and the last release is old enough (7 days, 14 when `[Unreleased]` has `### Added` entries, see [RELEASING.md](RELEASING.md)), opens "Release vX.Y.Z": a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump (never a major one); a dated CHANGELOG section from `[Unreleased]` plus the commit subjects (dependency bumps folded into one line). |
 | Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with executables, Homebrew and Scoop files, and the two images (`-slim`, `-check`). Everything is built first (the images too, when `main` has none for that commit); the publishing job runs in the `release` environment, so it runs without an approval (the environment has no reviewer), then tags the images and creates the release. |
 | After each release | `release.yml` (package-manifests) | Writes `Formula/overfull.rb` (Homebrew), `bucket/overfull.json` (Scoop), `flake.nix` (Nix) and `server.json` (MCP Registry) from the release's `SHA256SUMS` with `packaging/generate.mjs`, and opens an automation pull request (`automation/packaging`). This repository is itself the tap, the bucket and the flake, so no other repository or token is needed. |
 | Daily | `mcp-registry.yml` | When the version in `server.json` on `main` is not in the official [MCP Registry](https://registry.modelcontextprotocol.io/) yet (it answers 404 for that version), checks that the version is released and that its check image carries the `io.modelcontextprotocol.server.name` label, then publishes `server.json`, signed in with the workflow's GitHub OIDC token: no account, no secret. Otherwise it does nothing. A run started by hand is a dry run unless "dry-run" is unticked. |
 | 1st of the month | `maintenance.yml` (usage) | Records public usage counts in `metrics/usage.json`, one entry per month, and opens a pull request: downloads of each release file, stars, forks, and code-search counts of public workflows using `amet13/overfull@` and public `.bib` files with the `x-overfull` marker. Only public numbers that GitHub already shows; Overfull itself sends nothing anywhere. ghcr pull counts are not in the API without a sign-in, so they are not recorded. |
-| 3rd of the month | `maintenance.yml` (bench) | Runs the reference-check benchmark against the live indexes and opens a pull request with `bench/refs/results.json` and the regenerated numbers in `README.md`; the accuracy page and the home page render it. A run in which an index was switched off after repeated timeouts is not labelled `automerge`: merge it only if the numbers should be published. |
-| Wednesdays | `maintenance.yml` (sources-health) | Asks every reference source (doi.org, CrossRef, dblp, arXiv, OpenAlex, Semantic Scholar, ACL Anthology, Europe PMC) for one known work and one invented title. Sources that stop answering, answer with a bot wall, or no longer find the known work are listed in one issue, "Reference sources need a look", only when they failed in two scheduled runs in a row (the previous run's result is kept in the `sources-health-state` workflow artifact), so one outage between two runs opens nothing. |
 | 5th of the month | `maintenance.yml` (venues-watch) | Compares every venue profile's official pages (and arXiv's build pages) with the text stored when a person last read them, and puts the changed lines, the next edition's call for papers, and profiles not checked for a year in one issue: "Venue profiles need a look". Also checks each style file against the venue's official kit and opens a pull request when a hash changed. |
-| 9th of the month | `maintenance.yml` (refresh-recordings) | Records again the live answers that the offline reference tests replay, and opens a pull request: green is merged, red means a source changed its answers or format. |
 | Thursdays | `interop.yml` | Compares `docs/interop.md` with proofback's copy (also on every pull request that touches the file). The watchdog opens an issue when they differ. |
 | After any of the above, and every six hours | `watchdog.yml` | Opens "Automation failed: <workflow>" when a run on `main`, a scheduled run, an automation branch or a release tag fails, and closes it when the newest run of that workflow there succeeds. When a ci, image or release job never got a runner (GitHub's macOS capacity, a lost runner), it re-runs the failed jobs once; a job that ran and failed is never re-run. The sweep every six hours does the same for the runs the automation starts itself (GitHub reports those to no other workflow), and cancels a run stuck in the queue for 20 minutes without a job, starts it again once and opens an issue. |
 
 Every pull request and every push to `main` goes through the same CI: lint, types and
 unit tests on Linux always; then only what the change can affect
-(`.github/scripts/ci-changes.sh`): unit tests on Windows and on Node 22 and 24 for code,
+(`.github/scripts/ci-changes.sh`): unit tests on Windows for the installer and packaging,
 the image builds and both templates for what goes into an image, the corpus on TeX Live
 for the log rules, and the website for the site and the guide. A change to `ci.yml`,
 the weekly run and a manual run test everything. macOS runs only in the weekly run
@@ -48,10 +45,6 @@ executables before every release. Nothing is merged on a red or missing check.
   limits, what counts toward them, anonymity and disclosure rules are prose: no
   script and no language model extracts them, because a wrong limit would reject a
   correct paper. Only style-file hashes follow the official kit automatically.
-- **Reference sources.** When "Reference sources need a look" is open, read the
-  source module in `packages/core/src/refs/sources/` and the API documentation it
-  links. A bot wall or a new response format needs a code change; an outage needs
-  nothing.
 - **Issues the automation opens.** Each links the failing run. Fix the cause in a
   pull request; the issue closes itself on the next successful run.
 - **Agent evals.** They cost money and run only when you start them
@@ -67,8 +60,8 @@ Patch, minor, hotfix and major releases are made by workflows and agents, with n
   candidate has been out for 7 days.
 - **The v4 contract takes additions only** until a major release: rule ids, check ids, commands, exit codes,
   the JSON report's fields, MCP tool names and arguments, and the Action's inputs and
-  outputs. `packages/cli/test/contract-v4.test.ts` fails when an item of
-  `packages/cli/test/fixtures/contract-v4.json` (written at 4.1.0) disappears. A rule
+  outputs. `scripts/test/contract-v4.test.ts` fails when an item of
+  `tests/fixtures/cli/contract-v4.json` (written at 4.1.0) disappears. A rule
   that is retired stays as an alias that `overfull explain` resolves until the next major version. Never
   remove an item from that file to make the test pass.
 
