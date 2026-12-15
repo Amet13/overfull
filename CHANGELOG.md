@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
-- Docs and site: the pipeline is three tools (paperlock, overfull, proofback) plus the paper-pipeline hub (formerly shipout), which has no site: the header strip and cards link to its GitHub repository. Links, the site header strip and the `pipeline` skill follow; shipout is described as folding into `overfull pack`.
+- Docs and site: the pipeline is three tools (paperlock, overfull, proofback). The header strip, cards, footer, `pipeline` skill and README no longer mention the shared hub repository or shipout.
 
 ## [v0.3.0] - 2026-12-15
 
