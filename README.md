@@ -4,7 +4,7 @@
 
 **Preflight for the paper you already have.**
 
-Before you submit: overfull. After they read it: [proofback](https://github.com/Amet13/proofback).
+Part of the paper pipeline: [paperlock](https://github.com/Amet13/paperlock) → overfull → [proofback](https://github.com/Amet13/proofback)
 
 [Website](https://amet13.github.io/overfull/) ·
 [Guide](https://amet13.github.io/overfull/docs/) ·
@@ -194,12 +194,11 @@ between, while you answer the reviews.
 
 ## The paper pipeline
 
-overfull is one of three tools that cover a paper from experiment to camera-ready:
-[paperlock](https://github.com/Amet13/paperlock) checks that the numbers in the paper match
-your results, overfull checks the build and the venue's rules before you submit,
-[proofback](https://github.com/Amet13/proofback) handles the reviews. overfull also packs the final
-source for the venue and arXiv (`overfull pack`).
-Each works alone and they share one contract (exit codes, `file:line  rule-id  message`, `--json`).
+overfull is one of three tools that cover a paper from experiment to camera-ready: paperlock
+checks that the numbers in the paper match your results, overfull checks the build and the
+venue's rules before you submit (and packs the final source for the venue and arXiv with
+`overfull pack`), proofback handles the reviews. Each works alone and they share one contract
+(exit codes, `file:line  rule-id  message`, `--json`).
 See [the pipeline](https://github.com/Amet13/paperlock/blob/main/docs/pipeline.md).
 
 ## License
