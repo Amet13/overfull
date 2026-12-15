@@ -31,7 +31,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 ```
 
 Add or update Vitest tests for every behaviour change; never skip or loosen one. If you
-change anything in `action/dist`, run `pnpm --filter overfull-action build` and commit it.
+change `action/run.sh`, run `bash action/test.sh "$PWD/target/debug/overfull"`.
 A template change must still build in the slim image: `bash scripts/e2e-templates.sh <image> out`.
 Move `target/` away before `pnpm lint`. CI uses the newest stable clippy (prefer
 `assert_eq!(x.len(), 0)`). After merging main, run the checks again.
@@ -71,7 +71,7 @@ so the required `CI passed` check never reports and automerge stalls. Only on a 
 conflict, merge `origin/main` locally (never rebase or force-push) and push with your own
 git credentials, which starts a push run.
 
-- On a conflict in generated files (`tests/golden/**`, `action/dist/**`, `pnpm-lock.yaml`,
+- On a conflict in generated files (`tests/golden/**`, `pnpm-lock.yaml`,
   generated `CHANGELOG` blocks) take `main`'s version and regenerate it with its script.
 - One open PR per role; claim the issue first; close a PR `main` has superseded with a
   one-line comment.

@@ -63,14 +63,6 @@ jobs:
           jq -e --arg v "${want#pnpm@}" '.packages["node_modules/pnpm"].version == $v' docker/pnpm/package-lock.json > /dev/null
       - name: Version bump script still finds every version
         run: node scripts/bump-version.mjs 99.0.0 --dry-run > /dev/null
-      # Dependabot cannot rebuild action/dist; after its PR merges, regenerate.yml opens a
-      # PR with the rebuilt bundle. Every other change must commit the rebuilt bundle. (ci
-      # also runs on a Dependabot branch, started by automerge.sh after it merged main in.)
-      - name: Bundled Action is up to date
-        if: github.actor != 'dependabot[bot]' && !startsWith(github.head_ref || github.ref_name, 'dependabot/')
-        run: |
-          pnpm --filter overfull-action build
-          git diff --exit-code -- action/dist
       - name: install.sh works (local fake release)
         run: sh scripts/test-install.sh
 
@@ -186,6 +178,8 @@ jobs:
       # The npm/ launcher and the neutral contract test through it, against the debug binary.
       - run: cargo build --locked -p overfull-cli
       - run: OVERFULL_RUST_BIN="$PWD/target/debug/overfull" sh scripts/test-npm-wrapper.sh
+      - name: The Action's script runs the binary and writes its outputs
+        run: bash action/test.sh "$PWD/target/debug/overfull"
 
   # Differential fuzzing of the Rust crates against the TypeScript code (phases 1 and 2 of the
   # rewrite). Fixed seeds and modest rounds, so a failure always reproduces.
@@ -446,10 +440,16 @@ jobs:
           git -c user.name=ci -c user.email=ci@example.invalid commit -qam change
           docker run --rm -v "$PWD:/work" -w /work overfull:ci-slim overfull diff --base HEAD~1
           test -s overfull-diff.pdf
+      - name: The executable the image carries, for the Action
+        run: |
+          id="$(docker create overfull:ci-slim)"
+          docker cp "$id:/usr/local/bin/overfull" "$RUNNER_TEMP/overfull"
+          docker rm "$id" > /dev/null
       - name: Action runs on a built template
         id: action
         uses: ./
         with:
+          binary: ${{ runner.temp }}/overfull
           working-directory: out/thesis
           checks: build,output,references,accessibility,venue
           fail-on: error

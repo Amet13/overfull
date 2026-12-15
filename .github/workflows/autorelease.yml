@@ -2,7 +2,7 @@
 #   - every Monday (cadence in RELEASING.md: a patch release at least 7 days, a minor one at
 #     least 14 days after the last), when shipped files changed since the last release
 #     (features, fixes, dependency, TeX Live and tool updates merged by automerge.yml), it opens a "Release vX.Y.Z+1" pull request
-#     (version bump, CHANGELOG section from the commit subjects, rebuilt action/dist);
+#     (version bump, CHANGELOG section from the commit subjects);
 #     automerge.yml merges it when CI passes;
 #   - daily, when the version in package.json has no tag yet and ci passed on main's head,
 #     it starts release.yml with publish (tag, GitHub release, images).
