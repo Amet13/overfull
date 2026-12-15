@@ -15,8 +15,10 @@ crate-type = ["cdylib", "rlib"]
 overfull-bib = { path = "../overfull-bib" }
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
+overfull-pdf = { path = "../overfull-pdf" }
 overfull-refs = { path = "../overfull-refs" }
 overfull-report = { path = "../overfull-report" }
+overfull-venue = { path = "../overfull-venue" }
 serde = { workspace = true }
 serde_json.workspace = true
 wasm-bindgen = "=0.2.100"
