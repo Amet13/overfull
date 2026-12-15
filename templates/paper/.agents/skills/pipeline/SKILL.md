@@ -1,19 +1,20 @@
 ---
 name: pipeline
-description: Run the four paper-pipeline tools in order (paperlock, overfull, proofback, shipout) and read their findings. Use when the author asks to get a paper ready for submission or camera-ready, or asks which tool to run.
+description: Run the paper-pipeline tools in order (paperlock, overfull, proofback, and the shipout packer while it lasts) and read their findings. Use when the author asks to get a paper ready for submission or camera-ready, or asks which tool to run.
 ---
 
 # Run the paper pipeline
 
-Four small, offline tools cover a paper from experiment to camera-ready. Each
-works alone. Run only the ones the project has installed, in this order:
+Three small, offline tools cover a paper from experiment to camera-ready, plus
+the `shipout` packer from the paper-pipeline hub, which is folding into
+`overfull pack`. Each works alone. Run only the ones the project has installed, in this order:
 
 | Step | Tool | Job | When |
 | ---- | ---- | --- | ---- |
 | 1 | `paperlock` | Paper numbers match the result files | After each new experiment run |
 | 2 | `overfull` | Build, references, anonymity, page limit, venue rules | Before every submission |
 | 3 | `proofback` | Reviewer comments tied to source edits | Rebuttal week |
-| 4 | `shipout` | Flatten, strip, check anonymity, pack for arXiv or camera-ready | Last, before upload |
+| 4 | `shipout` (hub; becoming `overfull pack`) | Flatten, strip, check anonymity, pack for arXiv or camera-ready | Last, before upload |
 
 Check what is installed with `command -v paperlock overfull proofback shipout`.
 Skip a missing tool and say so; do not install anything the author did not ask
