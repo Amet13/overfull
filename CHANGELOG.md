@@ -34,6 +34,7 @@ First release on the shared version line of the paper pipeline: overfull, proofb
 
 ### Fixed
 
+- Windows: the Rust binary understands drive paths (`D:\a\proj`, `D:/a/proj`) and backslashes, so `init`, report paths and the project-root checks work there (the release smoke test of the win-x64 binary failed with "leads outside the project through a symlink").
 - Log parsing: with `-file-line-error`, a file path that TeX wrapped in the middle of a long directory name was cut off, so the
   error was attributed to a truncated file name. The wrapped path is joined again.
 
