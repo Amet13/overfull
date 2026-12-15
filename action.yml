@@ -58,15 +58,45 @@ inputs:
     description: Remove LaTeX comments from the archived .tex files (they are public on arXiv).
     required: false
     default: 'false'
+  binary:
+    description: Path to an overfull executable to use instead of installing the release that matches this Action (for tests).
+    required: false
+    default: ''
 outputs:
   status:
+    value: ${{ steps.run.outputs.status }}
     description: 'Overall status: pass, warn, fail, or skipped when nothing could be checked (no log, PDF or .bib found; the step fails unless fail-on is never).'
   report:
+    value: ${{ steps.run.outputs.report }}
     description: Path to the JSON report (in $RUNNER_TEMP).
   sarif:
+    value: ${{ steps.run.outputs.sarif }}
     description: Path to the SARIF file, when the sarif input is set.
   pack:
+    value: ${{ steps.run.outputs.pack }}
     description: Absolute path to the source archive, when the pack input is set and the archive was written.
 runs:
-  using: node24
-  main: action/dist/index.js
+  using: composite
+  steps:
+    - name: Run overfull
+      id: run
+      shell: bash
+      env:
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        INPUT_CHECKS: ${{ inputs.checks }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_PDF: ${{ inputs.pdf }}
+        INPUT_LOG: ${{ inputs.log }}
+        INPUT_BIB: ${{ inputs.bib }}
+        INPUT_AUX: ${{ inputs.aux }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_OFFLINE: ${{ inputs.offline }}
+        INPUT_MAILTO: ${{ inputs.mailto }}
+        INPUT_ANNOTATIONS: ${{ inputs.annotations }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        INPUT_SARIF: ${{ inputs.sarif }}
+        INPUT_PACK: ${{ inputs.pack }}
+        INPUT_PACK_STRIP_COMMENTS: ${{ inputs.pack-strip-comments }}
+        INPUT_BINARY: ${{ inputs.binary }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: bash "$ACTION_PATH/action/run.sh"

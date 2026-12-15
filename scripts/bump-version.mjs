@@ -9,7 +9,7 @@
 // and CITATION.cff (version, date-released). On a new major version it also moves
 // every `ghcr.io/amet13/overfull:<major>` image tag and `amet13/overfull@v<major>`
 // Action reference in tracked files (templates, docs, site, CLI defaults).
-// CHANGELOG.md is left to you, and so is rebuilding action/dist.
+// CHANGELOG.md is left to you.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,7 +46,6 @@ function mustEdit(rel, re, replacement) {
 for (const rel of [
   'packages/cli/package.json',
   'packages/core/package.json',
-  'action/package.json',
   'gemini-extension.json',
   'npm/package.json',
   'crates/overfull-cli/data/cli.json',
@@ -66,10 +65,7 @@ if (newMajor !== oldMajor) {
   const action = new RegExp(`(amet13/overfull@v)${oldMajor}(?![\\d.])`, 'g');
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
     .split('\0')
-    .filter(
-      (f) =>
-        f && !/^(corpus|action\/dist)\//.test(f) && f !== 'CHANGELOG.md' && !f.endsWith('.pdf'),
-    );
+    .filter((f) => f && !/^corpus\//.test(f) && f !== 'CHANGELOG.md' && !f.endsWith('.pdf'));
   for (const rel of tracked) {
     let text;
     try {
@@ -97,7 +93,7 @@ else if (!dryRun) {
   console.log(`
 Next:
   1. Add a "## [v${next}]" section to CHANGELOG.md.
-  2. pnpm build && pnpm --filter overfull-action build   (action/dist embeds the version)
+  2. pnpm build
   3. pnpm lint && pnpm typecheck && pnpm test && pnpm templates:check
   4. Merge to main. When CI is green: Actions → release → Run workflow on main,
      with "publish" ticked. It tags v${next}, moves v${newMajor} and publishes everything.`);

@@ -7,7 +7,6 @@ corpus/**/*.log -text
 
 # Generated files: collapsed in diffs on GitHub and left out of language stats.
 # Regenerate them instead of editing (CONTRIBUTING.md says how).
-action/dist/** linguist-generated=true -diff
 packages/core/src/**/*.generated.ts linguist-generated=true -diff
 packages/core/test/fixtures/refs/http.json linguist-generated=true -diff
 packages/core/test/fixtures/refs/http-sources.json linguist-generated=true -diff

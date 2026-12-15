@@ -79,7 +79,11 @@ a release commit by its full 40-character SHA instead,
 `uses: amet13/overfull@<full commit SHA> # v4.0.0`; GitHub rejects short SHAs
 in `uses:`, and Dependabot keeps SHA pins up to date.
 
-The Action writes problems as annotations (at most 50), adds a Markdown report
+The Action is a composite action: it downloads the `overfull` executable that
+matches its own version (checked against the release's `SHA256SUMS`) and runs
+`overfull check` and, with `pack`, `overfull pack`. It needs a Linux or macOS
+runner and `curl`; on Windows, install overfull with `install.ps1` and run it
+in a step. The Action writes problems as annotations (at most 50), adds a Markdown report
 to the job summary, and fails the step according to `fail-on`. It does not build
 the document or run latexdiff. It runs veraPDF only if `verapdf` is installed on
 the runner; otherwise the accessibility check reports `verapdf-not-run` as
@@ -87,11 +91,9 @@ the runner; otherwise the accessibility check reports `verapdf-not-run` as
 checks in the Docker image) or install veraPDF on the runner before this step. An invalid input or `overfull.yml` fails the step with exit code 2.
 
 Text from your documents (log excerpts, titles, file names, error messages)
-could contain GitHub workflow commands. Overfull neutralizes it: stderr is
-always escaped, and the commands Overfull itself prints run inside a
-`stop-commands` guard on stderr, so only the annotations it writes on purpose
-take effect. The `--json` and `--markdown` output of the CLI stays clean in
-Actions.
+could contain GitHub workflow commands. Overfull neutralizes it: its output is
+escaped and printed inside a `stop-commands` guard, so only the annotations it
+writes on purpose take effect.
 
 ### Inputs
 

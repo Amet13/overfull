@@ -3,8 +3,6 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join, resolve } from 'node:path';
 import type { Report } from '@overfull/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readInputs } from '../../../action/src/inputs.js';
-import { escapeData, outputRecord } from '../../../action/src/output.js';
 import { refsCachePath, userCacheDir } from '../src/cache.js';
 import { runCheck } from '../src/check.js';
 import { buildHelp, latexmkArgs } from '../src/commands/build.js';
@@ -108,23 +106,6 @@ describe('S2: workflow commands in printed text', () => {
     // An unknown rule id is echoed back on stderr.
     await main(['explain', '\n::error::pwned'], io);
     expect(io.stderrText()).not.toMatch(/^::error/m);
-  });
-
-  it('writes step outputs with a random delimiter', () => {
-    const a = outputRecord('status', 'pass');
-    const b = outputRecord('status', 'pass');
-    expect(a).not.toBe(b);
-    expect(a).toMatch(/^status<<ghadelimiter_[0-9a-f-]{36}\npass\nghadelimiter_[0-9a-f-]{36}\n$/);
-    expect(() => outputRecord('x', 'a\nEOF\nb', 'EOF')).toThrow();
-    expect(escapeData('a\nb%')).toBe('a%0Ab%25');
-  });
-
-  it('C8: the Action resolves working-directory with path.isAbsolute', () => {
-    const rel = readInputs({ 'INPUT_WORKING-DIRECTORY': 'paper' }, '/ws');
-    expect(rel.check.cwd).toBe(resolve('/ws', 'paper'));
-    const abs = readInputs({ 'INPUT_WORKING-DIRECTORY': '/abs/dir' }, '/ws');
-    expect(abs.check.cwd).toBe('/abs/dir');
-    expect(abs.check.engine).toBe('local');
   });
 });
 

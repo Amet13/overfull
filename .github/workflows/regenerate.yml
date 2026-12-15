@@ -1,6 +1,6 @@
-# Rebuilds what is generated and committed (action/dist, the agent files in the templates,
+# Rebuilds what is generated and committed (the agent files in the templates,
 # the venue module) and opens a pull request when anything changed: Dependabot updates
-# the dependencies but cannot rebuild the bundled Action. automerge.yml starts this after
+# the dependencies but cannot rebuild them. automerge.yml starts this after
 # every automatic merge; it also runs weekly.
 name: regenerate
 

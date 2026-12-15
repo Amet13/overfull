@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- The GitHub Action is a composite action: it installs the `overfull` executable that matches its version and runs `overfull check` and `overfull pack`. Inputs and outputs are unchanged. It needs a Linux or macOS runner (on Windows, install `install.ps1` and run it in a step). The bundled Node 24 build in `action/dist` is gone.
 - Docs and site: the pipeline is three tools (paperlock, overfull, proofback). The header strip, cards, footer, `pipeline` skill and README no longer mention the shared hub repository or shipout.
 
 ## [v0.3.0] - 2026-12-15
