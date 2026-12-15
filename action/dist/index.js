@@ -23142,6 +23142,9 @@ var init_cache2 = __esm({
     };
     PRUNE_AFTER_MS = 30 * 24 * 60 * 60 * 1e3;
     FileCache = class {
+      data = {};
+      dirty = false;
+      path;
       constructor(path) {
         this.path = path;
         try {
@@ -23152,9 +23155,6 @@ var init_cache2 = __esm({
           this.data = {};
         }
       }
-      path;
-      data = {};
-      dirty = false;
       get(key) {
         return this.data[key];
       }
@@ -129755,13 +129755,13 @@ var init_stdio = __esm({
     init_protocol();
     MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
     LineSplitter = class {
-      constructor(limit = MAX_MESSAGE_BYTES) {
-        this.limit = limit;
-      }
-      limit;
       chunks = [];
       size = 0;
       skipping = false;
+      limit;
+      constructor(limit = MAX_MESSAGE_BYTES) {
+        this.limit = limit;
+      }
       push(chunk) {
         const events = [];
         let start = 0;
