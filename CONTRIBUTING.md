@@ -13,8 +13,7 @@ pnpm test
 ```
 
 You need Rust (stable) and Node 22 or newer for the scripts and the website, with pnpm 12 (`corepack enable` or
-`npm install -g pnpm@12`). Docker is needed for anything that
-compiles LaTeX (corpus, templates, end-to-end tests).
+`npm install -g pnpm@12`). Docker is needed to record and verify the corpus.
 
 No local toolchain? Open the repository in a dev container (VS Code "Reopen in
 Container", or GitHub Codespaces); it installs, builds and is ready for `pnpm test`.
@@ -92,8 +91,7 @@ sh scripts/build-wasm.sh && pnpm --filter site check && pnpm --filter site build
 
 If you changed `action/run.sh`: `bash action/test.sh "$PWD/target/debug/overfull"`.
 
-`make help` lists the Docker tasks (`make image`, `make corpus`, `make e2e`).
-`make e2e` builds every template in the image.
+`make help` lists the tasks (`make corpus` needs Docker).
 
 ## Releases
 

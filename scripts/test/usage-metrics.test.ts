@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   collect,
   merge,
-  parseGhcrPulls,
   rateLimitWait,
   SEARCHES,
   summary,
@@ -43,7 +42,6 @@ const releases = [
 const healthy: [string, Answer | Answer[]][] = [
   ['/repos/Amet13/overfull/releases', { body: releases }],
   ['/repos/Amet13/overfull', { body: { stargazers_count: 101, forks_count: 9 } }],
-  ['pkgs/container', { text: '<span>Total downloads</span>\n<h3 title="1,234">1.2K</h3>' }],
   [encodeURIComponent(SEARCHES.workflowsUsingAction), { body: { total_count: 4 } }],
   [encodeURIComponent(SEARCHES.bibFilesWithMarker), { body: { total_count: 2 } }],
 ];
@@ -66,7 +64,7 @@ function deps(routes = healthy) {
 }
 
 describe('usage-metrics', () => {
-  it('records stars, forks, release downloads, ghcr pulls and search counts', async () => {
+  it('records stars, forks, release downloads and search counts', async () => {
     const { d } = deps();
     const { entry, notes } = await collect(d);
     expect(entry).toEqual({
@@ -76,7 +74,6 @@ describe('usage-metrics', () => {
       forks: 9,
       releaseDownloads: 15,
       releaseDownloadsByTag: { 'v3.1.2': 12, 'v3.1.1': 3 },
-      ghcrPulls: 1234,
       workflowsUsingAction: 4,
       bibFilesWithMarker: 2,
     });
@@ -89,7 +86,7 @@ describe('usage-metrics', () => {
       headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(NOW / 1000 + 30) },
     };
     const routes: [string, Answer | Answer[]][] = [
-      ...healthy.slice(0, 3),
+      ...healthy.slice(0, 2),
       [encodeURIComponent(SEARCHES.workflowsUsingAction), [limited, { body: { total_count: 6 } }]],
       [encodeURIComponent(SEARCHES.bibFilesWithMarker), [limited, limited]],
     ];
@@ -99,20 +96,6 @@ describe('usage-metrics', () => {
     expect(entry.bibFilesWithMarker).toBeNull();
     expect(slept).toEqual([31_000, 31_000]);
     expect(notes.join('\n')).toMatch(/x-overfull.*HTTP 403 \(rate limited\)/);
-  });
-
-  it('a ghcr page that cannot be read is null, not a failure', async () => {
-    const routes: [string, Answer | Answer[]][] = [
-      healthy[0] as [string, Answer],
-      healthy[1] as [string, Answer],
-      ['pkgs/container', { status: 404 }],
-      ...healthy.slice(3),
-    ];
-    const { d } = deps(routes);
-    const { entry, notes } = await collect(d);
-    expect(entry.ghcrPulls).toBeNull();
-    expect(notes).toEqual(['ghcr pulls: HTTP 404']);
-    expect(parseGhcrPulls('<html>no counts</html>')).toBeNull();
   });
 
   it('a failing repository or releases request fails the run', async () => {
@@ -153,9 +136,8 @@ describe('usage-metrics', () => {
     h = merge(h, e('2026-12', 100));
     h = merge(h, e('2026-12', 101));
     expect(h.entries).toEqual([e('2026-11', 90), e('2026-12', 101)]);
-    const text = summary(h, ['ghcr pulls: HTTP 404']);
+    const text = summary(h, ['code search: HTTP 403']);
     expect(text).toContain('| Stars | 101 (+11) |');
-    expect(text).toContain('| ghcr.io pulls | not available |');
-    expect(text).toContain('- ghcr pulls: HTTP 404');
+    expect(text).toContain('- code search: HTTP 403');
   });
 });

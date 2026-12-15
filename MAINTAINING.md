@@ -9,17 +9,14 @@ is still yours.
 
 | When | Workflow | What it does |
 | --- | --- | --- |
-| Mondays | Dependabot | One pull request for npm packages, GitHub Actions (also in the templates' workflows) and Docker base images, including the pinned TeX Live image (a multi-ecosystem group). Only versions at least 7 days old are proposed (30 days for an npm major version; security updates at once), and pnpm installs nothing younger than 7 days (`minimumReleaseAge`). The pull request is labelled `automerge` when it holds only patch, minor and digest updates; a week with a major update waits for you (merge it, or close it and add an `ignore` for that major). |
-| Tuesdays | `maintenance.yml` (update-pins) | Updates what Dependabot cannot: the Rust toolchain version and veraPDF in `docker/Dockerfile` (veraPDF with its SHA-256), and pnpm in `packageManager` and `docker/pnpm` together. |
+| Mondays | Dependabot | One pull request for npm packages, GitHub Actions (also in the templates' workflows) and the corpus's pinned TeX Live image (a multi-ecosystem group). Only versions at least 7 days old are proposed (30 days for an npm major version; security updates at once), and pnpm installs nothing younger than 7 days (`minimumReleaseAge`). The pull request is labelled `automerge` when it holds only patch, minor and digest updates; a week with a major update waits for you (merge it, or close it and add an `ignore` for that major). |
 | After each merge, and Wednesdays | `regenerate.yml` | Rebuilds the agent files in the templates and the venue module, and opens a pull request when they changed (Dependabot cannot rebuild them). |
 | When ci or codeql finishes | `automerge.yml` | Merges a same-repository pull request labelled `automerge`, opened by you, the repository's workflows or Dependabot, once every check on its head commit has passed (anyone else's pull request is never merged automatically, label or not). A pull request behind `main` is not merged: `main` is merged into it and ci runs again. After the merge it starts ci, codeql and regenerate on `main`, and image and pages when the changed files match their path filters (a merge made by a workflow starts no workflows by itself). image publishes `edge` and `sha-*` only once ci passed on that commit. A pull request that adds a pre-release version (`-alpha`, `-beta`, `-rc`, `-canary`, `-next`) to `pnpm-lock.yaml` is never merged or labelled: `.github/scripts/prerelease-guard.sh` removes the label and comments with the versions. |
 | Sundays | `ci.yml` | The full CI on `main`, macOS included, so a change outside the repository (runner images, registries) is noticed without a commit. |
 | Tuesdays | `codeql.yml` | CodeQL analysis of the scripts, the website and the workflows on `main`. |
 | Mondays | `scorecard.yml` | OpenSSF Scorecard of the repository settings and workflows. |
 | Mondays | `autorelease.yml` (propose) | When shipped files changed since the last release and the last release is old enough (7 days, 14 when `[Unreleased]` has `### Added` entries, see [RELEASING.md](RELEASING.md)), opens "Release vX.Y.Z": a minor bump when `[Unreleased]` has `### Added` entries, else a patch bump (never a major one); a dated CHANGELOG section from `[Unreleased]` plus the commit subjects (dependency bumps folded into one line). |
-| Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with executables, Homebrew and Scoop files, and the two images (`-slim`, `-check`). Everything is built first (the images too, when `main` has none for that commit); the publishing job runs in the `release` environment, so it runs without an approval (the environment has no reviewer), then tags the images and creates the release. |
-| After each release | `release.yml` (package-manifests) | Writes `Formula/overfull.rb` (Homebrew), `bucket/overfull.json` (Scoop), `flake.nix` (Nix) and `server.json` (MCP Registry) from the release's `SHA256SUMS` with `packaging/generate.mjs`, and opens an automation pull request (`automation/packaging`). This repository is itself the tap, the bucket and the flake, so no other repository or token is needed. |
-| Daily | `mcp-registry.yml` | When the version in `server.json` on `main` is not in the official [MCP Registry](https://registry.modelcontextprotocol.io/) yet (it answers 404 for that version), checks that the version is released and that its check image carries the `io.modelcontextprotocol.server.name` label, then publishes `server.json`, signed in with the workflow's GitHub OIDC token: no account, no secret. Otherwise it does nothing. A run started by hand is a dry run unless "dry-run" is unticked. |
+| Daily | `autorelease.yml` (publish) | When `package.json` holds a version that has no tag yet and CI passed on `main`, starts `release.yml` with publish: tag, GitHub release with the executables. Everything is built first; the publishing job runs in the `release` environment, so it runs without an approval (the environment has no reviewer), then creates the tag and release. |
 | 1st of the month | `maintenance.yml` (usage) | Records public usage counts in `metrics/usage.json`, one entry per month, and opens a pull request: downloads of each release file, stars, forks, and code-search counts of public workflows using `amet13/overfull@` and public `.bib` files with the `x-overfull` marker. Only public numbers that GitHub already shows; Overfull itself sends nothing anywhere. ghcr pull counts are not in the API without a sign-in, so they are not recorded. |
 | 5th of the month | `maintenance.yml` (venues-watch) | Compares every venue profile's official pages (and arXiv's build pages) with the text stored when a person last read them, and puts the changed lines, the next edition's call for papers, and profiles not checked for a year in one issue: "Venue profiles need a look". Also checks each style file against the venue's official kit and opens a pull request when a hash changed. |
 | Thursdays | `interop.yml` | Compares `docs/interop.md` with proofback's copy (also on every pull request that touches the file). The watchdog opens an issue when they differ. |
@@ -28,7 +25,7 @@ is still yours.
 Every pull request and every push to `main` goes through the same CI: lint, types and
 unit tests on Linux always; then only what the change can affect
 (`.github/scripts/ci-changes.sh`): unit tests on Windows for the installer and packaging,
-the image builds and both templates for what goes into an image, the corpus on TeX Live
+the corpus on TeX Live
 for the log rules, and the website for the site and the guide. A change to `ci.yml`,
 the weekly run and a manual run test everything. macOS runs only in the weekly run
 (GitHub's macOS runners are often busy), and release.yml builds and runs the macOS
@@ -83,10 +80,8 @@ Set these once; the workflows cannot set them:
    follow-up workflows, so their own ci run merges them or opens "Automation failed:
    ci on automation/…"; `watchdog.yml` finds them every six hours. See AGENTS.md for
    how agents land them.
-3. **Packages:** make `ghcr.io/amet13/overfull` public (Package settings → Change
-   visibility), so anyone can pull the images.
-4. **Release environment:** `release` must have no required reviewers, so releases need no approval.
-5. **Release tags (recommended):** Settings → Rules → Rulesets → New tag
+3. **Release environment:** `release` must have no required reviewers, so releases need no approval.
+4. **Release tags (recommended):** Settings → Rules → Rulesets → New tag
    ruleset, target `v*`, restrict creations, updates and deletions. In the bypass
    list put only you (the Repository admin role) and the GitHub Actions app,
    because `release.yml` creates `vX.Y.Z` and moves the major tag (`v4`) itself, after your

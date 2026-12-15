@@ -640,8 +640,8 @@ pub fn render_makefile(d: &Detected) -> String {
     flags.push("-interaction=nonstopmode");
     flags.push("-file-line-error");
     let tpl = r#"# Makefile: shortcuts for building and checking the document.
-# Written by `overfull init --here`. Uses the `overfull` CLI when it is installed;
-# otherwise everything runs in the Overfull Docker image, so the only requirement is Docker.
+# Written by `overfull init --here`. Needs the `overfull` CLI. Without a
+# local latexmk, the TeX Live Docker image runs it.
 #   make build                          build the PDF (@ENGINE@)
 #   make build IMAGE=overfull:dev       use another image
 #   make cite ARGS=10.1145/3442188.3445922   add a verified reference
@@ -657,16 +657,11 @@ RULE   ?=
 LATEXMK_FLAGS ?= @FLAGS@
 MAIN   ?= @MAIN@
 
-OVERFULL := $(shell command -v overfull 2>/dev/null)
 # Run as your own user so build files are not owned by root.
 DOCKER   := docker run --rm -t -u "$(shell id -u):$(shell id -g)" -e HOME=/tmp \
             -v "$(CURDIR):/work" -w /work $(IMAGE)
 
-ifdef OVERFULL
-  RUN_OVERFULL = overfull
-else
-  RUN_OVERFULL = $(DOCKER) overfull
-endif
+RUN_OVERFULL = overfull
 
 # latexmk directly, for the targets that need its options (watch, clean).
 ifneq ($(shell command -v latexmk 2>/dev/null),)
@@ -681,7 +676,7 @@ endif
 help: ## Show this help
 @T@@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  make %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-build: ## Build the PDF (overfull build; missing packages are installed in Docker)
+build: ## Build the PDF (overfull build)
 @T@$(RUN_OVERFULL) build $(ARGS)
 
 watch: ## Rebuild the PDF on every save
@@ -731,11 +726,10 @@ fn makefile_snippet(d: &Detected) -> String {
 /// The GitHub Actions workflow: modelled on templates/paper/.github/workflows/preflight.yml.
 #[must_use]
 pub fn render_workflow(d: &Detected) -> String {
-    let tpl = r#"# Build the PDF in the Overfull image, run the preflight and publish results.
+    let tpl = r#"# Build the PDF in the TeX Live image, run the preflight and publish results.
 # Written by `overfull init --here`. Engine: @ENGINE@ (@ENGINEHOW@).
 # Push: PDF artifact + job summary. Pull request: also a PDF of the changes.
-# Uses the image @IMAGE@: the packages most papers need, and `overfull build`
-# installs anything else it lacks.
+# Runs in the official TeX Live image; the overfull CLI is installed from its release.
 name: preflight
 
 on:
@@ -767,6 +761,11 @@ jobs:
       # runner user: let git (used by `overfull diff`) trust this one directory.
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install overfull
+        run: |
+          curl -fsSL https://amet13.github.io/overfull/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build
         run: overfull build

@@ -45,13 +45,13 @@ description: Fix LaTeX build failures and problems that reach the PDF (TeX error
 ## Missing packages
 
 If a package is missing from the local TeX installation, build in Docker (the
-one case where you pass `--engine`; the image installs packages it lacks):
+one case where you pass `--engine`; the image has the full TeX Live):
 
 ```sh
 overfull build --engine docker
 ```
 
-Without `overfull` on PATH, `make build` already runs in Docker. Never install
+Never install
 TeX packages or fonts globally, and do not switch engines except via the
 documented arXiv path (`prepare-arxiv`). If the package is also missing in
 Docker, tell the author.

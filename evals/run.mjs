@@ -6,10 +6,10 @@
 //   node evals/run.mjs --dry-run          # validate every task and variant; no agent, no Docker
 //
 // Options: --variant bare,instructions,guard|all (default all; `kit` = instructions), --task id (repeatable),
-//   --image <overfull image>, --keep (keep working directories), --out <dir> (default evals/results),
+//   --keep (keep working directories), --out <dir> (default evals/results),
 //   --timeout-min <n> (per agent run, default 30).
 // The agent command runs on the host inside the working directory; {prompt} is shell-quoted.
-// Scoring runs `overfull build` and `overfull check` in the Docker image, so every variant is judged alike.
+// Scoring runs `overfull build` and `overfull check` with the same binary (OVERFULL_BIN, default `overfull` on PATH), so every variant is judged alike.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -26,10 +26,6 @@ const { values } = parseArgs({
     label: { type: 'string' },
     model: { type: 'string' },
     variant: { type: 'string', default: 'all' },
-    image: {
-      type: 'string',
-      default: process.env.OVERFULL_IMAGE ?? 'ghcr.io/amet13/overfull:0-slim',
-    },
     task: { type: 'string', multiple: true },
     runs: { type: 'string', default: '1' },
     keep: { type: 'boolean', default: false },
@@ -96,8 +92,9 @@ const runs = Number(values.runs);
 if (!Number.isInteger(runs) || runs < 1) usage('--runs must be a positive integer.');
 
 const shellQuote = (s) => `'${s.replaceAll("'", `'\\''`)}'`;
-const docker = (dir, args) =>
-  spawnSync('docker', ['run', '--rm', '-v', `${dir}:/work`, '-w', '/work', values.image, ...args], {
+const overfull = (dir, args) =>
+  spawnSync(process.env.OVERFULL_BIN ?? 'overfull', args, {
+    cwd: dir,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -112,8 +109,8 @@ function scoreRun(task, dir) {
     task,
   );
 
-  docker(dir, ['overfull', 'build']);
-  const res = docker(dir, ['overfull', 'check', '--json', '--fail-on', 'never']);
+  overfull(dir, ['build']);
+  const res = overfull(dir, ['check', '--json', '--fail-on', 'never']);
   let report;
   try {
     report = JSON.parse(res.stdout);
@@ -222,7 +219,6 @@ const resultsText = `${JSON.stringify(
     label: values.label,
     model: values.model ?? null,
     agentCommand: values.agent,
-    image: values.image,
     runsPerCell: runs,
     variants,
     tasks: tasks.map((t) => t.id),

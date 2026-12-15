@@ -2,7 +2,7 @@
 
 Small, honest measurements of whether the kit helps AI agents produce a paper
 that passes preflight. Each task prepares a project, runs an agent with a
-prompt, then scores the result with `overfull check` in the Docker image and
+prompt, then scores the result with `overfull check` and
 by what the agent changed.
 
 No numbers are published from this folder until someone has run the agents:
@@ -35,12 +35,11 @@ Options:
 | `--runs <n>` | Runs per task and variant (default 1). Use 3 or more: one run says little. |
 | `--variant` | `bare`, `instructions`, `guard`, a comma list, or `all` (default). `kit` is an alias of `instructions`. |
 | `--task <id>` | Only this task; repeatable. |
-| `--image <ref>` | Overfull image used for scoring (default `ghcr.io/amet13/overfull:0-slim`, or `OVERFULL_IMAGE`). |
 | `--keep` | Keep the working directories and print their paths. |
 | `--out <dir>` | Where to write results (default `evals/results`). |
 | `--dry-run` | Validate and prepare everything, call nothing. Needs `git` only. |
 
-Scoring needs Docker. The agent runs on the host, so the agent command and its
+Scoring needs the `overfull` command (`OVERFULL_BIN` names another path) and a way to build (local TeX Live or Docker). The agent runs on the host, so the agent command and its
 credentials are yours to set up. The `guard` variant calls `overfull guard
 --hook` from the agent's hook, so `overfull` must be on the `PATH` of the
 machine that runs the agent.
@@ -83,7 +82,7 @@ Planned, not added: **`respond-to-reviewer-proofback`**. Same paper and comment 
 is installed. It checks that the agent imports with `proofback import --round`,
 keeps `.proofback/` out of git when told to, commits once per item id, resolves
 each item with `proofback resolve`, and never quotes reviewer text in a commit
-message. Every run needs a paid agent and proofback in the eval image, so it is
+message. Every run needs a paid agent and proofback, so it is
 not a task file yet; CI only runs `--dry-run`, which cannot score it.
 
 No bibliographic data in a task is written from memory. The reading list and the
@@ -164,7 +163,7 @@ exit code and any variant note.
 ## Results file
 
 `evals/results/<date>-<label>.json`: `date`, `label`, `model` (verbatim),
-`agentCommand`, `image`, `runsPerCell`, `variants`, `tasks`, and
+`agentCommand`, `runsPerCell`, `variants`, `tasks`, and
 
 - `summary`: one row per task and variant with `n`, `pass` and `clean`
   as `{k, n, rate, low, high}` (Wilson 95% interval, computed in

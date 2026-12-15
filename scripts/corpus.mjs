@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 // Corpus runner for the build-log rules.
 //
-//   node scripts/corpus.mjs --capture [id...]   compile cases in Docker, write corpus/<id>/main.log
+//   node scripts/corpus.mjs --capture [id...]   compile cases in Docker (the image corpus/Dockerfile pins), write corpus/<id>/main.log
 //   node scripts/corpus.mjs --verify  [id...]   recompile into a temp dir and check that the
 //                                               expected rules fire (and fixed.tex is clean)
 //   node scripts/corpus.mjs --check   [id...]   check the committed main.log files only (no Docker)
 //
 //   node scripts/corpus.mjs --print-image       print the TeX Live image the cases compile in
 //
-// The TeX Live image is the one docker/Dockerfile pins for its texbase-full stage (read from
-// the Dockerfile, so the corpus and the images cannot drift apart); OVERFULL_TEX_IMAGE
+// The TeX Live image is the one corpus/Dockerfile pins (Dependabot moves its digest); OVERFULL_TEX_IMAGE
 // overrides it. The logs are read by the `overfull` binary (OVERFULL_BIN, default target/release/overfull).
 
 import { execFileSync, spawn } from 'node:child_process';
@@ -21,20 +20,15 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
-/** The image of the Dockerfile's `texbase-full` stage (`FROM texlive/texlive:…@sha256:… AS texbase-full`). */
-function dockerfileTexImage() {
-  const dockerfile = readFileSync(join(ROOT, 'docker/Dockerfile'), 'utf8');
-  const m = /^FROM\s+(texlive\/texlive:\S+@sha256:[0-9a-f]{64})\s+AS\s+texbase-full\s*$/m.exec(
-    dockerfile,
-  );
-  if (!m)
-    throw new Error(
-      'docker/Dockerfile has no pinned `FROM texlive/texlive:…@sha256:… AS texbase-full`',
-    );
+/** The TeX Live image corpus/Dockerfile pins (`FROM texlive/texlive:…@sha256:…`). */
+function pinnedTexImage() {
+  const dockerfile = readFileSync(join(ROOT, 'corpus/Dockerfile'), 'utf8');
+  const m = /^FROM\s+(texlive\/texlive:\S+@sha256:[0-9a-f]{64})\s*$/m.exec(dockerfile);
+  if (!m) throw new Error('corpus/Dockerfile has no pinned `FROM texlive/texlive:…@sha256:…`');
   return m[1];
 }
 
-const IMAGE = process.env.OVERFULL_TEX_IMAGE || dockerfileTexImage();
+const IMAGE = process.env.OVERFULL_TEX_IMAGE || pinnedTexImage();
 const CORPUS = join(ROOT, 'corpus');
 const CONCURRENCY = Number(process.env.OVERFULL_CORPUS_JOBS || 4);
 const ENGINES = new Set(['lualatex', 'pdflatex', 'xelatex']);
@@ -97,16 +91,9 @@ async function compile(testCase, { fixed = false } = {}) {
       typeof process.getuid === 'function'
         ? [`--user`, `${process.getuid()}:${process.getgid()}`]
         : [];
-    let result;
-    if (process.env.OVERFULL_TEX_LOCAL) {
-      // Already inside a TeX Live image (CI runs the corpus in the Overfull image).
-      const [cmd, ...args] = commandFor(testCase.spec);
-      result = await run(cmd, args, { cwd: work });
-    } else {
-      const docker = ['run', '--rm', '--network', 'none', ...user, '-e', 'HOME=/tmp'];
-      docker.push('-v', `${work}:/w`, '-w', '/w', IMAGE, ...commandFor(testCase.spec));
-      result = await run('docker', docker);
-    }
+    const docker = ['run', '--rm', '--network', 'none', ...user, '-e', 'HOME=/tmp'];
+    docker.push('-v', `${work}:/w`, '-w', '/w', IMAGE, ...commandFor(testCase.spec));
+    const result = await run('docker', docker);
     let log;
     try {
       log = await readFile(join(work, 'main.log'), 'utf8');

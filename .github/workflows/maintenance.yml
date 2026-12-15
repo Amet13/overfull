@@ -1,6 +1,5 @@
 # The repository's scheduled upkeep, one job per task. Each runs on its own schedule,
 # and any one can be started by hand (Actions → maintenance → Run workflow → task).
-#   update-pins         Tuesdays: Node.js, veraPDF and pnpm pins Dependabot cannot update (pull request).
 #   venues-watch        5th of the month: venue pages changed since last read, next editions, style-file hashes (issue, pull request).
 #   usage               1st of the month: public usage counts (downloads, stars, code search) added to metrics/usage.json (pull request).
 # Pull requests are merged by automerge.yml when CI passes; issues close themselves
@@ -9,7 +8,6 @@ name: maintenance
 
 on:
   schedule:
-    - cron: "37 5 * * 2"
     - cron: "11 6 5 * *"
     - cron: "41 5 1 * *"
   workflow_dispatch:
@@ -17,50 +15,12 @@ on:
       task:
         description: Task to run
         type: choice
-        options: [update-pins, venues-watch, usage]
+        options: [venues-watch, usage]
 
 permissions:
   contents: read
 
 jobs:
-  update-pins:
-    name: update-pins
-    if: github.event.schedule == '37 5 * * 2' || inputs.task == 'update-pins'
-    concurrency:
-      group: maintenance-update-pins
-      cancel-in-progress: false
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-      - name: Update the pins
-        run: node scripts/update-pins.mjs | tee "$RUNNER_TEMP/changes.txt"
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Refresh the pnpm lockfile
-        run: pnpm install --lockfile-only --ignore-scripts
-      - name: Open a pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo "Updates the pins Dependabot cannot update:"
-            echo
-            sed 's/^/- /' "$RUNNER_TEMP/changes.txt"
-            echo
-            echo "Hashes come from nodejs.org's SHASUMS256.txt and from the veraPDF download itself."
-          } > "$RUNNER_TEMP/body.md"
-          bash .github/scripts/automation-pr.sh pins "Update pinned tools" "$RUNNER_TEMP/body.md"
-
   venues-watch:
     name: venues-watch
     if: github.event.schedule == '11 6 5 * *' || inputs.task == 'venues-watch'

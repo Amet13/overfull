@@ -5,28 +5,8 @@ order: 4
 section: Start
 ---
 
-There are three ways to run Overfull in GitHub Actions. Pick the lightest one
-that does what you need.
-
-- **No image: the Action alone.** Fastest to start. It checks the log, PDF
-  and bibliography your workflow built. veraPDF is not installed on the
-  runner, so the accessibility check reports `verapdf-not-run` unless you
-  install it.
-- **The `-check` image** (`ghcr.io/amet13/overfull:0-check`). The CLI, veraPDF
-  and poppler without TeX Live. Use it as a job container, or with
-  `docker run`, when you build the PDF elsewhere but want the full
-  accessibility check. It cannot build a document.
-- **The slim image** (`ghcr.io/amet13/overfull:0-slim`). Adds TeX Live's basic
-  scheme and the packages most papers need, so it also builds the PDF;
-  `overfull build` installs any other package on demand. This is what the template
-  workflow and `overfull init --here` use. v4 has no full TeX Live image.
-
-```yaml
-    steps:
-      - uses: actions/checkout@v7
-      # ... build paper.pdf elsewhere ...
-      - run: docker run --rm -v "$PWD:/work" -w /work ghcr.io/amet13/overfull:0-check overfull check
-```
+There are two ways to run Overfull in GitHub Actions: the Action, which checks files
+your workflow already built, and the template workflow, which builds the PDF too.
 
 The rest of this page covers the Action and the template workflow.
 
@@ -34,8 +14,7 @@ The rest of this page covers the Action and the template workflow.
   produced: the log, the PDF, the bibliography. Use it to add Overfull to an
   existing LaTeX workflow.
 - **The template workflow** (`.github/workflows/preflight.yml` in each template)
-  builds the PDF in the Overfull Docker image, runs every check including
-  veraPDF, and builds a highlighted-changes PDF for pull requests.
+  builds the PDF in the official TeX Live Docker image, installs the CLI, runs every check,, and builds a highlighted-changes PDF for pull requests.
 
 ## The Action
 
@@ -164,19 +143,17 @@ line, `overfull check --sarif > overfull.sarif` writes the same file.
 ## The template workflow
 
 Projects made with `overfull init` include a workflow that runs its job in
-`ghcr.io/amet13/overfull` (TeX Live 2026, pinned) and:
+`texlive/texlive` (the official TeX Live image), installs `overfull` from its release and:
 
 1. builds the PDF with `latexmk` (the paper template also builds with pdfLaTeX,
    `latexmk -pdf -jobname=paper-arxiv`, because arXiv does not run LuaLaTeX);
 2. runs `overfull check` three times: once to write the Markdown report to the
    job summary, once to print annotations, and once to set the job status.
-   veraPDF is part of the image, so the accessibility check runs it;
 3. on pull requests, runs `overfull diff` against the base branch;
 4. uploads the PDFs (including the highlighted-changes PDF) and logs as one
    artifact named `pdf`.
 
-Use it as is, or copy its steps into your own workflow. Because the build runs
-in the same image as `make build`, a PDF that builds locally builds in CI.
+Use it as is, or copy its steps into your own workflow. Because `make build` uses the same image when there is no local TeX Live, a PDF that builds there builds in CI.
 
 ## Reference lookups in CI
 

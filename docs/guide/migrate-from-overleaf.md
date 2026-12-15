@@ -104,7 +104,7 @@ read 2026-11-10.)
    ```
 
    The [GitHub Action](./action.md) page lists every input, and the template
-   workflow shows a build in the Overfull Docker image.
+   workflow shows a build in the TeX Live Docker image.
 3. Add an `overfull.yml` for your main file and bibliography (see
    [Configuration](./config.md)).
 4. Each time you push Overleaf changes to GitHub, the workflow runs. Fix

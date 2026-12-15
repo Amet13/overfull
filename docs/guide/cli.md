@@ -150,7 +150,7 @@ Output goes to `build.outDir` from `overfull.yml` (passed as `-outdir` and
 Only build projects you trust: a `.latexmkrc` is Perl code that `latexmk` runs.
 
 Without `--image`, the image is `$OVERFULL_IMAGE` if set, else `build.image`
-from `overfull.yml`, else `ghcr.io/amet13/overfull:0-slim`. Exit codes: 0 built,
+from `overfull.yml`, else `texlive/texlive:latest`. Exit codes: 0 built,
 1 build failed, 2 usage error, 70 internal error. With `--json`, a build that fails before LaTeX
 writes a log prints `{"error": {"code": "build-failed", "message", "exitCode"}}`.
 
@@ -219,8 +219,8 @@ those files. Any other extension is a usage error (exit 2).
 | `--supplement-max-mb N` | Size limit of the supplement in MB, from the venue call. |
 | `--supplement-author a,b` | Author names to look for in the supplement (git user names are added). |
 | `--no-verapdf` | Do not run veraPDF, even if it is installed. |
-| `--engine e` | Where veraPDF and `pdffonts` run when they are not installed: `auto` (the Overfull image, when Docker already has it), `docker` or `local`. |
-| `--image name` | Docker image for veraPDF and `pdffonts`. Default: `$OVERFULL_IMAGE`, else `ghcr.io/amet13/overfull:0-slim`. |
+| `--engine e` | Where veraPDF and `pdffonts` run when they are not installed: `auto` (the image, when Docker already has it), `docker` or `local`. |
+| `--image name` | Docker image for veraPDF and `pdffonts`. Default: `$OVERFULL_IMAGE`, else `texlive/texlive:latest`. |
 | `--config file` | Config file (default `overfull.yml`). |
 
 Use only one of `--json`, `--markdown`, `--annotations`, `--sarif`, `--html` and `--gcc` for what is printed; combining them is a usage error (exit 2). `--write` adds files on top of any of them, so one run can print annotations and write the job summary: `overfull check --annotations --write markdown="$GITHUB_STEP_SUMMARY"`. The exit code is the same for every format.

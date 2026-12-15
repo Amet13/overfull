@@ -34,7 +34,6 @@ describe('pipeline.shared.css', () => {
     expect(base).toContain("import '../styles/pipeline.shared.css';");
     expect(base).toContain('data-tool="overfull"');
     expect(base).toContain('class="pl-bar"');
-    expect(base).toContain("url('docs/paper-workflow/')");
   });
 
   it('keeps the page colours in step with the shared page colour', () => {

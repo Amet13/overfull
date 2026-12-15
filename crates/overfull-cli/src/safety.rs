@@ -150,7 +150,7 @@ fn image_ref_re() -> &'static Regex {
 pub fn safe_image(value: &str, where_: &str) -> Result<String, CliError> {
     if value.starts_with('-') || !image_ref_re().is_match(value) {
         return usage(format!(
-            "Invalid Docker image \"{value}\" ({where_}). Use a reference like ghcr.io/owner/name:tag."
+            "Invalid Docker image \"{value}\" ({where_}). Use a reference like texlive/texlive:latest."
         ));
     }
     Ok(value.to_string())

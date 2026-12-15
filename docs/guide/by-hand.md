@@ -13,18 +13,15 @@ before a reviewer, an examiner or arXiv does. No agent is involved.
 In a project made from a template:
 
 ```sh
-make build    # compile the PDF (local latexmk if installed, otherwise Docker)
+make build    # compile the PDF (local latexmk if installed, otherwise Docker with the TeX Live image)
 make watch    # rebuild whenever you save a .tex or .bib file
 make check    # run all checks and print a report
 make cite ARGS=10.1145/2890784   # add a verified reference
 make help     # list every target
 ```
 
-New to Docker? See [Install](./install.md#docker-only) for what to install and how big the first download is.
-
 `make build` runs `overfull build`, and `make check` runs `overfull check`: the
-installed `overfull` if there is one, otherwise the same command in the Docker
-image (`ghcr.io/amet13/overfull:0-slim`; `IMAGE=` picks another). `make watch`
+`overfull` command (install it first; see [Install](./install.md)); `make watch`
 runs `latexmk` directly. The Makefile has more targets: `make cite ARGS=...`
 adds a verified reference, `make explain RULE=...` explains a rule,
 `make doctor` shows what is installed, `make pages PAGES=4-6` renders pages to

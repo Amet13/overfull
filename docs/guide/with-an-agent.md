@@ -35,11 +35,8 @@ pipeline tools in order (`pipeline`).
 ## Setting up each agent
 
 All of them work best with the `overfull` command on `PATH`: from the release
-download, or inside the Dev Container (see [Install](./install.md)). Building
-also needs Docker or a local TeX Live. With Docker only, `AGENTS.md` tells the
-agent to use the Makefile instead (`make build`, `make check ARGS=--json`,
-`make cite ARGS=...`, `make explain RULE=...`, `make doctor`), which runs the
-same commands in the image; the guard hook then only shows a notice.
+download (see [Install](./install.md)). Building
+also needs Docker or a local TeX Live.
 
 **Claude Code** reads `CLAUDE.md`, which imports `AGENTS.md`, and loads skills
 from `.claude/skills/`. Start it in the project folder with `claude`.

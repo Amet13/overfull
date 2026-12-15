@@ -37,7 +37,7 @@ function Test-GhAttestation {
 
 $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
 if ($arch -ne 'X64') {
-  Fail "no Windows build for $arch. Use Docker (ghcr.io/amet13/overfull) or build from source: https://github.com/amet13/overfull"
+  Fail "no Windows build for $arch. Build from source: https://github.com/amet13/overfull"
 }
 $asset = 'overfull-win-x64.exe'
 

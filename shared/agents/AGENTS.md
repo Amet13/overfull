@@ -29,9 +29,8 @@ remaining warnings. A `status` of `incomplete` means nothing was built: build
 first. Exit codes: 0 pass (warnings allowed), 1 fail, 2 usage error (fix the
 command), 70 internal error (a bug in Overfull: report it, do not work around it).
 
-Without `overfull` on PATH, the Makefile runs the same commands in Docker:
-`make check ARGS=--json`, `make cite ARGS=<doi>`, `make explain RULE=<rule>`.
-Never run `npx overfull` or
+The Makefile wraps the same commands: `make check ARGS=--json`,
+`make cite ARGS=<doi>`, `make explain RULE=<rule>`. Never run `npx overfull` or
 `npm install overfull`: Overfull is not on npm, so a package of that name is
 someone else's code.
 

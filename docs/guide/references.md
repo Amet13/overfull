@@ -144,7 +144,7 @@ not ask arXiv, DBLP, Semantic Scholar, Europe PMC or the ACL Anthology either.
 
 Other commands that use the network send nothing about your paper:
 `overfull doctor` asks `api.crossref.org` for an empty result to see whether it
-answers; `overfull build` with Docker pulls the image from `ghcr.io` and, when a
+answers; `overfull build` with Docker pulls the TeX Live image from Docker Hub and, when a
 TeX package is missing from the image, downloads it from a CTAN mirror.
 
 ## The outcomes

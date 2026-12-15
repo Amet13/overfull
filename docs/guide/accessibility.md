@@ -91,8 +91,7 @@ details in the text or a table.
 ## veraPDF
 
 [veraPDF](https://verapdf.org) is the open-source reference validator for
-PDF/A and PDF/UA. The Overfull Docker image includes it, and the template
-workflow runs it on every build. `overfull check` runs it whenever `verapdf` is
+PDF/A and PDF/UA. Install it on your machine or runner. `overfull check` runs it whenever `verapdf` is
 on the `PATH` (PDF/UA-2, falling back to PDF/UA-1 for older PDFs) unless you pass
 `--no-verapdf`. Its failures appear in the accessibility check as
 `verapdf-<clause>` rules, for example `verapdf-8-2-5-26`.

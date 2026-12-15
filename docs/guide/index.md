@@ -15,8 +15,7 @@ answers questions that are tedious to check by hand and easy to get wrong:
 - Does it meet the venue's rules: page limit, anonymity, AI-use disclosure,
   arXiv packaging?
 
-It comes as a command-line tool (`overfull`), a Docker image with TeX Live,
-templates for a thesis and a paper, a GitHub Action, and a
+It comes as a command-line tool (`overfull`), templates for a thesis and a paper, a GitHub Action, and a
 [browser check](https://amet13.github.io/overfull/check/) for a project zip,
 log, `.bib` or PDF you already have (most of the checks, the venue profiles
 included; nothing is uploaded).
@@ -25,7 +24,7 @@ included; nothing is uploaded).
 
 **By hand.** You write LaTeX the way you always have. `make build` produces the
 PDF and `make check` tells you, in plain language, what is wrong and where. You
-need only Docker. See [Working by hand](./by-hand.md).
+need only the `overfull` command and Docker or TeX Live. See [Working by hand](./by-hand.md).
 
 **With an agent.** You work with an AI coding agent such as Claude Code, Codex,
 Cursor, GitHub Copilot or Gemini CLI. The templates include `AGENTS.md` and a set
@@ -97,12 +96,11 @@ See [Configuration](./config.md) to point it at your files. In CI, add
 
 **Starting a new document.** `overfull init paper my-paper` (or `thesis`) copies a
 template that builds a tagged, accessible PDF, with agent instructions, a Makefile
-and a CI workflow. `make build` compiles it in Docker (the first build downloads
-the image, about 3 GB compressed) and `make check` checks it.
+and a CI workflow. `make build` compiles it (with a local TeX Live, or in Docker) and `make check` checks it.
 
 ## Next steps
 
-- [Install](./install.md): Docker, a clone, the release download, Dev Container, Overleaf.
+- [Install](./install.md): the installer, a clone, the release download, Overleaf.
 - [Checks](./checks.md): what each check does and what it cannot detect.
 - [References](./references.md): how verification works.
 - [Accessibility](./accessibility.md): tagged PDFs and why they now matter.

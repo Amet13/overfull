@@ -1,9 +1,8 @@
-# Build the PDF in the Overfull image, run the preflight and publish results.
+# Build the PDF in the TeX Live image, run the preflight and publish results.
 # Push: PDF artifact + job summary. Pull request: also a PDF of the changes.
 # The report goes to the job summary, the annotations to the changed lines; nothing
 # is posted as a comment (the workflow only has read permission).
-# Uses ghcr.io/amet13/overfull:0-slim: TeX Live's basic scheme plus what this template
-# needs (about a fifth of the full image); `overfull build` installs anything else it lacks.
+# Runs in the official TeX Live image; the overfull CLI is installed from its release.
 name: preflight
 
 on:
@@ -24,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: ghcr.io/amet13/overfull:0-slim
+      image: texlive/texlive:latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,6 +34,11 @@ jobs:
       # runner user: let git (used by `overfull diff`) trust this one directory.
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install overfull
+        run: |
+          curl -fsSL https://amet13.github.io/overfull/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build
         run: overfull build

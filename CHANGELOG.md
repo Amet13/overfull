@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- `overfull build` and `overfull diff` use the official `texlive/texlive` Docker image by default (set another with `build.image`, `--image` or `OVERFULL_IMAGE`). The template workflows install the CLI from the release inside that image.
+
+### Removed
+
+- The Docker images, the Homebrew formula, the Scoop bucket, the Nix flake and the MCP Registry entry (`Formula/`, `bucket/`, `flake.nix`, `server.json`, `docker/`), the template Dev Containers, the "Paper workflow guide" page and `scripts/update-pins.mjs`.
+
 ## [v0.4.0] - 2026-12-15
 
 Changes merged since v0.3.0, each after the full test suite and the template
