@@ -15,7 +15,7 @@ crate-type = ["cdylib", "rlib"]
 overfull-bib = { path = "../overfull-bib" }
 overfull-log = { path = "../overfull-log" }
 overfull-model = { path = "../overfull-model" }
-overfull-pdf = { path = "../overfull-pdf" }
+overfull-pdf = { path = "../overfull-pdf", features = ["extract"] }
 overfull-refs = { path = "../overfull-refs" }
 overfull-report = { path = "../overfull-report" }
 overfull-venue = { path = "../overfull-venue" }

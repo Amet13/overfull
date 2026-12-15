@@ -54,3 +54,15 @@ for (const c of access) {
 }
 assert.throws(() => wasm.checkAccessibility('nope'), /bad accessibility input/);
 console.log(`wasm-smoke: ${access.length} accessibility cases agree with the TypeScript`);
+
+for (const name of ['tagged', 'untagged', 'noalt']) {
+  const pdf = readFileSync(join(root, 'packages/core/test/fixtures/pdf', `${name}.pdf`));
+  const facts = JSON.parse(wasm.pdfFacts(new Uint8Array(pdf)));
+  assert.ok(facts.pageCount >= 1, name);
+  const input = JSON.stringify({ profile: 'neurips-2026', facts });
+  const status = JSON.parse(wasm.checkAccessibility(input)).status;
+  assert.equal(status === 'pass', name === 'tagged', name);
+  assert.equal(JSON.parse(wasm.checkVenue(input, 0)).check, 'venue', name);
+}
+assert.throws(() => wasm.pdfFacts(new Uint8Array([1, 2, 3])), /cannot read the PDF/);
+console.log('wasm-smoke: PDF facts from bytes feed the accessibility and venue checks');

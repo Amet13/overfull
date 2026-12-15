@@ -127,3 +127,38 @@ fn accessibility_check_matches_the_typescript_golden() {
             .contains("bad accessibility input")
     );
 }
+
+fn fixture(name: &str) -> Vec<u8> {
+    fs::read(repo().join(format!("packages/core/test/fixtures/pdf/{name}.pdf"))).unwrap()
+}
+
+#[test]
+fn pdf_facts_feed_the_accessibility_and_venue_checks() {
+    use overfull_wasm::{check_accessibility, check_venue, pdf_facts};
+    let run = |name: &str| -> (Value, Value) {
+        let facts: Value = serde_json::from_str(&pdf_facts(&fixture(name)).unwrap()).unwrap();
+        let input = serde_json::json!({"profile": "neurips-2026", "facts": facts}).to_string();
+        let access: Value = serde_json::from_str(&check_accessibility(&input).unwrap()).unwrap();
+        let venue: Value = serde_json::from_str(&check_venue(&input, 0.0).unwrap()).unwrap();
+        (access, venue)
+    };
+    let (tagged, venue) = run("tagged");
+    assert_eq!(tagged["check"], "accessibility");
+    assert_eq!(tagged["status"], "pass", "{tagged}");
+    assert_eq!(venue["check"], "venue");
+    assert_eq!(venue["stats"]["pages"], 1);
+    let (untagged, _) = run("untagged");
+    assert_ne!(untagged["status"], "pass");
+    assert!(
+        untagged["problems"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|p| p["rule"] == "pdf-not-tagged")
+    );
+    assert!(
+        overfull_wasm::pdf_facts(b"not a pdf")
+            .unwrap_err()
+            .contains("cannot read the PDF")
+    );
+}
