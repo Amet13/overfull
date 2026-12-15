@@ -6,7 +6,6 @@ import { parse } from 'yaml';
 import { fakeGh, type Route, runScript } from './fake-gh.js';
 
 const script = fileURLToPath(new URL('../../.github/scripts/automerge.sh', import.meta.url));
-const imageYml = fileURLToPath(new URL('../../.github/workflows/image.yml', import.meta.url));
 const SHA = 'a'.repeat(40);
 
 interface Options {
@@ -116,38 +115,13 @@ describe.skipIf(process.platform === 'win32')('automerge.sh', () => {
     expect(calls.some((c) => c.includes('update-branch'))).toBe(false);
   });
 
-  it('starts image only when a changed file matches its path filters', () => {
+  it('starts ci, codeql, regenerate and pages after a merge', () => {
     expect(started(automerge({ files: ['docs/guide/cli.md', 'site/src/x.astro'] }).calls)).toEqual([
       'ci.yml',
       'codeql.yml',
       'regenerate.yml',
       'pages.yml',
     ]);
-    expect(started(automerge({ files: ['docs/guide/cli.md', 'docker/Dockerfile'] }).calls)).toEqual(
-      // codeql.yml has path filters on push now, and none of these files matches them.
-      ['ci.yml', 'regenerate.yml', 'image.yml', 'pages.yml'],
-    );
-  });
-
-  // One case per path filter of image.yml (each runs the script once; on macOS a run
-  // takes about 2 s, so all of them in one test would not fit its time limit).
-  const imagePaths: string[] = parse(readFileSync(imageYml, 'utf8')).on.push.paths;
-  it('image.yml has path filters to test', () => {
-    expect(imagePaths.length).toBeGreaterThan(5);
-  });
-  it.each(imagePaths)("image.yml's path filter %s starts image", (p) => {
-    const file = p.replace('**', 'sub/dir/file.txt');
-    // .github/ changes are merged here only when Dependabot opened them.
-    const prs = [
-      {
-        number: 12,
-        headRefOid: SHA,
-        labels: [{ name: 'automerge' }],
-        isCrossRepository: false,
-        author: { login: 'app/dependabot' },
-      },
-    ];
-    expect(started(automerge({ files: [file], prs }).calls), p).toContain('image.yml');
   });
 
   it('never merges a bot pull request that changes .github/ or supply-chain settings', () => {

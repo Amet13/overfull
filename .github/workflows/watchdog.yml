@@ -23,7 +23,6 @@ on:
       - maintenance
       - autorelease
       - automerge
-      - mcp-registry
       - OpenSSF Scorecard
       - Interop
     types: [completed]

@@ -23,6 +23,7 @@ builds passed. Released automatically by autorelease.yml.
 
 ### Removed
 
+- The release no longer builds or publishes Docker images, and the MCP Registry workflow is gone with them (the registry entry needed the image). Install the executable with `install.sh`, `install.ps1`, Homebrew, Scoop or Nix.
 - The TypeScript build (`packages/core`, `packages/cli`, the bundled Action, the single-file `overfull.cjs`) and the tools that compared it with the Rust crates: the differential and fuzz runners, the golden capture scripts, the Node-based reference benchmark, rule benchmark and live source probes, and `OVERFULL_ENGINE=node` in the npm launcher. `tests/golden/` stays as recorded answers the crates must reproduce. The reference benchmark numbers on the accuracy page are those of v0.3.0 until a runner for the Rust command exists.
 
 ### Fixed

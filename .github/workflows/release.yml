@@ -12,19 +12,15 @@ name: release
 #   - overfull.intoto.jsonl             the same provenance as an in-toto DSSE envelope (SLSA)
 #   - overfull.rb, overfull.json        Homebrew formula and Scoop manifest
 # After the release, a pull request updates Formula/, bucket/, flake.nix and server.json
-# (package-manifests). Once that is merged, the daily mcp-registry.yml lists the new
-# version in the MCP Registry.
+# (package-manifests).
 #
 # Two ways to release the version in package.json (bump it first with
 # scripts/bump-version.mjs):
 #   - Actions → release → Run workflow on main, with "publish" ticked. It checks
-#     that CI passed on that commit, builds everything, makes sure this commit's
-#     images exist (built on main by image.yml, or built here), then, after the
-#     `release` environment's approval, tags the images with the version, creates
-#     the vX.Y.Z tag and release and moves the major tag (v4). Nothing is published
+#     that CI passed on that commit, builds everything, then creates
+#     the vX.Y.Z tag and release and moves the major tag (v0). Nothing is published
 #     until everything it needs is built, so a failed run can simply run again.
-#   - Or push a vX.Y.Z tag; image.yml then publishes the image itself. Both ways
-#     check that ci passed on the commit.
+#   - Or push a vX.Y.Z tag. Both ways check that ci passed on the commit.
 # Run workflow without "publish" is a dry run from any branch: every asset is
 # built and kept as a workflow artifact, nothing is published.
 
@@ -190,88 +186,20 @@ jobs:
           name: assets-cli-${{ matrix.target }}
           path: assets/*
 
-  # This commit's two images (sha-<short>-slim, -check), which the release tags with its version.
-  # image.yml builds them on main; while it is still running for this commit, wait for
-  # it. When it is not running and they are missing (main skipped them, or the build
-  # failed), they never come: the image job below builds them at once.
-  images:
-    name: Images for this commit
-    if: inputs.publish
-    needs: version
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: read
-      packages: read
-    outputs:
-      ready: ${{ steps.find.outputs.ready }}
-    steps:
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Find or wait for them
-        id: find
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IMAGE: ghcr.io/amet13/overfull
-        run: |
-          sha="sha-${GITHUB_SHA::7}"
-          for _ in $(seq 1 80); do
-            # Asked before looking, so a build that ends in between is not missed.
-            running="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/image.yml/runs?head_sha=$GITHUB_SHA" \
-              --jq '[.workflow_runs[] | select(.status != "completed")] | length')"
-            missing=""
-            for sfx in -check -slim; do
-              docker buildx imagetools inspect "$IMAGE:$sha$sfx" > /dev/null 2>&1 || missing="$missing $sha$sfx"
-            done
-            if [ -z "$missing" ]; then
-              echo "Both images exist for $sha."
-              echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0
-            fi
-            if [ "$running" -eq 0 ]; then
-              echo "::notice::Missing:$missing, and image.yml is not running for this commit; building them."
-              echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
-            fi
-            echo "image.yml is still running for this commit (missing:$missing); waiting."
-            sleep 30
-          done
-          echo "::notice::image.yml did not finish in 40 minutes; building the images here."
-          echo "ready=false" >> "$GITHUB_OUTPUT"
-
-  image:
-    if: inputs.publish && needs.images.outputs.ready != 'true'
-    needs: [version, images]
-    permissions:
-      contents: read
-      actions: read
-      packages: write
-      id-token: write
-      attestations: write
-    uses: ./.github/workflows/image.yml
-    with:
-      version: ${{ needs.version.outputs.version }}
-
   github-release:
-    # Runs only once everything is built: the assets, and for Run workflow the images.
-    needs: [version, pdfs, cli, images, image]
+    # Runs only once everything is built.
+    needs: [version, pdfs, cli]
     if: >-
       !cancelled() && needs.version.result == 'success' &&
       needs.pdfs.result == 'success' && needs.cli.result == 'success' &&
-      (startsWith(github.ref, 'refs/tags/v') ||
-       (inputs.publish && needs.images.result == 'success' &&
-        (needs.images.outputs.ready == 'true' || needs.image.result == 'success')))
-    # Tags the images, creates the tag and release and moves v4. Add a required reviewer
+      (startsWith(github.ref, 'refs/tags/v') || inputs.publish)
+    # Creates the tag and release and moves the major tag. Add a required reviewer
     # under Settings → Environments → release to approve each publish (MAINTAINING.md).
     environment: release
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: write
-      packages: write
       id-token: write
       attestations: write
     steps:
@@ -319,48 +247,6 @@ jobs:
           # Scorecard (Signed-Releases) recognise as provenance.
           jq -c '.dsseEnvelope' "$BUNDLE" > assets/overfull.intoto.jsonl
           test -s assets/overfull.intoto.jsonl
-      # The images of this commit (the same platform images, no rebuild) get the version
-      # tags, before the release exists. Their index says which version they are: images
-      # built on main are labelled "edge". A new index has a new digest, so it is attested.
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        if: inputs.publish
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        if: inputs.publish
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Tag this commit's images with the release version
-        id: retag
-        if: inputs.publish
-        env:
-          IMAGE: ghcr.io/amet13/overfull
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          sha="sha-${GITHUB_SHA::7}"
-          major="${VERSION%%.*}"; minor="${VERSION%.*}"
-          for name in check slim; do
-            sfx="-$name"
-            args=(-t "$IMAGE:$VERSION$sfx" -t "$IMAGE:$minor$sfx" -t "$IMAGE:$major$sfx")
-            while IFS= read -r label; do args+=(--annotation "index:$label"); done \
-              < <(bash src/.github/scripts/image-labels.sh "$name" "$VERSION$sfx")
-            docker buildx imagetools create "${args[@]}" "$IMAGE:$sha$sfx"
-            digest="$(docker buildx imagetools inspect "$IMAGE:$VERSION$sfx" --format '{{json .Manifest}}' | jq -r .digest)"
-            echo "$name=$digest" >> "$GITHUB_OUTPUT"
-            echo "$IMAGE:$VERSION$sfx → $digest"
-          done
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        if: inputs.publish
-        with:
-          subject-name: ghcr.io/amet13/overfull
-          subject-digest: ${{ steps.retag.outputs.check }}
-          push-to-registry: true
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        if: inputs.publish
-        with:
-          subject-name: ghcr.io/amet13/overfull
-          subject-digest: ${{ steps.retag.outputs.slim }}
-          push-to-registry: true
       - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           # Creates the tag at this commit when the release comes from Run workflow.
