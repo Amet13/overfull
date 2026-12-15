@@ -11,7 +11,6 @@ on:
     branches: [main, 'claude/**', 'dependabot/**']
     paths:
       - "packages/**"
-      - "action/**"
       - "scripts/**"
       - "site/**"
       - ".github/**"
@@ -52,7 +51,6 @@ jobs:
           queries: security-and-quality
           config: |
             paths-ignore:
-              - action/dist
               - "**/node_modules"
               - packages/core/test/fixtures
               # Maintenance scripts that record live lookups into fixtures on purpose.

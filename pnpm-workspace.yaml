@@ -1,7 +1,6 @@
 packages:
   - packages/*
   - site
-  - action
 # Install only versions published at least 7 days ago (in minutes): a hijacked
 # release is usually found and pulled within days, before it reaches this repository.
 minimumReleaseAge: 10080

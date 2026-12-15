@@ -4,7 +4,6 @@ import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatHuman, type Problem } from '@overfull/core';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readInputs } from '../../../action/src/inputs.js';
 import { mergeOutput, runCheck } from '../src/check.js';
 import { loadConfig } from '../src/config.js';
 import { main } from '../src/main.js';
@@ -47,12 +46,6 @@ describe('explicit inputs that do not exist fail with exit 2', () => {
     const b = memIo(dir);
     expect(await main(['check', '--aux', 'nope.aux', '--offline'], b)).toBe(2);
     expect(b.stderrText()).toContain('Aux file not found: nope.aux');
-  });
-
-  it('Action inputs: a missing log rejects (the Action exits 2)', async () => {
-    const dir = tempCopy('project');
-    const inputs = readInputs({ INPUT_LOG: 'build/thesis.log' }, dir);
-    await expect(runCheck(inputs.check)).rejects.toThrow(/Log file not found: build\/thesis\.log/);
   });
 
   it('in CI, skip reasons do not say "run `overfull build` first"', async () => {
@@ -99,17 +92,6 @@ describe('output check summary', () => {
 });
 
 describe('verapdf-not-run severity in the CLI and the Action', () => {
-  it('Action: info, with advice to use the template workflow or install veraPDF', async () => {
-    const dir = tempCopy('project');
-    const inputs = readInputs({ INPUT_CHECKS: 'accessibility', PATH: '/nonexistent' }, dir);
-    const report = await runCheck(inputs.check);
-    const v = problems(report).find((p) => p.rule === 'verapdf-not-run');
-    expect(v?.severity).toBe('info');
-    expect(v?.fix).toBe(
-      'Full PDF/UA validation needs veraPDF; run the template workflow (Docker) or install veraPDF on the runner',
-    );
-  });
-
   it.skipIf(POSIX_ONLY)('CLI with Docker available: a warning when required', async () => {
     const bin = fakeBin({
       docker: 'case "$1" in info) echo 27.0; exit 0;; esac\nexit 1',
