@@ -58,8 +58,7 @@ unless you use an agent. Delete them if you like.
 
 1. Install the [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
    extension.
-2. Open the project, either locally (with TeX Live installed) or in the
-   [Dev Container](./install.md#dev-container-and-vs-code).
+2. Open the project (with TeX Live installed).
 3. Save `main.tex`. LaTeX Workshop runs `latexmk` with LuaLaTeX and shows the
    PDF in a tab. SyncTeX lets you jump between source and PDF.
 4. Run `make check` in the terminal before you commit or submit.
