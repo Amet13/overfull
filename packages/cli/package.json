@@ -33,6 +33,6 @@
     "yaml": "2.9.1"
   },
   "optionalDependencies": {
-    "proofback": "https://github.com/Amet13/proofback/releases/download/v0.3.0/proofback-node.tgz"
+    "proofback": "https://github.com/Amet13/proofback/releases/download/v0.3.1/proofback-node.tgz"
   }
 }
