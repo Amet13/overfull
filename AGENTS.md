@@ -73,3 +73,7 @@ Before new work, bring your open `claude/*` PRs up to date by merging `origin/ma
 - A PR opened by a workflow with GITHUB_TOKEN (`automation/*`) only gets a dispatched CI
   run and can never merge: push the same commit on a `claude/*` branch, open a ready PR
   labelled `automerge`, then close the automation PR and its "cannot be merged yet" issue.
+
+## Shared files
+
+These files are copies from the hub, [paper-pipeline](https://github.com/Amet13/paper-pipeline) (`shared/MANIFEST` lists them): `CODE_OF_CONDUCT.md`, `docs/repo-standards.md`, `.github/scripts/issue.sh`, `.github/scripts/label-dependabot.sh` and the site CSS `pipeline.shared.css`. Change them there and run `scripts/sync-shared.sh`, never here. The shared Rust code is the `pipeline-core` crate in the hub.
