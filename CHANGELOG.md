@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `overfull pack --flatten` inlines `\input` and `\include` into one main file (an `\include` gets `\clearpage` around it), `--manifest` writes `<archive>.manifest.json` with the size and SHA-256 of every file, and `pack` warns about an `unused-file`, a `missing-bbl` and an `absolute-path` in the sources. These were the features of the retired `shipout` packer.
+
 ### Fixed
 
 - The venue check reports no `anonymity-link` for an account made for the submission (`github.com/anonymous-cvpr/…`, `anon-2027`) and no `placeholder-text` for a definition that silences a note (`\newcommand{\todo}[1]{}`). The Rust code had missed both of these behaviours of the TypeScript build.

@@ -122,9 +122,8 @@ static EDU: LazyLock<Regex> =
 static AND: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!("[,;&]|{B_START}and{B_END}")).expect("regex"));
 /// An account made for the submission ("anonymous-cvpr", "anon-2027") names nobody.
-static ANON_ACCOUNT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^anon(?:ymous|ymized)?(?:[-_.0-9]|$)").expect("regex")
-});
+static ANON_ACCOUNT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)^anon(?:ymous|ymized)?(?:[-_.0-9]|$)").expect("regex"));
 static ANONYM: LazyLock<Regex> = LazyLock::new(|| Regex::new(&ci("anonym")).expect("regex"));
 
 /// What a link points to, and whose it is when the URL names someone.

@@ -10,9 +10,11 @@ use crate::io::{CliError, Io, json_out};
 use crate::jspath::{dirname, join, relative};
 use crate::safety::{inside_root, inside_root_for_write, safe_rel_path};
 use crate::tools::{RunOptions, run};
+use overfull_model::sha256_hex_bytes;
 use overfull_pack::{
     ExcludeReason, PackCandidate, PackExclude, PackOptions, PackWarning, PackWarningInput,
-    SourceFile, pack_warnings, parse_fls, plan_pack, strip_comments,
+    SourceFile, SourceWarningInput, flatten, pack_warnings, parse_fls, plan_pack, source_warnings,
+    strip_comments,
 };
 use overfull_venue::{TexFile, author_names};
 use regex::Regex;
@@ -379,6 +381,8 @@ pub fn pack_command(
         &[
             Opt::string("out"),
             Opt::flag("strip-comments"),
+            Opt::flag("flatten"),
+            Opt::flag("manifest"),
             Opt::flag("list"),
             Opt::flag("verify"),
             Opt::string("main"),
@@ -456,7 +460,34 @@ pub fn pack_command(
         .iter()
         .map(|f| (f.path.clone(), f.from.clone()))
         .collect();
-    let warnings = archive_warnings(&root, &main, &inputs.files, &files, &include, strip)?;
+    let mut warnings = archive_warnings(&root, &main, &inputs.files, &files, &include, strip)?;
+    warnings.extend(extra_warnings(&root, &main, &files, &plan, bbl.is_some())?);
+    let mut overrides = HashMap::new();
+    let mut flattened = Vec::new();
+    if p.flag("flatten") {
+        let main_text =
+            String::from_utf8_lossy(&fs::read(join(&root, &main)).map_err(|e| internal(&e))?)
+                .into_owned();
+        let read = |name: &str| {
+            fs::read(join(&root, name))
+                .ok()
+                .map(|b| String::from_utf8_lossy(&b).into_owned())
+        };
+        let result = flatten(&main_text, &read);
+        for name in &result.missing {
+            warnings.push(PackWarning {
+                rule: overfull_pack::PackWarningRule::FlattenMissing,
+                path: name.clone(),
+                message: format!(
+                    "--flatten could not find {name}; its \\input or \\include stays as it is."
+                ),
+            });
+        }
+        plan.include
+            .retain(|f| f.path == main || !result.inlined.contains(&f.path));
+        overrides.insert(main.clone(), result.text);
+        flattened = result.inlined;
+    }
 
     let out_arg = p.str("out").filter(|o| !o.is_empty()).map_or_else(
         || "overfull-pack.tar.gz".to_string(),
@@ -468,11 +499,33 @@ pub fn pack_command(
         Some(inside_root_for_write(&root, &out_arg, "Archive")?)
     };
     let mut stripped = 0u32;
+    let mut manifest = None;
     if let Some(archive) = &archive {
         let stage = make_temp_dir("overfull-pack-", io)?;
-        let built = build_archive(&root, &stage, archive, &plan.include, strip, &mut stripped);
+        let built = build_archive(
+            &root,
+            &stage,
+            archive,
+            &plan.include,
+            &overrides,
+            strip,
+            &mut stripped,
+        );
         let _ = fs::remove_dir_all(&stage);
-        built?;
+        let entries = built?;
+        if p.flag("manifest") {
+            let path = format!("{archive}.manifest.json");
+            let list: Vec<Value> = entries
+                .iter()
+                .map(|(path, size, sha)| json!({"path": path, "size": size, "sha256": sha}))
+                .collect();
+            let text = serde_json::to_string_pretty(
+                &json!({"archive": dirname_less(archive), "files": list}),
+            )
+            .expect("serializable");
+            fs::write(&path, format!("{text}\n")).map_err(|e| internal(&e))?;
+            manifest = Some(path);
+        }
     }
     if p.flag("verify") && archive.is_none() {
         return Err(CliError::Usage(
@@ -517,6 +570,12 @@ pub fn pack_command(
             ),
         );
         m.insert("strippedComments".into(), stripped.into());
+        if p.flag("flatten") {
+            m.insert("flattened".into(), json!(flattened));
+        }
+        if let Some(manifest) = &manifest {
+            m.insert("manifest".into(), relative(&io.cwd, manifest).into());
+        }
         m.insert(
             "warnings".into(),
             serde_json::to_value(&warnings).expect("serializable"),
@@ -561,6 +620,9 @@ pub fn pack_command(
     io.err(&format!("{}\n", lines.join("\n")));
     if let Some(shown) = &shown {
         io.out(&format!("{shown}\n"));
+    }
+    if let Some(manifest) = &manifest {
+        io.err(&format!("Manifest: {}\n", relative(&io.cwd, manifest)));
     }
     if let Some(v) = &verify {
         io.err(&if v.ok {
@@ -613,14 +675,26 @@ fn build_archive(
     stage: &str,
     archive: &str,
     include: &[overfull_pack::PackInclude],
+    overrides: &HashMap<String, String>,
     strip: bool,
     stripped: &mut u32,
-) -> Result<(), CliError> {
+) -> Result<Vec<(String, u64, String)>, CliError> {
+    let mut entries = Vec::new();
     for f in include {
         let src = join(root, f.from.as_deref().unwrap_or(&f.path));
         let dst = join(stage, &f.path);
         fs::create_dir_all(dirname(&dst)).map_err(|e| internal(&e))?;
-        if strip && SOURCE_EXT.is_match(&f.path) {
+        if let Some(text) = overrides.get(&f.path) {
+            let next = if strip {
+                strip_comments(text)
+            } else {
+                text.clone()
+            };
+            if next != *text {
+                *stripped += 1;
+            }
+            fs::write(&dst, next).map_err(|e| internal(&e))?;
+        } else if strip && SOURCE_EXT.is_match(&f.path) {
             let bytes = fs::read(&src).map_err(|e| internal(&e))?;
             let text = String::from_utf8_lossy(&bytes).into_owned();
             let next = strip_comments(&text);
@@ -631,6 +705,8 @@ fn build_archive(
         } else {
             fs::copy(&src, &dst).map_err(|e| internal(&e))?;
         }
+        let bytes = fs::read(&dst).map_err(|e| internal(&e))?;
+        entries.push((f.path.clone(), bytes.len() as u64, sha256_hex_bytes(&bytes)));
     }
     fs::create_dir_all(dirname(archive)).map_err(|e| internal(&e))?;
     match fs::remove_file(archive) {
@@ -660,5 +736,179 @@ fn build_archive(
             r.error.unwrap_or(r.stderr).trim()
         )));
     }
-    Ok(())
+    Ok(entries)
+}
+
+/// The file name of an archive path, for the manifest.
+fn dirname_less(path: &str) -> String {
+    path.rsplit('/').next().unwrap_or(path).to_string()
+}
+
+/// `unused-file`, `missing-bbl` and `absolute-path` of the sources that go into the archive.
+fn extra_warnings(
+    root: &str,
+    main: &str,
+    files: &[PackCandidate],
+    plan: &overfull_pack::PackPlan,
+    has_bbl: bool,
+) -> Result<Vec<PackWarning>, CliError> {
+    let mut sources = Vec::new();
+    for f in &plan.include {
+        if SOURCE_EXT.is_match(&f.path) {
+            let bytes = fs::read(join(root, f.from.as_deref().unwrap_or(&f.path)))
+                .map_err(|e| internal(&e))?;
+            sources.push(SourceFile {
+                path: f.path.clone(),
+                content: String::from_utf8_lossy(&bytes).into_owned(),
+            });
+        }
+    }
+    let products: Vec<&str> = plan
+        .exclude
+        .iter()
+        .filter(|e| e.reason == ExcludeReason::BuildProduct)
+        .map(|e| e.path.as_str())
+        .collect();
+    let paths: Vec<String> = files
+        .iter()
+        .map(|f| f.path.clone())
+        .filter(|p| !products.contains(&p.as_str()))
+        .collect();
+    Ok(source_warnings(&SourceWarningInput {
+        main,
+        files: &paths,
+        sources: &sources,
+        has_bbl,
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A project that was built: main.tex pulls in a.tex, b.tex and a figure; the build left a
+    /// `.bbl`. `orphan.tex` and `notes.tex` are not read by anything.
+    fn project() -> std::path::PathBuf {
+        static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "overfull-pack-test-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("sections")).unwrap();
+        let w = |name: &str, text: &str| fs::write(dir.join(name), text).unwrap();
+        w(
+            "main.tex",
+            "\\documentclass{article}\n\\begin{document}\n\\input{a}\n\\include{sections/b}\n\\includegraphics{/home/me/fig.pdf}\n\\bibliography{refs}\n\\end{document}\n",
+        );
+        w("a.tex", "From a.\n");
+        w("sections/b.tex", "From b. % a comment\n");
+        w("orphan.tex", "Never read.\n");
+        w("refs.bib", "@book{k, title={T}}\n");
+        w(
+            "main.bbl",
+            "\\begin{thebibliography}{1}\\end{thebibliography}\n",
+        );
+        w(
+            "main.fls",
+            "PWD /x\nINPUT main.tex\nINPUT a.tex\nINPUT sections/b.tex\nINPUT main.bbl\n",
+        );
+        dir
+    }
+
+    fn run_pack(dir: &std::path::Path, args: &[&str]) -> (i32, String, String) {
+        let (mut io, out, err) = Io::capture(&[]);
+        io.cwd = dir.to_string_lossy().into_owned();
+        let args: Vec<String> = args.iter().map(|a| (*a).to_string()).collect();
+        let code = pack_command(&args, &io, None).unwrap();
+        let (o, e) = (out.borrow().clone(), err.borrow().clone());
+        (code, o, e)
+    }
+
+    fn listing(archive: &std::path::Path) -> Vec<String> {
+        let out = std::process::Command::new("tar")
+            .arg("-tzf")
+            .arg(archive)
+            .output()
+            .unwrap();
+        let mut names: Vec<String> = String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .map(|l| l.trim_start_matches("./").to_string())
+            .filter(|l| !l.is_empty() && !l.ends_with('/'))
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn warns_about_unused_files_and_absolute_paths() {
+        let dir = project();
+        let (code, _, err) = run_pack(&dir, &["--list", "--main", "main.tex"]);
+        assert_eq!(code, 0, "{err}");
+        assert!(
+            err.contains("! unused-file: orphan.tex is not read"),
+            "{err}"
+        );
+        assert!(
+            err.contains("! absolute-path: Line 5: /home/me/fig.pdf"),
+            "{err}"
+        );
+        assert!(!err.contains("missing-bbl"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn reports_a_bibliography_without_a_bbl() {
+        let dir = project();
+        fs::remove_file(dir.join("main.bbl")).unwrap();
+        let (_, _, err) = run_pack(&dir, &["--list", "--main", "main.tex"]);
+        assert!(err.contains("! missing-bbl:"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn flatten_writes_one_main_file_and_a_manifest() {
+        let dir = project();
+        let (code, out, err) = run_pack(
+            &dir,
+            &[
+                "--main",
+                "main.tex",
+                "--flatten",
+                "--manifest",
+                "--strip-comments",
+                "--json",
+            ],
+        );
+        assert_eq!(code, 0, "{err}");
+        let report: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(report["flattened"], json!(["a.tex", "sections/b.tex"]));
+        let archive = dir.join("overfull-pack.tar.gz");
+        assert_eq!(listing(&archive), ["main.bbl", "main.tex"]);
+        let unpacked = dir.join("unpacked");
+        fs::create_dir_all(&unpacked).unwrap();
+        let status = std::process::Command::new("tar")
+            .args(["-xzf"])
+            .arg(&archive)
+            .arg("-C")
+            .arg(&unpacked)
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let main = fs::read_to_string(unpacked.join("main.tex")).unwrap();
+        assert!(main.contains("From a.\n\\clearpage\nFrom b."), "{main}");
+        assert!(!main.contains("\\input{a}"), "{main}");
+        let manifest: Value = serde_json::from_str(
+            &fs::read_to_string(dir.join("overfull-pack.tar.gz.manifest.json")).unwrap(),
+        )
+        .unwrap();
+        let files = manifest["files"].as_array().unwrap();
+        assert_eq!(files.len(), 2);
+        let entry = files.iter().find(|f| f["path"] == "main.tex").unwrap();
+        let bytes = fs::read(unpacked.join("main.tex")).unwrap();
+        assert_eq!(entry["sha256"], sha256_hex_bytes(&bytes));
+        assert_eq!(entry["size"], bytes.len());
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

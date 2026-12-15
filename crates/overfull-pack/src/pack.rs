@@ -307,6 +307,10 @@ pub enum PackWarningRule {
     CaseMismatch,
     CaseCollision,
     CommentAuthorName,
+    UnusedFile,
+    MissingBbl,
+    AbsolutePath,
+    FlattenMissing,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
