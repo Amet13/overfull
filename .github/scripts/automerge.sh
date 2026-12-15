@@ -2,7 +2,7 @@
 # Merges the open same-repository pull request for <branch> labelled `automerge` when its
 # head is <sha>, every check run on <sha> passed (a branch behind main is merged as it is), then
 # starts on main what the merge would have started (a merge made with GITHUB_TOKEN starts
-# no workflows by itself): ci, codeql and regenerate always, image and pages when a
+# no workflows by itself): ci, codeql and regenerate always, pages when a
 # changed file matches their push path filters.
 #
 # This script never updates a branch: a commit made with GITHUB_TOKEN starts no push or
@@ -193,7 +193,7 @@ empty="$(mktemp)"
 bash "$here/issue.sh" "$behind_title" "$empty" > /dev/null || true
 bash "$here/issue.sh" "$blocked_title" "$empty" > /dev/null || true
 started=()
-for w in ci.yml codeql.yml regenerate.yml image.yml pages.yml; do
+for w in ci.yml codeql.yml regenerate.yml pages.yml; do
   if starts "$w"; then
     gh workflow run "$w" --ref main
     started+=("${w%.yml}")
