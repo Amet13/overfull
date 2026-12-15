@@ -601,6 +601,7 @@ mod tests {
         assert!(fix(2).contains("Add the DOI"));
     }
 
+    #[allow(clippy::needless_pass_by_value)]
     fn run(profile: &str, files: serde_json::Value) -> serde_json::Value {
         let input = json!({ "profile": profile, "target": "t", "files": files, "nowMs": 0.0 });
         serde_json::from_str(&check_all(&input.to_string()).expect("a report")).expect("json")
