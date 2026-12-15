@@ -23,7 +23,7 @@ You will get an acknowledgment within 72 hours and a resolution target of 30 day
   [What leaves your machine](docs/guide/references.md#what-leaves-your-machine).
 - The browser check on the website: files are processed in the browser and are
   never uploaded.
-- The Docker image and the GitHub Action.
+- The GitHub Action.
 - CI/CD workflows (injection, token permissions).
 - LaTeX shell escape: templates never enable it and `overfull build` never
   passes `-shell-escape`.
@@ -41,7 +41,7 @@ stops.
 Only run `overfull build`, `overfull diff`, `make build` or `latexmk` on
 projects you trust. A LaTeX project is code: its `.latexmkrc` is a Perl
 script that latexmk runs, and TeX itself can read and write files. Running
-the build in the Docker image limits what it can reach, but it still writes
+the build in a Docker container limits what it can reach, but it still writes
 to the mounted project directory and has network access.
 
 `overfull check` on outputs (log, PDF, `.aux`, `.bib`) produced elsewhere is
@@ -85,8 +85,7 @@ printed as text, never run.
 
 ## Supply chain
 
-- Docker base image pinned by `sha256` digest; Node.js and veraPDF downloads
-  in the image are checked against pinned SHA-256 sums.
+- The corpus's TeX Live Docker image is pinned by `sha256` digest.
 - GitHub Actions pinned to commit SHAs, with read-only default token
   permissions and `persist-credentials: false`.
 - Dependencies locked with `pnpm-lock.yaml` and installed with
@@ -100,10 +99,8 @@ printed as text, never run.
 - Overfull is not published to npm or any other package registry, and never will
   be: a package named `overfull` there is someone else's code. The agent
   instructions (`AGENTS.md`) tell agents not to run `npx overfull` or
-  `npm install overfull`. Release downloads and the Docker image
-  carry GitHub build provenance attestations:
-  `gh attestation verify overfull-linux-x64 --repo amet13/overfull` or
-  `gh attestation verify oci://ghcr.io/amet13/overfull:0-slim --repo amet13/overfull`.
+  `npm install overfull`. Release downloads carry GitHub build provenance
+  attestations: `gh attestation verify overfull-linux-x64 --repo amet13/overfull`.
   Each release also lists `SHA256SUMS`. The installers check `SHA256SUMS`
   always, and the attestation too when the GitHub CLI is installed and logged in.
 - Dependabot updates Actions (including the template workflows), Docker and

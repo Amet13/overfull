@@ -31,7 +31,7 @@ function repo(): { dir: string; base: string; commit: (files: string[]) => strin
   return { dir, base: git('rev-parse', 'HEAD'), commit };
 }
 
-const FOUR = ['code', 'tex', 'corpus', 'site'];
+const FOUR = ['code', 'corpus', 'site'];
 
 /** The four original groups (or every group with `all`). */
 function groups(event: string, files: string[], all = false): Record<string, boolean> {
@@ -52,29 +52,26 @@ function groups(event: string, files: string[], all = false): Record<string, boo
   );
 }
 
-const ALL = { code: true, tex: true, corpus: true, site: true };
+const ALL = { code: true, corpus: true, site: true };
 
 describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
   it('a README or prose change needs only the website (and the Linux job, always)', () => {
     expect(groups('push', ['README.md'])).toEqual({
       code: false,
-      tex: false,
       corpus: false,
       site: true,
     });
     expect(groups('pull_request', ['CONTRIBUTING.md'])).toEqual({
       code: false,
-      tex: false,
       corpus: false,
       site: false,
     });
     expect(groups('push', ['docs/guide/faq.md']).site).toBe(true);
   });
 
-  it('a CLI change needs code, tex and the site but not the corpus', () => {
+  it('a CLI change needs code and the site but not the corpus', () => {
     expect(groups('pull_request', ['crates/overfull-cli/src/check.rs'])).toEqual({
       code: true,
-      tex: true,
       corpus: false,
       site: true,
     });
@@ -88,7 +85,6 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
   it('a lock file change needs everything but the corpus', () => {
     expect(groups('push', ['pnpm-lock.yaml'])).toEqual({
       code: true,
-      tex: true,
       corpus: false,
       site: true,
     });
@@ -106,13 +102,12 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       });
-    const everything =
-      'code=true\ntex=true\ncorpus=true\nsite=true\nrust=true\nwindows=true\narm64=true\n';
+    const everything = 'code=true\ncorpus=true\nsite=true\nrust=true\nwindows=true\n';
     expect(run('0'.repeat(40))).toBe(everything);
     expect(run('f'.repeat(40))).toBe(everything);
   });
 
-  it('the Rust, Windows and arm64 groups follow their own paths', () => {
+  it('the Rust and Windows groups follow their own paths', () => {
     const only = (files: string[], key: string) =>
       Object.entries(groups('pull_request', files, true))
         .filter(([, v]) => v)
@@ -123,8 +118,6 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
     expect(only(['README.md'], 'rust')).toBe(false);
     expect(only(['install.ps1'], 'windows')).toBe(true);
     expect(only(['crates/overfull-cli/src/check.rs'], 'windows')).toBe(false);
-    expect(only(['docker/Dockerfile'], 'arm64')).toBe(true);
-    expect(only(['crates/overfull-cli/src/check.rs'], 'arm64')).toBe(false);
   });
 
   it('ci.yml uses the groups, and macOS runs only on the schedule', () => {

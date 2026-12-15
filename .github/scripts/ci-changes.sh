@@ -3,11 +3,9 @@
 # `name=true|false` line per group (ci.yml writes them to the job outputs):
 #
 #   code    unit tests on macOS and Windows, and on Node 22 and 24
-#   tex     the slim and check-only images, the templates and the Action in them
 #   corpus  the corpus of build-log cases on TeX Live
 #   rust    the Rust workspace 
 #   windows the Windows unit tests on pull requests (installer, packaging)
-#   arm64   the arm64 images on pull requests (Dockerfile, Action)
 #   site    the website build and its browser tests
 #
 #   .github/scripts/ci-changes.sh <event> <base> <head>
@@ -23,7 +21,7 @@ base="${2:-}"
 head="${3:-HEAD}"
 
 all() {
-  printf '%s\n' code=true tex=true corpus=true site=true rust=true windows=true arm64=true
+  printf '%s\n' code=true corpus=true site=true rust=true windows=true
   exit 0
 }
 
@@ -51,9 +49,7 @@ deps='package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig[^/]*\.json|vit
 any() { grep -qE "$1" <<< "$files" && echo true || echo false; }
 
 echo "code=$(any "^(crates/|action/|scripts/|bench/|evals/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
-echo "tex=$(any "^(docker/|crates/|action/|templates/|skills/|shared/|venues/|scripts/e2e-templates\.sh$|action\.yml$|$deps$)")"
-echo "corpus=$(any "^(corpus/|crates/overfull-log/|scripts/corpus\.mjs$|docker/Dockerfile$)")"
+echo "corpus=$(any "^(corpus/|crates/overfull-log/|scripts/corpus\.mjs$|corpus/Dockerfile$)")"
 echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
 echo "windows=$(any "^(install\.ps1$|scripts/test-install\.ps1$|packaging/)")"
-echo "arm64=$(any "^(docker/|action/|action\.yml$)")"
 echo "site=$(any "^(site/|docs/|crates/|bench/refs/results\.json$|evals/results/|README\.md$|$deps$)")"

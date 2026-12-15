@@ -12,7 +12,7 @@ templates do nothing unless an agent reads them, and you can delete them.
 
 ## Do I need to install TeX Live?
 
-No. Docker is enough: the templates build in the Overfull image. If you already
+No. Docker is enough: `overfull build` compiles in the official TeX Live image. If you already
 have TeX Live, `overfull build` uses it.
 
 ## Can I use Overfull with my own template or class?

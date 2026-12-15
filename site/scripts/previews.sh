@@ -6,10 +6,9 @@
 # Builds each template in a temporary copy (the templates stay clean) with a
 # TeX Live image, then rasterises page 1 with poppler (pdftoppm). Run from the
 # repository root:
-#   sh site/scripts/previews.sh                 # uses overfull:dev (make image)
-#   IMAGE=ghcr.io/amet13/overfull:0-slim sh site/scripts/previews.sh
+#   sh site/scripts/previews.sh
 set -eu
-image=${IMAGE:-overfull:dev}
+image=${IMAGE:-texlive/texlive:latest}
 out=site/public/previews
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

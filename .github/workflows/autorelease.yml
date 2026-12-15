@@ -48,7 +48,7 @@ jobs:
           if ! git rev-parse -q --verify "refs/tags/v$v" > /dev/null; then
             echo "v$v is not released yet; the publish step handles it."; echo "due=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --quiet "v$v" HEAD -- crates npm templates skills shared docker action action.yml venues scripts package.json pnpm-lock.yaml; then
+          if git diff --quiet "v$v" HEAD -- crates npm templates skills shared action action.yml venues scripts package.json pnpm-lock.yaml; then
             echo "Nothing shipped changed since v$v."; echo "due=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Cadence (RELEASING.md): patch >= 7 days after the last release, minor >= 14 days.

@@ -33,14 +33,14 @@ case "$os" in
     case "$cpu" in
       x86_64 | amd64) asset="overfull-linux-x64" ;;
       aarch64 | arm64) asset="overfull-linux-arm64" ;;
-      *) err "no build for Linux on $cpu. Use the Docker image (ghcr.io/amet13/overfull) or build from source." ;;
+      *) err "no build for Linux on $cpu. Build from source (cargo build --release -p overfull-cli)." ;;
     esac
     ;;
   Darwin)
     case "$cpu" in
       arm64) asset="overfull-darwin-arm64" ;;
       x86_64) asset="overfull-darwin-x64" ;;
-      *) err "no macOS build for $cpu. Use Docker (ghcr.io/amet13/overfull) or build from source." ;;
+      *) err "no macOS build for $cpu. Build from source (cargo build --release -p overfull-cli)." ;;
     esac
     ;;
   *) err "no build for $os. On Windows use install.ps1. Otherwise use Docker (ghcr.io/amet13/overfull) or build from source." ;;

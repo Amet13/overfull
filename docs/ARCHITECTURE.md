@@ -54,11 +54,10 @@ venues/            venue profiles as data: one YAML file each, with sources and 
 corpus/            one failing LaTeX document per log rule, proven on TeX Live 2026
 templates/         thesis, paper: accessible by default, agent-ready
 skills/, shared/   Agent Skills and AGENTS.md, synced into each template
-docker/            the images (below)
 site/              Astro site on GitHub Pages: guide, rules, browser check
 bench/refs/        reference-check benchmark: real and fabricated entries and their results
 evals/             agent tasks scored by Overfull itself (run by hand; they cost money)
-packaging/         Homebrew formula and Scoop manifest, generated per release
+packaging/         the npm/ launcher tarball
 scripts/           sync, release, maintenance and installer-test scripts
 .claude-plugin/    Claude Code plugin and marketplace manifests
 ```
@@ -199,7 +198,7 @@ venue:                     # overrides on top of the profile
   disclosure: required
 build:
   engine: auto             # local latexmk if present, else Docker
-  image: ghcr.io/amet13/overfull:0-slim
+  image: texlive/texlive:latest
 ```
 
 API keys come from the environment only: `OPENALEX_API_KEY`,
@@ -220,17 +219,9 @@ automation only reports changes (see `MAINTAINING.md`).
 - **Executables** for Linux, macOS and Windows: the Rust binary built from
   `crates/overfull-cli` (about 16 MB; templates and venue data are embedded); a gzip copy ships next to
   each. `install.sh` and `install.ps1` install it and check the download against `SHA256SUMS`.
-  Homebrew and Scoop files are generated per release. Releases carry build provenance.
+  Releases carry build provenance.
   `overfull-node.tgz` is the `npm/` launcher with the binaries in it, for tools that expect a
   Node entry point (not published to npm).
-- **Images** (`docker/Dockerfile`): `ghcr.io/amet13/overfull:0-slim` (TeX Live's
-  basic scheme plus LuaTeX, the recommended LaTeX packages and fonts, and what the
-  templates use, at pinned digests, with fonts, poppler, qpdf, veraPDF, latexdiff,
-  and the CLI; `overfull build` installs other packages from CTAN on demand)
-  and `:4-check` (no TeX Live). Since v4 there is no full TeX Live image (decision
-  0001); the corpus compiles on the TeX Live image the Dockerfile pins as
-  `texbase-full`. The CLI is one file added last, so a code change touches
-  only that layer; a release retags the images built on `main` instead of rebuilding.
 - **GitHub Action** (`uses: amet13/overfull@v0`): a composite action that installs the
   binary of its own version and runs `overfull check` on what an earlier step built;
   annotations, job summary, optional SARIF, outputs `status` and `report`.
@@ -246,23 +237,21 @@ automation only reports changes (see `MAINTAINING.md`).
 main.tex  metadata.tex  overfull.yml  references.bib
 sections/ (or chapters/)  figures/  notes/
 AGENTS.md  CLAUDE.md  GEMINI.md  .agents/skills/  .claude/skills -> ../.agents/skills
-Makefile  .github/workflows/preflight.yml  .devcontainer/  LICENSE (MIT-0)
+Makefile  .github/workflows/preflight.yml  LICENSE (MIT-0)
 ```
 
 Accessible by default: `\DocumentMetadata{… tagging=on}`, LuaLaTeX, alt text on
-every figure, document language and title set. CI builds every template in the
-slim image (the one their workflow uses) and requires them to pass their own `overfull check`,
-veraPDF PDF/UA included.
+every figure, document language and title set. The template workflow builds each one
+in the TeX Live image and runs `overfull check`.
 
 ## Automation
 
 The repository maintains itself. Dependabot updates dependencies;
-`maintenance.yml` updates the pins Dependabot cannot, measures the reference check
+`maintenance.yml` measures the reference check
 monthly, probes every reference source weekly, reports venue page changes and
 refreshes the recorded API answers; `regenerate.yml` rebuilds generated files;
 `automerge.yml` merges labelled pull requests once every check passed;
-`autorelease.yml` proposes and publishes releases (by retagging the images already
-built on `main`); and `watchdog.yml` opens an issue when any of them fails (at
+`autorelease.yml` proposes and publishes releases ; and `watchdog.yml` opens an issue when any of them fails (at
 once for the runs GitHub reports, and in a sweep every six hours for the rest).
 
 Each issue the automation opens should need a person. A reference source enters

@@ -3,8 +3,6 @@
 // public numbers GitHub already shows, into metrics/usage.json, one entry per month:
 //   - stars and forks;
 //   - downloads of every release file (cumulative, as GitHub counts them);
-//   - ghcr.io pulls, read from the package's public page (null when it cannot be read:
-//     the packages API has no download counts, and the page is not an API);
 //   - code search: public workflows that use `amet13/overfull@` and public .bib files
 //     with the `x-overfull` marker (null when search refuses, e.g. a rate limit that
 //     outlasts one wait).
@@ -18,7 +16,6 @@ import { parseArgs } from 'node:util';
 
 export const REPO = 'Amet13/overfull';
 const API = 'https://api.github.com';
-const PACKAGE_PAGE = 'https://github.com/Amet13/overfull/pkgs/container/overfull';
 
 /** Code-search queries; our own repository is left out. */
 export const SEARCHES = {
@@ -93,38 +90,11 @@ export async function searchCount(query, deps, notes) {
   }
 }
 
-/**
- * The "Total downloads" number on the package's public page, or null. The page shows it
- * as `<h3 title="1234">1.2K</h3>` after the words "Total downloads".
- */
-export function parseGhcrPulls(html) {
-  const at = html.search(/Total downloads/i);
-  if (at < 0) return null;
-  const m = /title="([\d,]+)"/.exec(html.slice(at, at + 400));
-  return m ? Number((m[1] ?? '').replace(/,/g, '')) : null;
-}
-
-export async function ghcrPulls(deps, notes) {
-  try {
-    const res = await deps.fetch(PACKAGE_PAGE, {
-      headers: { 'user-agent': 'overfull-usage-metrics' },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const n = parseGhcrPulls(await res.text());
-    if (n === null) notes.push('ghcr pulls: no "Total downloads" on the package page');
-    return n;
-  } catch (e) {
-    notes.push(`ghcr pulls: ${e.message}`);
-    return null;
-  }
-}
-
 /** This month's entry. Repository and release counts must succeed; the rest may be null. */
 export async function collect(deps) {
   const notes = [];
   const repo = await api(`/repos/${REPO}`, deps);
   const downloads = await releaseDownloads(deps);
-  const pulls = await ghcrPulls(deps, notes);
   const search = {};
   for (const [key, query] of Object.entries(SEARCHES))
     search[key] = await searchCount(query, deps, notes);
@@ -137,7 +107,6 @@ export async function collect(deps) {
       forks: repo.forks_count,
       releaseDownloads: downloads.total,
       releaseDownloadsByTag: downloads.byRelease,
-      ghcrPulls: pulls,
       ...search,
     },
     notes,
@@ -177,7 +146,6 @@ export function summary(history, notes = []) {
     row('Stars', 'stars'),
     row('Forks', 'forks'),
     row('Release downloads (all files, all releases)', 'releaseDownloads'),
-    row('ghcr.io pulls', 'ghcrPulls'),
     row('Public workflows using amet13/overfull@', 'workflowsUsingAction'),
     row('Public .bib files with x-overfull', 'bibFilesWithMarker'),
   ];

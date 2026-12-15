@@ -46,15 +46,9 @@ overfull check
 On Windows: `irm https://amet13.github.io/overfull/install.ps1 | iex`. The
 installer verifies the download against the release's `SHA256SUMS` and needs no
 administrator rights. It installs one native executable (a Rust binary; no Node.js, no
-runtime). Or use a package manager:
+runtime).
 
-```bash
-brew tap amet13/overfull https://github.com/Amet13/overfull && brew install amet13/overfull/overfull
-scoop bucket add overfull https://github.com/Amet13/overfull; scoop install overfull/overfull
-nix run github:Amet13/overfull -- check
-```
-
-Other ways to install, including Docker and single-file
+Other ways to install, including single-file
 downloads: [Install](https://amet13.github.io/overfull/docs/install/).
 
 `overfull check` finds the main file, reads the build log, the PDF and the
@@ -70,8 +64,7 @@ workflow, agent instructions and a pre-commit hook; it never touches your
 **In your browser, on Overleaf.** Choose Menu, Download, Source and drop the zip on
 the [browser check](https://amet13.github.io/overfull/check/). Nothing is installed
 or uploaded. After the reviews, [proofback](https://amet13.github.io/proofback/app/)
-maps their marks to your source. The whole loop is in
-[From draft to camera-ready](https://amet13.github.io/overfull/docs/paper-workflow/).
+maps their marks to your source.
 
 **On every pull request.** The Action reads the log, PDF and `.bib` your
 workflow already produces, annotates the changes and writes a summary. It can
@@ -83,9 +76,7 @@ also write SARIF for code scanning.
     checks: build,output,references,accessibility,venue
 ```
 
-The check-only image `ghcr.io/amet13/overfull:0-check` has the CLI and veraPDF
-without TeX Live; `ghcr.io/amet13/overfull:0-slim` also builds. See
-[GitHub Action](https://amet13.github.io/overfull/docs/action/).
+See [GitHub Action](https://amet13.github.io/overfull/docs/action/).
 
 **With an agent.** Claude Code, Codex, Cursor, Copilot and Gemini CLI read the
 `AGENTS.md` and skills that `overfull init --here --agents` adds. The agent adds
@@ -178,7 +169,7 @@ The repository is a Rust workspace in `crates/` (the checks, the command and the
 MCP server, and the WebAssembly build the website runs), with `venues/`
 (venue profiles as data), `templates/`, `skills/`, `corpus/` (failing LaTeX
 documents that prove each log rule on TeX Live 2026), `bench/` and `evals/`,
-`docker/` and `site/`. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+and `site/`. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Adding a venue is the most useful
 contribution: [Adding a venue](CONTRIBUTING.md#adding-a-venue).
 

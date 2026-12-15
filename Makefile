@@ -1,9 +1,8 @@
 # Overfull monorepo — developer tasks. Template users: see templates/<name>/Makefile.
 SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
-IMAGE ?= overfull:dev
 
-.PHONY: install build test lint typecheck image corpus templates site e2e help
+.PHONY: install build test lint typecheck corpus templates site help
 
 install: ## Install dependencies
 	pnpm install
@@ -20,17 +19,11 @@ lint: ## Biome + markdownlint
 typecheck: ## Type-check the website
 	pnpm typecheck
 
-image: ## Build the Overfull Docker image as $(IMAGE)
-	docker build -f docker/Dockerfile --target overfull -t $(IMAGE) .
-
-corpus: image ## Recompile every corpus case and verify its rules
-	docker run --rm -v "$$PWD:/repo" -w /repo -e OVERFULL_TEX_LOCAL=1 $(IMAGE) node scripts/corpus.mjs --verify
+corpus: ## Recompile every corpus case and verify its rules
+	node scripts/corpus.mjs --verify
 
 templates: ## Sync skills and agent files into templates
 	pnpm templates:sync
-
-e2e: image ## Build every template in the image and run its preflight
-	bash scripts/e2e-templates.sh $(IMAGE) out
 
 site: ## Build the website
 	bash scripts/build-wasm.sh && pnpm --filter site build

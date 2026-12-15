@@ -63,7 +63,7 @@ see, and do not write placeholder text such as "image".
 
 ## veraPDF failures
 
-The Docker image and the template workflow run veraPDF. Its failures appear in
+`overfull check` runs veraPDF when it is installed. Its failures appear in
 the accessibility check with the rule and, when known, the page. Common fixes:
 
 Overfull's own rules cover the basics; veraPDF failures have ids of the form

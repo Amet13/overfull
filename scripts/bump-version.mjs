@@ -7,7 +7,7 @@
 // Updates the package.json of the CLI, core, Action and the npm/ launcher, gemini-extension.json, the
 // version the Rust binary prints (crates/overfull-cli/data/cli.json), core's VERSION constant
 // and CITATION.cff (version, date-released). On a new major version it also moves
-// every `ghcr.io/amet13/overfull:<major>` image tag and `amet13/overfull@v<major>`
+// `amet13/overfull@v<major>`
 // Action reference in tracked files (templates, docs, site, CLI defaults).
 // CHANGELOG.md is left to you.
 import { execFileSync } from 'node:child_process';
@@ -62,7 +62,6 @@ mustEdit(
 );
 
 if (newMajor !== oldMajor) {
-  const image = new RegExp(`(ghcr\\.io/amet13/overfull:)${oldMajor}(?![\\d.])`, 'g');
   const action = new RegExp(`(amet13/overfull@v)${oldMajor}(?![\\d.])`, 'g');
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
     .split('\0')
@@ -75,7 +74,7 @@ if (newMajor !== oldMajor) {
       continue; // deleted in the working tree
     }
     if (text.includes('\0')) continue; // binary
-    edit(rel, (t) => t.replace(image, `$1${newMajor}`).replace(action, `$1${newMajor}`));
+    edit(rel, (t) => t.replace(action, `$1${newMajor}`));
   }
 }
 

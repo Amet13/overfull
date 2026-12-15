@@ -62,7 +62,11 @@ Keep the reports as job artifacts, and let the job fail on exit code 1:
 
 ```yaml
 overfull:
-  image: ghcr.io/amet13/overfull:0-check
+  image: debian:stable-slim
+  before_script:
+    - apt-get update && apt-get install -y curl ca-certificates poppler-utils
+    - curl -fsSL https://amet13.github.io/overfull/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
   script:
     - overfull check --offline --write html=overfull.html --write json=overfull.json
   artifacts:
@@ -70,7 +74,7 @@ overfull:
     paths: [overfull.html, overfull.json]
 ```
 
-`when: always` keeps the reports when the job fails. The `4-check` image has no
+`when: always` keeps the reports when the job fails. This job has no
 TeX Live, so build the PDF in an earlier job and pass the build outputs
 (`.log`, `.pdf`, `.aux`) on as artifacts. The same two lines work on any CI
 service that can store files. For a service that reads annotations in its own

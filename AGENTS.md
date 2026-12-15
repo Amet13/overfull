@@ -34,7 +34,7 @@ cargo test --workspace --locked
 
 Add or update tests (Rust, or Vitest for scripts and the site) for every behaviour change; never skip or loosen one. If you
 change `action/run.sh`, run `bash action/test.sh "$PWD/target/debug/overfull"`.
-A template change must still build in the slim image: `bash scripts/e2e-templates.sh <image> out`.
+A template change must still build and pass its own `overfull check`.
 Move `target/` away before `pnpm lint`. CI uses the newest stable clippy (prefer
 `assert_eq!(x.len(), 0)`). After merging main, run the checks again.
 

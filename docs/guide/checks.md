@@ -127,7 +127,7 @@ Reads facts from the PDF: whether it is tagged (`pdf-not-tagged`), its language
 and title (`pdf-missing-language`, `pdf-missing-title`), which figures in the
 structure tree have alt text (`figure-missing-alt`), embedded fonts
 (`font-not-embedded`), and whether it claims PDF/UA (`pdfua-not-claimed`, info).
-If `verapdf` is installed (the Docker image includes it), the check runs it
+If `verapdf` is installed (install it separately), the check runs it
 and includes its failures as `verapdf-<clause>` rules. Without it, the check
 reports `verapdf-not-run`: `info`, or a `warning` when the CLI could have run
 veraPDF through Docker and the profile requires accessibility. `--no-verapdf` skips it on purpose. If veraPDF

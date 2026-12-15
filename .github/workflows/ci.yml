@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 # A pull request's newer push cancels the older run. Everywhere else every commit gets
-# its own verdict: release.yml and image.yml need ci's success on that exact commit.
+# its own verdict: release.yml needs ci's success on that exact commit.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
@@ -72,12 +72,6 @@ jobs:
         run: pnpm venues:check
       - name: Every eval task and variant can be prepared
         run: node evals/run.mjs --dry-run
-      - name: The image pins the same pnpm as packageManager
-        run: |
-          want="$(jq -r .packageManager package.json)"
-          got="pnpm@$(jq -r .dependencies.pnpm docker/pnpm/package.json)"
-          [ "$want" = "$got" ] || { echo "::error file=docker/pnpm/package.json::$got, packageManager is $want"; exit 1; }
-          jq -e --arg v "${want#pnpm@}" '.packages["node_modules/pnpm"].version == $v' docker/pnpm/package-lock.json > /dev/null
       - name: Version bump script still finds every version
         run: node scripts/bump-version.mjs 99.0.0 --dry-run > /dev/null
       - name: install.sh works (local fake release)
@@ -190,8 +184,6 @@ jobs:
       code: ${{ steps.diff.outputs.code }}
       rust: ${{ steps.diff.outputs.rust }}
       windows: ${{ steps.diff.outputs.windows }}
-      tex: ${{ steps.diff.outputs.tex }}
-      arm64: ${{ steps.diff.outputs.arm64 }}
       corpus: ${{ steps.diff.outputs.corpus }}
       site: ${{ steps.diff.outputs.site }}
     steps:
@@ -200,7 +192,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       # Which job groups this commit needs, for pull requests and pushes alike: a change
-      # to the website or the prose skips the images, the corpus and the other operating
+      # to the website or the prose skips the corpus and the other operating
       # systems. Scheduled and manual runs, and changes to ci.yml, run everything.
       - id: diff
         env:
@@ -211,19 +203,9 @@ jobs:
         run: |
           bash .github/scripts/ci-changes.sh "$EVENT" "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
 
-  # The images, built in parallel (each reuses the layer cache of image.yml's builds
-  # on main, so an unchanged TeX layer is never rebuilt). The CLI is a separate, small
-  # layer: a code change rebuilds only that.
-  #
-  # The image jobs here only read the layer cache (cache-from, no cache-to). image.yml
-  # writes the same scopes from main, which every branch can read; were ci to write them
-  # too, ci and image.yml would overwrite each other's entries on main, and every pull
-  # request would add multi-GB entries of its own that nothing else can read, pushing
-  # main's entries out of the repository's 10 GB cache.
-  # The corpus compiles each case on the TeX Live that docker/Dockerfile pins for its full
-  # stage (the one the committed logs were recorded with), one container per case with no
-  # network. 
-  image-full:
+  # The corpus compiles each case on the TeX Live image pinned in corpus/Dockerfile (the one
+  # the committed logs were recorded with), one container per case with no network.
+  corpus:
     name: Corpus on TeX Live 2026
     needs: changes
     if: needs.changes.outputs.corpus == 'true'
@@ -251,155 +233,6 @@ jobs:
         timeout-minutes: 15
       - name: Corpus reproduces every rule on TeX Live 2026
         run: node scripts/corpus.mjs --verify
-
-  image-slim:
-    name: Slim image, templates, Action
-    needs: changes
-    if: needs.changes.outputs.tex == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build the slim image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: docker/Dockerfile
-          target: overfull
-          build-args: TEX_FLAVOR=slim
-          load: true
-          tags: overfull:ci-slim
-          cache-from: type=gha,scope=slim-linux-amd64
-      - name: LaTeX starts fast for a non-root user, also on a read-only root filesystem
-        run: |
-          bash docker/smoke/start-time.sh overfull:ci-slim 20
-          bash docker/smoke/start-time.sh overfull:ci-slim 20 --read-only
-      # Offline, as a non-root user: each venue class, the common packages, XeLaTeX, the
-      # fonts and latexdiff are in the image (no on-demand install can hide a gap).
-      - name: The slim image has what it promises, offline
-        run: docker run --rm --network none -u 1000:1000 -e HOME=/tmp -v "$PWD/docker/smoke:/smoke:ro" overfull:ci-slim sh /smoke/slim.sh
-      - name: On-demand install works for a non-root user
-        run: |
-          dir="$(mktemp -d)" && chmod 777 "$dir"
-          printf '%s\n' '\documentclass{article}\usepackage{chemfig}' '\begin{document}\chemfig{A-B}\end{document}' > "$dir/main.tex"
-          docker run --rm -u 1000:1000 -e HOME=/tmp -v "$dir:/work" -w /work overfull:ci-slim overfull build
-      # The image the template workflow uses: every template must build in it and pass
-      # its own preflight (a package missing from the image is installed on demand and
-      # named in the log, so the image's package list can be completed).
-      - name: Templates build and pass their own preflight in the slim image
-        run: bash scripts/e2e-templates.sh overfull:ci-slim out
-      - name: The paper template's arXiv build (pdfLaTeX) works in the slim image
-        run: docker run --rm -v "$PWD/out/paper:/work" -w /work overfull:ci-slim latexmk -pdf -jobname=paper-arxiv
-      # The template workflow's pull request step.
-      - name: overfull diff works in the slim image
-        working-directory: out/paper
-        run: |
-          git init -q && git add -A
-          git -c user.name=ci -c user.email=ci@example.invalid commit -qm base
-          sed -i 's/\\end{document}/Changed in CI.\n\\end{document}/' main.tex
-          git -c user.name=ci -c user.email=ci@example.invalid commit -qam change
-          docker run --rm -v "$PWD:/work" -w /work overfull:ci-slim overfull diff --base HEAD~1
-          test -s overfull-diff.pdf
-      - name: The executable the image carries, for the Action
-        run: |
-          id="$(docker create overfull:ci-slim)"
-          docker cp "$id:/usr/local/bin/overfull" "$RUNNER_TEMP/overfull"
-          docker rm "$id" > /dev/null
-      - name: Action runs on a built template
-        id: action
-        uses: ./
-        with:
-          binary: ${{ runner.temp }}/overfull
-          working-directory: out/thesis
-          checks: build,output,references,accessibility,venue
-          fail-on: error
-      - name: Action reported a status
-        run: test -n "${{ steps.action.outputs.status }}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: template-pdfs
-          path: |
-            out/*/*.pdf
-            out/*/overfull-report.json
-            out/*/overfull-report.html
-          if-no-files-found: ignore
-
-  image-check:
-    name: Check-only image
-    needs: changes
-    if: needs.changes.outputs.tex == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build the check-only image (no TeX Live)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: docker/Dockerfile
-          target: check
-          load: true
-          tags: overfull:ci-check
-          cache-from: type=gha,scope=check-linux-amd64
-      - name: The check-only image checks a built project and has no TeX
-        run: |
-          docker run --rm overfull:ci-check sh -c 'overfull --version && verapdf --version && ! command -v lualatex'
-          code=0
-          docker run --rm -v "$PWD/tests/fixtures/cli/project:/work" -w /work \
-            overfull:ci-check overfull check --offline || code=$?
-          echo "overfull check exit code: $code"
-          test "$code" -le 1
-
-  # image.yml publishes every image for amd64 and arm64. The jobs above test the amd64
-  # builds; these build the arm64 ones (natively, with image.yml's layer cache), so a
-  # step that breaks only on arm64 fails here, not after the merge. On main, image.yml
-  # builds arm64 anyway (and publishes only once ci passed), so they run there only in
-  # the weekly scheduled run.
-  #
-  # The Dockerfile already runs `overfull --version` and `verapdf --version` in the
-  # check image, so that one is only built (cache-only output, no export into Docker).
-  # The TeX images are loaded, which costs a few minutes: the non-root start-time
-  # smoke test needs a container of the real image.
-  image-arm64:
-    name: Image (${{ matrix.name }}, arm64)
-    needs: changes
-    # arm64 images: weekly, and on pull requests that touch the Dockerfile or the Action.
-    if: needs.changes.outputs.arm64 == 'true' || github.event_name == 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: slim, target: overfull, flavor: slim, scope: slim-linux-arm64, output: "type=docker,name=overfull:ci-arm64" }
-          - { name: check, target: check, flavor: full, scope: check-linux-arm64, output: "type=cacheonly" }
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build the image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: docker/Dockerfile
-          target: ${{ matrix.target }}
-          build-args: TEX_FLAVOR=${{ matrix.flavor }}
-          outputs: ${{ matrix.output }}
-          cache-from: type=gha,scope=${{ matrix.scope }}
-      - name: The CLI and its tools run
-        if: matrix.target == 'overfull'
-        run: |
-          docker run --rm overfull:ci-arm64 sh -c 'overfull --version && verapdf --version'
-          docker run --rm overfull:ci-arm64 sh -c 'lualatex --version | head -1 && latexmk --version | head -2'
-          bash docker/smoke/start-time.sh overfull:ci-arm64 20
 
   site:
     name: Website
@@ -461,7 +294,7 @@ jobs:
   passed:
     name: CI passed
     if: always()
-    needs: [node, rust, rust-extract, cross-os, changes, image-full, image-slim, image-check, image-arm64, site]
+    needs: [node, rust, rust-extract, cross-os, changes, corpus, site]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:

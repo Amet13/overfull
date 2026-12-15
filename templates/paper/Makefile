@@ -1,7 +1,6 @@
 # Makefile — shortcuts for building and checking the document.
 #
-# Uses the `overfull` CLI when it is installed; otherwise everything runs in
-# the Overfull Docker image, so the only requirement is Docker.
+# Needs the `overfull` CLI. Without a local latexmk, the TeX Live Docker image runs it.
 #   make build                       build the PDF
 #   make build IMAGE=overfull:dev    use another image
 #   make cite ARGS=10.1145/3442188.3445922   add a verified reference
@@ -9,22 +8,17 @@
 # Run `make help` for all targets.
 
 JOB    ?= $(shell sed -n 's/^jobname: *\([^ #]*\).*/\1/p' overfull.yml)
-IMAGE  ?= $(or $(OVERFULL_IMAGE),ghcr.io/amet13/overfull:0-slim)
+IMAGE  ?= $(or $(OVERFULL_IMAGE),texlive/texlive:latest)
 BASE   ?= origin/main
 PAGES  ?= 1-3
 ARGS   ?=
 RULE   ?=
 
-OVERFULL := $(shell command -v overfull 2>/dev/null)
 # Run as your own user so build files are not owned by root.
 DOCKER   := docker run --rm -t -u "$(shell id -u):$(shell id -g)" -e HOME=/tmp \
             -v "$(CURDIR):/work" -w /work $(IMAGE)
 
-ifdef OVERFULL
-  RUN_OVERFULL = overfull
-else
-  RUN_OVERFULL = $(DOCKER) overfull
-endif
+RUN_OVERFULL = overfull
 
 # latexmk directly, for the targets that need its options (watch, clean, arxiv).
 ifneq ($(shell command -v latexmk 2>/dev/null),)
@@ -39,7 +33,7 @@ endif
 help: ## Show this help
 	@awk 'BEGIN{FS=":.*## "} /^[a-z-]+:.*## /{printf "  make %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-build: ## Build the PDF (overfull build; missing packages are installed in Docker)
+build: ## Build the PDF (overfull build)
 	$(RUN_OVERFULL) build $(ARGS)
 
 arxiv: ## Build with pdfLaTeX for arXiv (paper-arxiv.pdf; paper.pdf stays)

@@ -431,7 +431,7 @@ pub fn image_unavailable(stderr: &str) -> bool {
 #[must_use]
 pub fn image_unavailable_message(image: &str) -> String {
     format!(
-        "The image {image} is not available. Build it locally with `docker build -f docker/Dockerfile -t overfull:dev .` from the Overfull repo and set OVERFULL_IMAGE=overfull:dev, or pass --image."
+        "The image {image} is not available. Check the name (--image, OVERFULL_IMAGE or build.image in overfull.yml) and that Docker can pull it."
     )
 }
 

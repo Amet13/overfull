@@ -27,7 +27,7 @@ release is published.
 
 ## Entry checklist (before the release pull request)
 
-- [ ] `main` is green: ci, codeql, pages and image on the head commit.
+- [ ] `main` is green: ci, codeql and pages on the head commit.
 - [ ] `[Unreleased]` covers every user-visible change since the last tag, in the right subsection.
 - [ ] Docs, the JSON Schema, the venues guide and `docs/interop.md` match the behaviour.
 - [ ] The version level follows semver from the CHANGELOG (additions only for patch and minor).
@@ -45,13 +45,11 @@ release is published.
 4. Contract tests: the goldens, the CLI goldens and the JSON Schema validation.
 5. `release.yml` dry run for a minor or major release builds every asset.
 6. `release.yml` itself checks that ci passed on the commit and that the tag is free.
-7. Images exist for the commit (`image.yml`) and carry provenance.
 
 ## Exit checklist (after publishing)
 
-- [ ] `release.yml` finished green: tag, GitHub release, executables (built from `crates/overfull-cli`), `overfull-node.tgz`, template PDFs, `SHA256SUMS`, provenance, both images, major tag moved.
-- [ ] A smoke test of the published files passed: `docker run ghcr.io/amet13/overfull:X.Y.Z --version`, and `install.sh` from the release installs a binary whose `--version` is X.Y.Z (the same for `overfull-node.tgz`: `OVERFULL_RUST_BIN` aside, `node npm/bin/overfull.js --version` from the unpacked tarball).
-- [ ] The package-manifests pull request (Homebrew, Scoop, Nix, MCP Registry) is merged.
+- [ ] `release.yml` finished green: tag, GitHub release, executables (built from `crates/overfull-cli`), `overfull-node.tgz`, `SHA256SUMS`, provenance, major tag moved.
+- [ ] A smoke test of the published files passed: `install.sh` from the release installs a binary whose `--version` is X.Y.Z (the same for `overfull-node.tgz`: `OVERFULL_RUST_BIN` aside, `node npm/bin/overfull.js --version` from the unpacked tarball).
 - [ ] The release notes match the CHANGELOG section.
 - [ ] The tracking issue is closed with a link to the release.
 - [ ] 24 hours later: no new "Automation failed" issue and no report of a regression. If there is one, cut a hotfix.
