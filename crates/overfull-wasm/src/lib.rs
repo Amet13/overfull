@@ -7,7 +7,8 @@
 
 use overfull_bib::{cited_keys, parse_bib_with_issues};
 use overfull_log::{AnalyzeLogOptions, analyze_log};
-use overfull_model::{CheckStatus, Report, report_status, status_of};
+use overfull_model::{CheckStatus, Report, Severity, report_status, status_of};
+use overfull_pdf::{AccessibilityOptions, CheckLevel, PdfFacts, VeraPdfInput, accessibility_check};
 use overfull_refs::check::{RefsCheckOptions, missing_keys, refs_check};
 use overfull_refs::http::{HttpGet, ManualClock, RawResponse, Request, TransportError};
 use overfull_refs::options::RefsOptions;
@@ -15,6 +16,10 @@ use overfull_refs::verify::verify_entries;
 use overfull_report::{
     HtmlOptions, HumanOptions, MarkdownOptions, format_html, format_human, format_json,
     format_markdown,
+};
+use overfull_venue::{
+    Level, ProfileRef, ReviewRound, TexFile, VenueContext, resolve_profile, venue_check,
+    venue_profile_data,
 };
 use std::rc::Rc;
 
@@ -164,6 +169,108 @@ pub fn check_references(bibs: &[InputFile], auxes: &[InputFile]) -> Result<Strin
     serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
 }
 
+/// What the venue check reads, as the browser passes it (`venueCheck`'s `VenueContext`).
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct VenueInput {
+    /// Venue profile id (`neurips-2026`, `generic`, …).
+    profile: String,
+    #[serde(default)]
+    facts: Option<PdfFacts>,
+    #[serde(default)]
+    aux: Option<String>,
+    #[serde(default)]
+    tex_files: Option<Vec<TexFile>>,
+    #[serde(default)]
+    log: Option<String>,
+    #[serde(default)]
+    files: Option<Vec<String>>,
+    #[serde(default)]
+    review_rounds: Option<Vec<ReviewRound>>,
+}
+
+/// The venue check of the browser: resolves the profile by id and runs the venue rules on the
+/// facts, `.aux` text, TeX sources, log and file list given. `now_ms` is the current time in
+/// milliseconds since the epoch. Returns the `venue` check as JSON (the `--json` shape).
+///
+/// # Errors
+/// When the input is not valid JSON of the expected shape, the profile is unknown, or the
+/// result cannot be written as JSON.
+pub fn check_venue(input_json: &str, now_ms: f64) -> Result<String, String> {
+    let input: VenueInput =
+        serde_json::from_str(input_json).map_err(|e| format!("bad venue input: {e}"))?;
+    let profile = resolve_profile(ProfileRef::Name(&input.profile), venue_profile_data())
+        .map_err(|e| e.to_string())?;
+    let ctx = VenueContext {
+        facts: input.facts.as_ref(),
+        aux: input.aux.as_deref(),
+        tex_files: input.tex_files.as_deref(),
+        files: input.files.as_deref(),
+        review_rounds: input.review_rounds.as_deref(),
+        log: input.log.as_deref(),
+        ..VenueContext::default()
+    };
+    let result = venue_check(&profile, &ctx, now_ms);
+    serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
+}
+
+/// What the accessibility check of the browser reads.
+#[derive(Debug, serde::Deserialize)]
+struct AccessibilityInput {
+    /// Venue profile id; its `accessibility` level sets the strictness.
+    profile: String,
+    facts: PdfFacts,
+}
+
+/// The accessibility check of the browser (`accessibilityCheck` with veraPDF unavailable, then
+/// `browserAccessibility`): the PDF facts are judged at the level the profile asks for, and the
+/// "veraPDF did not run" note says it does not run in the browser. Returns the `accessibility`
+/// check as JSON.
+///
+/// # Errors
+/// When the input is not valid JSON of the expected shape, the profile is unknown, or the
+/// result cannot be written as JSON.
+pub fn check_accessibility(input_json: &str) -> Result<String, String> {
+    let input: AccessibilityInput =
+        serde_json::from_str(input_json).map_err(|e| format!("bad accessibility input: {e}"))?;
+    let profile = resolve_profile(ProfileRef::Name(&input.profile), venue_profile_data())
+        .map_err(|e| e.to_string())?;
+    let level = match profile.accessibility {
+        Some(Level::Required) | None => CheckLevel::Required,
+        Some(Level::Recommended) => CheckLevel::Recommended,
+        Some(Level::Off) => CheckLevel::Off,
+    };
+    let mut result = accessibility_check(
+        &input.facts,
+        &AccessibilityOptions {
+            verapdf: VeraPdfInput::NotAvailable,
+            level,
+            ..AccessibilityOptions::default()
+        },
+    );
+    for p in &mut result.problems {
+        if p.rule == "verapdf-not-run" {
+            p.severity = Severity::Info;
+            p.message = "veraPDF does not run in the browser. Full PDF/UA validation runs in `overfull check`.".to_string();
+        }
+    }
+    let counted = result
+        .problems
+        .iter()
+        .filter(|p| p.severity != Severity::Info)
+        .count();
+    result.status = status_of(&result.problems);
+    result.summary = Some(if counted == 0 {
+        "Tagged, language and title set".to_string()
+    } else {
+        format!(
+            "{counted} accessibility problem{}",
+            if counted == 1 { "" } else { "s" }
+        )
+    });
+    serde_json::to_string_pretty(&result).map_err(|e| e.to_string())
+}
+
 /// Renders a JSON report (from `check_log` or `overfull check --json`) as
 /// `json`, `markdown`, `html` or `human`.
 pub fn render(report_json: &str, format: &str) -> Result<String, String> {
@@ -217,6 +324,20 @@ mod wasm {
                 .collect()
         };
         super::check_references(&pick("bib"), &pick("aux")).map_err(|e| JsError::new(&e))
+    }
+
+    /// The venue check. `input` is JSON: `{profile, facts?, aux?, texFiles?, log?, files?,
+    /// reviewRounds?}`; `now_ms` is `Date.now()`. Returns the check as JSON; throws on a bad input.
+    #[wasm_bindgen(js_name = checkVenue)]
+    pub fn check_venue(input: &str, now_ms: f64) -> Result<String, JsError> {
+        super::check_venue(input, now_ms).map_err(|e| JsError::new(&e))
+    }
+
+    /// The accessibility check of the PDF facts. `input` is JSON `{profile, facts}`. Returns the
+    /// check as JSON; throws on a bad input.
+    #[wasm_bindgen(js_name = checkAccessibility)]
+    pub fn check_accessibility(input: &str) -> Result<String, JsError> {
+        super::check_accessibility(input).map_err(|e| JsError::new(&e))
     }
 
     /// Renders a JSON report as `json`, `markdown`, `html` or `human`; throws on a bad input.

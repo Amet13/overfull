@@ -79,3 +79,51 @@ fn offline_references_match_the_typescript_golden() {
         assert_eq!(got, case["expected"], "{}", case["name"]);
     }
 }
+
+#[test]
+fn venue_check_matches_the_typescript_golden() {
+    use overfull_wasm::check_venue;
+    let cases: Vec<Value> = serde_json::from_str(
+        &fs::read_to_string(repo().join("tests/golden/wasm/venue.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(cases.len() >= 300, "golden has cases");
+    for case in &cases {
+        let input = serde_json::to_string(&case["input"]).unwrap();
+        let got: Value =
+            serde_json::from_str(&check_venue(&input, case["now"].as_f64().unwrap()).unwrap())
+                .unwrap();
+        assert_eq!(got, case["expected"], "{}", case["name"]);
+    }
+}
+
+#[test]
+fn venue_check_rejects_bad_input() {
+    use overfull_wasm::check_venue;
+    assert!(
+        check_venue("nope", 0.0)
+            .unwrap_err()
+            .contains("bad venue input")
+    );
+    assert!(check_venue(r#"{"profile":"no-such-venue"}"#, 0.0).is_err());
+}
+
+#[test]
+fn accessibility_check_matches_the_typescript_golden() {
+    use overfull_wasm::check_accessibility;
+    let cases: Vec<Value> = serde_json::from_str(
+        &fs::read_to_string(repo().join("tests/golden/wasm/accessibility.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(cases.len() >= 100, "golden has cases");
+    for case in &cases {
+        let input = serde_json::to_string(&case["input"]).unwrap();
+        let got: Value = serde_json::from_str(&check_accessibility(&input).unwrap()).unwrap();
+        assert_eq!(got, case["expected"], "{}", case["name"]);
+    }
+    assert!(
+        check_accessibility("nope")
+            .unwrap_err()
+            .contains("bad accessibility input")
+    );
+}

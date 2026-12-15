@@ -36,3 +36,21 @@ for (const c of cases) {
 }
 assert.throws(() => wasm.checkReferences('nope'), /bad files/);
 console.log(`wasm-smoke: ${cases.length} offline references cases agree with the TypeScript`);
+
+const venue = JSON.parse(readFileSync(join(root, 'tests/golden/wasm/venue.json'), 'utf8'));
+for (const c of venue) {
+  assert.deepEqual(JSON.parse(wasm.checkVenue(JSON.stringify(c.input), c.now)), c.expected, c.name);
+}
+assert.throws(() => wasm.checkVenue('nope', 0), /bad venue input/);
+console.log(`wasm-smoke: ${venue.length} venue cases agree with the TypeScript`);
+
+const access = JSON.parse(readFileSync(join(root, 'tests/golden/wasm/accessibility.json'), 'utf8'));
+for (const c of access) {
+  assert.deepEqual(
+    JSON.parse(wasm.checkAccessibility(JSON.stringify(c.input))),
+    c.expected,
+    c.name,
+  );
+}
+assert.throws(() => wasm.checkAccessibility('nope'), /bad accessibility input/);
+console.log(`wasm-smoke: ${access.length} accessibility cases agree with the TypeScript`);
