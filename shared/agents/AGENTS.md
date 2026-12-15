@@ -12,7 +12,7 @@ author's notes in `notes/`, figures in `figures/`, title and authors in
 `metadata.tex`. Before a task, read its skill in `.agents/skills/` (also
 `.claude/skills/`): `start-paper`, `add-citation`, `fix-build`, `add-figure`,
 `make-accessible`, `fit-page-limit`, `prepare-arxiv`, `write-disclosure`,
-`review-changes`, `respond-to-reviewers`.
+`review-changes`, `respond-to-reviewers`, `pipeline`.
 
 ## The loop
 

@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- Agent skill `pipeline`: which of paperlock, overfull, proofback and shipout to run, in what order, and how to read their findings. Synced into the templates.
+
 - `npm/`: a thin Node launcher for the binary (`overfull-node.tgz` on each release, not on npm), with `OVERFULL_RUST_BIN` and `OVERFULL_ENGINE=node` (plus `OVERFULL_NODE_CLI`) to run the TypeScript build side by side until it is removed. `packaging/pack-npm.mjs` builds it; `scripts/test-npm-wrapper.sh` runs the contract test through it.
 
 - Venue profiles `acl-rolling-review` and `emnlp-2026`: notes now record the ARR rules that anonymized supplements and repository links are required, download-tracking file hosts such as Dropbox are not allowed, and overlapping concurrent submissions must cite each other as "Anonymous (year). Title. Under review." Re-read on 2026-12-14.
