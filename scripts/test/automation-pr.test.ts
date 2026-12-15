@@ -1,4 +1,4 @@
-/** .github/scripts/automation-pr.sh with fake gh and git push: fork PRs are never taken over. */
+/** .github/scripts/automation-pr.sh with fake gh and git push: it pushes the branch and files an issue, never a PR. */
 import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -45,27 +45,16 @@ function run(prs: unknown[]): string[] {
 }
 
 describe.skipIf(process.platform === 'win32')('automation-pr.sh', () => {
-  it('opens a new PR when the only PR on that branch name comes from a fork', () => {
-    const calls = run([{ number: 7, isCrossRepository: true }]);
-    expect(calls.some((c) => c.startsWith('pr create'))).toBe(true);
-    expect(calls.some((c) => c.startsWith('pr edit'))).toBe(false);
-    expect(calls.find((c) => c.startsWith('pr list'))).toContain('isCrossRepository');
-  });
-
-  it('updates the PR from this repository, never the fork one', () => {
-    const calls = run([
-      { number: 7, isCrossRepository: true },
-      { number: 9, isCrossRepository: false },
-    ]);
-    expect(calls.some((c) => c.startsWith('pr edit 9 '))).toBe(true);
-    expect(calls.some((c) => c.startsWith('pr edit 7 '))).toBe(false);
-    expect(calls.some((c) => c.startsWith('pr create'))).toBe(false);
-  });
-
-  it('opens a PR when there is none, and starts CodeQL and CI on its branch', () => {
+  it('opens no pull request and starts no workflow: GITHUB_TOKEN runs cannot merge it', () => {
     const calls = run([]);
-    expect(calls.some((c) => c.startsWith('pr create'))).toBe(true);
-    expect(calls).toContain('workflow run codeql.yml --ref automation/regenerate');
-    expect(calls.at(-1)).toMatch(/^workflow run ci\.yml --ref automation\/regenerate/);
+    expect(calls.some((c) => c.startsWith('pr '))).toBe(false);
+    expect(calls.some((c) => c.startsWith('workflow run'))).toBe(false);
+  });
+
+  it('asks an agent for the pull request with one issue', () => {
+    const calls = run([]);
+    const create = calls.find((c) => c.startsWith('issue create'));
+    expect(create).toContain('--title Automation change ready: automation/regenerate');
+    expect(create).toContain('--label automation-change');
   });
 });

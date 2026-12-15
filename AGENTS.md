@@ -75,9 +75,12 @@ git credentials, which starts a push run.
   generated `CHANGELOG` blocks) take `main`'s version and regenerate it with its script.
 - One open PR per role; claim the issue first; close a PR `main` has superseded with a
   one-line comment.
-- A PR opened by a workflow with GITHUB_TOKEN (`automation/*`) only gets a dispatched CI
-  run and can never merge: push the same commit on a `claude/*` branch, open a ready PR
-  labelled `automerge`, then close the automation PR and its "cannot be merged yet" issue.
+- Workflows never open PRs (a PR or push made with `GITHUB_TOKEN` starts no CI). They push a
+  plain `automation/<name>` branch and keep one issue "Automation change ready:
+  automation/<name>" (label `automation-change`). Every PR-doctor / release-manager run
+  starts with `bash .github/scripts/apply-automation.sh`: it pushes that commit as
+  `claude/automation-<name>` with your own credentials and opens the ready PR labelled
+  `automerge`, so push CI runs and automerge merges it. No secret is needed.
 
 ## Shared files
 
