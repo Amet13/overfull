@@ -1,0 +1,54 @@
+//! The browser entry gives the same build and output sections as the golden log
+//! reports, and renders every format from the JSON it returns.
+
+use overfull_wasm::{VERSION, check_log, render};
+use serde_json::Value;
+use std::fs;
+use std::path::PathBuf;
+
+fn repo() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+#[test]
+fn every_corpus_log_matches_its_golden_sections() {
+    let mut count = 0;
+    for entry in fs::read_dir(repo().join("tests/golden/log")).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_stem().unwrap().to_str().unwrap().to_string();
+        let log = fs::read_to_string(repo().join("corpus").join(&name).join("main.log")).unwrap();
+        let golden: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        let report: Value = serde_json::from_str(&check_log(&log, "main.tex")).unwrap();
+        let checks = report["checks"].as_array().unwrap();
+        assert_eq!(checks.len(), 2, "{name}");
+        assert_eq!(checks[0], golden["build"], "{name}: build");
+        assert_eq!(checks[1], golden["output"], "{name}: output");
+        assert_eq!(report["tool"], "overfull");
+        assert_eq!(report["version"], VERSION);
+        assert_eq!(report["target"], "main.tex");
+        count += 1;
+    }
+    assert!(count >= 55, "only {count} golden logs");
+}
+
+#[test]
+fn a_report_renders_in_every_format() {
+    let log = fs::read_to_string(repo().join("corpus/ampersand-in-text/main.log")).unwrap();
+    let json = check_log(&log, "main.tex");
+    assert_eq!(render(&json, "json").unwrap(), json);
+    assert!(render(&json, "markdown").unwrap().contains("Overfull"));
+    assert!(render(&json, "html").unwrap().starts_with("<!doctype html"));
+    assert!(render(&json, "human").unwrap().contains("FAIL"));
+}
+
+#[test]
+fn bad_input_is_an_error_not_a_panic() {
+    assert!(
+        render("{}", "json")
+            .unwrap_err()
+            .contains("not an Overfull report")
+    );
+    assert!(render("not json", "json").is_err());
+    let json = check_log("", "main.tex");
+    assert!(render(&json, "pdf").unwrap_err().contains("unknown format"));
+}
