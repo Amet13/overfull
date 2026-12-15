@@ -75,6 +75,7 @@ a PR that is still conflicted gets fixed first, new work waits.
 - Keep one open PR per role, and claim the issue first; do not start a slice that another
   open `claude/*` PR already touches.
 - Close a PR that `main` has superseded, with a one-line comment saying which PR replaced it.
+- A pull request opened by a workflow with GITHUB_TOKEN (`automation/*`: package manifests, recordings, release) gets only a dispatched CI run, and the ruleset's required "CI passed" stays "expected" for it, so it can never merge. When the issue "Automation pull request #N cannot be merged yet" is open, push the same commit on a `claude/*` branch, open a ready PR labelled `automerge` (a push-triggered run satisfies the check), then close the automation PR and the issue.
 
 ## Before every push
 
