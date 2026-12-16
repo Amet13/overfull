@@ -1,6 +1,6 @@
 {
   "name": "overfull",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Thin Node launcher for the overfull binary (built from crates/overfull-cli). Shipped as overfull-node.tgz on GitHub Releases, not on npm.",
   "license": "MIT",

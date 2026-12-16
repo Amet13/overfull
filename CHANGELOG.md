@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+## [v0.5.0] - 2026-12-16
+
+Changes merged since v0.4.0, each after the full test suite and the template
+builds passed. Released automatically by autorelease.yml.
+
 ### Added
 
 - `node bench/refs/run.mjs` runs the reference benchmark against the `overfull` command and writes `bench/refs/results.json`; the accuracy page and README show the new run.
@@ -13,15 +18,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 ### Changed
 
 - `overfull build` and `overfull diff` use the official `texlive/texlive` Docker image by default (set another with `build.image`, `--image` or `OVERFULL_IMAGE`). The template workflows install the CLI from the release inside that image.
-
-### Fixed
-
-- `placeholder-text` no longer flags the line that defines a `\TODO` or `\FIXME` macro (found on the ViT paper's sources).
+- Stop shipping overfull-node.tgz with releases (#443)
+- Do not flag TODO macro definitions (#441)
+- Port the reference benchmark runner to the Rust command (#440)
+- Fix open code-scanning alerts (#439)
+- Remove evals, HALLMARK runner, usage metrics and design notes (#437)
+- Remove Docker images, unpublished packaging and the paper workflow guide (#435)
+- Dependency updates: "weekly" group.
 
 ### Removed
 
 - The `overfull-node.tgz` release file and `packaging/` (the `npm/` launcher stays in the repository for tests).
 - The Docker images, the Homebrew formula, the Scoop bucket, the Nix flake and the MCP Registry entry (`Formula/`, `bucket/`, `flake.nix`, `server.json`, `docker/`), the template Dev Containers, the "Paper workflow guide" page and `scripts/update-pins.mjs`.
+
+### Fixed
+
+- `placeholder-text` no longer flags the line that defines a `\TODO` or `\FIXME` macro (found on the ViT paper's sources).
 
 ## [v0.4.0] - 2026-12-15
 
