@@ -56,15 +56,17 @@ export function toMarkdown(r) {
       lines.push(
         `| reference-ambiguous warnings, ${c} | ${pct(m.ambiguous[c])} | ${frac(m.ambiguous[c])} |`,
       );
-  lines.push(
-    `| Seconds per entry, median / p95 | ${secs(m.secondsPerEntry.median)} / ${secs(m.secondsPerEntry.p95)} | ${m.secondsPerEntry.n} |`,
-    `| Total time | ${secs(m.secondsPerEntry.total)} s | |`,
-  );
-  lines.push(
-    '',
-    '| Source | requests | failed requests | entries where it was switched off |',
-    '|---|---:|---:|---:|',
-  );
+  if (m.secondsPerEntry.n)
+    lines.push(
+      `| Seconds per entry, median / p95 | ${secs(m.secondsPerEntry.median)} / ${secs(m.secondsPerEntry.p95)} | ${m.secondsPerEntry.n} |`,
+    );
+  lines.push(`| Total time | ${secs(m.secondsPerEntry.total)} s | |`);
+  if (r.sources?.length)
+    lines.push(
+      '',
+      '| Source | requests | failed requests | entries where it was switched off |',
+      '|---|---:|---:|---:|',
+    );
   for (const s of r.sources)
     lines.push(`| ${s.host} | ${s.requests} | ${s.failures} | ${s.skippedByBreaker} |`);
   const misses = r.entries.filter((e) => e.class === 'real' && e.status === 'not-found');
@@ -78,7 +80,7 @@ export function toMarkdown(r) {
   }
   lines.push(
     '',
-    'To publish these numbers on the site, download `results.json` from the workflow artifacts, commit it as `bench/refs/results.json` in a pull request and mention the run it came from.',
+    'To publish these numbers, run `node bench/refs/run.mjs`, then `node bench/refs/headline.mjs --write`, and commit `bench/refs/results.json` and `README.md` in a pull request.',
   );
   return `${lines.join('\n')}\n`;
 }

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- `node bench/refs/run.mjs` runs the reference benchmark against the `overfull` command and writes `bench/refs/results.json`; the accuracy page and README show the new run.
+
 ### Changed
 
 - `overfull build` and `overfull diff` use the official `texlive/texlive` Docker image by default (set another with `build.image`, `--image` or `OVERFULL_IMAGE`). The template workflows install the CLI from the release inside that image.

@@ -27,7 +27,7 @@ interface BenchResults {
     lookupIncompleteOnReal?: Proportion;
     detection?: Record<string, Proportion>;
     unverifiable?: { real?: Proportion; all?: Proportion };
-    secondsPerEntry?: { median?: number | null; p95?: number | null };
+    secondsPerEntry?: { median?: number | null; p95?: number | null; total?: number };
   };
 }
 
@@ -112,6 +112,6 @@ export function benchResultsHtml(): string {
 ${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('\n')}
 </tbody></table>
 </div>
-<p>Seconds per entry: median ${num(m.secondsPerEntry?.median)}, 95th percentile ${num(m.secondsPerEntry?.p95)}.</p>
-<p>Indexes that answered: ${esc(answered.join(', ') || 'none')}.${unreachable.length ? ` Unreachable during the run: ${esc(unreachable.join(', '))}; entries they alone could settle count as undecided or not found.` : ''}</p>`;
+${typeof m.secondsPerEntry?.median === 'number' ? `<p>Seconds per entry: median ${num(m.secondsPerEntry.median)}, 95th percentile ${num(m.secondsPerEntry.p95)}.</p>` : typeof m.secondsPerEntry?.total === 'number' ? `<p>The whole run took ${num(m.secondsPerEntry.total)} seconds.</p>` : ''}
+${used.length ? `<p>Indexes that answered: ${esc(answered.join(', ') || 'none')}.${unreachable.length ? ` Unreachable during the run: ${esc(unreachable.join(', '))}; entries they alone could settle count as undecided or not found.` : ''}</p>` : ''}`;
 }
