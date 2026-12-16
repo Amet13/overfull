@@ -1,8 +1,6 @@
 /** .github/scripts/automerge.sh with a fake gh: safety checks, behind main, what starts after a merge. */
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
 import { fakeGh, type Route, runScript } from './fake-gh.js';
 
 const script = fileURLToPath(new URL('../../.github/scripts/automerge.sh', import.meta.url));
