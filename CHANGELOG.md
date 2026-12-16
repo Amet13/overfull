@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Removed
 
+- The `overfull-node.tgz` release file and `packaging/` (the `npm/` launcher stays in the repository for tests).
 - The Docker images, the Homebrew formula, the Scoop bucket, the Nix flake and the MCP Registry entry (`Formula/`, `bucket/`, `flake.nix`, `server.json`, `docker/`), the template Dev Containers, the "Paper workflow guide" page and `scripts/update-pins.mjs`.
 
 ## [v0.4.0] - 2026-12-15

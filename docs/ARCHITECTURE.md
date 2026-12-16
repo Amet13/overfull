@@ -56,7 +56,6 @@ templates/         thesis, paper: accessible by default, agent-ready
 skills/, shared/   Agent Skills and AGENTS.md, synced into each template
 site/              Astro site on GitHub Pages: guide, rules, browser check
 bench/refs/        reference-check benchmark: real and fabricated entries and their results
-packaging/         the npm/ launcher tarball
 scripts/           sync, release, maintenance and installer-test scripts
 .claude-plugin/    Claude Code plugin and marketplace manifests
 ```
@@ -219,8 +218,6 @@ automation only reports changes (see `MAINTAINING.md`).
   `crates/overfull-cli` (about 16 MB; templates and venue data are embedded); a gzip copy ships next to
   each. `install.sh` and `install.ps1` install it and check the download against `SHA256SUMS`.
   Releases carry build provenance.
-  `overfull-node.tgz` is the `npm/` launcher with the binaries in it, for tools that expect a
-  Node entry point (not published to npm).
 - **GitHub Action** (`uses: amet13/overfull@v0`): a composite action that installs the
   binary of its own version and runs `overfull check` on what an earlier step built;
   annotations, job summary, optional SARIF, outputs `status` and `report`.
