@@ -52,10 +52,18 @@ SPARQL endpoint answered): it did not measure what that index adds.
 
 ## Run it yourself
 
-The numbers were measured with Overfull v0.3.0 (the 2026-12-04 run). The runner called the
-TypeScript implementation that v0.4.0 removed, so the figures are not renewed yet; a runner
-for the Rust command is tracked in a GitHub issue. The dataset and `bench/refs/score.mjs`
-(which turns answers into the table) stay in the repository.
+Build the command (`cargo build --release -p overfull-cli`), then run:
+
+```sh
+node bench/refs/run.mjs                 # writes bench/refs/results.json
+node bench/refs/headline.mjs --write    # refreshes the numbers in README.md
+```
+
+The runner calls `overfull check --json --refresh` on the two dataset files and scores the
+answers with `bench/refs/score.mjs`. It takes a few minutes, because every entry is looked
+up online. `--limit N` checks only the first N entries of each file; such a run is partial and
+never published. The runner does not time single entries or count requests per index, so the
+table shows the time of the whole run only.
 
 ## What the check cannot do
 
