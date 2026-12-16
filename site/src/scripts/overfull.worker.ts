@@ -60,6 +60,8 @@ const ready = init({ module_or_path: wasmUrl });
 const exported = wasm as unknown as Record<string, (...args: unknown[]) => unknown>;
 
 scope.onmessage = async (e: MessageEvent<{ id: number; fn: string; args: unknown[] }>) => {
+  // A dedicated worker only hears from the page that created it, so there is no origin to check.
+  if (e.origin !== '' || e.source !== null) return;
   const { id, fn, args } = e.data;
   try {
     await ready;
