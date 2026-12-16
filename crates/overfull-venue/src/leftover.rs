@@ -24,6 +24,24 @@ struct Kind {
     in_pdf: bool,
 }
 
+/// A one-line macro definition up to the marker it contains: `\newcommand{\TODO}[1]{TODO: #1}`
+/// defines a helper, it does not leave a marker in the paper. A match that starts with it is dropped.
+const DEFINITION: &str =
+    r"(?:\\(?:(?:re|provide)?newcommand|DeclareRobustCommand|def|let)\*?[^\n]*)?";
+
+fn is_definition(text: &str) -> bool {
+    [
+        "\\newcommand",
+        "\\renewcommand",
+        "\\providecommand",
+        "\\DeclareRobustCommand",
+        "\\def",
+        "\\let",
+    ]
+    .iter()
+    .any(|c| text.starts_with(c))
+}
+
 const COLORS: &str = "red|blue|green|cyan|magenta|orange|purple|violet|brown|pink|yellow";
 
 static COLOR_KINDS: LazyLock<Vec<Kind>> = LazyLock::new(|| {
@@ -80,9 +98,9 @@ static PLACEHOLDER_KINDS: LazyLock<Vec<Kind>> = LazyLock::new(|| {
             in_pdf: false,
         },
         Kind {
-            re: re(
-                r"(?<![A-Za-z\\@])(?:TODO|FIXME|XXX)(?![A-Za-z@])|\\(?:TODO|FIXME|XXX)(?![A-Za-z@])",
-            ),
+            re: re(&format!(
+                r"{DEFINITION}(?:(?<![A-Za-z\\@])(?:TODO|FIXME|XXX)(?![A-Za-z@])|\\(?:TODO|FIXME|XXX)(?![A-Za-z@]))"
+            )),
             what: "a TODO/FIXME/XXX marker",
             fix: "Do what the marker says and delete it",
             in_pdf: true,
@@ -167,7 +185,8 @@ pub fn placeholder_text_problems(
             let defines_the_note = !hit.text.starts_with("\\todo")
                 && !hit.text.starts_with("\\missingfigure")
                 && kind.what.contains("todonotes");
-            if defines_the_note || is_allowed(&hit.text, allow) {
+            let defines_the_marker = kind.what.contains("TODO/FIXME") && is_definition(&hit.text);
+            if defines_the_note || defines_the_marker || is_allowed(&hit.text, allow) {
                 continue;
             }
             out.push(problem(

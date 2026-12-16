@@ -445,3 +445,11 @@ fn a_round_file_over_the_size_cap_is_not_read() {
     assert!(round_names_reviewers(&body(1024)));
     assert!(!round_names_reviewers(&body(2 * 1024 * 1024)));
 }
+
+#[test]
+fn marker_definitions_are_not_leftovers() {
+    let src = tex("\\newcommand{\\TODO}[1]{{\\color{blue}[\\textbf{TODO:}~#1]}}\n\\TODO{fix}\n");
+    let marks = placeholder_text_problems(&src, &[], &[]);
+    assert_eq!(marks.len(), 1);
+    assert_eq!(marks[0].location.as_ref().and_then(|l| l.line), Some(2));
+}
