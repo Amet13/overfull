@@ -6,7 +6,6 @@ export default defineConfig({
       'scripts/test/**/*.test.ts',
       'site/tests/**/*.test.ts',
       'bench/refs/test/**/*.test.ts',
-      'packaging/*.test.ts',
     ],
     testTimeout: 20000,
   },

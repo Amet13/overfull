@@ -48,8 +48,8 @@ release is published.
 
 ## Exit checklist (after publishing)
 
-- [ ] `release.yml` finished green: tag, GitHub release, executables (built from `crates/overfull-cli`), `overfull-node.tgz`, `SHA256SUMS`, provenance, major tag moved.
-- [ ] A smoke test of the published files passed: `install.sh` from the release installs a binary whose `--version` is X.Y.Z (the same for `overfull-node.tgz`: `OVERFULL_RUST_BIN` aside, `node npm/bin/overfull.js --version` from the unpacked tarball).
+- [ ] `release.yml` finished green: tag, GitHub release, executables (built from `crates/overfull-cli`), `SHA256SUMS`, provenance, major tag moved.
+- [ ] A smoke test of the published files passed: `install.sh` from the release installs a binary whose `--version` is X.Y.Z.
 - [ ] The release notes match the CHANGELOG section.
 - [ ] The tracking issue is closed with a link to the release.
 - [ ] 24 hours later: no new "Automation failed" issue and no report of a regression. If there is one, cut a hotfix.
