@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/amet13/overfull"
 url: "https://amet13.github.io/overfull/"
 license: MIT
-version: "0.4.0"
-date-released: "2026-12-15"
+version: "0.5.0"
+date-released: "2026-12-16"
 keywords:
   - latex
   - thesis
