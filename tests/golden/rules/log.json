@@ -50,7 +50,7 @@
     "severity": "error",
     "title": "Package or class not installed",
     "summary": "A `\\usepackage` or `\\documentclass` names a file that is not in the TeX installation.",
-    "fix": "Check the spelling, install it with `tlmgr install <name>`, or build in the Overfull Docker image.",
+    "fix": "Check the spelling, install it with `tlmgr install <name>`, or build in the TeX Live Docker image.",
     "corpus": "missing-package"
   },
   {

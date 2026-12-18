@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Fixed
+
+- Messages and `install.sh` no longer point to the removed Overfull Docker image; they name the TeX Live image or building from source.
+
 ## [v0.5.0] - 2026-12-16
 
 Changes merged since v0.4.0, each after the full test suite and the template

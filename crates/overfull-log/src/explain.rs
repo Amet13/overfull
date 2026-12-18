@@ -297,7 +297,7 @@ fn siunitx_advice(cs: &str, ctx: &ExplainContext) -> Option<Explanation> {
             format!("{} needs siunitx version 3, but an older siunitx is installed", code(&command)),
             "siunitx version 3 (2021) introduced `\\qty` and `\\unit`; older versions only have `\\SI` and `\\si`."
                 .to_string(),
-            "Update TeX Live (or use the Overfull Docker image), or write `\\SI{…}{…}` and `\\si{…}`."
+            "Update TeX Live (or use the TeX Live Docker image), or write `\\SI{…}{…}` and `\\si{…}`."
                 .to_string(),
             json!({ "command": command, "package": "siunitx" }),
         ));
@@ -776,7 +776,7 @@ fn explain_file_not_found(m: &Captures, error: &LogError, _ctx: &ExplainContext)
                 code(file)
             ),
             format!(
-                "Check the spelling of {}. If it is correct, install it with {} (TeX Live) or the MiKTeX console, or build with the Overfull Docker image, which has the full TeX Live. A custom {kind} must sit next to the main .tex file.",
+                "Check the spelling of {}. If it is correct, install it with {} (TeX Live) or the MiKTeX console, or build with the TeX Live Docker image, which has the full TeX Live. A custom {kind} must sit next to the main .tex file.",
                 code(name),
                 code(&format!("tlmgr install {name}"))
             ),

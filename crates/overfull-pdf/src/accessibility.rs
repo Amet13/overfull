@@ -552,7 +552,7 @@ pub fn accessibility_check(facts: &PdfFacts, opts: &AccessibilityOptions) -> Che
                     .clone()
                     .unwrap_or_else(|| "veraPDF not found, full PDF/UA validation skipped".into()),
             );
-            p.fix = Some(nr.fix.clone().unwrap_or_else(|| "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the Overfull image), or run the check inside the Overfull Docker image".into()));
+            p.fix = Some(nr.fix.clone().unwrap_or_else(|| "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the TeX Live image), or run the check inside the TeX Live Docker image".into()));
             problems.push(p);
         }
         VeraPdfInput::Result(v) => {

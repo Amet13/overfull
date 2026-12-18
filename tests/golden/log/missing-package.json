@@ -12,7 +12,7 @@
           "file": "main.tex"
         },
         "detail": "TeX could not find `fancyplots.sty`. Either the name is misspelled or the package is not part of this TeX installation.",
-        "fix": "Check the spelling of `fancyplots`. If it is correct, install it with `tlmgr install fancyplots` (TeX Live) or the MiKTeX console, or build with the Overfull Docker image, which has the full TeX Live. A custom package must sit next to the main .tex file.",
+        "fix": "Check the spelling of `fancyplots`. If it is correct, install it with `tlmgr install fancyplots` (TeX Live) or the MiKTeX console, or build with the TeX Live Docker image, which has the full TeX Live. A custom package must sit next to the main .tex file.",
         "data": {
           "file": "fancyplots.sty",
           "package": "fancyplots",

@@ -853,7 +853,7 @@ pub fn create_tools(ctx: &ToolCtx) -> Vec<ToolDef<'_>> {
     let build = ToolDef {
         name: "build".into(),
         title: "Build the document".into(),
-        description: "Compiles the document with latexmk (local TeX Live, or the Overfull Docker image) and returns the build report, the same as `overfull build --json`. Unchanged sources are not rebuilt unless force is true.".into(),
+        description: "Compiles the document with latexmk (local TeX Live, or the TeX Live Docker image) and returns the build report, the same as `overfull build --json`. Unchanged sources are not rebuilt unless force is true.".into(),
         input_schema: json!({
             "type": "object",
             "properties": {
