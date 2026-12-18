@@ -64,7 +64,7 @@ const ROWS: &[Row] = &[
         Severity::Error,
         "Package or class not installed",
         "A `\\usepackage` or `\\documentclass` names a file that is not in the TeX installation.",
-        "Check the spelling, install it with `tlmgr install <name>`, or build in the Overfull Docker image.",
+        "Check the spelling, install it with `tlmgr install <name>`, or build in the TeX Live Docker image.",
         Some("missing-package"),
     ),
     (

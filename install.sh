@@ -43,7 +43,7 @@ case "$os" in
       *) err "no macOS build for $cpu. Build from source (cargo build --release -p overfull-cli)." ;;
     esac
     ;;
-  *) err "no build for $os. On Windows use install.ps1. Otherwise use Docker (ghcr.io/amet13/overfull) or build from source." ;;
+  *) err "no build for $os. On Windows use install.ps1. Otherwise build from source (cargo build --release -p overfull-cli)." ;;
 esac
 
 if [ -n "${OVERFULL_BASE_URL:-}" ]; then

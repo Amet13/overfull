@@ -78,7 +78,7 @@
       "severity": "warning",
       "title": "veraPDF validation not run",
       "summary": "veraPDF was not available, so only Overfull’s own accessibility checks ran (no full PDF/UA validation). A warning when the profile requires accessibility (thesis, paper) and the CLI could have run it (Docker is available); otherwise, including in the browser and the GitHub Action, a note.",
-      "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, run `overfull check --engine docker`, or run the check in the Overfull Docker image."
+      "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, run `overfull check --engine docker`, or run the check in the TeX Live Docker image."
     },
     {
       "id": "verapdf-error",

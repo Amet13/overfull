@@ -825,7 +825,7 @@
      "check": "accessibility",
      "severity": "info",
      "message": "veraPDF not found, full PDF/UA validation skipped",
-     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the Overfull image), or run the check inside the Overfull Docker image"
+     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the TeX Live image), or run the check inside the TeX Live Docker image"
     }
    ],
    "summary": "3 accessibility problems",
@@ -1149,7 +1149,7 @@
      "check": "accessibility",
      "severity": "info",
      "message": "veraPDF not found, full PDF/UA validation skipped",
-     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the Overfull image), or run the check inside the Overfull Docker image"
+     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the TeX Live image), or run the check inside the TeX Live Docker image"
     }
    ],
    "summary": "9 accessibility problems",
@@ -4030,7 +4030,7 @@
      "check": "accessibility",
      "severity": "info",
      "message": "veraPDF not found, full PDF/UA validation skipped",
-     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the Overfull image), or run the check inside the Overfull Docker image"
+     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the TeX Live image), or run the check inside the TeX Live Docker image"
     }
    ],
    "summary": "6 accessibility problems",
@@ -7179,7 +7179,7 @@
      "check": "accessibility",
      "severity": "info",
      "message": "veraPDF not found, full PDF/UA validation skipped",
-     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the Overfull image), or run the check inside the Overfull Docker image"
+     "fix": "Install veraPDF (https://verapdf.org) and put `verapdf` on PATH, or run `overfull check --engine docker` (uses the TeX Live image), or run the check inside the TeX Live Docker image"
     }
    ],
    "summary": "9 accessibility problems",

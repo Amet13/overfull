@@ -567,7 +567,7 @@ references:
 #   pageLimit: { max: 8 }
 build:
   engine: auto             # local latexmk if installed, otherwise Docker
-  image: @IMAGE@  # the Overfull Docker image used when latexmk is not installed
+  image: @IMAGE@  # the TeX Live Docker image used when latexmk is not installed
 
 # Found, and not settings (latexmk reads these from your project itself):
 #   TeX engine: @ENGINE@, from @ENGINEHOW@.
