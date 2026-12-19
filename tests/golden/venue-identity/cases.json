@@ -26322,7 +26322,7 @@
   },
   "output": {
    "check": "venue",
-   "status": "pass",
+   "status": "warn",
    "problems": [
     {
      "rule": "disclosure-missing",
@@ -26330,9 +26330,23 @@
      "severity": "info",
      "message": "No AI-use disclosure statement found (many venues now ask for one)",
      "fix": "Add a short section such as `\\section*{Use of Generative AI}\\label{overfull:disclosure}`. The author writes the statement: which AI tools were used and for what, and that the authors checked the output. Only the author can say whether none were used."
+    },
+    {
+     "rule": "acm-front-matter",
+     "check": "venue",
+     "severity": "warning",
+     "message": "No CCS concepts: the paper has no `\\ccsdesc`",
+     "fix": "Generate the concepts at https://dl.acm.org/ccs and paste the `\\begin{CCSXML}` block and the `\\ccsdesc` lines before `\\maketitle`"
+    },
+    {
+     "rule": "acm-front-matter",
+     "check": "venue",
+     "severity": "warning",
+     "message": "No rights: the paper has no `\\setcopyright`",
+     "fix": "Add `\\setcopyright{...}` with the rights ACM sent in your rights confirmation email"
     }
    ],
-   "summary": "profile acm-sigconf",
+   "summary": "profile acm-sigconf, 2 to review",
    "stats": {}
   }
  },

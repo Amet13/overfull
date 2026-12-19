@@ -1,5 +1,6 @@
 //! The venue check, ported from `check.ts`: runs the venue rules a profile enables.
 
+use crate::acm::acm_front_matter_problems;
 use crate::anonymity::anonymity_problems;
 use crate::arxiv::arxiv_problems;
 use crate::context::VenueContext;
@@ -96,6 +97,7 @@ pub fn venue_check(profile: &VenueProfile, ctx: &VenueContext, now_ms: f64) -> C
     let mut leftovers = placeholder_text_problems(files, pages, allow);
     leftovers.extend(leftover_color_problems(files, allow));
     leftovers.extend(draft_leftover_problems(profile, ctx));
+    leftovers.extend(acm_front_matter_problems(profile, ctx));
     problems.extend(leftover_severity(profile, leftovers));
     problems.extend(stale_profile_problems(profile, now_ms));
 

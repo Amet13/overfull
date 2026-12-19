@@ -354,6 +354,15 @@ block" text. Overfull never judges what an answer says.
 - a LuaLaTeX build log (`arxiv-unsupported-engine`, error): arXiv compiles with
   pdfLaTeX or XeLaTeX, not LuaLaTeX.
 
+## ACM front matter
+
+Under `acm-sigconf` (or any profile that requires `acmart.cls`), `acm-front-matter`
+reports a paper with no `\ccsdesc` CCS concepts or no `\setcopyright`, and a `\ccsdesc`,
+`\acmDOI`, `\acmISBN` or `\acmConference` that still holds the sample text of the acmart
+template. The values come from the CCS tool and your ACM rights confirmation email; Overfull
+only checks that they are filled in. It is a warning. For camera-ready set `leftovers: error`
+under `venue:`.
+
 ## Review records
 
 Under `arxiv` and every anonymous profile, `review-records-in-source` reports

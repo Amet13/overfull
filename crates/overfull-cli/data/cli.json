@@ -1037,6 +1037,14 @@
       "fix": "Remove the watermark package and its settings, and the `lineno` package for arXiv."
     },
     {
+      "id": "acm-front-matter",
+      "check": "venue",
+      "severity": "warning",
+      "title": "ACM front matter missing or left at the template text",
+      "summary": "Under a profile that requires `acmart.cls` (such as `acm-sigconf`), the sources have no `\\ccsdesc` CCS concepts or no `\\setcopyright`, or `\\ccsdesc`, `\\acmDOI`, `\\acmISBN` or `\\acmConference` still hold the sample text of the acmart template. Severity follows `leftovers` (set it to `error` for camera-ready). Only the file and line are reported, and nothing is rewritten.",
+      "fix": "Generate the concepts at https://dl.acm.org/ccs and copy the rights, DOI, ISBN and conference lines from your ACM rights confirmation email."
+    },
+    {
       "id": "supplement-too-large",
       "check": "venue",
       "severity": "error",
