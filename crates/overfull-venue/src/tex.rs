@@ -47,29 +47,7 @@ pub struct CiteLocation {
 /// Longest optional `[...]` argument looked at, in UTF-16 units.
 const MAX_OPTIONAL: usize = 4096;
 
-/// Removes `%` comments (keeps `\%`), preserving line structure.
-#[must_use]
-pub fn strip_comments(content: &str) -> String {
-    content
-        .split('\n')
-        .map(|line| {
-            let b = line.as_bytes();
-            let mut i = 0;
-            while i < b.len() {
-                if b[i] == b'\\' {
-                    i += 2;
-                    continue;
-                }
-                if b[i] == b'%' {
-                    return &line[..i];
-                }
-                i += 1;
-            }
-            line
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
-}
+pub use pipeline_core::tex::strip_comments;
 
 /// Reads a balanced `{...}` group starting at `open` (the index of `{`); returns the inside
 /// and the index after the closing brace.
