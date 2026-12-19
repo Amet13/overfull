@@ -14,6 +14,7 @@
     clippy::format_push_string
 )]
 
+mod acm;
 mod allow;
 mod anonymity;
 mod arxiv;
@@ -41,6 +42,7 @@ mod style_file;
 mod tex;
 mod types;
 
+pub use acm::acm_front_matter_problems;
 pub use allow::is_allowed;
 pub use anonymity::{
     ClassAnonymity, anonymity_problems, author_names, class_anonymity, simple_macros,
