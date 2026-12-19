@@ -7,6 +7,7 @@
 use crate::text::{WS, is_js_space, re, trim};
 use overfull_bib::parse_bib;
 use overfull_model::{Location, Problem};
+use pipeline_core::tex::strip_comments;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -83,25 +84,6 @@ fn last_at_or_before(entries: &[BblEntry], value: usize, by_line: bool) -> Optio
         }
     });
     n.checked_sub(1).map(|i| &entries[i])
-}
-
-/// `%` comments removed (`\%` kept), line structure preserved.
-fn strip_comments(content: &str) -> String {
-    content
-        .split('\n')
-        .map(|line| {
-            let mut chars = line.char_indices();
-            while let Some((i, c)) = chars.next() {
-                if c == '\\' {
-                    chars.next();
-                } else if c == '%' {
-                    return &line[..i];
-                }
-            }
-            line
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
 }
 
 /// Where the bibliography is printed in the sources: (file, line).

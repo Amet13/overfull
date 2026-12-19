@@ -14,6 +14,7 @@ publish = false
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 regex = "1"
+pipeline-core = { version = "0.3.0", git = "https://github.com/Amet13/paper-pipeline", rev = "791195602d654013268c4b570533ffbb6f10a458" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

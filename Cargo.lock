@@ -1219,6 +1219,7 @@ version = "0.5.0"
 dependencies = [
  "overfull-bib",
  "overfull-model",
+ "pipeline-core",
  "regex",
  "serde",
  "serde_json",
@@ -1290,6 +1291,7 @@ dependencies = [
  "fancy-regex",
  "overfull-model",
  "overfull-pdf",
+ "pipeline-core",
  "regex",
  "serde",
  "serde_json",
@@ -1408,6 +1410,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6fd9027e2d9319be6349febd1db4e8d02aa544921200c9b777720ac34a3aa89"
 dependencies = [
  "siphasher",
+]
+
+[[package]]
+name = "pipeline-core"
+version = "0.3.0"
+source = "git+https://github.com/Amet13/paper-pipeline?rev=791195602d654013268c4b570533ffbb6f10a458#791195602d654013268c4b570533ffbb6f10a458"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
