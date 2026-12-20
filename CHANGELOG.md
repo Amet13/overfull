@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 ### Added
 
 - New venue rule `acm-front-matter`: under `acm-sigconf` (any profile that requires `acmart.cls`), reports a missing `\ccsdesc` or `\setcopyright` and `\ccsdesc`, `\acmDOI`, `\acmISBN` and `\acmConference` left at the template's sample text. A warning; set `leftovers: error` for camera-ready (#451).
+- Property tests and a `cargo fuzz` target (`fuzz/`) for the BibTeX and TeX-to-text parsers, so odd input cannot crash a check (#455).
 
 ### Fixed
 
