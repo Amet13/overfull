@@ -10,7 +10,7 @@ use overfull_venue::{
     is_review_round_file, layout_problems, leftover_color_problems, margin_problems,
     page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
     past_edition_limits, placeholder_text_problems, required_section_problems, review_record_paths,
-    review_record_problems, round_names_reviewers, stale_profile_problems,
+    review_record_problems, round_names_reviewers, stale_profile_problems, venue_check,
 };
 use serde_json::{Value, json};
 use std::fs;
@@ -452,4 +452,32 @@ fn marker_definitions_are_not_leftovers() {
     let marks = placeholder_text_problems(&src, &[], &[]);
     assert_eq!(marks.len(), 1);
     assert_eq!(marks[0].location.as_ref().and_then(|l| l.line), Some(2));
+}
+
+#[test]
+fn color_alone_never_blocks_an_arxiv_upload() {
+    let src = tex("\\textcolor{red}{kept on purpose}\n\\todo{not kept}\n");
+    let ctx = VenueContext {
+        tex_files: Some(&src),
+        ..VenueContext::default()
+    };
+    let severities = |leftovers: Option<&str>| {
+        let profile: VenueProfile =
+            serde_json::from_value(json!({"id": "arxiv", "name": "arXiv", "description": "",
+                   "arxiv": true, "leftovers": leftovers}))
+            .unwrap();
+        let find = |rule: &str| {
+            let result = venue_check(&profile, &ctx, 0.0);
+            result
+                .problems
+                .into_iter()
+                .find(|p| p.rule == rule)
+                .map(|p| p.severity)
+        };
+        (find("leftover-color"), find("placeholder-text"))
+    };
+    let (warning, error) = (Some(Severity::Warning), Some(Severity::Error));
+    assert_eq!(severities(None), (warning, error));
+    assert_eq!(severities(Some("error")), (error, error));
+    assert_eq!(severities(Some("off")), (None, None));
 }

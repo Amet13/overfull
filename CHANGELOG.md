@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- `leftover-color` is a warning under the `arxiv` profile too, no longer an error: finished papers color text on purpose, and `overfull pack --verify` failed for most of them. `venue.leftovers: error` still makes it an error.
 - `overfull build` and `diff` in a folder without a `.latexmkrc` now pick the engine the way `init --here` does (pdfLaTeX unless the sources ask for LuaLaTeX or XeLaTeX), not always LuaLaTeX. Papers written for pdfLaTeX (`\pdfoutput`, `\pdfcolorstack`) failed to build before.
 - `draft-leftovers` no longer reports `lineno` in a venue's own `.sty` or `.cls` file (NeurIPS and ICLR styles switch it on in review mode), which made `overfull pack --verify` fail on every NeurIPS paper.
 - Messages and `install.sh` no longer point to the removed Overfull Docker image; they name the TeX Live image or building from source.
