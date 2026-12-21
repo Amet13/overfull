@@ -33,13 +33,13 @@ pub fn has_venue_rules(profile: &VenueProfile) -> bool {
         || profile.text_block.is_some()
 }
 
-/// Applies `venue.leftovers` (default: error for arXiv profiles, warning otherwise).
-fn leftover_severity(profile: &VenueProfile, problems: Vec<Problem>) -> Vec<Problem> {
-    let mode = profile.leftovers.unwrap_or(if profile.arxiv == Some(true) {
-        Leftovers::Error
-    } else {
-        Leftovers::Warn
-    });
+/// Applies `venue.leftovers`, or `default` when the profile does not set it.
+fn leftover_severity(
+    profile: &VenueProfile,
+    default: Leftovers,
+    problems: Vec<Problem>,
+) -> Vec<Problem> {
+    let mode = profile.leftovers.unwrap_or(default);
     let severity = match mode {
         Leftovers::Off => return Vec::new(),
         Leftovers::Error => Severity::Error,
@@ -95,10 +95,20 @@ pub fn venue_check(profile: &VenueProfile, ctx: &VenueContext, now_ms: f64) -> C
     }
     problems.extend(review_record_problems(profile, ctx));
     let mut leftovers = placeholder_text_problems(files, pages, allow);
-    leftovers.extend(leftover_color_problems(files, allow));
     leftovers.extend(draft_leftover_problems(profile, ctx));
     leftovers.extend(acm_front_matter_problems(profile, ctx));
-    problems.extend(leftover_severity(profile, leftovers));
+    let default = if profile.arxiv == Some(true) {
+        Leftovers::Error
+    } else {
+        Leftovers::Warn
+    };
+    problems.extend(leftover_severity(profile, default, leftovers));
+    // Finished papers color text on purpose, so color alone never blocks an arXiv upload.
+    problems.extend(leftover_severity(
+        profile,
+        Leftovers::Warn,
+        leftover_color_problems(files, allow),
+    ));
     problems.extend(stale_profile_problems(profile, now_ms));
 
     let mut stats = Map::new();
