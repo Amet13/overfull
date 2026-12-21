@@ -1,11 +1,13 @@
 ---
-import '@fontsource/libertinus-serif/latin-400.css';
-import '@fontsource/libertinus-serif/latin-400-italic.css';
-import '@fontsource/libertinus-serif/latin-600.css';
-import '@fontsource/libertinus-sans/latin-400.css';
-import '@fontsource/libertinus-sans/latin-700.css';
-import '@fontsource/commit-mono/latin-400.css';
-import serif400 from '@fontsource/libertinus-serif/files/libertinus-serif-latin-400-normal.woff2?url';
+import '@fontsource/source-serif-4/latin-400.css';
+import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource/source-serif-4/latin-700.css';
+import '@fontsource/source-sans-3/latin-400.css';
+import '@fontsource/source-sans-3/latin-600.css';
+import '@fontsource/source-sans-3/latin-700.css';
+import '@fontsource/source-code-pro/latin-400.css';
+import '@fontsource/source-serif-4/latin-400-italic.css';
+import sans400 from '@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url';
 import '../styles/global.css';
 import '../styles/pipeline.shared.css';
 import { REPO_URL, url } from '../lib/paths';
@@ -45,11 +47,11 @@ const nav = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <link rel="preload" href={serif400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#17160f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111a15" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

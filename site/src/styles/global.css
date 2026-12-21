@@ -1,10 +1,7 @@
 /*
- * Overfull: the site is set like a paper. Libertinus Serif and Sans (from
- * @fontsource, imported in Base.astro); sections are numbered like \section;
- * tables use booktabs rules (a heavy top and bottom rule, a light mid rule);
- * the black box is TeX's overfull rule and marks emphasis; red is only for errors
- * and failing examples. Status colours, the focus ring and the --mono and --tex
- * fonts come from tokens.shared.css, shared byte for byte with proofback.
+ * Overfull: page colours come from the shared design system (pipeline.shared.css),
+ * status colours, the focus ring and the fonts from tokens.shared.css. Tables use
+ * booktabs rules; red is only for errors and failing examples.
  */
 
 @import "./tokens.shared.css";
@@ -13,39 +10,38 @@
 :root {
   color-scheme: light;
   /* Paper and ink */
-  --table: #fbfaf6; /* the shared page colour, pipeline.shared.css */
-  --paper: #fbfaf6;
-  --paper-2: #f1eee3; /* shaded boxes */
-  --ink: #141418;
-  --ink-2: #34343a;
-  --ink-3: #55555e;
-  --hair: #cfcfca;
-  --hair-strong: #8d949c;
+  --table: #ffffff; /* the shared page colour, pipeline.shared.css */
+  --paper: #ffffff;
+  --paper-2: #f4f7f4; /* shaded boxes */
+  --ink: #17201b;
+  --ink-2: #33403a;
+  --ink-3: #47544c;
+  --hair: #dde3de;
+  --hair-strong: #8a978f;
   /* Marks */
-  --guide: #4f9dc4; /* non-photo blue: decorative only */
-  --guide-soft: #4f9dc455;
+  --guide: #17673f; /* non-photo blue: decorative only */
+  --guide-soft: #17673f55;
   --warn-soft: #e9b54a40;
-  --slug: #0b0f19; /* the overfull rule: links, active navigation, emphasis */
-  --slug-soft: #0b0f191a;
+  --slug: #17673f; /* the overfull rule: links, active navigation, emphasis */
+  --slug-soft: #17673f1a;
   /* Code */
-  --code-paper: #f1eee3;
-  --code-ink: #1d2436;
+  --code-paper: #f4f7f4;
+  --code-ink: #17201b;
   --code-comment: #5c6475;
   --code-keyword: #8c1023;
   --code-string: #1f5c37;
   --code-constant: #29508c;
   --code-punct: #4a5266;
   --code-error: #b0122b;
-  --scroll-shade: #141a2b33;
+  --scroll-shade: #17201b33;
 
   /* Type */
   --serif: var(--tex);
-  --sans: "Libertinus Sans", "Linux Biolinum O", "Gill Sans", sans-serif;
 
   /* Modular scale, ratio 1.25 on a 19px base */
   --s-2: 0.768rem;
   --s-1: 0.95rem;
-  --s0: 1.1875rem;
+  --s0: 1.125rem;
   --s1: 1.484rem;
   --s2: 1.855rem;
   --s3: 2.319rem;
@@ -60,55 +56,55 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --table: #17160f;
-    --paper: #17160f;
-    --paper-2: #1f1d15;
-    --ink: #e3e8e2;
-    --ink-2: #bfc8c3;
-    --ink-3: #9aa59f;
-    --hair: #333333;
-    --hair-strong: #4f5c5e;
-    --guide: #46b4e0;
-    --guide-soft: #46b4e04d;
+    --table: #111a15;
+    --paper: #111a15;
+    --paper-2: #17231c;
+    --ink: #e6eee8;
+    --ink-2: #c3d0c7;
+    --ink-3: #a7b8ad;
+    --hair: #2c3b32;
+    --hair-strong: #56695d;
+    --guide: #7fd3a2;
+    --guide-soft: #7fd3a24d;
     --warn-soft: #f0c35e26;
-    --slug: #e9efe8;
-    --slug-soft: #e9efe824;
-    --code-paper: #1f1d15;
-    --code-ink: #dce3dd;
+    --slug: #7fd3a2;
+    --slug-soft: #7fd3a224;
+    --code-paper: #17231c;
+    --code-ink: #e4eee8;
     --code-comment: #8f9a95;
     --code-keyword: #ff9e8e;
     --code-string: #98d6a8;
     --code-constant: #9fc4f6;
     --code-punct: #a9b4ae;
     --code-error: #ff8a78;
-    --scroll-shade: #e3e8e238;
+    --scroll-shade: #e6eee838;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --table: #17160f;
-  --paper: #17160f;
-  --paper-2: #1f1d15;
-  --ink: #e3e8e2;
-  --ink-2: #bfc8c3;
-  --ink-3: #9aa59f;
-  --hair: #333333;
-  --hair-strong: #4f5c5e;
-  --guide: #46b4e0;
-  --guide-soft: #46b4e04d;
+  --table: #111a15;
+  --paper: #111a15;
+  --paper-2: #17231c;
+  --ink: #e6eee8;
+  --ink-2: #c3d0c7;
+  --ink-3: #a7b8ad;
+  --hair: #2c3b32;
+  --hair-strong: #56695d;
+  --guide: #7fd3a2;
+  --guide-soft: #7fd3a24d;
   --warn-soft: #f0c35e26;
-  --slug: #e9efe8;
-  --slug-soft: #e9efe824;
-  --code-paper: #1f1d15;
-  --code-ink: #dce3dd;
+  --slug: #7fd3a2;
+  --slug-soft: #7fd3a224;
+  --code-paper: #17231c;
+  --code-ink: #e4eee8;
   --code-comment: #8f9a95;
   --code-keyword: #ff9e8e;
   --code-string: #98d6a8;
   --code-constant: #9fc4f6;
   --code-punct: #a9b4ae;
   --code-error: #ff8a78;
-  --scroll-shade: #e3e8e238;
+  --scroll-shade: #e6eee838;
 }
 
 /* ---------- Base ---------- */
@@ -130,7 +126,7 @@ body {
   margin: 0;
   background: var(--table);
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--s0);
   line-height: var(--lh);
   font-kerning: normal;
@@ -164,6 +160,7 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--serif);
   font-weight: 600;
   line-height: 1.15;
   text-wrap: balance;
