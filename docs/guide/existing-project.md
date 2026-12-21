@@ -36,8 +36,9 @@ still looks each one up. Set it to `true` when new entries come only from
 `overfull cite`, for example when an agent works on the project.
 
 When the engine is not LuaLaTeX and the folder has no `.latexmkrc`, Overfull
-also writes a two-line `.latexmkrc` that keeps your engine. Without one,
-`overfull build` uses LuaLaTeX.
+also writes a two-line `.latexmkrc` that keeps your engine. Without a
+`.latexmkrc`, `overfull build` picks the engine the same way (pdfLaTeX unless
+the sources ask for another).
 
 ## Optional parts
 

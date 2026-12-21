@@ -67,7 +67,7 @@ pub fn latexmk_args(config: &Config, main: &str) -> Result<Vec<String>, CliError
         Vec::new()
     };
     if !rc {
-        out.push("-lualatex".to_string());
+        out.push(crate::adopt::engine_flag(&config.root, main).to_string());
     }
     out.extend(strs(&["-interaction=nonstopmode", "-file-line-error"]));
     // <jobname>.synctex.gz: `overfull check` maps PDF findings to source lines with it.
