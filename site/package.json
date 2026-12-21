@@ -13,13 +13,13 @@
     "@fontsource/commit-mono": "5.3.1",
     "@fontsource/libertinus-sans": "5.3.1",
     "@fontsource/libertinus-serif": "5.3.1",
-    "astro": "7.4.14"
+    "astro": "7.5.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@axe-core/playwright": "4.14.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "shiki": "4.6.1",
     "typescript": "6.0.3"
   }
