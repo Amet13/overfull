@@ -4,6 +4,7 @@
 //! main file is only used when `main:` is set there.
 
 use crate::jspath::{dirname, is_absolute, join};
+use pipeline_core::tex::strip_comments;
 use regex::Regex;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -74,35 +75,6 @@ fn top_level(text: &str, key: &str) -> Option<Vec<String>> {
         return Some(items);
     }
     None
-}
-
-fn strip_comments(src: &str) -> String {
-    let is_break = |c: char| matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}');
-    let mut out = String::new();
-    let mut line = String::new();
-    let flush = |line: &mut String, out: &mut String| {
-        let chars: Vec<char> = line.chars().collect();
-        let cut = chars
-            .iter()
-            .enumerate()
-            .find(|(i, c)| **c == '%' && (*i == 0 || chars[*i - 1] != '\\'))
-            .map(|(i, _)| i);
-        match cut {
-            Some(i) => out.extend(&chars[..i]),
-            None => out.push_str(line),
-        }
-        line.clear();
-    };
-    for c in src.chars() {
-        if is_break(c) {
-            flush(&mut line, &mut out);
-            out.push(c);
-        } else {
-            line.push(c);
-        }
-    }
-    flush(&mut line, &mut out);
-    out
 }
 
 /// Bibliography files named in the main file, or every *.bib in the root.
@@ -196,10 +168,5 @@ mod tests {
             Some(vec!["x/a.bib".into(), "b.bib".into()])
         );
         assert_eq!(top_level("main: m.tex\n", "bib"), None);
-    }
-
-    #[test]
-    fn comments_are_stripped() {
-        assert_eq!(strip_comments("a % x\nb \\% c\n"), "a \nb \\% c\n");
     }
 }
