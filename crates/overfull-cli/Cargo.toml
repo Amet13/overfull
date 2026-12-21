@@ -26,6 +26,7 @@ overfull-pdf = { path = "../overfull-pdf", features = ["extract"] }
 overfull-report = { path = "../overfull-report" }
 overfull-venue = { path = "../overfull-venue" }
 overfull-refs = { path = "../overfull-refs", features = ["ureq"] }
+pipeline-core.workspace = true
 flate2 = "1"
 ctrlc = "3.5.4"
 regex.workspace = true

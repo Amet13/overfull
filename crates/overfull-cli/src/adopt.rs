@@ -6,9 +6,7 @@ use crate::gcc::vscode_tasks;
 use crate::guard::settings::{HOOK_SETTINGS_FILES, merge_hook_settings};
 use crate::io::CliError;
 use crate::jspath::{dirname, join};
-use crate::project::{
-    How, MAX_TEX_BYTES, ambiguous_main_error, detect_main, list_files, strip_percent_comments,
-};
+use crate::project::{How, MAX_TEX_BYTES, ambiguous_main_error, detect_main, list_files};
 use crate::safety::{inside_root_for_write, safe_jobname, safe_rel_path};
 use crate::templates::agent_kit;
 use crate::text::js_trim;
@@ -16,6 +14,7 @@ use overfull_venue::{
     GuessInput, ProfileRef, builtin_profiles_for_style_file, document_class_name, guess_venue,
     resolve_profile, venue_profile_data,
 };
+use pipeline_core::tex::strip_comments;
 use regex::Regex;
 use serde::Serialize;
 use std::fs;
@@ -184,7 +183,7 @@ fn read_sources(root: &str) -> Vec<Source> {
             continue;
         }
         let raw = String::from_utf8_lossy(&bytes).into_owned();
-        let text = strip_percent_comments(&raw);
+        let text = strip_comments(&raw);
         out.push(Source { path, raw, text });
         if out.len() >= 400 {
             break;
