@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Changed
+
+- New website design: the home page shows your source, what the tool says about it and the fix, in white and dark green.
+
 ### Added
 
 - New venue rule `acm-front-matter`: under `acm-sigconf` (any profile that requires `acmart.cls`), reports a missing `\ccsdesc` or `\setcopyright` and `\ccsdesc`, `\acmDOI`, `\acmISBN` and `\acmConference` left at the template's sample text. A warning; set `leftovers: error` for camera-ready (#451).

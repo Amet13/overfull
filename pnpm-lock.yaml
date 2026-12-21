@@ -213,13 +213,13 @@ importers:
 
   site:
     dependencies:
-      '@fontsource/commit-mono':
+      '@fontsource/source-code-pro':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource/libertinus-sans':
+      '@fontsource/source-sans-3':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource/libertinus-serif':
+      '@fontsource/source-serif-4':
         specifier: 5.3.1
         version: 5.3.1
       astro:
@@ -579,14 +579,14 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/commit-mono@5.3.1':
-    resolution: {integrity: sha512-NKZnGWGsKk3mm53dTQLOCbIPMc2jzSWSvViMzW1YzzAFTBRWUNcS0WaFKU3oq6vq0WnSO86U4SSxNof2ZW7zCQ==}
+  '@fontsource/source-code-pro@5.3.1':
+    resolution: {integrity: sha512-qsJEkwJWXYP/9clmtt3BsIlZ+Lr4cuRgNAgu0vyZdCgESMRMhRkAmEFFHHNM81VdeURqg5D5+Rr3bALDFav78A==}
 
-  '@fontsource/libertinus-sans@5.3.1':
-    resolution: {integrity: sha512-h2ioTL29ZF6uot++ZrWq5nvazj/UHNuRg1LZAjwMT0mnph0tJVAGpe58N2YtUgu+37Es8SqkvyaAAAgt4lcb3A==}
+  '@fontsource/source-sans-3@5.3.1':
+    resolution: {integrity: sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==}
 
-  '@fontsource/libertinus-serif@5.3.1':
-    resolution: {integrity: sha512-IPdPyPoEzgh1BXA67TQDar4/3R5eooJTvN0Ao4TjEkjDCesu5CFZ/ifmDm7BlC/3lyICUSVnZ6GAqcuy7OmHYQ==}
+  '@fontsource/source-serif-4@5.3.1':
+    resolution: {integrity: sha512-cWcTCXjYYrgF9A67fThVir1VSc0lPEYmwQ6jA4pPt01s2MSCi/maINUcZoCzaqnU8fyUReDO97eGcBUkHgOeug==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2777,11 +2777,11 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@fontsource/commit-mono@5.3.1': {}
+  '@fontsource/source-code-pro@5.3.1': {}
 
-  '@fontsource/libertinus-sans@5.3.1': {}
+  '@fontsource/source-sans-3@5.3.1': {}
 
-  '@fontsource/libertinus-serif@5.3.1': {}
+  '@fontsource/source-serif-4@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true

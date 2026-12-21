@@ -15,6 +15,7 @@ const global = read('global.css');
 /** The SHA-256 of each released version of the file. Add a line for a new version. */
 const KNOWN: Record<string, string> = {
   v1: '5d53bfa844c790a91ae9e112ee9b5c98f6effbad0acb236db14d707ca036bea5',
+  v2: '9da470c53bbb752b8b9a1a124394c4f734ebda7e031b049946751f3559b3d756',
 };
 
 const pipeline = read('pipeline.shared.css');
@@ -23,9 +24,9 @@ const pipeline = read('pipeline.shared.css');
 describe('pipeline.shared.css', () => {
   it('matches the recorded hash for its version (change it in all four repositories together)', () => {
     const version = /^\/\* paper pipeline design system (v\d+)\b/.exec(pipeline)?.[1];
-    expect(version).toBe('v5');
+    expect(version).toBe('v6');
     expect(createHash('sha256').update(pipeline).digest('hex')).toBe(
-      '6cb33dd179a69ca912c56daa0cda4d6b4a01c5f3760878881b85ea13efd07dae',
+      '79cc925d5ee0217c55cf260a30bb77b00a1a2c2e8b937667a7ad352558359cdb',
     );
   });
 
@@ -37,8 +38,8 @@ describe('pipeline.shared.css', () => {
   });
 
   it('keeps the page colours in step with the shared page colour', () => {
-    expect(global).toMatch(/--paper: #fbfaf6;/);
-    expect(global).toMatch(/--paper: #17160f;/);
+    expect(global).toMatch(/--paper: #ffffff;/);
+    expect(global).toMatch(/--paper: #111a15;/);
   });
 });
 
