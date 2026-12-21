@@ -438,6 +438,31 @@ pub fn detect_venue(root: &str, main: &str) -> (String, String) {
     (profile, how)
 }
 
+/// The latexmk flag for the engine this project needs, found the way `init --here` finds it
+/// (pdfLaTeX unless the sources ask for another). Used when there is no `.latexmkrc`.
+#[must_use]
+pub fn engine_flag(root: &str, main: &str) -> &'static str {
+    let sources = read_sources(root);
+    let all = sources
+        .iter()
+        .map(|s| s.text.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let raw_all = sources
+        .iter()
+        .map(|s| s.raw.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let main_src = sources.iter().find(|s| s.path == main);
+    detect_engine(
+        root,
+        main_src.map_or(raw_all.as_str(), |s| s.raw.as_str()),
+        &all,
+    )
+    .engine
+    .flag()
+}
+
 /// Reads the project in `root` and returns what overfull.yml will say. Never writes.
 pub fn detect_project(root: &str, opts: &DetectOptions) -> Result<Detected, CliError> {
     let rc = latexmkrc_dirs(root)?;
@@ -1147,4 +1172,29 @@ pub fn apply_plan(
         apply_link(root, link, p, opts.dry_run, &mut result)?;
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod engine_flag_tests {
+    use super::engine_flag;
+
+    #[test]
+    fn engine_flag_follows_the_sources() {
+        let dir = std::env::temp_dir().join(format!("overfull-engine-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let root = dir.to_str().unwrap();
+        std::fs::write(
+            dir.join("main.tex"),
+            "\\documentclass{article}\n\\pdfoutput=1\n",
+        )
+        .unwrap();
+        assert_eq!(engine_flag(root, "main.tex"), "-pdf");
+        std::fs::write(
+            dir.join("main.tex"),
+            "\\documentclass{article}\n\\usepackage{fontspec}\n",
+        )
+        .unwrap();
+        assert_eq!(engine_flag(root, "main.tex"), "-lualatex");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

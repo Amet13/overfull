@@ -282,7 +282,7 @@ pub fn diff_command(args: &[String], io: &Io) -> Result<i32, CliError> {
             let rc = std::path::Path::new(&join(&config.root, ".latexmkrc")).exists();
             let mut lcmd = vec!["latexmk".to_string()];
             if !rc {
-                lcmd.push("-lualatex".into());
+                lcmd.push(crate::adopt::engine_flag(&config.root, &main).into());
             }
             lcmd.extend([
                 "-interaction=nonstopmode".to_string(),
