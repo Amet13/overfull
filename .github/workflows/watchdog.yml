@@ -24,7 +24,6 @@ on:
       - autorelease
       - automerge
       - OpenSSF Scorecard
-      - Interop
     types: [completed]
   schedule:
     - cron: "41 */6 * * *"
