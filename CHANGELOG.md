@@ -6,11 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
-### Fixed
-
-- `overfull build` and `diff` in a folder without a `.latexmkrc` now pick the engine the way `init --here` does (pdfLaTeX unless the sources ask for LuaLaTeX or XeLaTeX), not always LuaLaTeX. Papers written for pdfLaTeX (`\pdfoutput`, `\pdfcolorstack`) failed to build before.
-- `draft-leftovers` no longer reports `lineno` in a venue's own `.sty` or `.cls` file (NeurIPS and ICLR styles switch it on in review mode), which made `overfull pack --verify` fail on every NeurIPS paper.
-
 ### Added
 
 - New venue rule `acm-front-matter`: under `acm-sigconf` (any profile that requires `acmart.cls`), reports a missing `\ccsdesc` or `\setcopyright` and `\ccsdesc`, `\acmDOI`, `\acmISBN` and `\acmConference` left at the template's sample text. A warning; set `leftovers: error` for camera-ready (#451).
@@ -18,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- `overfull build` and `diff` in a folder without a `.latexmkrc` now pick the engine the way `init --here` does (pdfLaTeX unless the sources ask for LuaLaTeX or XeLaTeX), not always LuaLaTeX. Papers written for pdfLaTeX (`\pdfoutput`, `\pdfcolorstack`) failed to build before.
+- `draft-leftovers` no longer reports `lineno` in a venue's own `.sty` or `.cls` file (NeurIPS and ICLR styles switch it on in review mode), which made `overfull pack --verify` fail on every NeurIPS paper.
 - Messages and `install.sh` no longer point to the removed Overfull Docker image; they name the TeX Live image or building from source.
 
 ## [v0.5.0] - 2026-12-16
