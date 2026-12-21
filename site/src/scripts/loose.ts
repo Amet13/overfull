@@ -11,8 +11,7 @@ import { ZIP_LIMITS, type ZipLimits } from './zip';
 export const LOG_KEEP_BYTES = 8 * 1024 * 1024;
 
 export type LooseRead =
-  | { ok: true; data: Uint8Array; note?: string }
-  | { ok: false; reason: string };
+  { ok: true; data: Uint8Array; note?: string } | { ok: false; reason: string };
 
 const mb = (n: number) => `${Math.ceil(n / 1048576)} MB`;
 
