@@ -103,5 +103,48 @@ pub fn draft_leftover_problems(profile: &VenueProfile, ctx: &VenueContext) -> Ve
             ));
         }
     }
+    // A venue's own `.sty`/`.cls` switches line numbers on in its review mode; that is not a leftover.
+    out.retain(|p| {
+        let file = p.location.as_ref().and_then(|l| l.file.as_deref());
+        !file.is_some_and(|f| {
+            std::path::Path::new(f)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("sty") || e.eq_ignore_ascii_case("cls"))
+        })
+    });
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tex::TexFile;
+
+    #[test]
+    fn style_files_are_not_leftovers() {
+        let files = [
+            TexFile {
+                path: "neurips.sty".into(),
+                content: "\\RequirePackage{lineno}\n\\linenumbers\n".into(),
+            },
+            TexFile {
+                path: "main.tex".into(),
+                content: "\\linenumbers\n".into(),
+            },
+        ];
+        let ctx = VenueContext {
+            tex_files: Some(&files),
+            ..VenueContext::default()
+        };
+        let profile: VenueProfile = serde_json::from_value(serde_json::json!({
+            "id": "x", "name": "T", "description": "", "arxiv": true
+        }))
+        .unwrap();
+        let found = draft_leftover_problems(&profile, &ctx);
+        assert_eq!(found.len(), 1);
+        assert_eq!(
+            found[0].location.as_ref().and_then(|l| l.file.as_deref()),
+            Some("main.tex")
+        );
+    }
 }

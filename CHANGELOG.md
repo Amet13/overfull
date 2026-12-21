@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Fixed
+
+- `draft-leftovers` no longer reports `lineno` in a venue's own `.sty` or `.cls` file (NeurIPS and ICLR styles switch it on in review mode), which made `overfull pack --verify` fail on every NeurIPS paper.
+
 ### Added
 
 - New venue rule `acm-front-matter`: under `acm-sigconf` (any profile that requires `acmart.cls`), reports a missing `\ccsdesc` or `\setcopyright` and `\ccsdesc`, `\acmDOI`, `\acmISBN` and `\acmConference` left at the template's sample text. A warning; set `leftovers: error` for camera-ready (#451).
