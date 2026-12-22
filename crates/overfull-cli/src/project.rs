@@ -5,6 +5,7 @@ use crate::io::CliError;
 use crate::jspath::{cmp_utf16, join, relative};
 use crate::safety::inside_root_or_none;
 use overfull_venue::{ImageFile, TexFile};
+use pipeline_core::tex::strip_comments;
 use regex::Regex;
 use std::collections::{HashSet, VecDeque};
 use std::fs::{self, File, OpenOptions};
@@ -316,15 +317,6 @@ fn is_regular(path: &str) -> bool {
     fs::metadata(path).is_ok_and(|m| m.is_file())
 }
 
-/// `text` without its `%` comments, the way `text.replace(/(^|[^\\])%.*$/gm, '$1')` does it:
-/// `.` and `$` stop at any JavaScript line terminator.
-#[must_use]
-pub fn strip_percent_comments(text: &str) -> String {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    let re = ext_re(r"(?m)(^|[^\\])%[^\n\r\x{2028}\x{2029}]*", &RE);
-    re.replace_all(text, "$1").into_owned()
-}
-
 /// Finds the main file when nothing names it: `main.tex` if present, else the root-level .tex
 /// files with an uncommented `\documentclass`. One candidate is the main file. Several: the
 /// one with a matching .log or .pdf (in the root or the given output directories), if exactly
@@ -363,7 +355,7 @@ pub fn detect_main(root: &str, output_dirs: &[String]) -> MainDetection {
             continue;
         }
         let Ok(text) = read_text(f) else { continue };
-        if doc.is_match(&strip_percent_comments(&text)) {
+        if doc.is_match(&strip_comments(&text)) {
             candidates.push(name);
         }
     }

@@ -1273,6 +1273,7 @@ dependencies = [
  "overfull-refs",
  "overfull-report",
  "overfull-venue",
+ "pipeline-core",
  "regex",
  "saphyr",
  "serde",
@@ -1309,6 +1310,7 @@ version = "0.5.0"
 dependencies = [
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

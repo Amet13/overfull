@@ -3,10 +3,11 @@
 use crate::closest::closest;
 use crate::io::CliError;
 use crate::jspath::{basename, cmp_utf16, dirname, is_absolute, join, relative, resolve};
-use crate::project::{detect_main, strip_percent_comments, unique};
+use crate::project::{detect_main, unique};
 use crate::safety::{safe_image, safe_jobname, safe_rel_path};
 use crate::yaml::{js_string, parse_yaml};
 use overfull_venue::{ProfileData, ProfileRef, VenueProfile, resolve_profile, venue_profile_data};
+use pipeline_core::tex::strip_comments;
 use regex::Regex;
 use serde::Serialize;
 use serde_json::{Map, Value};
@@ -409,7 +410,7 @@ fn discover_bib(root: &str, main: &str) -> Result<Vec<String>, CliError> {
     static BIB: OnceLock<Regex> = OnceLock::new();
     let main_path = join(root, main);
     if Path::new(&main_path).exists() {
-        let src = strip_percent_comments(&read_text(&main_path)?);
+        let src = strip_comments(&read_text(&main_path)?);
         let mut found: Vec<String> = Vec::new();
         let add = regex(&ADD, || {
             r"\\addbibresource(?:\[[^\]]*\])?\{([^}]+)\}".into()
