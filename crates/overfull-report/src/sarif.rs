@@ -6,13 +6,12 @@
 //! main file at line 1; with no file to fall back on it has no location and GitHub will not
 //! display it.
 
-use crate::shared::{one_line, sorted_problems};
+use crate::shared::{SITE, docs_url, one_line, sorted_problems};
 use crate::text::truncate_units;
 use overfull_model::{Location, Problem, Report, RuleInfo, Severity};
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 
-const SITE: &str = "https://amet13.github.io/overfull/";
 const SCHEMA: &str = "https://json.schemastore.org/sarif-2.1.0.json";
 
 #[derive(Debug, Clone, Default)]
@@ -62,19 +61,6 @@ fn message_of(p: &Problem) -> String {
     }
 }
 
-/// `encodeURIComponent`.
-fn encode_uri_component(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        if b.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&b) {
-            out.push(char::from(b));
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    out
-}
-
 fn rule_descriptor(id: &str, problem: &Problem, info: Option<&RuleInfo>) -> Value {
     let title = info.map_or_else(|| one_line(&problem.message), |i| i.title.clone());
     let mut out = Map::new();
@@ -90,10 +76,7 @@ fn rule_descriptor(id: &str, problem: &Problem, info: Option<&RuleInfo>) -> Valu
             out.insert("help".into(), json!({ "text": info.fix }));
         }
     }
-    out.insert(
-        "helpUri".into(),
-        json!(format!("{SITE}rules/{}/", encode_uri_component(id))),
-    );
+    out.insert("helpUri".into(), json!(docs_url(problem)));
     out.insert(
         "defaultConfiguration".into(),
         json!({ "level": level(info.map_or(problem.severity, |i| i.severity)) }),

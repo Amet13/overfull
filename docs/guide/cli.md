@@ -647,7 +647,7 @@ a real report has one entry per check that ran.
 | `checks[].skippedReason` | string? | Present when `status` is `skipped`. |
 | `checks[].stats` | object? | Counters. |
 | `checks[].omitted` | `[{ rule, severity, count }]`? | With `--max-problems` or `--rule` (and from the MCP `check` tool): problems left out of `problems`, per rule. The status still counts them. Added in 4.1. |
-| `findings` | array | Every problem listed in `checks` as a flat [`paper-pipeline/finding/v1`](https://github.com/Amet13/overfull/blob/main/docs/schema/finding.v1.schema.json) object, in reading order: `{tool, rule, severity, message, file?, line?, column?, fix?, docs_url}`. The same shape paperlock and proofback use (and shipout, until it folds into `overfull pack`). Added in 4.3. |
+| `findings` | array | Every problem listed in `checks` as a flat [`paper-pipeline/finding/v1`](https://github.com/Amet13/overfull/blob/main/docs/schema/finding.v1.schema.json) object, in reading order: `{tool, rule, severity, message, file?, line?, column?, fix?, fix_hint?, docs_url}`. The same shape paperlock and proofback use. `fix_hint` is the shared name of `fix`. For a paperlock finding, `docs_url` is paperlock's own page. Added in 4.3. |
 | `problems[].rule` | string | Stable kebab-case id. See `overfull explain --list`. |
 | `problems[].check` | string | The check that reported it. |
 | `problems[].severity` | `error` \| `warning` \| `info` | |

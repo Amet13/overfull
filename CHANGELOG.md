@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Fixed
+
+- paperlock findings link to paperlock's documentation instead of a rule page that does not exist, in `--json` `findings` and in SARIF.
+- `findings` entries carry the hint as `fix_hint`, the name the shared format uses, next to `fix`.
+
 ## [v0.6.0] - 2026-12-22
 
 ### Added

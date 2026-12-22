@@ -1,10 +1,8 @@
 //! The JSON report with a stable key order (ported from `report/json.ts`).
 
-use crate::shared::sorted_problems;
+use crate::shared::{docs_url, sorted_problems};
 use overfull_model::{CheckResult, JSON_SCHEMA_VERSION, Problem, Report};
 use serde_json::{Map, Value, json};
-
-const SITE: &str = "https://amet13.github.io/overfull/";
 
 /// The flat `paper-pipeline/finding/v1` list, in reading order.
 fn findings(report: &Report) -> Value {
@@ -26,9 +24,11 @@ fn findings(report: &Report) -> Value {
             }
         }
         if let Some(fix) = &p.fix {
+            // `fix_hint` is the shared name; `fix` stays for readers of 4.3 and later.
             f.insert("fix".into(), json!(fix));
+            f.insert("fix_hint".into(), json!(fix));
         }
-        f.insert("docs_url".into(), json!(format!("{SITE}rules/{}/", p.rule)));
+        f.insert("docs_url".into(), json!(docs_url(p)));
         Value::Object(f)
     });
     Value::Array(list.collect())

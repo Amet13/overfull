@@ -3,7 +3,9 @@
 
 use overfull_cli::paperlock::check;
 use overfull_cli::tools::Env;
-use overfull_model::{CheckStatus, Severity};
+use overfull_model::{CheckStatus, Report, ReportStatus, Severity};
+use overfull_report::format_json;
+use overfull_report::sarif::{SarifOptions, format_sarif};
 use std::os::unix::fs::PermissionsExt;
 
 fn env(bin: &std::path::Path) -> Env {
@@ -44,6 +46,28 @@ fn findings_are_shown_only_for_a_project_with_paperlock_toml() {
         ("stale-number", Severity::Error)
     );
     assert_eq!(p.location.as_ref().unwrap().line, Some(3));
+
+    // The report links to paperlock's page, not to a rule page this site does not have, and
+    // keeps the shared name of the hint.
+    let report = Report {
+        tool: "overfull".into(),
+        version: "0".into(),
+        target: None,
+        assumed: None,
+        status: ReportStatus::Fail,
+        checks: vec![found.clone()],
+    };
+    let json: serde_json::Value = serde_json::from_str(&format_json(&report)).unwrap();
+    let f = &json["findings"][0];
+    assert_eq!(f["docs_url"], "https://example.org");
+    assert_eq!(f["fix_hint"], "Run paperlock fix");
+    assert_eq!(f["fix"], "Run paperlock fix");
+    let sarif = format_sarif(&report, &SarifOptions::default(), &|_| None);
+    let sarif: serde_json::Value = serde_json::from_str(&sarif).unwrap();
+    assert_eq!(
+        sarif["runs"][0]["tool"]["driver"]["rules"][0]["helpUri"],
+        "https://example.org"
+    );
 
     script("echo 'paperlock.toml: bad key' >&2; exit 2");
     let broken = check(root_s, "main.tex", &env(&bin), false).unwrap();
