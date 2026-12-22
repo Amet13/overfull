@@ -36,6 +36,7 @@ pub mod guard;
 pub mod io;
 pub mod jspath;
 pub mod locator;
+pub mod lsp;
 pub mod mcp;
 pub mod paperlock;
 pub mod pdf_read;
