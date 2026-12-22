@@ -12,6 +12,6 @@ pub use extra::{Flattened, SourceWarningInput, flatten, source_warnings};
 pub use pack::{
     DEFAULT_MAX_FILE_BYTES, ExcludeReason, FlsInputs, PackCandidate, PackExclude, PackInclude,
     PackOptions, PackPlan, PackWarning, PackWarningInput, PackWarningRule, SourceFile,
-    pack_warnings, parse_fls, plan_pack, strip_comments,
+    pack_warnings, parse_fls, plan_pack, size_warnings, strip_comments,
 };
 pub use supplement::{SupplementEntry, SupplementOptions, supplement_problems, supplement_rules};

@@ -4,7 +4,7 @@ main: main.tex
 jobname: thesis            # output: thesis.pdf / thesis.log
 bib: [references.bib]
 profile: thesis
-checks: [build, output, references, accessibility, venue]
+checks: [build, output, references, accessibility, venue, paperlock]
 references:
   # Your e-mail lets CrossRef/OpenAlex put you in their faster "polite pool".
   # mailto: you@example.org

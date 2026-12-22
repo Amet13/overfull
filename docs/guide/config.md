@@ -17,7 +17,7 @@ main: main.tex
 jobname: thesis           # output is thesis.pdf / thesis.log
 bib: [references.bib]
 profile: thesis           # built-in name; venue fields below override it
-checks: [build, output, references, accessibility, venue]
+checks: [build, output, references, accessibility, venue, paperlock]
 references:
   mailto: you@example.org # polite pool for CrossRef (and OpenAlex)
   ignore: [rfc9110]

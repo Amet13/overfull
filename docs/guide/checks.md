@@ -5,7 +5,8 @@ order: 30
 section: Checks
 ---
 
-`overfull check` runs five checks. Each reads files a build already produced
+`overfull check` runs five checks, and a sixth, `paperlock`, in a project that uses
+[paperlock](https://github.com/Amet13/paperlock). The five read files a build already produced
 (the `.log`, the `.aux` or `.bcf`, the PDF, the `.bib`, the `.tex` sources).
 None of them change your files. The references check only writes its lookup
 cache, in your user cache folder (see [Configuration](./config.md#cache)).
@@ -17,6 +18,7 @@ cache, in your user cache folder (see [Configuration](./config.md#cache)).
 | `references` | `.bib`, `.aux`/`.bcf` | Do the cited works exist and match? |
 | `accessibility` | PDF, veraPDF | Is the PDF tagged and accessible? |
 | `venue` | PDF, `.aux`, `.tex` | Does it meet the venue's rules? |
+| `paperlock` | `paperlock.toml`, `.tex`, results | Do the paper's numbers match the results? |
 
 Run some of them with `--checks`:
 
@@ -168,3 +170,12 @@ and folders, the ones nearest the top first; past that it stops and warns
 It cannot read a venue's call for papers. The rules are what you configure. It
 cannot detect every way to de-anonymise a paper, such as links to your own
 repository. See [Venues](./venues.md).
+
+## paperlock
+
+When the project folder has a `paperlock.toml`, `overfull check` runs
+`paperlock check --json` on the main file and shows its findings under their own
+heading, with paperlock's rule ids (`stale-number` and the rest; see
+[paperlock](https://github.com/Amet13/paperlock)). Without the file nothing is run.
+With the file but no `paperlock` on `PATH`, the report says so in one line. A
+`checks` list in `overfull.yml` without `paperlock` turns it off.

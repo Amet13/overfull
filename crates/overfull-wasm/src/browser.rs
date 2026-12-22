@@ -518,10 +518,13 @@ pub fn check_all(input_json: &str) -> Result<String, String> {
             }
             .to_string(),
             CheckId::Venue => "No PDF, .tex or .aux file supplied".to_string(),
+            CheckId::Paperlock => String::new(),
         }
     };
     let mut checks: Vec<CheckResult> = CheckId::ALL
         .iter()
+        // paperlock runs on the author's machine; the browser has nothing to say about it.
+        .filter(|id| **id != CheckId::Paperlock)
         .map(|id| {
             results.iter().find(|(r, _)| r == id).map_or_else(
                 || CheckResult {

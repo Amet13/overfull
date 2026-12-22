@@ -37,6 +37,7 @@ pub mod io;
 pub mod jspath;
 pub mod locator;
 pub mod mcp;
+pub mod paperlock;
 pub mod pdf_read;
 pub mod project;
 pub mod report;

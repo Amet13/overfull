@@ -276,7 +276,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: unknown check \"bogus\" in `checks`; use build, output, references, accessibility, venue"
+    "message": "overfull.yml: unknown check \"bogus\" in `checks`; use build, output, references, accessibility, venue, paperlock"
    }
   }
  },
@@ -9024,7 +9024,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yaml: unknown check \"bogus\" in `checks`; use build, output, references, accessibility, venue"
+    "message": "overfull.yaml: unknown check \"bogus\" in `checks`; use build, output, references, accessibility, venue, paperlock"
    }
   }
  },
@@ -9677,7 +9677,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: unknown check \"nope\" in `venue.checks`; use build, output, references, accessibility, venue"
+    "message": "overfull.yml: unknown check \"nope\" in `venue.checks`; use build, output, references, accessibility, venue, paperlock"
    }
   }
  },
@@ -22001,7 +22001,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: unknown check \"bogus\" in `checks`; use build, output, references, accessibility, venue"
+    "message": "overfull.yml: unknown check \"bogus\" in `checks`; use build, output, references, accessibility, venue, paperlock"
    }
   }
  },

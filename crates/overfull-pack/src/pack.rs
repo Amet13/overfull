@@ -236,6 +236,41 @@ pub fn plan_pack(o: &PackOptions) -> PackPlan {
     PackPlan { include, exclude }
 }
 
+/// Size problems of a plan: a file the build read that is left out for its size (the archive
+/// will not compile without it), and an upload over `max_total_bytes` (arXiv takes 50 MB).
+pub fn size_warnings(plan: &PackPlan, max_total_bytes: f64) -> Vec<PackWarning> {
+    let mb = |bytes: f64| to_fixed(bytes / 1_048_576.0, 1);
+    let mut out: Vec<PackWarning> = plan
+        .exclude
+        .iter()
+        .filter(|e| e.reason == ExcludeReason::TooLarge)
+        .map(|e| PackWarning {
+            rule: PackWarningRule::FileTooLarge,
+            path: e.path.clone(),
+            message: format!(
+                "The build reads {}, which is left out ({}), so the archive will not compile. Make it smaller (lower the image resolution) or raise --max-file-mb.",
+                e.path,
+                e.detail.as_deref().unwrap_or("too large")
+            ),
+        })
+        .collect();
+    let total: f64 = plan.include.iter().map(|f| f.size).sum();
+    if total > max_total_bytes {
+        let largest = plan.include.iter().max_by(|a, b| a.size.total_cmp(&b.size));
+        out.push(PackWarning {
+            rule: PackWarningRule::UploadTooLarge,
+            path: largest.map(|f| f.path.clone()).unwrap_or_default(),
+            message: format!(
+                "The sources are {} MB before compression, over the {} MB limit; the largest is {}.",
+                mb(total),
+                mb(max_total_bytes),
+                largest.map_or_else(String::new, |f| format!("{} ({} MB)", f.path, mb(f.size)))
+            ),
+        });
+    }
+    out
+}
+
 /// Remove LaTeX comments, which are public in arXiv source. Whole-line comments are
 /// dropped; trailing comments become a bare `%` so a line break is still ignored where it
 /// was. Escaped `\%`, verbatim-like environments and the `\begin{comment}` environment are
@@ -311,6 +346,8 @@ pub enum PackWarningRule {
     MissingBbl,
     AbsolutePath,
     FlattenMissing,
+    FileTooLarge,
+    UploadTooLarge,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -507,4 +544,40 @@ pub fn pack_warnings(o: &PackWarningInput) -> Vec<PackWarning> {
         out.extend(comment_name_warnings(names, sources));
     }
     out
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    #[test]
+    fn a_left_out_figure_and_a_large_upload_are_warned_about() {
+        let file = |path: &str, size: f64| PackCandidate {
+            path: path.into(),
+            size,
+        };
+        let plan = plan_pack(&PackOptions {
+            main: "main.tex".into(),
+            read: vec!["a.png".into(), "b.png".into()],
+            files: vec![
+                file("main.tex", 100.0),
+                file("a.png", 3_000_000.0),
+                file("b.png", 20_000_000.0),
+            ],
+            bbl: None,
+            max_file_bytes: None,
+        });
+        let rules: Vec<_> = size_warnings(&plan, 1_000_000.0)
+            .into_iter()
+            .map(|w| (w.rule, w.path))
+            .collect();
+        assert_eq!(
+            rules,
+            [
+                (PackWarningRule::FileTooLarge, "b.png".to_string()),
+                (PackWarningRule::UploadTooLarge, "a.png".to_string()),
+            ]
+        );
+        assert_eq!(size_warnings(&plan, 50_000_000.0).len(), 1);
+    }
 }

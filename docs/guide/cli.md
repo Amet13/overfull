@@ -191,7 +191,7 @@ those files. Any other extension is a usage error (exit 2).
 | Flag | Effect |
 | --- | --- |
 | `--main file` | Main `.tex` file. Overrides `main:` in `overfull.yml` and detection. `pages` and `diff` take it too. |
-| `--checks a,b` | Run only these checks: `build`, `output`, `references`, `accessibility`, `venue`. |
+| `--checks a,b` | Run only these checks: `build`, `output`, `references`, `accessibility`, `venue`, `paperlock`. |
 | `--profile name` | Use this venue profile instead of the one in `overfull.yml`: `generic`, `thesis`, `paper`, `arxiv`, `double-blind`, or a venue id such as `neurips-2026` (see [Venues](./venues.md); an unknown name lists them all). |
 | `--offline` | Do not look references up online. The references check is skipped. Missing keys and `.bib` syntax errors are still reported. |
 | `--refresh` | Ignore cached reference answers and look every reference up again. The new answers are still written to the cache. |
@@ -364,7 +364,7 @@ overfull pack --list            # show the plan, write nothing
 Writes `overfull-pack.tar.gz` for an arXiv or camera-ready source upload: only the
 files the last build read (from its `.fls` recorder file), the generated `.bbl` under
 the name arXiv expects (`<main>.bbl`), and nothing else. Build products, `.git`,
-files the build never read and files over 10 MB are left out, and the `.bib` is left
+files the build never read and files over 10 MB (`--max-file-mb`) are left out, and the `.bib` is left
 out because the `.bbl` replaces it. Files outside the project (`../x.sty`) are reported
 because arXiv has no `../`. Warnings follow the list: `\pdfoutput=1` outside the first five lines of the main file (arXiv ignores it there), a file read under a different letter case than on disk (fine on macOS and Windows, a missing file on arXiv's Linux), and two files whose names differ only in case. The list of what was left out and why goes to stderr. The
 working tree is never changed.
