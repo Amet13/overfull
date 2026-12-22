@@ -18,6 +18,7 @@
     "line": { "type": "integer", "minimum": 1 },
     "column": { "type": "integer", "minimum": 1 },
     "fix": { "type": "string" },
+    "fix_hint": { "type": "string", "description": "What to do next." },
     "docs_url": { "type": "string", "pattern": "^https://" }
   },
   "dependencies": { "line": ["file"], "column": ["line"] }

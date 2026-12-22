@@ -11,6 +11,23 @@ use regex::Regex;
 use std::cmp::Ordering;
 use std::sync::LazyLock;
 
+pub const SITE: &str = "https://amet13.github.io/overfull/";
+
+/// Where the rule of a problem is documented. paperlock's rules have no page on this site: its
+/// own link (`data.docs_url`) is used, or its repository.
+pub fn docs_url(p: &Problem) -> String {
+    if p.check != CheckId::Paperlock {
+        return format!("{SITE}rules/{}/", p.rule);
+    }
+    p.data
+        .as_ref()
+        .and_then(|d| d.get("docs_url"))
+        .and_then(|u| u.as_str())
+        .filter(|u| u.starts_with("https://"))
+        .unwrap_or("https://github.com/Amet13/paperlock")
+        .to_string()
+}
+
 const fn severity_order(severity: Severity) -> i32 {
     match severity {
         Severity::Error => 0,
