@@ -1248,7 +1248,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-bib"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "proptest",
  "regex",
@@ -1259,7 +1259,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-cli"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "ctrlc",
  "flate2",
@@ -1284,7 +1284,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-fix"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "overfull-model",
  "regex",
@@ -1294,7 +1294,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-log"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "overfull-bib",
  "overfull-model",
@@ -1306,7 +1306,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-model"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1315,7 +1315,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-pack"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "fancy-regex",
  "overfull-model",
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-pdf"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "fancy-regex",
  "overfull-model",
@@ -1338,7 +1338,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-refs"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "fancy-regex",
  "overfull-bib",
@@ -1354,7 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-report"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "icu_collator",
  "overfull-log",
@@ -1366,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-venue"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "fancy-regex",
  "overfull-model",
@@ -1381,7 +1381,7 @@ dependencies = [
 
 [[package]]
 name = "overfull-wasm"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "overfull-bib",
  "overfull-log",
