@@ -5,8 +5,8 @@
 //!
 //! The network is the [`HttpGet`] trait and time is the [`Clock`] trait, so tests replay
 //! recordings with a virtual clock. Clients that share one [`Hosts`] (the workers of
-//! `verify_entries_parallel`) share the spacing and the breaker, and never have two
-//! requests to one host in flight.
+//! `verify_entries_parallel`) share the spacing and the breaker, and have one request to
+//! a host in flight at a time ([`CROSSREF_POLITE_IN_FLIGHT`] to CrossRef with a `mailto`).
 
 use crate::sources::js_number;
 use serde_json::Value;
@@ -15,9 +15,12 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
 const MAX_RETRY_AFTER_MS: f64 = 30_000.0;
+/// What CrossRef's polite pool allows at once (its `x-concurrency-limit`); requests still
+/// start at least the host's interval apart.
+const CROSSREF_POLITE_IN_FLIGHT: usize = 3;
 /// Consecutive failures (timeout, network error, 5xx) that take a host out for the run.
 const BREAKER_THRESHOLD: u32 = 2;
 /// Time allowed until response headers arrive.
@@ -214,8 +217,7 @@ pub struct HttpSettings {
 /// What is known about each host: when it may be asked next, and whether it is out.
 #[derive(Debug, Default)]
 pub struct Hosts {
-    /// The earliest start of the next request; held locked while a request is in flight.
-    slots: Mutex<HashMap<String, Arc<Mutex<f64>>>>,
+    slots: Mutex<HashMap<String, Arc<Slot>>>,
     down: Mutex<HashMap<String, String>>,
     failures: Mutex<HashMap<String, u32>>,
 }
@@ -224,8 +226,39 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// The requests to one host.
+#[derive(Debug, Default)]
+struct Slot {
+    /// The earliest start of the next request; held locked while one waits to start.
+    next: Mutex<f64>,
+    in_flight: Mutex<usize>,
+    landed: Condvar,
+}
+
+impl Slot {
+    /// Waits until fewer than `limit` requests are in flight; counts one until the
+    /// returned value is dropped.
+    fn enter(&self, limit: usize) -> InFlight<'_> {
+        let mut n = self
+            .landed
+            .wait_while(lock(&self.in_flight), |n| *n >= limit)
+            .unwrap_or_else(PoisonError::into_inner);
+        *n += 1;
+        InFlight(self)
+    }
+}
+
+struct InFlight<'a>(&'a Slot);
+
+impl Drop for InFlight<'_> {
+    fn drop(&mut self) {
+        *lock(&self.0.in_flight) -= 1;
+        self.0.landed.notify_one();
+    }
+}
+
 impl Hosts {
-    fn slot(&self, host: &str) -> Arc<Mutex<f64>> {
+    fn slot(&self, host: &str) -> Arc<Slot> {
         lock(&self.slots)
             .entry(host.to_string())
             .or_default()
@@ -242,6 +275,7 @@ pub struct HttpClient {
     retry_delay_ms: f64,
     signal: Option<Arc<AtomicBool>>,
     intervals: HashMap<String, f64>,
+    crossref_in_flight: usize,
     hosts: Arc<Hosts>,
     on_unavailable: Option<Rc<dyn Fn(&str, &str)>>,
 }
@@ -280,11 +314,8 @@ impl HttpClient {
     #[must_use]
     pub fn new(transport: Box<dyn HttpGet>, clock: Rc<dyn Clock>, s: &HttpSettings) -> Self {
         let timeout_ms = s.timeout_ms.unwrap_or(10_000);
-        let crossref_interval = if s.mailto.as_deref().is_some_and(|m| !m.is_empty()) {
-            350.0
-        } else {
-            1100.0
-        };
+        let polite = s.mailto.as_deref().is_some_and(|m| !m.is_empty());
+        let crossref_interval = if polite { 350.0 } else { 1100.0 };
         let mut intervals = HashMap::new();
         intervals.insert(
             "export.arxiv.org".to_string(),
@@ -309,6 +340,7 @@ impl HttpClient {
             retry_delay_ms: s.retry_delay_ms.unwrap_or(1000.0),
             signal: s.signal.clone(),
             intervals,
+            crossref_in_flight: if polite { CROSSREF_POLITE_IN_FLIGHT } else { 1 },
             hosts: Arc::default(),
             on_unavailable: s.on_unavailable.clone(),
         }
@@ -415,7 +447,7 @@ impl HttpClient {
             // Other clients of these hosts wait it out too.
             {
                 let slot = self.hosts.slot(host);
-                let mut next = lock(&slot);
+                let mut next = lock(&slot.next);
                 *next = next.max(self.clock.now_ms() + wait);
             }
             self.sleep(wait)?;
@@ -498,12 +530,17 @@ impl HttpClient {
         if self.aborted() {
             return Err(RefsError::Aborted);
         }
-        // One request per host at a time, however many clients share the hosts.
+        // The host's limit holds however many clients share the hosts.
         let slot = self.hosts.slot(host);
-        let mut next = lock(&slot);
+        let limit = if host == CROSSREF {
+            self.crossref_in_flight
+        } else {
+            1
+        };
+        let in_flight = slot.enter(limit);
         // Another client may have taken the host out while this one waited.
         self.acquire(host)?;
-        self.throttle(host, &mut next)?;
+        self.throttle(host, &mut lock(&slot.next))?;
         // A request with its own time limit (a batch) may send its headers late, too.
         let total_ms = opts.timeout_ms.unwrap_or(self.timeout_ms);
         let first_byte_ms = if opts.timeout_ms.is_some() || SLOW_FIRST_BYTE_HOSTS.contains(&host) {
@@ -519,7 +556,7 @@ impl HttpClient {
             total_ms,
         };
         let answer = self.transport.get(&request);
-        drop(next);
+        drop(in_flight);
         match answer {
             Ok(res) => Ok(res),
             Err(err) => {

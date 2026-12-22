@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 ### Fixed
 
 - `overfull check` reports an entry that has a real paper's exact title and none of its authors as a `mismatch` that names the authors and year, also for `@misc` entries. A near title no longer stands in for an exact one (#468).
-- `overfull check` looks up several references at once, one request per index at a time, and says how far it got on stderr when that takes a while (#469).
+- `overfull check` looks up several references at once, one request per index at a time (up to three to CrossRef with a `mailto`, as its polite pool allows, so long bibliographies finish much sooner), and says how far it got on stderr when that takes a while (#469).
 - Before a first build, `overfull check` warns about cited keys that no `.bib` file defines, and a missing bibliography says that the references check needs the `.bib` file (#466).
 - `overfull pack --verify` runs `pdflatex` until the references settle (two to five passes), so a paper that needs a third pass no longer gets `rerun-needed` (#470).
 - With no `overfull.yml` and no venue detected, the terminal report sums up accessibility findings in one line instead of listing them (#465).
