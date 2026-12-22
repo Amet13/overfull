@@ -187,12 +187,19 @@ jobs:
           # Scorecard (Signed-Releases) recognise as provenance.
           jq -c '.dsseEnvelope' "$BUNDLE" > assets/overfull.intoto.jsonl
           test -s assets/overfull.intoto.jsonl
+      - name: Release notes from the CHANGELOG
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          awk -v head="## [v$VERSION]" 'index($0, head) == 1 { on = 1; next } /^## / { on = 0 } on' \
+            src/CHANGELOG.md > notes.md
+          grep -q '^- ' notes.md || { echo "::error::CHANGELOG.md has no entries for v$VERSION"; exit 1; }
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           # Creates the tag at this commit when the release comes from Run workflow.
           tag_name: v${{ needs.version.outputs.version }}
           target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+          body_path: notes.md
           make_latest: true
           files: assets/*
       - name: "Move the major tag (v4) that `uses: amet13/overfull@v0` reads"
