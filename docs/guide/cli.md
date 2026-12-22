@@ -513,6 +513,27 @@ client. See [Using Overfull over MCP](./mcp.md).
 | `--cwd dir` | The project folder. Default: the current directory (or the nearest folder above with `overfull.yml`). |
 | `--allow-build` | Add a `build` tool that runs `overfull build`. Only for projects you trust: `latexmk` runs the project's `.latexmkrc` (Perl code), and `build.image` in `overfull.yml` chooses the Docker image. |
 
+## lsp
+
+```sh
+overfull lsp
+```
+
+A language server, so problems show as squiggles in the editor. When a `.tex` or `.bib`
+file is opened or saved it runs `overfull check --offline` on the project (the folder of
+the nearest `overfull.yml`, else the file's folder) and publishes the problems. Log and
+PDF problems come from the last build, so build first. In Neovim:
+
+```lua
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'tex', 'bib' },
+  callback = function(args)
+    vim.lsp.start({ name = 'overfull', cmd = { 'overfull', 'lsp' },
+      root_dir = vim.fs.root(args.buf, { 'overfull.yml', '.git' }) })
+  end,
+})
+```
+
 ## Exit codes
 
 | Code | Meaning |

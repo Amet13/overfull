@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Added
 
+- `overfull lsp`, a language server: problems show in the editor when a file is opened or saved (#453).
 - `overfull pack` warns when a file the build read is left out for its size (`file-too-large`) and when the sources are over 50 MB (`upload-too-large`); `--max-file-mb` and `--max-total-mb` set the limits (#462).
 - In a project with a `paperlock.toml`, `overfull check` also runs `paperlock check` and shows its findings, so one command covers the numbers too. A `checks` list in `overfull.yml` needs `paperlock` added to it (#471).
 - New venue rule `acm-front-matter`: under `acm-sigconf` (any profile that requires `acmart.cls`), reports a missing `\ccsdesc` or `\setcopyright` and `\ccsdesc`, `\acmDOI`, `\acmISBN` and `\acmConference` left at the template's sample text. A warning; set `leftovers: error` for camera-ready (#451).

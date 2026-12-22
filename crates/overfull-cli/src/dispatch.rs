@@ -63,6 +63,26 @@ fn stub(name: &str, rest: &[String], io: &Io) -> Result<i32, CliError> {
     Ok(EXIT_INTERNAL)
 }
 
+fn lsp_command(rest: &[String], io: &Io) -> Result<i32, CliError> {
+    if has_help(rest) {
+        io.out(data::cli().help("lsp").unwrap_or_default());
+        return Ok(0);
+    }
+    // Editors add `--stdio`; it is the only transport.
+    if let Some(first) = rest.iter().find(|a| *a != "--stdio") {
+        return Err(CliError::Usage(format!(
+            "Unexpected argument \"{}\". Run `overfull lsp --help`.",
+            one_line(first)
+        )));
+    }
+    Ok(crate::lsp::serve(
+        &mut std::io::stdin().lock(),
+        &|s| io.out(s),
+        &io.env,
+        &data::cli().version,
+    ))
+}
+
 fn run(argv: &[String], io: &Io) -> i32 {
     let cli = data::cli();
     let cmd = argv.first().map_or("", String::as_str);
@@ -114,6 +134,7 @@ fn run(argv: &[String], io: &Io) -> i32 {
         "init" => crate::commands::init::init_command(rest, io),
         "adopt" => crate::commands::init::adopt_command(rest, io),
         "mcp" => crate::commands::mcp::mcp_command(rest, io, &mut std::io::stdin()),
+        "lsp" => lsp_command(rest, io),
         "doctor" => crate::doctor::doctor_command(rest, io),
         "guard" => guard_command(rest, io, &|| read_process_stdin(io)),
         _ => stub(cmd, rest, io),
