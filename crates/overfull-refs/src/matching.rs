@@ -17,6 +17,8 @@ const SIMILAR_TITLE: f64 = 0.75;
 const DIFFERENT_WORK_TITLE: f64 = 0.6;
 /// Words of two or more letters a title needs before a shared title can be called a mismatch.
 pub const DISTINCTIVE_TITLE_WORDS: usize = 6;
+/// Words a title needs before an exact copy of it under other authors counts as wrong authors.
+const EXACT_TITLE_WORDS: usize = 4;
 
 /// What the matcher needs from a bib entry.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -160,7 +162,7 @@ fn year_diff(facts: &BibFacts, record: &WorkRecord) -> Option<f64> {
         .reduce(f64::min)
 }
 
-fn record_author_text(record: &WorkRecord) -> String {
+pub fn record_author_text(record: &WorkRecord) -> String {
     const MAX: usize = 3;
     let names: Vec<String> = record
         .authors
@@ -334,14 +336,28 @@ pub fn assess(facts: &BibFacts, record: &WorkRecord, identified: bool) -> Assess
     }
 }
 
-/// A title long enough that unrelated works rarely share it: six words of two or more
-/// letters. A title in a script written without spaces never is.
-pub fn distinctive_title(title: &str) -> bool {
+fn title_words(title: &str) -> usize {
     normalize_title(title, true)
         .split(' ')
         .filter(|w| w.encode_utf16().count() >= 2)
         .count()
-        >= DISTINCTIVE_TITLE_WORDS
+}
+
+/// A title long enough that unrelated works rarely share it: six words of two or more
+/// letters. A title in a script written without spaces never is.
+pub fn distinctive_title(title: &str) -> bool {
+    title_words(title) >= DISTINCTIVE_TITLE_WORDS
+}
+
+/// A title long enough to identify a paper when it matches word for word.
+pub fn identifying_title(title: &str) -> bool {
+    title_words(title) >= EXACT_TITLE_WORDS
+}
+
+/// The record's title is the entry's (TeX) title word for word, after normalization. A near
+/// match ("Is Attention All You Need?") is not.
+pub fn exact_title(title: &str, record: &WorkRecord) -> bool {
+    normalize_title(title, true) == normalize_title(&record.title, false)
 }
 
 /// German-style transliteration: "Mueller" and "Müller" (folded "muller") compare equal.

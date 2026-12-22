@@ -19,7 +19,7 @@ use overfull_bib::{BibEntry, BibParseIssue};
 use overfull_model::{
     CheckId, CheckResult, CheckStatus, Location, Problem, RuleInfo, Severity, status_of,
 };
-use overfull_venue::{TexFile, cite_locations};
+use overfull_venue::{TexFile, cite_locations, strip_comments};
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
@@ -548,6 +548,42 @@ pub fn bib_issue_problems(issues: &[BibParseIssue], file: Option<&str>) -> Vec<P
             p
         })
         .collect()
+}
+
+/// Cited keys read from the sources, for a project that has not been built yet: the common
+/// citation commands, without the keys a `\bibitem` defines.
+#[must_use]
+pub fn source_cited_keys(files: &[TexFile]) -> Vec<String> {
+    static CITE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(concat!(
+            r"\\(?:(?i:no|auto|text|paren|foot|super|smart|full)cite|[Cc]ite(?:t|p|alt|alp|author|year|yearpar|num)?)",
+            r"\*?(?:\s*\[[^\]]*\]){0,2}\s*\{([^{}#\\]*)\}"
+        ))
+        .expect("cite")
+    });
+    static BIBITEM: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\\bibitem(?:\[[^\]]*\])?\{([^{}]*)\}").expect("bibitem"));
+    let sources: Vec<String> = files.iter().map(|f| strip_comments(&f.content)).collect();
+    let own: std::collections::HashSet<&str> = sources
+        .iter()
+        .flat_map(|s| BIBITEM.captures_iter(s))
+        .map(|c| c.get(1).map_or("", |m| m.as_str()).trim())
+        .collect();
+    let mut keys: Vec<String> = Vec::new();
+    for source in &sources {
+        for c in CITE.captures_iter(source) {
+            for key in c[1].split(',').map(str::trim) {
+                if !key.is_empty()
+                    && key != "*"
+                    && !own.contains(key)
+                    && !keys.iter().any(|k| k == key)
+                {
+                    keys.push(key.to_string());
+                }
+            }
+        }
+    }
+    keys
 }
 
 /// Cited keys that no `.bib` entry defines (rule `citation-key-missing`).

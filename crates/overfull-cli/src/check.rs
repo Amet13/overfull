@@ -35,7 +35,7 @@ use overfull_pdf::{
 };
 use overfull_refs::{
     RefResult, RefsCheckOptions, RefsOptions, bib_issue_problems, missing_keys, refs_check,
-    verify_entries,
+    source_cited_keys, verify_entries_parallel,
 };
 use overfull_report::{merge_duplicate_findings, merge_output, sort_problems};
 use overfull_venue::{
@@ -575,6 +575,20 @@ fn read_bibs(opts: &CheckOptions, inp: &Inputs, bib_files: &[String]) -> Result<
     Ok(read)
 }
 
+/// Entries looked up at once: enough to keep every index busy.
+const REFS_WORKERS: usize = 8;
+
+/// A line on stderr every few seconds of a slow reference check.
+fn slow_progress() -> Rc<dyn Fn(usize, usize)> {
+    let last = std::cell::Cell::new(std::time::Instant::now());
+    Rc::new(move |done, total| {
+        if last.get().elapsed().as_secs() >= 5 {
+            last.set(std::time::Instant::now());
+            eprintln!("checked {done} of {total} references");
+        }
+    })
+}
+
 fn memo_key(e: &BibEntry) -> String {
     json!([e.file.clone().unwrap_or_default(), e.raw]).to_string()
 }
@@ -592,11 +606,11 @@ fn verify_with_memo(
     memo: Option<&Rc<RefCell<HashMap<String, RefResult>>>>,
 ) -> Result<Vec<RefResult>, CliError> {
     let run = |es: &[BibEntry]| -> Result<Vec<RefResult>, CliError> {
-        verify_entries(
+        verify_entries_parallel(
             es,
             opts,
-            Box::new(overfull_refs::ureq_client::UreqHttp::new()),
-            Rc::new(overfull_refs::SystemClock),
+            &|| Box::new(overfull_refs::ureq_client::UreqHttp::new()),
+            REFS_WORKERS,
         )
         .map_err(|e| CliError::Internal(format!("{e:?}")))
     };
@@ -676,7 +690,10 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
         if read.outside.is_empty() {
             return Ok(skipped(
                 CheckId::References,
-                format!("Bibliography not found: {}", read.missing_files.join(", ")),
+                format!(
+                    "Bibliography not found: looked for {} in the project. The references check needs the .bib file (`pack` alone uses a prebuilt .bbl); name it with `--bib` or `bib:` in overfull.yml",
+                    read.missing_files.join(", ")
+                ),
             ));
         }
         return Ok(CheckResult {
@@ -731,6 +748,19 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
     if let Some(k) = &keys {
         let tex = inp.sources().tex_files.clone();
         extra.extend(missing_keys(k, &read.entries, Some(&tex)));
+    } else if read.missing_files.is_empty() && read.outside.is_empty() {
+        // Not built yet: read the citations from the sources. A source file that the paper
+        // does not use may cite anything, so these are warnings.
+        let tex = inp.sources().tex_files.clone();
+        let cited = source_cited_keys(&tex);
+        extra.extend(
+            missing_keys(&cited, &read.entries, Some(&tex))
+                .into_iter()
+                .map(|mut p| {
+                    p.severity = Severity::Warning;
+                    p
+                }),
+        );
     }
     for f in &read.missing_files {
         let mut p = problem(
@@ -826,7 +856,7 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
             .as_ref()
             .map(|c| Rc::new(SharedCache(Rc::clone(c))) as Rc<dyn overfull_refs::RefCache>),
         refresh: opts.refresh,
-        on_progress: opts.progress.clone(),
+        on_progress: opts.progress.clone().or_else(|| Some(slow_progress())),
         offline: opts.offline,
         ignore: inp.config.references.ignore.clone(),
         require_provenance: inp.config.references.require_cite,

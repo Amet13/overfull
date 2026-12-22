@@ -39,3 +39,17 @@ fn the_captured_cases_agree() {
         );
     }
 }
+
+#[test]
+fn cited_keys_are_read_from_sources() {
+    let files = [overfull_venue::TexFile {
+        path: "main.tex".into(),
+        content: "\\citestyle{acmnumeric} \\citet[see][p.~1]{a, b} \\nocite{*} % \\cite{no}\n\
+                  \\Citep*{c}\\autocite{d}\\parencite{a}\\bibitem[X]{own}\\cite{own}\\cite{#1}"
+            .into(),
+    }];
+    assert_eq!(
+        overfull_refs::source_cited_keys(&files),
+        ["a", "b", "c", "d"]
+    );
+}

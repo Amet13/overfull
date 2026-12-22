@@ -4,17 +4,18 @@
 //! answers the host is skipped for the rest of the run).
 //!
 //! The network is the [`HttpGet`] trait and time is the [`Clock`] trait, so tests replay
-//! recordings with a virtual clock. Requests are made one at a time: the TypeScript's
-//! per-host in-flight limits and the single "probe" request of an unproven host only matter
-//! for concurrent entries, and this port verifies entries sequentially.
+//! recordings with a virtual clock. Clients that share one [`Hosts`] (the workers of
+//! `verify_entries_parallel`) share the spacing and the breaker, and never have two
+//! requests to one host in flight.
 
 use crate::sources::js_number;
 use serde_json::Value;
 use std::cell::Cell;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 const MAX_RETRY_AFTER_MS: f64 = 30_000.0;
 /// Consecutive failures (timeout, network error, 5xx) that take a host out for the run.
@@ -210,6 +211,28 @@ pub struct HttpSettings {
     pub on_unavailable: Option<Rc<dyn Fn(&str, &str)>>,
 }
 
+/// What is known about each host: when it may be asked next, and whether it is out.
+#[derive(Debug, Default)]
+pub struct Hosts {
+    /// The earliest start of the next request; held locked while a request is in flight.
+    slots: Mutex<HashMap<String, Arc<Mutex<f64>>>>,
+    down: Mutex<HashMap<String, String>>,
+    failures: Mutex<HashMap<String, u32>>,
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+impl Hosts {
+    fn slot(&self, host: &str) -> Arc<Mutex<f64>> {
+        lock(&self.slots)
+            .entry(host.to_string())
+            .or_default()
+            .clone()
+    }
+}
+
 /// The polite HTTP client.
 pub struct HttpClient {
     transport: Box<dyn HttpGet>,
@@ -219,10 +242,7 @@ pub struct HttpClient {
     retry_delay_ms: f64,
     signal: Option<Arc<AtomicBool>>,
     intervals: HashMap<String, f64>,
-    next_slot: HashMap<String, f64>,
-    down: HashMap<String, String>,
-    failures: HashMap<String, u32>,
-    healthy: HashSet<String>,
+    hosts: Arc<Hosts>,
     on_unavailable: Option<Rc<dyn Fn(&str, &str)>>,
 }
 
@@ -289,10 +309,7 @@ impl HttpClient {
             retry_delay_ms: s.retry_delay_ms.unwrap_or(1000.0),
             signal: s.signal.clone(),
             intervals,
-            next_slot: HashMap::new(),
-            down: HashMap::new(),
-            failures: HashMap::new(),
-            healthy: HashSet::new(),
+            hosts: Arc::default(),
             on_unavailable: s.on_unavailable.clone(),
         }
     }
@@ -313,13 +330,23 @@ impl HttpClient {
 
     /// Why the host is out for the rest of this run; `None` while it is usable.
     #[must_use]
-    pub fn down_reason(&self, host: &str) -> Option<&str> {
-        self.down.get(host).map(String::as_str)
+    pub fn down_reason(&self, host: &str) -> Option<String> {
+        lock(&self.hosts.down).get(host).cloned()
+    }
+
+    /// The per-host state, to hand to another client with [`HttpClient::set_hosts`].
+    #[must_use]
+    pub fn hosts(&self) -> Arc<Hosts> {
+        self.hosts.clone()
+    }
+
+    pub fn set_hosts(&mut self, hosts: Arc<Hosts>) {
+        self.hosts = hosts;
     }
 
     /// Marks a host as unusable for the rest of this run (e.g. a bot challenge).
     pub fn mark_down(&mut self, host: &str, reason: &str) {
-        self.down.insert(host.to_string(), reason.to_string());
+        lock(&self.hosts.down).insert(host.to_string(), reason.to_string());
     }
 
     /// GET with the given Accept header. Any final HTTP status is a response (callers
@@ -377,28 +404,33 @@ impl HttpClient {
             self.record_failure(host, &format!("{host} answered HTTP {}", res.status));
         }
         if res.status == 429 || res.status >= 500 {
-            if let Some(reason) = self.down.get(host) {
-                return Err(Self::unavailable(host, reason.clone()));
+            if let Some(reason) = self.down_reason(host) {
+                return Err(Self::unavailable(host, reason));
             }
             let wait = retry_after_ms(
                 res.retry_after.as_deref(),
                 self.retry_delay_ms,
                 self.clock.now_ms(),
             );
+            // Other clients of these hosts wait it out too.
+            {
+                let slot = self.hosts.slot(host);
+                let mut next = lock(&slot);
+                *next = next.max(self.clock.now_ms() + wait);
+            }
             self.sleep(wait)?;
             res = self.attempt(url, accept, host, headers, opts)?;
         }
         if res.status == 429 || res.status >= 500 {
             let reason = format!("{host} answered HTTP {}", res.status);
             // A 5xx was counted above; a repeated 429 counts once here.
-            if res.status == 429 || !self.down.contains_key(host) {
+            if res.status == 429 || self.down_reason(host).is_none() {
                 self.record_failure(host, &reason);
             }
-            let message = self.down.get(host).cloned().unwrap_or(reason);
+            let message = self.down_reason(host).unwrap_or(reason);
             return Err(Self::unavailable(host, message));
         }
-        self.failures.remove(host);
-        self.healthy.insert(host.to_string());
+        lock(&self.hosts.failures).remove(host);
         Ok(HttpResponse {
             status: res.status,
             body: res.body,
@@ -408,8 +440,8 @@ impl HttpClient {
 
     /// Fails when the host is down or the run was cancelled.
     fn acquire(&self, host: &str) -> Fallible<()> {
-        if let Some(reason) = self.down.get(host) {
-            return Err(Self::unavailable(host, reason.clone()));
+        if let Some(reason) = self.down_reason(host) {
+            return Err(Self::unavailable(host, reason));
         }
         if self.aborted() {
             return Err(RefsError::Aborted);
@@ -419,9 +451,13 @@ impl HttpClient {
 
     /// Consecutive failures take a host out for the rest of the run.
     fn record_failure(&mut self, host: &str, reason: &str) {
-        let n = self.failures.get(host).copied().unwrap_or(0) + 1;
-        self.failures.insert(host.to_string(), n);
-        if n >= BREAKER_THRESHOLD && !self.down.contains_key(host) {
+        let n = {
+            let mut failures = lock(&self.hosts.failures);
+            let n = failures.entry(host.to_string()).or_default();
+            *n += 1;
+            *n
+        };
+        if n >= BREAKER_THRESHOLD && self.down_reason(host).is_none() {
             self.mark_down(
                 host,
                 &format!("{reason} (repeatedly; skipped for the rest of this run)"),
@@ -440,14 +476,14 @@ impl HttpClient {
         Ok(())
     }
 
-    fn throttle(&mut self, host: &str) -> Fallible<()> {
-        let interval = self.intervals.get(host).copied().unwrap_or(0.0);
-        if interval <= 0.0 {
-            return Ok(());
-        }
+    /// Waits for the host's next slot; `next` is that host's locked slot.
+    fn throttle(&self, host: &str, next: &mut f64) -> Fallible<()> {
         let now = self.clock.now_ms();
-        let slot = now.max(self.next_slot.get(host).copied().unwrap_or(0.0));
-        self.next_slot.insert(host.to_string(), slot + interval);
+        let slot = now.max(*next);
+        let interval = self.intervals.get(host).copied().unwrap_or(0.0);
+        if interval > 0.0 {
+            *next = slot + interval;
+        }
         self.sleep(slot - now)
     }
 
@@ -462,7 +498,12 @@ impl HttpClient {
         if self.aborted() {
             return Err(RefsError::Aborted);
         }
-        self.throttle(host)?;
+        // One request per host at a time, however many clients share the hosts.
+        let slot = self.hosts.slot(host);
+        let mut next = lock(&slot);
+        // Another client may have taken the host out while this one waited.
+        self.acquire(host)?;
+        self.throttle(host, &mut next)?;
         // A request with its own time limit (a batch) may send its headers late, too.
         let total_ms = opts.timeout_ms.unwrap_or(self.timeout_ms);
         let first_byte_ms = if opts.timeout_ms.is_some() || SLOW_FIRST_BYTE_HOSTS.contains(&host) {
@@ -477,7 +518,9 @@ impl HttpClient {
             first_byte_ms,
             total_ms,
         };
-        match self.transport.get(&request) {
+        let answer = self.transport.get(&request);
+        drop(next);
+        match answer {
             Ok(res) => Ok(res),
             Err(err) => {
                 if self.aborted() {
