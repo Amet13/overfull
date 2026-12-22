@@ -13,8 +13,8 @@ use crate::tools::{RunOptions, run};
 use overfull_model::sha256_hex_bytes;
 use overfull_pack::{
     ExcludeReason, PackCandidate, PackExclude, PackOptions, PackWarning, PackWarningInput,
-    SourceFile, SourceWarningInput, flatten, pack_warnings, parse_fls, plan_pack, source_warnings,
-    strip_comments,
+    SourceFile, SourceWarningInput, flatten, pack_warnings, parse_fls, plan_pack, size_warnings,
+    source_warnings, strip_comments,
 };
 use overfull_venue::{TexFile, author_names};
 use regex::Regex;
@@ -387,6 +387,19 @@ fn exclude_json(e: &PackExclude) -> Value {
     serde_json::to_value(e).expect("serializable")
 }
 
+/// A size option in megabytes, as bytes.
+fn megabytes(p: &crate::args::Parsed, name: &str) -> Result<Option<f64>, CliError> {
+    let Some(text) = p.str(name) else {
+        return Ok(None);
+    };
+    match text.trim().parse::<f64>() {
+        Ok(mb) if mb > 0.0 => Ok(Some(mb * 1_048_576.0)),
+        _ => Err(CliError::Usage(format!(
+            "--{name} takes a number above 0, got \"{text}\""
+        ))),
+    }
+}
+
 /// `overfull pack`.
 pub fn pack_command(
     args: &[String],
@@ -403,6 +416,8 @@ pub fn pack_command(
             Opt::flag("list"),
             Opt::flag("verify"),
             Opt::string("main"),
+            Opt::string("max-file-mb"),
+            Opt::string("max-total-mb"),
             Opt::flag("json"),
             Opt::string("config"),
         ],
@@ -462,7 +477,7 @@ pub fn pack_command(
         read: inputs.files.clone(),
         files: files.clone(),
         bbl: bbl.clone(),
-        max_file_bytes: None,
+        max_file_bytes: megabytes(&p, "max-file-mb")?,
     });
     for path in &inputs.outside {
         plan.exclude.push(PackExclude {
@@ -479,6 +494,8 @@ pub fn pack_command(
         .collect();
     let mut warnings = archive_warnings(&root, &main, &inputs.files, &files, &include, strip)?;
     warnings.extend(extra_warnings(&root, &main, &files, &plan, bbl.is_some())?);
+    let max_total = megabytes(&p, "max-total-mb")?.unwrap_or(50.0 * 1_048_576.0);
+    warnings.extend(size_warnings(&plan, max_total));
     let mut overrides = HashMap::new();
     let mut flattened = Vec::new();
     if p.flag("flatten") {
