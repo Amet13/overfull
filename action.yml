@@ -10,7 +10,7 @@ inputs:
     required: false
     default: .
   checks:
-    description: Comma-separated checks to run (build, output, references, accessibility, venue). Default from overfull.yml, else all.
+    description: Comma-separated checks to run (build, output, references, accessibility, venue, paperlock). Default from overfull.yml, else all.
     required: false
   profile:
     description: Venue profile, built in (generic, thesis, paper, arxiv, double-blind) or a venue id such as neurips-2026 (see the Venues page of the guide). Default from overfull.yml.

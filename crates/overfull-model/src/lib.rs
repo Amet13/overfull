@@ -32,15 +32,17 @@ pub enum CheckId {
     References,
     Accessibility,
     Venue,
+    Paperlock,
 }
 
 impl CheckId {
-    pub const ALL: [CheckId; 5] = [
+    pub const ALL: [CheckId; 6] = [
         CheckId::Build,
         CheckId::Output,
         CheckId::References,
         CheckId::Accessibility,
         CheckId::Venue,
+        CheckId::Paperlock,
     ];
 
     /// The checks that read the built document (the log and the PDF).

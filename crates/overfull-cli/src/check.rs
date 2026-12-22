@@ -89,7 +89,7 @@ pub struct CheckOptions {
     pub no_locator: bool,
 }
 
-fn problem(rule: &str, check: CheckId, severity: Severity, message: String) -> Problem {
+pub(crate) fn problem(rule: &str, check: CheckId, severity: Severity, message: String) -> Problem {
     Problem {
         rule: rule.into(),
         check,
@@ -104,7 +104,7 @@ fn problem(rule: &str, check: CheckId, severity: Severity, message: String) -> P
     }
 }
 
-fn skipped(check: CheckId, reason: String) -> CheckResult {
+pub(crate) fn skipped(check: CheckId, reason: String) -> CheckResult {
     CheckResult {
         check,
         status: CheckStatus::Skipped,
@@ -236,7 +236,7 @@ fn docker_tools(opts: &CheckOptions, config: &Config) -> Result<Option<DockerToo
     }))
 }
 
-fn exists(path: &str) -> bool {
+pub(crate) fn exists(path: &str) -> bool {
     Path::new(path).exists()
 }
 
@@ -1300,6 +1300,25 @@ pub fn run_check(opts: &CheckOptions) -> Result<Report, CliError> {
     }
     if wanted.contains(&CheckId::Venue) {
         results.push(venue(&mut inp));
+    }
+    // Without a list of checks from the author, a project that uses paperlock gets it too.
+    let by_default = opts.checks.is_none() && !inp.config.checks_listed;
+    if by_default || wanted.contains(&CheckId::Paperlock) {
+        let env = if opts.env.is_empty() {
+            crate::tools::process_env()
+        } else {
+            opts.env.clone()
+        };
+        let asked = opts
+            .checks
+            .as_ref()
+            .is_some_and(|c| c.iter().any(|c| c == "paperlock"));
+        results.extend(crate::paperlock::check(
+            &inp.root,
+            &inp.config.main,
+            &env,
+            asked,
+        ));
     }
     if opts.supplement.is_some() {
         add_supplement(&mut results, &inp.root, opts);

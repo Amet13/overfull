@@ -191,7 +191,7 @@ those files. Any other extension is a usage error (exit 2).
 | Flag | Effect |
 | --- | --- |
 | `--main file` | Main `.tex` file. Overrides `main:` in `overfull.yml` and detection. `pages` and `diff` take it too. |
-| `--checks a,b` | Run only these checks: `build`, `output`, `references`, `accessibility`, `venue`. |
+| `--checks a,b` | Run only these checks: `build`, `output`, `references`, `accessibility`, `venue`, `paperlock`. |
 | `--profile name` | Use this venue profile instead of the one in `overfull.yml`: `generic`, `thesis`, `paper`, `arxiv`, `double-blind`, or a venue id such as `neurips-2026` (see [Venues](./venues.md); an unknown name lists them all). |
 | `--offline` | Do not look references up online. The references check is skipped. Missing keys and `.bib` syntax errors are still reported. |
 | `--refresh` | Ignore cached reference answers and look every reference up again. The new answers are still written to the cache. |

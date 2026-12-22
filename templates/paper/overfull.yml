@@ -7,7 +7,7 @@ main: main.tex
 jobname: paper             # output: paper.pdf / paper.log
 bib: [references.bib]
 profile: paper
-checks: [build, output, references, accessibility, venue]
+checks: [build, output, references, accessibility, venue, paperlock]
 references:
   # Your e-mail lets CrossRef/OpenAlex put you in their faster "polite pool".
   # mailto: you@example.org

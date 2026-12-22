@@ -20,7 +20,14 @@ pub const DEFAULT_IMAGE: &str = "texlive/texlive:latest";
 const CONFIG_FILE: &str = "overfull.yml";
 
 /// The check ids, in report order (`CHECK_IDS`).
-pub const CHECK_IDS: [&str; 5] = ["build", "output", "references", "accessibility", "venue"];
+pub const CHECK_IDS: [&str; 6] = [
+    "build",
+    "output",
+    "references",
+    "accessibility",
+    "venue",
+    "paperlock",
+];
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -69,6 +76,9 @@ pub struct Config {
     /// Inline venue overrides from overfull.yml.
     pub venue: Map<String, Value>,
     pub checks: Vec<String>,
+    /// `overfull.yml` names the checks itself, so nothing is added to them.
+    #[serde(skip)]
+    pub checks_listed: bool,
     pub references: References,
     pub build: Build,
 }
@@ -806,7 +816,10 @@ pub fn load_config(
     };
     let references = read_references(&raw, &f, env)?;
     let build = read_build(&raw, &f, env, &rc)?;
+    let checks_listed =
+        raw.get("checks").is_some() || raw.get("venue").is_some_and(|v| v.get("checks").is_some());
     Ok(Config {
+        checks_listed,
         root,
         file,
         main,

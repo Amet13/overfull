@@ -33,7 +33,7 @@
   },
   "definitions": {
     "severity": { "enum": ["error", "warning", "info"] },
-    "checkId": { "enum": ["build", "output", "references", "accessibility", "venue"] },
+    "checkId": { "enum": ["build", "output", "references", "accessibility", "venue", "paperlock"] },
     "ruleId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "check": {
       "type": "object",

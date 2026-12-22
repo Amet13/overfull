@@ -575,7 +575,7 @@ bib: @BIB@
 # else is "generic". Run `overfull explain --list` and see the Venues page to change it.
 profile: @PROFILE@
 # Checks to run: all of them. Remove one to skip it.
-checks: [build, output, references, accessibility, venue]
+checks: [build, output, references, accessibility, venue, paperlock]
 references:
   # Your e-mail lets CrossRef and OpenAlex put you in their faster "polite pool".
   # mailto: you@example.org
