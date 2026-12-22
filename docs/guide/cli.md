@@ -375,7 +375,7 @@ working tree is never changed.
 | `--strip-comments` | Remove LaTeX comments from `.tex`, `.sty` and `.cls` files in the archive: arXiv publishes the source, comments included. Whole-line comments go; a trailing comment becomes a bare `%`; `\%`, verbatim blocks and `comment` environments are handled. |
 | `--flatten` | Put every `\input` and `\include` of the main file (and of the files they pull in) into the main file, so the archive has one `.tex` file. An `\include` gets `\clearpage` before and after. The inlined files are left out of the archive; a name that matches no file stays as it is, with a warning (`flatten-missing`). |
 | `--manifest` | Also write `<archive>.manifest.json` next to the archive: the path, size and SHA-256 of every file in it, as they are after `--flatten` and `--strip-comments`. |
-| `--verify` | After writing the archive, unpack it into a clean temp directory and compile it with `pdflatex` twice, the way arXiv does: no `.git`, no build products, no `.bib`, no network. A build that needs a file the archive left out exits 1 and prints the engine's error. Not with `--list`. |
+| `--verify` | After writing the archive, unpack it into a clean temp directory and compile it with `pdflatex` until the references settle, the way arXiv does: no `.git`, no build products, no `.bib`, no network. A build that needs a file the archive left out exits 1 and prints the engine's error. Not with `--list`. |
 | `--list` | Print the plan and write nothing. |
 | `--main file` | Main `.tex` file (default `main` in `overfull.yml`). |
 | `--json` | Print `{archive, files, excluded, strippedComments, warnings, verify}` (and `flattened`, `manifest` when asked for); `archive` is `null` with `--list`. |

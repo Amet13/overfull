@@ -1,18 +1,18 @@
 //! Verification of the entries of a bibliography against the indexes (`refs/verify.ts`
-//! orchestration): identifier lookups, the title search, the verdicts. Entries are verified
-//! one after the other; the network and the clock are the ones the caller passes.
+//! orchestration): identifier lookups, the title search, the verdicts. The network and the
+//! clock are the ones the caller passes.
 
 use crate::cache::{arxiv_cache_key, doi_cache_key, title_cache_key};
 use crate::entry::is_unproven;
 use crate::fetch::DoiResolution;
-use crate::http::{Clock, Fallible, HttpClient, HttpGet, RefsError, failure_reason};
+use crate::http::{Clock, Fallible, HttpClient, HttpGet, RefsError, SystemClock, failure_reason};
 use crate::kind::{EntryKind, Identifiers, entry_kind, identifiers_of, not_indexed_reason};
 use crate::matching::{
     Assessment, BibFacts, STRONG_TITLE, Verdict, as_mismatch, assess, best_assessment, bib_facts,
-    distinctive_title, shares_an_author,
+    distinctive_title, exact_title, identifying_title, record_author_text, shares_an_author,
 };
 use crate::normalize::{strip_tags, title_similarity};
-use crate::options::RefsOptions;
+use crate::options::{RefCache, RefsOptions};
 use crate::retraction::attach_retractions;
 use crate::search::{
     Ctx, EpmcId, TitleSearch, acl_by_id_cached, arxiv_by_id_cached, arxiv_version_cached,
@@ -22,11 +22,13 @@ use crate::search::{
 use crate::types::{RefDifference, WorkRecord};
 use crate::verdict::{
     Evidence, RefResult, Retitled, SourceFailure, VerifyOptions, failures_text, from_assessment,
-    is_skipped, last_failures, no_match, to_matched, with_broken_ids,
+    is_skipped, last_failures, no_match, not_found_quorum, to_matched, with_broken_ids, year_text,
 };
 use overfull_bib::BibEntry;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc::{Sender, channel};
 
 fn field<'a>(entry: &'a BibEntry, name: &str) -> Option<&'a str> {
     entry
@@ -390,11 +392,20 @@ fn search_by_title(
     };
     let outcome = title_search(ctx, &query, &mut |records, _source| {
         // For books, theses and misc entries a same-title record from another year is
-        // usually another edition, a review or a re-deposit: only a full match counts.
+        // usually another edition, a review or a re-deposit: only a full match counts. An
+        // exact title is remembered for the wrong-authors decision.
         let found: Vec<Assessment> = records
             .iter()
             .map(|r| assess(facts, r, false))
-            .filter(|a| kind == EntryKind::Scholarly || a.verdict != Verdict::Mismatch)
+            .filter_map(|mut a| {
+                if kind != EntryKind::Scholarly && a.verdict == Verdict::Mismatch {
+                    if !exact_title(title, &a.record) {
+                        return None;
+                    }
+                    a.verdict = Verdict::None;
+                }
+                Some(a)
+            })
             .collect();
         let verified = found.iter().any(|a| a.verdict == Verdict::Verified);
         ev.assessments.extend(found);
@@ -499,10 +510,16 @@ fn with_unchecked_doi(
     r
 }
 
-/// The title search found only works that share the entry's title, by other authors and from
-/// another year. For a title long enough that unrelated works rarely share it, one CrossRef
-/// query for the title and the entry's authors decides.
-fn settle_shared_title(
+/// Books and theses share their titles with reviews of them by other people.
+fn reviewed_under_its_title(entry_type: &str) -> bool {
+    matches!(entry_type, "book" | "inbook" | "booklet") || entry_type.ends_with("thesis")
+}
+
+/// No record confirmed the entry. When records have exactly its title (or, for a long title,
+/// nearly) and none of them lists any of its authors, the authors are wrong: the most common
+/// invented reference. One CrossRef query for the title and the authors looks for the entry's
+/// own record first.
+fn settle_exact_title(
     ctx: &mut Ctx,
     facts: &BibFacts,
     ev: &mut Evidence,
@@ -510,51 +527,84 @@ fn settle_shared_title(
     let Some(title) = facts.title.as_deref().filter(|t| !t.is_empty()) else {
         return Ok(None);
     };
-    if facts.surnames.is_empty() || !ctx.allows("crossref") || !distinctive_title(title) {
-        return Ok(None);
-    }
-    if ctx.deadline.is_some_and(|d| ctx.now() > d) {
+    // One index alone proves too little: the entry's own record may be in the one that failed.
+    if facts.surnames.is_empty()
+        || !identifying_title(title)
+        || !not_found_quorum(&ev.searched)
+        || title_matches(title, ev).is_empty()
+    {
         return Ok(None);
     }
     let surnames: Vec<String> = facts.surnames.iter().take(5).cloned().collect();
-    let records = match crossref_author_search(ctx, title, &surnames) {
-        Ok(r) => r,
-        Err(err) => {
-            if ctx.aborted() || err == RefsError::Aborted {
-                return Err(err);
+    if ctx.allows("crossref") && !ctx.past_deadline() {
+        match crossref_author_search(ctx, title, &surnames) {
+            Ok(records) => {
+                add_searched(ev, "crossref");
+                let found: Vec<Assessment> =
+                    records.iter().map(|r| assess(facts, r, false)).collect();
+                ev.assessments.extend(found.iter().cloned());
+                if let Some(own) = best_assessment(&found)
+                    && shares_an_author(facts, &own.record)
+                {
+                    return Ok(Some((own.clone(), None)));
+                }
             }
-            return Ok(None);
+            Err(err) => {
+                if ctx.aborted() || err == RefsError::Aborted {
+                    return Err(err);
+                }
+                return Ok(None);
+            }
         }
-    };
-    add_searched(ev, "crossref");
-    let found: Vec<Assessment> = records.iter().map(|r| assess(facts, r, false)).collect();
-    ev.assessments.extend(found.iter().cloned());
-    if let Some(own) = best_assessment(&found) {
-        return Ok(Some((own.clone(), None)));
     }
-    let mut same: Vec<&Assessment> = ev
-        .assessments
-        .iter()
-        .filter(|a| a.title_score >= STRONG_TITLE)
-        .collect();
-    same.sort_by(|a, b| {
-        b.score
-            .partial_cmp(&a.score)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    let Some(closest) = same.first() else {
-        return Ok(None);
-    };
+    let same = title_matches(title, ev);
     if same.iter().any(|a| shares_an_author(facts, &a.record)) {
         return Ok(None);
     }
+    // The first publication of a title is the work people cite.
+    let first_year = |a: &Assessment| a.record.years.iter().copied().fold(f64::INFINITY, f64::min);
+    let Some(original) = same
+        .iter()
+        .min_by(|a, b| first_year(a).total_cmp(&first_year(b)))
+    else {
+        return Ok(None);
+    };
+    let assessment = as_mismatch(facts, original);
+    let authors = record_author_text(&original.record);
+    let year = year_text(original.record.years.first().copied());
     Ok(Some((
-        as_mismatch(facts, closest),
+        assessment,
         Some(format!(
-            "no record with this title lists any of the entry's authors ({})",
+            "no record with this title lists any of the entry's authors ({}); it is by {authors} ({year})",
             surnames.join(", ")
         )),
     )))
+}
+
+/// The records with authors that have the entry's title exactly; for a distinctive title with
+/// no exact one, those with nearly it.
+fn title_matches<'a>(title: &str, ev: &'a Evidence) -> Vec<&'a Assessment> {
+    let found = || {
+        ev.assessments
+            .iter()
+            .filter(|a| a.title_score > 0.0 && !a.record.authors.is_empty())
+    };
+    let exact: Vec<&Assessment> = found().filter(|a| exact_title(title, &a.record)).collect();
+    if !exact.is_empty() || !distinctive_title(title) {
+        return exact;
+    }
+    found().filter(|a| a.title_score >= STRONG_TITLE).collect()
+}
+
+/// A near-title record by other authors must not stand in for one with the exact title.
+fn is_stand_in(facts: &BibFacts, best: &Assessment, ev: &Evidence) -> bool {
+    let Some(title) = facts.title.as_deref() else {
+        return false;
+    };
+    best.verdict == Verdict::Mismatch
+        && !exact_title(title, &best.record)
+        && !shares_an_author(facts, &best.record)
+        && ev.assessments.iter().any(|a| exact_title(title, &a.record))
 }
 
 fn location(entry: &BibEntry) -> Option<serde_json::Value> {
@@ -663,15 +713,17 @@ fn verify_entry(entry: &BibEntry, ctx: &mut Ctx, ignore: &[String]) -> Fallible<
     } else {
         best_assessment(&ev.assessments).cloned()
     };
-    if let Some(best) = best {
-        return Ok(found(&best, &ev));
+    if let Some(best) = &best
+        && !is_stand_in(&facts, best, &ev)
+    {
+        return Ok(found(best, &ev));
     }
     let options = VerifyOptions {
         sources: ctx.opts.sources.clone(),
     };
     let none = no_match(&options, &base, &entry.kind, kind, &ids, &ev);
-    let settled = if none.ambiguous.is_some() {
-        settle_shared_title(ctx, &facts, &mut ev)?
+    let settled = if none.status == "unverifiable" && !reviewed_under_its_title(&entry.kind) {
+        settle_exact_title(ctx, &facts, &mut ev)?
     } else {
         None
     };
@@ -696,6 +748,44 @@ fn mark_unproven(entry: &BibEntry, result: RefResult, opts: &RefsOptions) -> Ref
     }
 }
 
+fn offline_results(entries: &[BibEntry], opts: &RefsOptions) -> Vec<RefResult> {
+    entries
+        .iter()
+        .map(|e| {
+            let mut r = RefResult::new(&e.key, "unverifiable");
+            r.reason = Some(
+                if skipped(e, &opts.ignore) {
+                    "skipped by author"
+                } else {
+                    "offline"
+                }
+                .to_string(),
+            );
+            r.location = location(e);
+            // Offline nothing is re-verified, so nothing but provenance vouches for an entry.
+            mark_unproven(e, r, opts)
+        })
+        .collect()
+}
+
+/// The context of a run, with the arXiv records of all entries fetched in one batch.
+fn start(
+    entries: &[BibEntry],
+    opts: &RefsOptions,
+    transport: Box<dyn HttpGet>,
+    clock: Rc<dyn Clock>,
+) -> Fallible<Ctx> {
+    let client = HttpClient::new(transport, clock, &opts.http_settings());
+    let mut ctx = Ctx::new(client, opts.clone());
+    let arxiv_ids: Vec<String> = entries
+        .iter()
+        .filter(|e| !skipped(e, &opts.ignore))
+        .filter_map(|e| identifiers_of(e).arxiv_id)
+        .collect();
+    prefetch_arxiv(&mut ctx, &arxiv_ids)?;
+    Ok(ctx)
+}
+
 /// Verifies every entry against the indexes. Results are in input order. Network failures
 /// yield `error`, never `not-found`.
 ///
@@ -708,39 +798,163 @@ pub fn verify_entries(
     clock: Rc<dyn Clock>,
 ) -> Fallible<Vec<RefResult>> {
     if opts.offline {
-        return Ok(entries
-            .iter()
-            .map(|e| {
-                let mut r = RefResult::new(&e.key, "unverifiable");
-                r.reason = Some(
-                    if skipped(e, &opts.ignore) {
-                        "skipped by author"
-                    } else {
-                        "offline"
-                    }
-                    .to_string(),
-                );
-                r.location = location(e);
-                // Offline nothing is re-verified, so nothing but provenance vouches for an entry.
-                mark_unproven(e, r, opts)
-            })
-            .collect());
+        return Ok(offline_results(entries, opts));
     }
-    let client = HttpClient::new(transport, clock, &opts.http_settings());
-    let mut ctx = Ctx::new(client, opts.clone());
-    let ignore = opts.ignore.clone();
-    let arxiv_ids: Vec<String> = entries
-        .iter()
-        .filter(|e| !skipped(e, &ignore))
-        .filter_map(|e| identifiers_of(e).arxiv_id)
-        .collect();
-    prefetch_arxiv(&mut ctx, &arxiv_ids)?;
+    let mut ctx = start(entries, opts, transport, clock)?;
     let mut results = Vec::with_capacity(entries.len());
     for (i, e) in entries.iter().enumerate() {
-        let result = verify_entry(e, &mut ctx, &ignore)?;
+        let result = verify_entry(e, &mut ctx, &opts.ignore)?;
         if let Some(progress) = &opts.on_progress {
             progress(i + 1, entries.len());
         }
+        results.push(mark_unproven(e, result, opts));
+    }
+    attach_retractions(&mut ctx, &mut results)?;
+    Ok(results)
+}
+
+/// What a worker asks of the caller's thread, which owns the cache and the callbacks.
+enum FromWorker {
+    Get(String, Sender<Option<Value>>),
+    Set(String, Value),
+    Unavailable(String, String),
+    Done(usize, Box<Fallible<RefResult>>),
+}
+
+struct RemoteCache(Sender<FromWorker>);
+
+impl RefCache for RemoteCache {
+    fn get(&self, key: &str) -> Option<Value> {
+        let (tx, rx) = channel();
+        self.0.send(FromWorker::Get(key.to_string(), tx)).ok()?;
+        rx.recv().ok().flatten()
+    }
+    fn set(&self, key: &str, value: Value) {
+        // The caller stops listening only after every worker is done.
+        let _ = self.0.send(FromWorker::Set(key.to_string(), value));
+    }
+}
+
+/// [`verify_entries`] with up to `workers` entries looked up at once, so requests to
+/// different indexes overlap. Each index still gets one request at a time, spaced as
+/// before. `transport` makes one network connection per worker.
+///
+/// # Errors
+/// Only [`RefsError::Aborted`] (the run was cancelled).
+pub fn verify_entries_parallel(
+    entries: &[BibEntry],
+    opts: &RefsOptions,
+    transport: &(dyn Fn() -> Box<dyn HttpGet> + Sync),
+    workers: usize,
+) -> Fallible<Vec<RefResult>> {
+    if opts.offline {
+        return Ok(offline_results(entries, opts));
+    }
+    let mut ctx = start(entries, opts, transport(), Rc::new(SystemClock))?;
+    let hosts = ctx.client.hosts();
+    let batch = ctx.arxiv_batch.clone();
+    let next = AtomicUsize::new(0);
+    // Only the plain settings cross to the workers.
+    let RefsOptions {
+        mailto,
+        openalex_key,
+        semantic_scholar_key,
+        cache,
+        cache_max_age_days,
+        refresh,
+        on_progress,
+        timeout_ms,
+        sources,
+        ignore,
+        signal,
+        arxiv_interval_ms,
+        crossref_interval_ms,
+        dblp_sparql_interval_ms,
+        retry_delay_ms,
+        title_budget_ms,
+        on_unavailable,
+        ..
+    } = opts;
+    let cached = cache.is_some();
+    let settings = || RefsOptions {
+        mailto: mailto.clone(),
+        openalex_key: openalex_key.clone(),
+        semantic_scholar_key: semantic_scholar_key.clone(),
+        cache_max_age_days: *cache_max_age_days,
+        refresh: *refresh,
+        timeout_ms: *timeout_ms,
+        sources: sources.clone(),
+        ignore: ignore.clone(),
+        signal: signal.clone(),
+        arxiv_interval_ms: *arxiv_interval_ms,
+        crossref_interval_ms: *crossref_interval_ms,
+        dblp_sparql_interval_ms: *dblp_sparql_interval_ms,
+        retry_delay_ms: *retry_delay_ms,
+        title_budget_ms: *title_budget_ms,
+        ..RefsOptions::default()
+    };
+    let (tx, rx) = channel::<FromWorker>();
+    let mut slots: Vec<Option<Fallible<RefResult>>> = entries.iter().map(|_| None).collect();
+    std::thread::scope(|scope| {
+        for _ in 0..workers.clamp(1, entries.len().max(1)) {
+            let tx = tx.clone();
+            let (hosts, batch, next, settings) = (hosts.clone(), batch.clone(), &next, &settings);
+            scope.spawn(move || {
+                let mut own = settings();
+                if cached {
+                    own.cache = Some(Rc::new(RemoteCache(tx.clone())));
+                }
+                let report = tx.clone();
+                own.on_unavailable = Some(Rc::new(move |host: &str, why: &str| {
+                    let _ = report.send(FromWorker::Unavailable(host.into(), why.into()));
+                }));
+                let mut client =
+                    HttpClient::new(transport(), Rc::new(SystemClock), &own.http_settings());
+                client.set_hosts(hosts);
+                let mut ctx = Ctx::new(client, own);
+                ctx.arxiv_batch = batch;
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(e) = entries.get(i) else { break };
+                    let ignore = ctx.opts.ignore.clone();
+                    let result = verify_entry(e, &mut ctx, &ignore);
+                    if tx.send(FromWorker::Done(i, Box::new(result))).is_err() {
+                        break;
+                    }
+                }
+            });
+        }
+        // The loop below ends when the last worker drops its sender.
+        drop(tx);
+        let mut done = 0;
+        for message in rx {
+            match message {
+                FromWorker::Get(key, reply) => {
+                    let _ = reply.send(cache.as_ref().and_then(|c| c.get(&key)));
+                }
+                FromWorker::Set(key, value) => {
+                    if let Some(c) = cache {
+                        c.set(&key, value);
+                    }
+                }
+                FromWorker::Unavailable(host, why) => {
+                    if let Some(f) = on_unavailable {
+                        f(&host, &why);
+                    }
+                }
+                FromWorker::Done(i, result) => {
+                    slots[i] = Some(*result);
+                    done += 1;
+                    if let Some(progress) = on_progress {
+                        progress(done, entries.len());
+                    }
+                }
+            }
+        }
+    });
+    let mut results = Vec::with_capacity(entries.len());
+    for (e, slot) in entries.iter().zip(slots) {
+        let result = slot.ok_or(RefsError::Aborted)??;
         results.push(mark_unproven(e, result, opts));
     }
     attach_retractions(&mut ctx, &mut results)?;

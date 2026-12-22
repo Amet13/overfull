@@ -236,7 +236,7 @@ pub fn is_skipped(key: &str, note: Option<&str>, annote: Option<&str>, ignore: &
     SKIP.is_match(&text)
 }
 
-fn year_text(year: Option<f64>) -> String {
+pub(crate) fn year_text(year: Option<f64>) -> String {
     year.map_or_else(|| "year unknown".to_string(), js_string)
 }
 

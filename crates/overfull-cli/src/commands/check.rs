@@ -465,6 +465,10 @@ impl Run<'_> {
             } else {
                 limit_problems(&shown, COLLAPSE_KEEP, Some(COLLAPSE_ABOVE))
             };
+            let mut human = human;
+            if !all && self.checks_arg.is_none() {
+                summarize_advice(&mut human);
+            }
             io.out(&format_human(
                 &human,
                 HumanOptions {
@@ -701,6 +705,32 @@ fn watch(
         code = run.once(offline || !bib)?;
     }
     Ok(code)
+}
+
+/// With no venue chosen, accessibility findings are advice few venues ask for: one line with
+/// their count, so they do not bury what has to be fixed.
+fn summarize_advice(report: &mut Report) {
+    if report
+        .assumed
+        .as_ref()
+        .is_none_or(|a| a.profile != "generic")
+    {
+        return;
+    }
+    for c in &mut report.checks {
+        if c.check != overfull_model::CheckId::Accessibility {
+            continue;
+        }
+        let left: u32 = c.omitted.iter().flatten().map(|o| o.count).sum();
+        let n = c.problems.len() + left as usize;
+        if n > 1 {
+            c.problems.clear();
+            c.omitted = None;
+            c.summary = Some(format!(
+                "{n} findings, not listed: `overfull check --checks accessibility` shows them"
+            ));
+        }
+    }
 }
 
 #[cfg(test)]

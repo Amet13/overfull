@@ -107,7 +107,10 @@ impl VerifyResult {
     }
 }
 
-const PASSES: u32 = 2;
+/// Passes always run, and the most run while the log still asks for another (arXiv reruns
+/// until the references settle).
+const MIN_PASSES: u32 = 2;
+const MAX_PASSES: u32 = 5;
 
 static TAIL_BANG: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^!|:[0-9]+: ").expect("static pattern"));
@@ -163,7 +166,7 @@ fn make_temp_dir(prefix: &str, io: &Io) -> Result<String, CliError> {
 }
 
 /// Unpacks `archive` into a fresh temp directory and compiles `main` the way arXiv does: the
-/// archive alone, `pdflatex` run twice, no bibtex (the `.bbl` is in the archive), no network.
+/// archive alone, `pdflatex` run until the references settle, no bibtex (the `.bbl` is in the archive), no network.
 /// Never touches the project. A missing or erroring engine is a failed verification.
 pub fn verify_archive(
     archive: &str,
@@ -216,7 +219,10 @@ fn verify_in(
         static TEX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\.tex$").expect("pattern"));
         TEX.replace(main, ".pdf").into_owned()
     };
-    for pass in 1..=PASSES {
+    let log = Path::new(main).with_extension("log");
+    let log = log.file_name().map(|n| Path::new(dir).join(n));
+    let mut passes = 0;
+    for pass in 1..=MAX_PASSES {
         let r = run(
             "pdflatex",
             &[
@@ -239,15 +245,26 @@ fn verify_in(
         if r.code != 0 || r.error.is_some() {
             return fail(pass, tail_of(&last));
         }
+        passes = pass;
+        let again = log
+            .as_ref()
+            .and_then(|l| fs::read(l).ok())
+            .is_some_and(|b| {
+                let text = String::from_utf8_lossy(&b);
+                overfull_log::parse_log(&text, None).rerun_needed.latex
+            });
+        if pass >= MIN_PASSES && !again {
+            break;
+        }
     }
     if !Path::new(&join(dir, &pdf)).exists() {
-        return fail(PASSES, format!("{pdf} was not produced"));
+        return fail(passes, format!("{pdf} was not produced"));
     }
     let check = checker.map(|c| c.check(dir, main, io));
     VerifyResult {
         ok: true,
         command: command.to_string(),
-        passes: PASSES,
+        passes,
         tail: None,
         check,
     }

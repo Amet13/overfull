@@ -50,6 +50,7 @@ pub use cache::{
 };
 pub use check::{
     RefsCheckOptions, bib_issue_problems, cite_hint, missing_keys, refs_check, refs_rules,
+    source_cited_keys,
 };
 pub use clients::{from_dblp, from_europe_pmc, parse_acl_bib, parse_arxiv_feed, sparql_words};
 pub use entry::{
@@ -101,4 +102,4 @@ pub use lookup::{
     QueryKind, TitlePick, lookup, pick_title_match, query_kind,
 };
 pub use options::{LookupHint, MemoryCache, RefCache, RefsOptions, SearchOutcome};
-pub use verify::verify_entries;
+pub use verify::{verify_entries, verify_entries_parallel};

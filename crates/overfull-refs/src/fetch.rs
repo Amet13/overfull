@@ -644,7 +644,7 @@ fn dblp_fallback(client: &mut HttpClient, title: &str, why: &str) -> Fallible<Ve
 /// # Errors
 /// [`RefsError`] when neither can answer.
 pub fn dblp_search(client: &mut HttpClient, title: &str) -> Fallible<Vec<WorkRecord>> {
-    if let Some(down) = client.down_reason(DBLP_SEARCH_HOST).map(str::to_string) {
+    if let Some(down) = client.down_reason(DBLP_SEARCH_HOST) {
         return dblp_fallback(client, title, &down);
     }
     match dblp_search_api(client, title) {
