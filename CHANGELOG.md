@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- A cited key that the `.bbl` typeset is no longer reported as missing when one of the `.bib` files cannot be read (for example a shared bibliography that was not uploaded).
 - A `findings` entry without a file no longer carries a `line`, as the shared finding schema says. `checks` still has it.
 - paperlock findings link to paperlock's documentation instead of a rule page that does not exist, in `--json` `findings` and in SARIF.
 - `findings` entries carry the hint as `fix_hint`, the name the shared format uses, next to `fix`.

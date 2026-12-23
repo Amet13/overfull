@@ -37,6 +37,12 @@ struct BblEntry {
     offset: usize,
 }
 
+/// The keys a `.bbl` defines.
+#[must_use]
+pub fn bbl_keys(text: &str) -> Vec<String> {
+    bbl_entries(text).into_iter().map(|e| e.key).collect()
+}
+
 /// Entries in the order of the file; line numbers are counted in one pass.
 fn bbl_entries(text: &str) -> Vec<BblEntry> {
     // Bounds count characters here and UTF-16 units in the TypeScript; they differ only for
