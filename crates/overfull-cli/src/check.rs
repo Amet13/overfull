@@ -720,21 +720,23 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
         .flatten()
         .filter(|t| !t.is_empty())
         .collect();
-    let keys: Option<Vec<String>> = if sources.is_empty() {
-        None
-    } else {
-        let mut all: Vec<String> = Vec::new();
-        for t in &sources {
-            for k in cited_keys(t) {
-                if !all.contains(&k) {
-                    all.push(k);
-                }
-            }
-        }
-        Some(all)
-    };
     // \nocite{*}: every entry is cited, so every entry is verified.
     let cite_all = sources.iter().any(|t| cites_all(t));
+    let mut cited: Vec<String> = Vec::new();
+    for t in &sources {
+        for k in cited_keys(t) {
+            if !cited.contains(&k) {
+                cited.push(k);
+            }
+        }
+    }
+    // A build that stopped early leaves an .aux without the later citations, or with none:
+    // that must not count as "nothing is cited", so every entry is checked.
+    let stopped = inp
+        .log
+        .as_deref()
+        .is_some_and(|l| l.contains("==> Fatal error occurred"));
+    let keys = ((cite_all || !cited.is_empty()) && !stopped).then_some(cited);
     let to_verify: Vec<BibEntry> = match &keys {
         Some(k) if !cite_all => read
             .entries
@@ -899,7 +901,7 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
     if keys.is_none() {
         result.summary = Some(
             format!(
-                "{} \u{2014} all entries checked (no .aux to tell which are cited)",
+                "{} \u{2014} all entries checked (no finished build to tell which are cited)",
                 result.summary.clone().unwrap_or_default()
             )
             .trim()
