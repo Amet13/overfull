@@ -1,25 +1,38 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://raw.githubusercontent.com/Amet13/overfull/main/docs/schema/finding.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Amet13/paper-pipeline/main/shared/finding-v1.schema.json",
   "title": "paper-pipeline/finding/v1",
-  "description": "One finding in the shared format of the paper pipeline (paperlock, overfull, proofback). `overfull check --json` lists them in the top-level `findings` array, in reading order. Additive within v1: readers must ignore fields they do not know.",
+  "description": "One finding from a paper pipeline tool (paperlock, overfull, proofback). Each tool lists findings in its JSON output. Additive within v1: tools may add their own fields and readers must ignore fields they do not know.",
   "type": "object",
   "required": ["tool", "rule", "severity", "message"],
   "properties": {
-    "tool": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-    "rule": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "tool": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The tool that found it, such as paperlock."
+    },
+    "rule": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Stable rule id in kebab-case."
+    },
     "severity": { "enum": ["error", "warning", "info"] },
     "message": { "type": "string", "minLength": 1 },
     "file": {
       "type": "string",
-      "description": "Relative to the project root, forward slashes, never absolute or `..`.",
-      "not": { "pattern": "^/|^[A-Za-z]:|\\\\|(^|/)\\.\\.(/|$)" }
+      "description": "Where it is, relative to where the tool ran, with forward slashes. Left out when the finding has no place in a file."
     },
-    "line": { "type": "integer", "minimum": 1 },
-    "column": { "type": "integer", "minimum": 1 },
-    "fix": { "type": "string" },
+    "line": { "type": "integer", "minimum": 1, "description": "1-based line number." },
+    "column": { "type": "integer", "minimum": 1, "description": "1-based column." },
+    "fix": { "type": "string", "description": "Replacement text or hint, as the tool defines it." },
     "fix_hint": { "type": "string", "description": "What to do next." },
-    "docs_url": { "type": "string", "pattern": "^https://" }
+    "docs_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Where the rule is documented."
+    }
   },
-  "dependencies": { "line": ["file"], "column": ["line"] }
+  "dependentRequired": { "line": ["file"], "column": ["line"] },
+  "additionalProperties": true
 }
