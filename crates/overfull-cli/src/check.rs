@@ -23,6 +23,7 @@ use crate::tools::{
 use crate::verapdf::{DockerTools, run_vera_pdf};
 use overfull_bib::{BibEntry, cited_keys, cites_all, parse_bib_with_issues};
 use overfull_fix::{locate_query, page_only_problems};
+use overfull_log::bibliography::bbl_keys;
 use overfull_log::{AnalyzeLogOptions, BibliographySources, analyze_log, attribute_bibliography};
 use overfull_model::{
     Assumed, CheckId, CheckResult, CheckStatus, Location, Problem, Report, ReportStatus, Severity,
@@ -747,7 +748,15 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
     extra.extend(read.parse_problems.clone());
     if let Some(k) = &keys {
         let tex = inp.sources().tex_files.clone();
-        extra.extend(missing_keys(k, &read.entries, Some(&tex)));
+        let mut k = k.clone();
+        // A key the .bbl defines may come from a .bib file that was not read.
+        if !(read.missing_files.is_empty() && read.outside.is_empty())
+            && let Some((_, bbl)) = bibliography_sources(&inp.config, &[], Some(Vec::new())).bbl
+        {
+            let typeset: std::collections::HashSet<String> = bbl_keys(&bbl).into_iter().collect();
+            k.retain(|key| !typeset.contains(key));
+        }
+        extra.extend(missing_keys(&k, &read.entries, Some(&tex)));
     } else if read.missing_files.is_empty() && read.outside.is_empty() {
         // Not built yet: read the citations from the sources. A source file that the paper
         // does not use may cite anything, so these are warnings.
