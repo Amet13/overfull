@@ -13,14 +13,15 @@ fn findings(report: &Report) -> Value {
         f.insert("severity".into(), json!(p.severity));
         f.insert("message".into(), json!(p.message));
         if let Some(loc) = &p.location {
+            // The shared schema has no line without a file and no column without a line.
             if let Some(file) = &loc.file {
                 f.insert("file".into(), json!(file));
-            }
-            if let Some(line) = loc.line {
-                f.insert("line".into(), json!(line));
-            }
-            if let Some(column) = loc.column {
-                f.insert("column".into(), json!(column));
+                if let Some(line) = loc.line {
+                    f.insert("line".into(), json!(line));
+                    if let Some(column) = loc.column {
+                        f.insert("column".into(), json!(column));
+                    }
+                }
             }
         }
         if let Some(fix) = &p.fix {
