@@ -29,10 +29,21 @@ fn a_stopped_build_does_not_hide_the_entries() {
     };
     // Stopped before the first citation: the .aux has none.
     write("main.aux", "\\relax\n");
-    assert!(summary().contains("2 references not checked"), "{}", summary());
+    assert!(
+        summary().contains("2 references not checked"),
+        "{}",
+        summary()
+    );
     // Stopped half way: the .aux lists only the first one.
     write("main.aux", "\\citation{a}\n");
-    write("main.log", "!  ==> Fatal error occurred, no output PDF file produced!\n");
-    assert!(summary().contains("2 references not checked"), "{}", summary());
+    write(
+        "main.log",
+        "!  ==> Fatal error occurred, no output PDF file produced!\n",
+    );
+    assert!(
+        summary().contains("2 references not checked"),
+        "{}",
+        summary()
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }
