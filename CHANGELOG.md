@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- After a build that stopped early, `check` no longer reports "0 of 0 references verified": an `.aux` without the citations no longer hides the `.bib` entries, so all of them are checked.
 - A cited key that the `.bbl` typeset is no longer reported as missing when one of the `.bib` files cannot be read (for example a shared bibliography that was not uploaded).
 - A `findings` entry without a file no longer carries a `line`, as the shared finding schema says. `checks` still has it.
 - paperlock findings link to paperlock's documentation instead of a rule page that does not exist, in `--json` `findings` and in SARIF.
