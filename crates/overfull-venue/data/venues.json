@@ -39,6 +39,46 @@
     },
     "notes": "The submission PDF can have up to 9 pages, with pages 8 and 9 reserved for references. Acknowledgements are omitted from papers submitted for review. The author policy allows judicious use of generative AI tools; the pages read state no disclosure requirement. The hash is of aaai2027.sty from the AuthorKit27 archive downloaded on 2026-11-10; its \\ProvidesPackage line gives the date 2027/10/21 (sic, in the official file). The AAAI-28 call page redirects to AAAI-26 content, so AAAI-27 is the latest published. Text block: 7 in wide, centred on US Letter (aaai2027.sty). aaai2027.sty prints \"Anonymous submission\" with the submission option."
   },
+  "acl-2027": {
+    "id": "acl-2027",
+    "name": "ACL 2027 (main conference)",
+    "extends": "double-blind",
+    "year": 2027,
+    "source": [
+      "https://2027.aclweb.org/calls/main/",
+      "https://aclrollingreview.org/cfp",
+      "https://acl-org.github.io/ACLPUB/formatting.html"
+    ],
+    "checkedOn": "2026-12-24",
+    "deadline": "2027-01-04",
+    "paper": "a4",
+    "pageLimit": {
+      "max": 8,
+      "endLabel": "overfull:main-end",
+      "counts": "Content, including figures and tables",
+      "excludes": [
+        "Limitations (required section)",
+        "Ethical considerations",
+        "References"
+      ]
+    },
+    "anonymous": true,
+    "disclosure": "recommended",
+    "requiredSections": [
+      {
+        "title": "Limitations",
+        "match": "^limitations?$",
+        "note": "A paper without a Limitations section can be desk-rejected (ARR call for papers)."
+      }
+    ],
+    "anonymizedByClass": {
+      "package": "acl",
+      "withOptions": [
+        "review"
+      ]
+    },
+    "notes": "Papers go through the ARR January 2027 cycle at the latest (deadline 2027-01-04) and follow all ARR submission requirements; long papers have 8 pages of content, short papers 4. Final versions get one additional page. All authors register as reviewers by 2027-01-06. A submission is only guaranteed review if it brings a qualified service contributor, registered up to 48 hours after the deadline. Exclusions are from the ARR call and A4 from the ACL formatting guidelines it links. The ARR call also says supplementary material and any repository links must be anonymized, and links to file hosting services that can track downloads (such as Dropbox) are not allowed."
+  },
   "acl-rolling-review": {
     "id": "acl-rolling-review",
     "name": "ACL Rolling Review (long papers)",
@@ -379,7 +419,7 @@
       "https://icml.cc/Conferences/2027/CallForPapers",
       "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "paper": "letter",
     "pageLimit": {
@@ -419,7 +459,7 @@
         "preprint"
       ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
   },
   "ieee-conference": {
     "id": "ieee-conference",

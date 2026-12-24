@@ -1,0 +1,34 @@
+id: acl-2027
+name: ACL 2027 (main conference)
+year: 2027
+source:
+  - https://2027.aclweb.org/calls/main/
+  - https://aclrollingreview.org/cfp
+  - https://acl-org.github.io/ACLPUB/formatting.html
+checkedOn: 2026-12-24
+deadline: 2027-01-04
+extends: double-blind
+paper: a4
+pageLimit:
+  max: 8
+  endLabel: overfull:main-end
+  counts: Content, including figures and tables
+  excludes: [Limitations (required section), Ethical considerations, References]
+anonymous: true
+requiredSections:
+  - title: Limitations
+    match: '^limitations?$'
+    note: A paper without a Limitations section can be desk-rejected (ARR call for papers).
+disclosure: recommended
+anonymizedByClass:
+  package: acl
+  withOptions: [review]
+notes: >-
+  Papers go through the ARR January 2027 cycle at the latest (deadline 2027-01-04) and
+  follow all ARR submission requirements; long papers have 8 pages of content, short
+  papers 4. Final versions get one additional page. All authors register as reviewers by
+  2027-01-06. A submission is only guaranteed review if it brings a qualified service
+  contributor, registered up to 48 hours after the deadline. Exclusions are from the ARR
+  call and A4 from the ACL formatting guidelines it links. The ARR call also says
+  supplementary material and any repository links must be anonymized, and links to file
+  hosting services that can track downloads (such as Dropbox) are not allowed.
