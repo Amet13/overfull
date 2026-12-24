@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- Venue profile `acl-2027` (ARR January 2027 cycle, deadline 2027-01-04), and `icml-2027` now notes the submission fee whose non-payment by 2027-01-28 desk-rejects a paper.
+
 ### Fixed
 
 - After a build that stopped early, `check` no longer reports "0 of 0 references verified": an `.aux` without the citations no longer hides the `.bib` entries, so all of them are checked.

@@ -124,7 +124,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: Unknown profile \"neurips-2025\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yml: Unknown profile \"neurips-2025\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -154,7 +154,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: Unknown profile \"nope\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yml: Unknown profile \"nope\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -3217,7 +3217,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yaml: Unknown profile \"Generic\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yaml: Unknown profile \"Generic\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -11053,7 +11053,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yaml: Unknown profile \"neurips-2025\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yaml: Unknown profile \"neurips-2025\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -13109,7 +13109,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: Unknown profile \"nope\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yml: Unknown profile \"nope\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -18180,7 +18180,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: Unknown profile \"nope\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yml: Unknown profile \"nope\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -19234,7 +19234,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yaml: Unknown profile \"neurips-2025\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yaml: Unknown profile \"neurips-2025\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },
@@ -23080,7 +23080,7 @@
   "expected": {
    "error": {
     "kind": "usage",
-    "message": "overfull.yml: Unknown profile \"x\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
+    "message": "overfull.yml: Unknown profile \"x\". Built-in profiles: generic, thesis, paper, arxiv, double-blind. Venue profiles: aaai-2027, acl-2027, acl-rolling-review, acm-sigconf, aistats-2027, cvpr-2027, eccv-2026, emnlp-2026, iclr-2027, icml-2026, icml-2027, ieee-conference, neurips-2026, springer-lncs"
    }
   }
  },

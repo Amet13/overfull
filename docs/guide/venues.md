@@ -118,13 +118,14 @@ fields the venue's pages did not state are left out.
 | `neurips-2026` | NeurIPS main track | 2026 | 2026-11-10 |
 | `iclr-2027` | ICLR | 2027 | 2026-11-10 |
 | `icml-2026` | ICML | 2026 | 2026-11-10 |
-| `icml-2027` | ICML | 2027 | 2026-12-08 |
+| `icml-2027` | ICML | 2027 | 2026-12-24 |
 | `cvpr-2027` | CVPR | 2027 | 2026-11-10 |
 | `eccv-2026` | ECCV | 2026 | 2026-11-11 |
 | `aistats-2027` | AISTATS | 2027 | 2026-11-11 |
 | `aaai-2027` | AAAI main technical track | 2027 | 2026-11-10 |
-| `acl-rolling-review` | ACL Rolling Review (long papers) | rolling | 2026-11-10 |
-| `emnlp-2026` | EMNLP main conference | 2026 | 2026-11-10 |
+| `acl-2027` | ACL main conference | 2027 | 2026-12-24 |
+| `acl-rolling-review` | ACL Rolling Review (long papers) | rolling | 2026-12-14 |
+| `emnlp-2026` | EMNLP main conference | 2026 | 2026-12-14 |
 | `springer-lncs` | Springer LNCS and related proceedings series | rolling | 2026-11-10 |
 | `ieee-conference` | IEEE conference proceedings (IEEEtran, conference mode) | rolling | 2026-11-10 |
 | `acm-sigconf` | ACM conference proceedings (acmart, sigconf) | rolling | 2026-11-10 |
