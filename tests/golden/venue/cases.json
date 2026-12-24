@@ -805,7 +805,7 @@
      "https://icml.cc/Conferences/2027/CallForPapers",
      "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "pageLimit": {
      "max": 8,
@@ -2656,7 +2656,7 @@
      "https://icml.cc/Conferences/2027/CallForPapers",
      "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2026-05-06",
     "pageLimit": {
      "max": 10.5,
@@ -2694,7 +2694,7 @@
       "preprint"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
     "checklist": {
      "title": "a\nb",
      "match": ""
@@ -3059,7 +3059,7 @@
       "review"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
     "arxiv": false,
     "checklist": {
      "title": "",
@@ -5039,7 +5039,7 @@
       "preprint"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
     "reviewRecords": "check"
    }
   }
@@ -11003,7 +11003,7 @@
      "https://icml.cc/Conferences/2027/CallForPapers",
      "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "pageLimit": {
      "max": 8,
@@ -11040,7 +11040,7 @@
       "preprint"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
     "checklist": {
      "title": "overfull:main-end",
      "match": "a\nb"
@@ -11876,7 +11876,7 @@
     "source": [
      "https://example.org/x"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "pageLimit": {
      "max": 8,
@@ -11913,7 +11913,7 @@
       "preprint"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
    }
   }
  },
@@ -12381,7 +12381,7 @@
      "https://icml.cc/Conferences/2027/CallForPapers",
      "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "pageLimit": {
      "max": 8,
@@ -12410,7 +12410,7 @@
       "review"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given.",
     "leftoversAllow": [
      "日本語",
      "a\nb"
@@ -13239,7 +13239,7 @@
      "https://icml.cc/Conferences/2027/CallForPapers",
      "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "pageLimit": {
      "max": 8,
@@ -13276,7 +13276,7 @@
       "preprint"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
    }
   }
  },
@@ -13331,7 +13331,7 @@
      "https://icml.cc/Conferences/2027/CallForPapers",
      "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-08",
+    "checkedOn": "2026-12-24",
     "deadline": "2027-01-22",
     "pageLimit": {
      "max": 8,
@@ -13368,7 +13368,7 @@
       "preprint"
      ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. ICML has said it will announce submission-process updates by 2026-12-15. Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
    }
   }
  },
