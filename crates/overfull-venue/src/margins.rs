@@ -29,7 +29,7 @@ pub fn margin_problems(profile: &VenueProfile, ctx: &VenueContext) -> Vec<Proble
         let left = block
             .left_mm
             .as_ref()
-            .map_or_else(|| (page.width_mm - block_width) / 2.0, number);
+            .map_or((page.width_mm - block_width) / 2.0, number);
         let right = left + block_width;
         let mut past: Vec<String> = Vec::new();
         let mut edge: Option<&str> = None;
