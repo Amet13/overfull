@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- New venue rule `hidden-text`: text a reader cannot see (white, invisible render mode, near-zero size) that is addressed to a reviewer or a model, which venues desk-reject as prompt injection. An error under the ICML, CVPR, ACL and EMNLP profiles, a warning otherwise (#490).
+
 ### Changed
 
 - Venue rule update: new profile `acl-2027` (ARR January 2027 cycle, deadline 2027-01-04), and `icml-2027` now notes the submission fee whose non-payment by 2027-01-28 desk-rejects a paper.

@@ -208,7 +208,7 @@ static LITERAL_ENV: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
 
 /// Blanks the bodies of `verbatim`, `lstlisting`, `minted` and `comment` environments,
 /// keeping the line breaks (`blankLiteralEnvs` of `tex.ts`).
-fn blank_literal_envs(src: &str) -> String {
+pub(crate) fn blank_literal_envs(src: &str) -> String {
     let mut out = String::with_capacity(src.len());
     let mut last = 0;
     for m in LITERAL_ENV.find_iter(src).flatten() {

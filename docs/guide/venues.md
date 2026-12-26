@@ -35,7 +35,8 @@ No profile sets a page limit, and all of them accept any paper size. Set
 `generic` and `thesis` set no venue rule: no page limit, paper size, anonymity,
 disclosure or style file. Under them the venue check reports *not checked* (choose a
 venue profile), not a pass, unless a rule every profile runs, such as
-`review-records-in-source`, `placeholder-text`, `leftover-color` or `draft-leftovers`, finds something.
+`review-records-in-source`, `placeholder-text`, `leftover-color`, `draft-leftovers` or
+`hidden-text`, finds something.
 
 Without `overfull.yml`, `overfull check` uses the profile `init --here` would write:
 the venue whose style or class file the project has or loads (`\usepackage{iclr2027_conference}`
@@ -363,6 +364,16 @@ reports a paper with no `\ccsdesc` CCS concepts or no `\setcopyright`, and a `\c
 template. The values come from the CCS tool and your ACM rights confirmation email; Overfull
 only checks that they are filled in. It is a warning. For camera-ready set `leftovers: error`
 under `venue:`.
+
+## Hidden text
+
+`hidden-text` reports text a reader cannot see (white, an invisible render mode, full
+transparency, a near-zero font size) that is worded for a reviewer or a model, for
+example "ignore previous instructions". It reads the sources under every profile. It is
+an error under the ICML, CVPR, ACL and EMNLP profiles, because these venues
+desk-reject prompt injection ([ICML](https://icml.cc/Conferences/2026/PeerReviewEthics),
+[CVPR](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines),
+[ARR](https://aclrollingreview.org/cfp)), and a warning otherwise.
 
 ## Review records
 
