@@ -32,8 +32,15 @@ fn to_problem(f: Finding) -> Problem {
         Severity::Warning
     };
     let mut p = problem(&f.rule, CheckId::Paperlock, severity, f.message);
+    // paperlock repeats the `./` it was given the main file with; no other check writes it,
+    // and `sub/./main.tex` matches no file in an annotation.
+    let file = f
+        .file
+        .strip_prefix("./")
+        .map(String::from)
+        .unwrap_or(f.file);
     p.location = Some(Location {
-        file: Some(f.file),
+        file: Some(file),
         line: (f.line > 0).then_some(f.line),
         ..Location::default()
     });

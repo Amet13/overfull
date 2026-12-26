@@ -36,7 +36,7 @@ fn findings_are_shown_only_for_a_project_with_paperlock_toml() {
         std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
     };
     script(
-        r#"echo '[{"tool":"paperlock","file":"main.tex","line":3,"rule":"stale-number","severity":"error","fix_hint":"Run paperlock fix","docs_url":"https://example.org","message":"71.2 should be 71.4"}]'"#,
+        r#"echo '[{"tool":"paperlock","file":"./main.tex","line":3,"rule":"stale-number","severity":"error","fix_hint":"Run paperlock fix","docs_url":"https://example.org","message":"71.2 should be 71.4"}]'"#,
     );
     let found = check(root_s, "main.tex", &env(&bin), false).unwrap();
     assert_eq!(found.status, CheckStatus::Fail);
@@ -46,6 +46,10 @@ fn findings_are_shown_only_for_a_project_with_paperlock_toml() {
         ("stale-number", Severity::Error)
     );
     assert_eq!(p.location.as_ref().unwrap().line, Some(3));
+    assert_eq!(
+        p.location.as_ref().unwrap().file.as_deref(),
+        Some("main.tex")
+    );
 
     // The report links to paperlock's page, not to a rule page this site does not have, and
     // keeps the shared name of the hint.

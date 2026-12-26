@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 - A `findings` entry without a file no longer carries a `line`, as the shared finding schema says. `checks` still has it.
 - paperlock findings link to paperlock's documentation instead of a rule page that does not exist, in `--json` `findings` and in SARIF.
 - `findings` entries carry the hint as `fix_hint`, the name the shared format uses, next to `fix`.
+- paperlock findings name files without a leading `./`, like every other finding, so annotations for a paper in a subfolder land on the file.
 
 ## [v0.6.0] - 2026-12-22
 
