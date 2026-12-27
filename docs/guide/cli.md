@@ -11,7 +11,7 @@ overfull init --here [--main file] [--agents] [--ci] [--make] [--hooks] [--vscod
                      [--force] [--dry-run] [--yes] [--json]
 overfull build [main.tex] [--engine auto|local|docker] [--image name] [--verbose] [--force]
                [--json] [--config file]
-overfull check [file...] [--main file] [--checks a,b] [--profile name] [--offline] [--refresh]
+overfull check [file... | folder] [--main file] [--checks a,b] [--profile name] [--offline] [--refresh]
                [--project-cache] [--watch] [--fail-on error|warning|never]
                [--json | --markdown | --annotations | --sarif | --html | --gcc] [--with-fixes]
                [--max-problems N] [--rule id]
@@ -50,6 +50,9 @@ bibliography, profile and checks. Flags override it for one run. See
 `overfull.yml` in a folder above, up to the root of the Git repository, and say
 so on stderr (`Using ../overfull.yml.`). That folder is then the project folder;
 file arguments are still read relative to the folder you are in.
+
+`overfull check paper/` is `overfull check` run in `paper/`: paths in other
+options, such as `--write`, are read from that folder.
 
 ## init
 

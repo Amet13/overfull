@@ -21,6 +21,7 @@ use serde_json::Value;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -516,6 +517,23 @@ pub fn check_command(args: &[String], io: &Io) -> Result<i32, CliError> {
             "--engine must be auto, local or docker, got \"{engine}\""
         ));
     }
+    // `check <folder>` is `check` run in that folder, so paths in options are read from it.
+    let mut positionals = p.positionals.clone();
+    let folder = match positionals.as_slice() {
+        [one] => Some(resolve(&io.cwd, one)).filter(|d| Path::new(d).is_dir()),
+        _ => None,
+    };
+    let in_folder = folder.map(|cwd| {
+        positionals.clear();
+        Io {
+            cwd,
+            env: io.env.clone(),
+            stdout: io.stdout.clone(),
+            stderr: io.stderr.clone(),
+            ..*io
+        }
+    });
+    let io = in_folder.as_ref().unwrap_or(io);
     // Run from a subfolder, the project is the folder of the nearest overfull.yml above.
     let location = locate_project(&io.cwd, p.str("config").filter(|c| !c.is_empty()));
     let cwd = location.root.clone();
@@ -523,7 +541,7 @@ pub fn check_command(args: &[String], io: &Io) -> Result<i32, CliError> {
         let loc = location.clone();
         move |s: &str| loc.rebase(s)
     };
-    let files = classify_files(&p.positionals, &p, &rebase)?;
+    let files = classify_files(&positionals, &p, &rebase)?;
     let checks_arg =
         list(p.str("checks")).or_else(|| files.only_bib.then(|| vec!["references".to_string()]));
     let machine = !formats.is_empty();
