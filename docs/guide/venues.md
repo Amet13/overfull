@@ -119,7 +119,6 @@ fields the venue's pages did not state are left out.
 | `iclr-2027` | ICLR | 2027 | 2026-11-10 |
 | `icml-2026` | ICML | 2026 | 2026-11-10 |
 | `icml-2027` | ICML | 2027 | 2026-12-24 |
-| `ijcai-2027` | IJCAI-ECAI main track | 2027 | 2026-12-28 |
 | `cvpr-2027` | CVPR | 2027 | 2026-11-10 |
 | `eccv-2026` | ECCV | 2026 | 2026-11-11 |
 | `aistats-2027` | AISTATS | 2027 | 2026-11-11 |
