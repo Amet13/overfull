@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 ### Added
 
 - New venue rule `hidden-text`: text a reader cannot see (white, invisible render mode, near-zero size) that is addressed to a reviewer or a model, which venues desk-reject as prompt injection. An error under the ICML, CVPR, ACL and EMNLP profiles, a warning otherwise (#490).
+- `overfull check` accepts the paper's folder (`overfull check .`): it checks the project there, as if run in that folder (#492).
 
 ### Changed
 
