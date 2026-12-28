@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ## [Unreleased]
 
+### Added
+
+- New venue rule `hidden-text`: text a reader cannot see (white, invisible render mode, near-zero size) that is addressed to a reviewer or a model, which venues desk-reject as prompt injection. An error under the ICML, CVPR, ACL and EMNLP profiles, a warning otherwise (#490).
+
 ### Changed
 
 - Venue rule update: new profile `ijcai-2027` (IJCAI-ECAI main track, deadline 2027-01-11).

@@ -6,6 +6,7 @@ use crate::arxiv::arxiv_problems;
 use crate::context::VenueContext;
 use crate::disclosure::disclosure_problems;
 use crate::draft::draft_leftover_problems;
+use crate::hidden::hidden_text_problems;
 use crate::layout::layout_problems;
 use crate::leftover::{leftover_color_problems, placeholder_text_problems};
 use crate::links::anonymity_link_problems;
@@ -94,6 +95,7 @@ pub fn venue_check(profile: &VenueProfile, ctx: &VenueContext, now_ms: f64) -> C
         problems.extend(arxiv_problems(ctx));
     }
     problems.extend(review_record_problems(profile, ctx));
+    problems.extend(hidden_text_problems(profile, files));
     let mut leftovers = placeholder_text_problems(files, pages, allow);
     leftovers.extend(draft_leftover_problems(profile, ctx));
     leftovers.extend(acm_front_matter_problems(profile, ctx));

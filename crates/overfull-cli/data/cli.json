@@ -1030,6 +1030,14 @@
       "fix": "Accept the edit and remove the markup, or load `changes` with the `final` option."
     },
     {
+      "id": "hidden-text",
+      "check": "venue",
+      "severity": "warning",
+      "title": "Hidden text addressed to a model",
+      "summary": "The .tex sources hold text a reader cannot see (white, an invisible render mode, full transparency or a near-zero font size) that is worded for a reviewer or a model, such as \"ignore previous instructions\" or a request for a positive review. ICML, CVPR and ACL Rolling Review desk-reject such prompt injection, also when a co-author or a reused template left it there, so it is an error under their profiles and a warning otherwise. Hidden text with ordinary wording, such as white table headers, is not reported, and comments are not typeset. Only the file and line are reported, and nothing is rewritten.",
+      "fix": "Delete the hidden text."
+    },
+    {
       "id": "draft-leftovers",
       "check": "venue",
       "severity": "warning",
