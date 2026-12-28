@@ -485,6 +485,41 @@
     },
     "notes": "Each IEEE conference sets its own page limit, paper size and review rules; set them in overfull.yml (`venue:`) from the call for papers. IEEE's submission policies ask authors to disclose AI-generated content in the acknowledgments (editing and grammar help excepted), so the disclosure is recommended rather than required. IEEE Xplore needs every font embedded. The hash is of IEEEtran.cls V1.8b (2015/08/26) as distributed on CTAN, the current release; IEEE's own template page could not be read from the build machine. The text block is the class's conference-mode width (43 pc, centred)."
   },
+  "ijcai-2027": {
+    "id": "ijcai-2027",
+    "name": "IJCAI-ECAI 2027 (main track)",
+    "extends": "double-blind",
+    "year": 2027,
+    "source": [
+      "https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track/",
+      "https://ijcai.org/authors_kit/"
+    ],
+    "checkedOn": "2026-12-28",
+    "deadline": "2027-01-11",
+    "paper": "letter",
+    "pageLimit": {
+      "max": 7,
+      "endLabel": "overfull:main-end",
+      "counts": "Body of the paper including figures and tables",
+      "excludes": [
+        "References",
+        "Optional ethics statement",
+        "Use of AI statement"
+      ]
+    },
+    "anonymous": true,
+    "disclosure": "recommended",
+    "styleFiles": [
+      {
+        "name": "ijcai27.sty",
+        "sha256": "cdf7ca9a28c6b1ba60cde0f42019ccea3722838242b69471db572d21f879d3b2"
+      }
+    ],
+    "textBlock": {
+      "widthMm": 177.8
+    },
+    "notes": "The whole PDF has at most 9 pages: 7 for the body and up to 2 more for references and the optional ethics and Use of AI statements. The abstract deadline is 2027-01-04. A \"Use of AI\" section is mandatory when AI tools were used beyond polishing the text; it comes before the references. Submissions need line numbers, and Acknowledgements and Contribution Statement sections are not allowed in them (author kit). The hash is of ijcai27.sty from FormattingGuidelines-IJCAI-27.zip downloaded on 2026-12-28. Text block: 7 in wide, 0.75 in from each side of US Letter (ijcai27.sty)."
+  },
   "neurips-2026": {
     "id": "neurips-2026",
     "name": "NeurIPS 2026 (main track)",
