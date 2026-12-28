@@ -24,6 +24,7 @@ mod context;
 mod disclosure;
 mod draft;
 mod figure_alt;
+mod hidden;
 mod identity;
 mod image_metadata;
 mod jsnum;
@@ -57,6 +58,7 @@ pub use context::{Bbl, ImageFile, ReviewRound, VenueContext};
 pub use disclosure::disclosure_problems;
 pub use draft::draft_leftover_problems;
 pub use figure_alt::figure_alt_source_problems;
+pub use hidden::hidden_text_problems;
 pub use identity::{
     figure_filename_problems, git_identity_problems, pdf_path_problems, pdfauthor_source_problems,
 };
