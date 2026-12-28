@@ -12,6 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
+- Venue rule update: new profile `ijcai-2027` (IJCAI-ECAI main track, deadline 2027-01-11).
+
+## [v0.6.1] - 2026-12-28
+
+### Changed
+
 - Venue rule update: new profile `acl-2027` (ARR January 2027 cycle, deadline 2027-01-04), and `icml-2027` now notes the submission fee whose non-payment by 2027-01-28 desk-rejects a paper.
 
 ### Fixed
