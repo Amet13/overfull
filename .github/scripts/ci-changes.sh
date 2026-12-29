@@ -50,6 +50,6 @@ any() { grep -qE "$1" <<< "$files" && echo true || echo false; }
 
 echo "code=$(any "^(crates/|action/|scripts/|bench/|templates/|skills/|shared/|venues/|corpus/|packaging/|install\.(sh|ps1)$|$deps$)")"
 echo "corpus=$(any "^(corpus/|crates/overfull-log/|scripts/corpus\.mjs$|corpus/Dockerfile$)")"
-echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
+echo "rust=$(any "^(crates/|npm/|Cargo\.(toml|lock)$|deny\.toml$|tests/golden/|corpus/|venues/|rust-toolchain|\.cargo/)")"
 echo "windows=$(any "^(install\.ps1$|scripts/test-install\.ps1$|packaging/)")"
 echo "site=$(any "^(site/|docs/|crates/|bench/refs/results\.json$|README\.md$|$deps$)")"
