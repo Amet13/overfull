@@ -85,6 +85,8 @@ printed as text, never run.
 
 ## Supply chain
 
+- `cargo-deny` checks Rust advisories, yanked crates, licences and sources in CI
+  (`deny.toml`).
 - The corpus's TeX Live Docker image is pinned by `sha256` digest.
 - GitHub Actions pinned to commit SHAs, with read-only default token
   permissions and `persist-credentials: false`.

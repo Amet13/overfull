@@ -77,6 +77,10 @@ describe.skipIf(process.platform === 'win32')('ci-changes.sh', () => {
     });
   });
 
+  it('a deny.toml change runs the Rust job, which checks it', () => {
+    expect(groups('push', ['deny.toml'], true).rust).toBe(true);
+  });
+
   it('a log rule or a corpus case needs the corpus', () => {
     expect(groups('push', ['crates/overfull-log/src/rules.rs'])).toEqual(ALL);
     expect(groups('push', ['corpus/overfull-box/main.tex']).corpus).toBe(true);
