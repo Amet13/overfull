@@ -188,6 +188,52 @@
     },
     "notes": "The call requires an AI Use Statement in every submission, in the ICLR format, and allows generative AI tools otherwise. Papers whose main text is over the limit are desk-rejected; the camera-ready limit is 9 pages. Submissions may use author-year or numeric citations; camera-ready papers must use author-year. Paper size is US Letter (the article class default, emitted by the style file). The hash is of aistats2027.sty (2026/09/02) from AISTATS2027PaperPack.zip downloaded on 2026-11-11. Text block: 6.75 in wide, 0.875 in from the left edge (aistats2027.sty). aistats2027.sty prints \"Anonymous Author\" unless the accepted or preprint option is given."
   },
+  "colm-2026": {
+    "id": "colm-2026",
+    "name": "COLM 2026",
+    "extends": "double-blind",
+    "year": 2026,
+    "source": [
+      "https://colm.cc/Conferences/2026/CallForPapers",
+      "https://colm.cc/Conferences/2026/AuthorGuide",
+      "https://github.com/COLM-org/Template/releases/tag/2026"
+    ],
+    "checkedOn": "2026-12-30",
+    "deadline": "2026-03-31",
+    "paper": "letter",
+    "pageLimit": {
+      "max": 9,
+      "endLabel": "overfull:main-end",
+      "counts": "Main text",
+      "excludes": [
+        "References",
+        "Appendices",
+        "Optional ethics statement (at most 1 page)",
+        "Optional reproducibility statement (at most 1 page)",
+        "Optional acknowledgments (at most 1 page)"
+      ]
+    },
+    "anonymous": true,
+    "disclosure": "recommended",
+    "styleFiles": [
+      {
+        "name": "colm2026_conference.sty",
+        "sha256": "55962ae80c25a50335825c85d23eb5f1cd9015aa8e77f7af32b483b646c7483e"
+      }
+    ],
+    "textBlock": {
+      "widthMm": 139.7,
+      "leftMm": 38.1
+    },
+    "anonymizedByClass": {
+      "package": "colm2026_conference",
+      "unlessOptions": [
+        "preprint",
+        "final"
+      ]
+    },
+    "notes": "The abstract deadline was 2026-03-26. Submissions are double blind: no acknowledgments and no link that reveals the authors. Use of LLMs in research or writing must be disclosed in the paper, except minor help with writing or code. COLM 2027 had no call for papers on 2026-12-30. The hash is of colm2026_conference.sty from tag 2026 of COLM-org/Template downloaded on 2026-12-30. Text block: 5.5 in wide with 1.5 in side margins (colm2026_conference.sty). colm2026_conference.sty prints \"Anonymous authors\" unless the preprint or final option is given."
+  },
   "cvpr-2027": {
     "id": "cvpr-2027",
     "name": "CVPR 2027",
