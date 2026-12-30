@@ -4,7 +4,7 @@
 
 use crate::js::{WS, collapse_space, lossy, trim_units};
 use crate::types::PdfFacts;
-use fancy_regex::Regex as Fancy;
+use fancy_regex::{Regex as Fancy, RegexBuilder};
 use overfull_model::{CheckId, Location, Problem, Severity};
 use regex::Regex;
 use serde_json::{Map, json};
@@ -60,21 +60,29 @@ const REF_WORDS: &[&str] = &[
 /// JavaScript's multiline line terminators; `^` and `$` of the `m` flag use them.
 const NOT_EOL: &str = r"[^\n\r\x{2028}\x{2029}]";
 
+/// A pattern with lookarounds. It counts at least one backtrack per position searched, so
+/// the default limit (a million) is passed in a long PDF and the rest goes unread.
+#[allow(clippy::result_large_err)] // the error type is fancy-regex's
+fn fancy(pattern: &str) -> fancy_regex::Result<Fancy> {
+    RegexBuilder::new(pattern)
+        .backtrack_limit(100_000_000)
+        .build()
+}
+
 static CONTEXT_REF: LazyLock<Fancy> = LazyLock::new(|| {
-    Fancy::new(&format!(
+    fancy(&format!(
         r"(?i)(?<!\p{{L}})(?:{})[{WS}~]*\(?\?\?\)?",
         REF_WORDS.join("|")
     ))
     .expect("pattern")
 });
 static STANDALONE_REF: LazyLock<Fancy> = LazyLock::new(|| {
-    Fancy::new(&format!(
+    fancy(&format!(
         r"(?:\(\?\?\))|(?:(?:(?<!{NOT_EOL})|(?<=[{WS}(\[]))\?\?(?:(?=[.,;:)\]])|(?:(?=[{WS}]*(?!{NOT_EOL})))))"
     ))
     .expect("pattern")
 });
-static BARE_QQ: LazyLock<Fancy> =
-    LazyLock::new(|| Fancy::new(r"(?<!\?)\?\?(?!\?)").expect("pattern"));
+static BARE_QQ: LazyLock<Fancy> = LazyLock::new(|| fancy(r"(?<!\?)\?\?(?!\?)").expect("pattern"));
 static PROSE_BEFORE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(&format!(
         r"(?i)(?:^|[^\p{{L}}\p{{N}}_])(?:see|in|of|from|by|and|or|to|cf\.|with|on|under|at|than|like|as|per|also)[{WS}~]{{1,3}}$"
@@ -82,7 +90,7 @@ static PROSE_BEFORE: LazyLock<Regex> = LazyLock::new(|| {
     .expect("pattern")
 });
 static PROSE_AFTER: LazyLock<Fancy> = LazyLock::new(|| {
-    Fancy::new(&format!(
+    fancy(&format!(
         r"(?i)^[{WS}]{{1,3}}(?:and|or|shows?|for|to|in|is|are|was|were|we|that|which|with|of|on|gives?|illustrates?|lists?|summari[sz]es?|presents?|describes?|compares?|reports?|depicts?)(?![\p{{L}}\p{{N}}_])"
     ))
     .expect("pattern")
@@ -136,7 +144,7 @@ impl<'a> Text<'a> {
 
     fn find_fancy(&self, re: &Fancy) -> Vec<Hit> {
         re.find_iter(self.text)
-            .filter_map(Result::ok)
+            .map_while(Result::ok)
             .map(|m| self.hit(m.start(), m.end()))
             .collect()
     }

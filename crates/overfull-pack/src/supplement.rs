@@ -219,11 +219,10 @@ fn anonymity_problems(entries: &[SupplementEntry], authors: &[String]) -> Vec<Pr
         .collect();
     let name_re = (!names.is_empty()).then(|| {
         let alternatives: Vec<String> = names.iter().map(|n| regex::escape(n)).collect();
-        Fancy::new(&format!(
+        crate::name_regex(&format!(
             r"(?i)(?<![\p{{L}}\p{{N}}])(?:{})(?![\p{{L}}\p{{N}}])",
             alternatives.join("|")
         ))
-        .expect("valid pattern")
     });
     let find_name = |text: &str| -> Option<String> {
         let re = name_re.as_ref()?;

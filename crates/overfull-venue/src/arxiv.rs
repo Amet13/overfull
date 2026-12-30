@@ -138,7 +138,7 @@ fn is_remote_scheme(arg: &str) -> bool {
 /// `location\s*=\s*remote` anywhere in the optional argument.
 fn has_remote_location(optional: &str) -> bool {
     static RE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(&format!(
+        crate::fancy::new(&format!(
             "location{ws}*={ws}*remote",
             ws = crate::disclosure::WS
         ))
@@ -183,7 +183,7 @@ fn bib_files(uses: &[CommandUse], main: &str) -> Vec<String> {
 #[must_use]
 pub fn bbl_format_version(text: &str) -> Option<String> {
     static RE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"biblatex bbl format version ([0-9]+(?:\.[0-9]+)*)").expect("regex")
+        crate::fancy::new(r"biblatex bbl format version ([0-9]+(?:\.[0-9]+)*)").expect("regex")
     });
     RE.captures(head_utf16(text, 2000))
         .ok()
@@ -279,7 +279,7 @@ fn bbl_version_problems(path: &str, text: &str) -> Vec<Problem> {
 static SHELL_ESCAPE: LazyLock<Regex> = LazyLock::new(|| {
     let b = "(?<![A-Za-z0-9_])";
     let e = "(?![A-Za-z0-9_])";
-    Regex::new(&format!(
+    crate::fancy::new(&format!(
         r"\\usepackage(\[[^\]]*\])?\{{[^}}]*{b}(minted|pythontex|svg|gnuplottex|shellesc){e}[^}}]*\}}|\\write18|\\ShellEscape|\\immediate\\write18"
     ))
     .expect("regex")

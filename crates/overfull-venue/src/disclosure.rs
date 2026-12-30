@@ -44,7 +44,7 @@ fn words(list: &[&str]) -> String {
 }
 
 fn build(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 static AI: LazyLock<Regex> = LazyLock::new(|| {

@@ -26,7 +26,7 @@ const B_START: &str = "(?<![A-Za-z0-9_])";
 const B_END: &str = "(?![A-Za-z0-9_])";
 
 fn build(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 static URL_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -112,19 +112,20 @@ static OWN_LINK: LazyLock<Regex> = LazyLock::new(|| {
     build(&format!("(?:{a}|{b}|{c})"))
 });
 
-static TILDE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/~([^/]+)").expect("regex"));
+static TILDE: LazyLock<Regex> = LazyLock::new(|| crate::fancy::new(r"/~([^/]+)").expect("regex"));
 static PAGES: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^([^.]+)\.(?:github|gitlab)\.io$").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"^([^.]+)\.(?:github|gitlab)\.io$").expect("regex"));
 static SITES: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^/(?:site|view)/([^/]+)").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"^/(?:site|view)/([^/]+)").expect("regex"));
 static EDU: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(^|\.)(edu|ac\.[a-z]{2}|edu\.[a-z]{2})$").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"(^|\.)(edu|ac\.[a-z]{2}|edu\.[a-z]{2})$").expect("regex"));
 static AND: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!("[,;&]|{B_START}and{B_END}")).expect("regex"));
+    LazyLock::new(|| crate::fancy::new(&format!("[,;&]|{B_START}and{B_END}")).expect("regex"));
 /// An account made for the submission ("anonymous-cvpr", "anon-2027") names nobody.
-static ANON_ACCOUNT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)^anon(?:ymous|ymized)?(?:[-_.0-9]|$)").expect("regex"));
-static ANONYM: LazyLock<Regex> = LazyLock::new(|| Regex::new(&ci("anonym")).expect("regex"));
+static ANON_ACCOUNT: LazyLock<Regex> = LazyLock::new(|| {
+    crate::fancy::new(r"(?i)^anon(?:ymous|ymized)?(?:[-_.0-9]|$)").expect("regex")
+});
+static ANONYM: LazyLock<Regex> = LazyLock::new(|| crate::fancy::new(&ci("anonym")).expect("regex"));
 
 /// What a link points to, and whose it is when the URL names someone.
 struct Target {
@@ -275,7 +276,7 @@ fn identities(ctx: &VenueContext) -> Identities {
     {
         let mut start = 0;
         let mut parts = Vec::new();
-        for m in AND.find_iter(&author).flatten() {
+        for m in AND.find_iter(&author).map_while(Result::ok) {
             parts.push(&author[start..m.start()]);
             start = m.end();
         }
@@ -350,7 +351,7 @@ pub fn anonymity_link_problems(ctx: &VenueContext) -> Vec<Problem> {
         let stripped = strip_comments(&f.content);
         let lines: Vec<&str> = stripped.split('\n').collect();
         for (i, line) in lines.iter().enumerate() {
-            for m in URL_RE.find_iter(line).flatten() {
+            for m in URL_RE.find_iter(line).map_while(Result::ok) {
                 let raw = m.as_str().trim_end_matches(['.', ',', ';', ':', ')', ']']);
                 let Ok(url) = Url::parse(raw) else {
                     continue;

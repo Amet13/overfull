@@ -12,13 +12,13 @@ use std::sync::LazyLock;
 const WATERMARK_PACKAGES: [&str; 3] = ["draftwatermark", "watermark", "wallpaper"];
 
 static WATERMARK_COMMANDS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+    crate::fancy::new(
         r"\\(?:SetWatermark(?:Text|Scale|Color|AngleOffset)|DraftwatermarkText)(?![A-Za-z@])",
     )
     .expect("regex")
 });
 static LINENO: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\\(?:linenumbers|modulolinenumbers|pagewiselinenumbers)(?![A-Za-z@])")
+    crate::fancy::new(r"\\(?:linenumbers|modulolinenumbers|pagewiselinenumbers)(?![A-Za-z@])")
         .expect("regex")
 });
 

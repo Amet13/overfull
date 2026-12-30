@@ -442,7 +442,7 @@ fn comment_name_warnings(names: &[String], sources: &[SourceFile]) -> Vec<PackWa
             r"(?i)(?<![\p{{L}}\p{{N}}]){}(?![\p{{L}}\p{{N}}])",
             words.join(&format!("[{WS}]+"))
         );
-        needles.push((name, Fancy::new(&pattern).expect("valid pattern")));
+        needles.push((name, crate::name_regex(&pattern)));
     }
     let mut out = Vec::new();
     let mut ordered: Vec<&SourceFile> = sources.iter().collect();

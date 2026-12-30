@@ -304,7 +304,7 @@ fn fields_of(path: &str, b: &[u8]) -> Vec<Field> {
 }
 
 static ANON: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
-    fancy_regex::Regex::new(&format!(
+    crate::fancy::new(&format!(
         "{}|{}|{}|{}",
         ci("anonym"),
         ci("blind"),
@@ -327,7 +327,7 @@ static AUTHOR_FIELD: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
         "pdf:author",
         "xmp:author",
     ];
-    fancy_regex::Regex::new(&format!(
+    crate::fancy::new(&format!(
         "^(?:{})$",
         names.iter().map(|n| ci(n)).collect::<Vec<_>>().join("|")
     ))

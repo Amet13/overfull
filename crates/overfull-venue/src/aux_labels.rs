@@ -16,13 +16,13 @@ pub struct AuxLabel {
 }
 
 static NEWLABEL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\\newlabel[\t\n\x0b\x0c\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*\{").expect("regex")
+    crate::fancy::new(r"\\newlabel[\t\n\x0b\x0c\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*\{").expect("regex")
 });
 static RELAX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\\relax[\t\n\x0b\x0c\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*").expect("regex")
+    crate::fancy::new(r"\\relax[\t\n\x0b\x0c\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*").expect("regex")
 });
 static PROTECT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\\protect[\t\n\x0b\x0c\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*").expect("regex")
+    crate::fancy::new(r"\\protect[\t\n\x0b\x0c\r \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*").expect("regex")
 });
 
 /// Parses `\newlabel{name}{{ref}{page}...}` lines from `.aux` content, in the order the

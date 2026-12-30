@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 const WS: &str = "[\\t\\n\\x0b\\x0c\\r \\u{a0}\\u{1680}\\u{2000}-\\u{200a}\\u{2028}\\u{2029}\\u{202f}\\u{205f}\\u{3000}\\u{feff}]";
 
 fn re(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 struct Kind {

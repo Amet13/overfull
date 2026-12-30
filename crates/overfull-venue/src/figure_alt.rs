@@ -15,14 +15,14 @@ use std::sync::LazyLock;
 const WS: &str = r"\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}";
 
 static ALT_KEY: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(
+    crate::fancy::new(&format!(
         r"(?:^|[,{WS}])(?:alt[{WS}]*=|artifact(?![A-Za-z0-9_]))"
     ))
     .expect("alt key pattern")
 });
 
 static BEGIN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(r"\\begin[{WS}]*\{{tikzpicture\}}")).expect("tikzpicture pattern")
+    crate::fancy::new(&format!(r"\\begin[{WS}]*\{{tikzpicture\}}")).expect("tikzpicture pattern")
 });
 
 /// True when a key list such as `width=3cm, alt={A bar chart}` sets `alt` or `artifact`.
@@ -81,7 +81,7 @@ pub fn figure_alt_source_problems(files: &[TexFile], severity: Severity) -> Vec<
         let src = strip_comments(&f.content);
         let b = src.as_bytes();
         let mut lines = LineCounter::new(&src);
-        for m in BEGIN.find_iter(&src).flatten() {
+        for m in BEGIN.find_iter(&src).map_while(Result::ok) {
             let i = skip_blanks(b, m.end());
             let mut options = None;
             if b.get(i) == Some(&b'[')

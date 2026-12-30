@@ -5,6 +5,7 @@
 mod check_cases;
 
 use check_cases::run;
+use overfull_refs::missing_keys;
 use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
@@ -52,4 +53,20 @@ fn cited_keys_are_read_from_sources() {
         overfull_refs::source_cited_keys(&files),
         ["a", "b", "c", "d"]
     );
+}
+
+#[test]
+fn a_cite_key_in_another_case_is_defined_under_bibtex_and_not_under_biblatex() {
+    let entries = overfull_bib::parse_bib("@misc{mathvista, title={T}}");
+    let cited = ["MathVista".to_string()];
+    let tex = |content: &str| {
+        [overfull_venue::TexFile {
+            path: "main.tex".into(),
+            content: content.into(),
+        }]
+    };
+    let bibtex = tex("\\citep{MathVista}\n\\bibliography{refs}");
+    assert_eq!(missing_keys(&cited, &entries, Some(&bibtex)).len(), 0);
+    let biber = tex("\\usepackage{biblatex}\n\\addbibresource{refs.bib}\n\\cite{MathVista}");
+    assert_eq!(missing_keys(&cited, &entries, Some(&biber)).len(), 1);
 }

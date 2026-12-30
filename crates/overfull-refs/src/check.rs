@@ -593,10 +593,25 @@ pub fn missing_keys(
     entries: &[BibEntry],
     tex_files: Option<&[TexFile]>,
 ) -> Vec<Problem> {
-    let defined: std::collections::HashSet<&str> = entries.iter().map(|e| e.key.as_str()).collect();
+    // BibTeX looks a key up without its case; biber does not. With no sources to tell them
+    // apart, the case counts.
+    let bibtex = tex_files.is_some_and(|files| {
+        !files.iter().any(|f| {
+            let source = strip_comments(&f.content);
+            source.contains("\\addbibresource") || source.contains("{biblatex}")
+        })
+    });
+    let fold = |key: &str| {
+        if bibtex {
+            key.to_lowercase()
+        } else {
+            key.to_string()
+        }
+    };
+    let defined: std::collections::HashSet<String> = entries.iter().map(|e| fold(&e.key)).collect();
     let missing: Vec<&String> = cited
         .iter()
-        .filter(|k| !defined.contains(k.as_str()))
+        .filter(|k| !defined.contains(&fold(k)))
         .collect();
     let mut where_: HashMap<String, Location> = HashMap::new();
     if let Some(files) = tex_files.filter(|f| !f.is_empty()) {
