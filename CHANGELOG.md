@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 - Venue rule update: new profile `ijcai-2027` (IJCAI-ECAI main track, deadline 2027-01-11).
 
+### Fixed
+
+- `overfull check` no longer hangs on a long paper (the venue check ran forever on a 170 KB `.tex`), and finds leftovers and checklist answers near the end of a very long one instead of missing them.
+- A BibTeX paper that cites a key in another case than the `.bib` file (`\citep{MathVista}` for `mathvista`) no longer gets `citation-key-missing`; BibTeX finds it. With biblatex the case still counts.
+
 ## [v0.6.1] - 2026-12-28
 
 ### Changed

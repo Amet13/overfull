@@ -15,3 +15,12 @@ pub use pack::{
     pack_warnings, parse_fls, plan_pack, size_warnings, strip_comments,
 };
 pub use supplement::{SupplementEntry, SupplementOptions, supplement_problems, supplement_rules};
+
+/// A name pattern with lookarounds. It counts at least one backtrack per position searched,
+/// so the default limit (a million) is passed in a long file and the name goes unseen.
+fn name_regex(pattern: &str) -> fancy_regex::Regex {
+    fancy_regex::RegexBuilder::new(pattern)
+        .backtrack_limit(100_000_000)
+        .build()
+        .expect("valid pattern")
+}

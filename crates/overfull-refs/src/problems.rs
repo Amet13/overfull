@@ -365,7 +365,7 @@ pub fn duplicate_problems(entries: &[BibEntry]) -> Vec<Problem> {
 pub fn uncited_problems(entries: &[BibEntry], cited: &[String]) -> Vec<Problem> {
     entries
         .iter()
-        .filter(|e| !cited.iter().any(|c| c == &e.key))
+        .filter(|e| !cited.iter().any(|c| c.eq_ignore_ascii_case(&e.key)))
         .map(|entry| {
             let mut p = problem(
                 "reference-uncited",

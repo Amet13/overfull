@@ -16,7 +16,7 @@ const MAX_REPORTED: usize = 10;
 const JS_B: &str = "(?:(?<=[A-Za-z0-9_])(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]))";
 
 fn build(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 /// A home-directory path that carries a user name: `/home/jsmith/`, `C:\Users\jsmith\`.
@@ -122,7 +122,8 @@ pub fn pdf_path_problems(ctx: &VenueContext) -> Vec<Problem> {
     problems
 }
 
-static LETTERS2: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{L}{2,}").expect("regex"));
+static LETTERS2: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"\p{L}{2,}").expect("regex"));
 
 fn letters2(s: &str) -> bool {
     LETTERS2.is_match(s).unwrap_or(false)
@@ -156,7 +157,7 @@ fn word_regex(needle: &str, not_after: &str) -> Regex {
         .map(escape_re)
         .collect::<Vec<_>>()
         .join(&format!("{WS}+"));
-    Regex::new(&format!(
+    crate::fancy::new(&format!(
         "(?i)(?<![\\p{{L}}\\p{{N}}{not_after}]){body}(?![\\p{{L}}\\p{{N}}])"
     ))
     .expect("regex")
@@ -227,9 +228,10 @@ static PDFAUTHOR: LazyLock<Regex> =
     LazyLock::new(|| build(&format!("(?<![A-Za-z]){}{{WS}}*={{WS}}*", ci("pdfauthor"))));
 static PDFINFO_AUTHOR: LazyLock<Regex> = LazyLock::new(|| build(r"/Author{WS}*\(([^)]*)\)"));
 static MACRO_NAME: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r"\\([A-Za-z@]+){JS_B}")).expect("regex"));
-static COMMAND: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\[A-Za-z@]+\*?").expect("regex"));
-static MARKUP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[{}$^_~&]").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(&format!(r"\\([A-Za-z@]+){JS_B}")).expect("regex"));
+static COMMAND: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"\\[A-Za-z@]+\*?").expect("regex"));
+static MARKUP: LazyLock<Regex> = LazyLock::new(|| crate::fancy::new(r"[{}$^_~&]").expect("regex"));
 static SPACES: LazyLock<Regex> = LazyLock::new(|| build("{WS}+"));
 
 /// The value of `pdfauthor=...` in a key-value list.
@@ -328,9 +330,11 @@ pub fn pdfauthor_source_problems(files: &[TexFile]) -> Vec<Problem> {
 const MIN_PART: usize = 4;
 
 static STEM_EXT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\.[A-Za-z0-9]{2,5}$").expect("regex"));
-static NON_LETTERS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[^\p{L}]+").expect("regex"));
-static CAMEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([a-z])([A-Z])").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"\.[A-Za-z0-9]{2,5}$").expect("regex"));
+static NON_LETTERS: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"[^\p{L}]+").expect("regex"));
+static CAMEL: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"([a-z])([A-Z])").expect("regex"));
 
 /// Lower-case letter runs of a file stem, splitting on separators and camelCase.
 fn stem_parts(path: &str) -> Vec<String> {

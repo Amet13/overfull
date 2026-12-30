@@ -164,14 +164,15 @@ pub(crate) fn skip_blanks(b: &[u8], mut i: usize) -> usize {
 /// When `names` do not form a valid pattern.
 #[must_use]
 pub fn find_commands(files: &[TexFile], names: &[&str]) -> Vec<CommandUse> {
-    let re = Regex::new(&format!("\\\\({})\\*?(?![A-Za-z@])", names.join("|"))).expect("names");
+    let re =
+        crate::fancy::new(&format!("\\\\({})\\*?(?![A-Za-z@])", names.join("|"))).expect("names");
     let mut out = Vec::new();
     for f in files {
         let src = strip_comments(&f.content);
         let b = src.as_bytes();
         let mut lines = LineCounter::new(&src);
         let mut braces: Option<Vec<Option<usize>>> = None;
-        for caps in re.captures_iter(&src).flatten() {
+        for caps in re.captures_iter(&src).map_while(Result::ok) {
             let whole = caps.get(0).expect("match");
             let mut i = skip_blanks(b, whole.end());
             let mut optional = None;
@@ -200,7 +201,7 @@ pub fn find_commands(files: &[TexFile], names: &[&str]) -> Vec<CommandUse> {
 }
 
 static LITERAL_ENV: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
-    Regex::new(
+    crate::fancy::new(
         r"\\begin\{(verbatim\*?|Verbatim\*?|lstlisting|minted|comment)\}(?:\[[^\]\n]*\])?(?:\{[^}\n]*\})?[\s\S]*?\\end\{\1\}",
     )
     .expect("literal environment pattern")
@@ -211,7 +212,7 @@ static LITERAL_ENV: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
 pub(crate) fn blank_literal_envs(src: &str) -> String {
     let mut out = String::with_capacity(src.len());
     let mut last = 0;
-    for m in LITERAL_ENV.find_iter(src).flatten() {
+    for m in LITERAL_ENV.find_iter(src).map_while(Result::ok) {
         out.push_str(&src[last..m.start()]);
         out.extend(
             m.as_str()
@@ -247,7 +248,7 @@ fn grep_tex_in(files: &[TexFile], re: &Regex, skip_literal: bool) -> Vec<Match> 
             stripped
         };
         let mut lines = LineCounter::new(&src);
-        for m in re.find_iter(&src).flatten() {
+        for m in re.find_iter(&src).map_while(Result::ok) {
             out.push(Match {
                 file: f.path.clone(),
                 line: lines.at(m.start()),
@@ -285,7 +286,8 @@ pub(crate) fn is_js_space(c: char) -> bool {
 /// Never in practice; the pattern is a constant.
 #[must_use]
 pub fn cite_locations(files: &[TexFile], keys: Option<&[&str]>) -> Vec<CiteLocation> {
-    let re = Regex::new(r"\\([A-Za-z]{0,12}cite[A-Za-z]{0,8})\*?(?![A-Za-z@])").expect("cite");
+    let re =
+        crate::fancy::new(r"\\([A-Za-z]{0,12}cite[A-Za-z]{0,8})\*?(?![A-Za-z@])").expect("cite");
     let wanted: Option<HashSet<&str>> = keys.map(|k| k.iter().copied().collect());
     let mut seen: HashSet<String> = HashSet::new();
     let mut out = Vec::new();
@@ -293,7 +295,7 @@ pub fn cite_locations(files: &[TexFile], keys: Option<&[&str]>) -> Vec<CiteLocat
         let src = strip_comments(&f.content);
         let b = src.as_bytes();
         let mut lines = LineCounter::new(&src);
-        for m in re.find_iter(&src).flatten() {
+        for m in re.find_iter(&src).map_while(Result::ok) {
             let mut i = m.end();
             for _ in 0..2 {
                 i = skip_blanks(b, i);

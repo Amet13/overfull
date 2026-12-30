@@ -19,17 +19,20 @@ const HEADINGS: [&str; 6] = [
     "addsec",
 ];
 
-static ANSWER_MACROS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\\answer(?:Yes|No|NA|TODO)(?![A-Za-z0-9_])").expect("regex"));
+static ANSWER_MACROS: LazyLock<Regex> = LazyLock::new(|| {
+    crate::fancy::new(r"\\answer(?:Yes|No|NA|TODO)(?![A-Za-z0-9_])").expect("regex")
+});
 static ANSWER_TODO: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\\answerTODO(?![A-Za-z0-9_])").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"\\answerTODO(?![A-Za-z0-9_])").expect("regex"));
 static JUSTIFICATION_TODO: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\\justificationTODO(?![A-Za-z0-9_])").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"\\justificationTODO(?![A-Za-z0-9_])").expect("regex"));
 static INSTRUCTION_BLOCK: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&ci("Delete this instruction block")).expect("regex"));
-static COMMAND: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\[a-zA-Z@]+\*?").expect("regex"));
-static SPACES: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!("{WS}+")).expect("regex"));
-static PLAIN_BRACES: LazyLock<Regex> = LazyLock::new(|| Regex::new("[{}~]").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(&ci("Delete this instruction block")).expect("regex"));
+static COMMAND: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"\\[a-zA-Z@]+\*?").expect("regex"));
+static SPACES: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(&format!("{WS}+")).expect("regex"));
+static PLAIN_BRACES: LazyLock<Regex> = LazyLock::new(|| crate::fancy::new("[{}~]").expect("regex"));
 
 /// Heading text with markup removed.
 fn plain(arg: &str) -> String {
@@ -41,7 +44,7 @@ fn plain(arg: &str) -> String {
 
 /// `new RegExp(source, 'i')`, or `None` when it does not compile.
 fn compile(source: &str) -> Option<Regex> {
-    Regex::new(&format!("(?i:{source})")).ok()
+    crate::fancy::new(&format!("(?i:{source})")).ok()
 }
 
 fn has_heading(files: &[TexFile], re: &Regex) -> bool {
@@ -146,7 +149,7 @@ pub fn checklist_problems(spec: Option<&ChecklistSpec>, ctx: &VenueContext) -> V
         return Vec::new();
     }
     let re = compile(&spec.pattern)
-        .unwrap_or_else(|| Regex::new(&format!("(?i:{})", "checklist")).expect("regex"));
+        .unwrap_or_else(|| crate::fancy::new(&format!("(?i:{})", "checklist")).expect("regex"));
     let present = if files.is_empty() {
         pdf_has_heading(ctx, &re)
     } else {

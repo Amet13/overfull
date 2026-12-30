@@ -24,7 +24,7 @@ pub struct MainTextEnd {
 }
 
 fn re(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 static BACK_MATTER_LINE: LazyLock<Regex> = LazyLock::new(|| {
@@ -41,12 +41,13 @@ static TOC_LINE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"^{WS}*\\@writefile\{toc\}\{\\contentsline{WS}*\{(?:part|chapter|section)\}")
 });
 static PAGE_NUMBER: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:[0-9]{1,4}|[IVXLCDMivxlcdm]{1,8})$").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"^(?:[0-9]{1,4}|[IVXLCDMivxlcdm]{1,8})$").expect("regex"));
 static NUMBERLINE: LazyLock<Regex> = LazyLock::new(|| re(r"\\numberline{WS}*\{([^}]*)\}"));
 static MACRO: LazyLock<Regex> = LazyLock::new(|| re(r"\\[a-zA-Z@]+\*?{WS}*"));
 static SPACES: LazyLock<Regex> = LazyLock::new(|| re(r"{WS}+"));
-static DIGITS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[0-9]+$").expect("regex"));
-static ONE_CAPITAL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[A-Z]$").expect("regex"));
+static DIGITS: LazyLock<Regex> = LazyLock::new(|| crate::fancy::new(r"^[0-9]+$").expect("regex"));
+static ONE_CAPITAL: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"^[A-Z]$").expect("regex"));
 
 /// Finds where the main text ends: the first References, Bibliography or appendix heading,
 /// from the PDF text or the `.aux` table of contents. When the heading opens its page, the

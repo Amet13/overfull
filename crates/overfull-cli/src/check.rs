@@ -741,7 +741,7 @@ fn references(inp: &mut Inputs, opts: &CheckOptions) -> Result<CheckResult, CliE
         Some(k) if !cite_all => read
             .entries
             .iter()
-            .filter(|e| k.contains(&e.key))
+            .filter(|e| k.iter().any(|c| c.eq_ignore_ascii_case(&e.key)))
             .cloned()
             .collect(),
         _ => read.entries.clone(),

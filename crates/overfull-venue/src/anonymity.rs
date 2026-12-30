@@ -29,7 +29,7 @@ const B_START: &str = "(?<![A-Za-z0-9_])";
 const B_END: &str = "(?![A-Za-z0-9_])";
 
 fn build(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 /// `\S` of JavaScript.
@@ -51,7 +51,8 @@ static ANON: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
-static LETTERS2: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\p{L}{2,}").expect("regex"));
+static LETTERS2: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"\p{L}{2,}").expect("regex"));
 
 pub(crate) fn anon(s: &str) -> bool {
     ANON.is_match(s).unwrap_or(false)
@@ -335,7 +336,7 @@ pub fn class_anonymity(rule: &AnonymizedByClass, sources: &[TexFile]) -> ClassAn
         );
     }
     for cmd in rule.unless_commands.iter().flatten() {
-        if let Ok(re) = Regex::new(&format!("\\\\{cmd}(?![A-Za-z@])"))
+        if let Ok(re) = crate::fancy::new(&format!("\\\\{cmd}(?![A-Za-z@])"))
             && !grep_tex(&files, &re).is_empty()
         {
             return not_anonymized(
@@ -358,8 +359,9 @@ static AUTHOR_DROP: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 static BREAKS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\\\\(?:\[[^\]]*\])?").expect("regex"));
-static COMMANDS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\\[A-Za-z@]+\*?").expect("regex"));
+    LazyLock::new(|| crate::fancy::new(r"\\\\(?:\[[^\]]*\])?").expect("regex"));
+static COMMANDS: LazyLock<Regex> =
+    LazyLock::new(|| crate::fancy::new(r"\\[A-Za-z@]+\*?").expect("regex"));
 static SPACES: LazyLock<Regex> = LazyLock::new(|| build("{WS}+"));
 
 fn author_text(arg: &str, macros: &HashMap<String, String>) -> String {
@@ -446,7 +448,7 @@ static AFFILIATION: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 static AUTHOR_SPLIT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(&format!(
+    crate::fancy::new(&format!(
         r"\\\\(?:\[[^\]]*\])?|\\(?:and|And|AND){B_END}|[,;]"
     ))
     .expect("regex")
@@ -455,7 +457,7 @@ static AUTHOR_SPLIT: LazyLock<Regex> = LazyLock::new(|| {
 fn split_parts<'a>(re: &Regex, s: &'a str) -> Vec<&'a str> {
     let mut parts = Vec::new();
     let mut last = 0;
-    for m in re.find_iter(s).flatten() {
+    for m in re.find_iter(s).map_while(Result::ok) {
         parts.push(&s[last..m.start()]);
         last = m.end();
     }

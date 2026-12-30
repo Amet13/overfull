@@ -26,7 +26,7 @@ const B_START: &str = "(?<![A-Za-z0-9_])";
 const B_END: &str = "(?![A-Za-z0-9_])";
 
 fn build(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace("{WS}", WS)).expect("regex")
+    crate::fancy::new(&pattern.replace("{WS}", WS)).expect("regex")
 }
 
 /// `[^}\s]` of JavaScript.

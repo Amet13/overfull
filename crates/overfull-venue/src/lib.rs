@@ -23,6 +23,7 @@ mod check;
 mod context;
 mod disclosure;
 mod draft;
+mod fancy;
 mod figure_alt;
 mod hidden;
 mod identity;
