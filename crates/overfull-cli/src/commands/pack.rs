@@ -429,15 +429,21 @@ pub fn pack_command(
     }
     let location = locate_project(&io.cwd, p.str("config"));
     note_project(io, &location);
-    let config = load_config(&location.root, p.str("config"), &io.env, None)?;
-    let main_arg = p.str("main").filter(|m| !m.is_empty());
+    let main_arg = p
+        .str("main")
+        .filter(|m| !m.is_empty())
+        .map(|m| location.rebase(m));
+    // The jobname, and so the names of the build files, follows `--main`.
+    let config = load_config(
+        &location.root,
+        p.str("config"),
+        &io.env,
+        main_arg.as_deref(),
+    )?;
     if main_arg.is_none() {
         require_main(&config)?;
     }
-    let main = safe_rel_path(
-        &main_arg.map_or_else(|| config.main.clone(), |m| location.rebase(m)),
-        "main file",
-    )?;
+    let main = safe_rel_path(&config.main, "main file")?;
     inside_root(&config.root, &main, "Main file")?;
     let root = config.root.clone();
     if !Path::new(&join(&root, &main)).exists() {
@@ -873,6 +879,18 @@ mod tests {
             .collect();
         names.sort();
         names
+    }
+
+    #[test]
+    fn main_flag_names_the_build_files_to_read() {
+        let dir = project();
+        fs::write(dir.join("main.tex"), "\\section{A part}\n").unwrap();
+        fs::write(dir.join("paper.tex"), "\\documentclass{article}\n").unwrap();
+        fs::write(dir.join("paper.fls"), "INPUT paper.tex\n").unwrap();
+        fs::remove_file(dir.join("main.fls")).unwrap();
+        let (code, _, err) = run_pack(&dir, &["--list", "--main", "paper.tex"]);
+        assert_eq!(code, 0, "{err}");
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -173,7 +173,8 @@ Runs the checks on the output of the last build. It reads `<jobname>.log`,
 anything.
 
 Without `overfull.yml` and without `main:`, the main file is `main.tex` if it
-exists. Otherwise it is the one `.tex` file in the project folder (not in
+exists, unless it is no document (no `\documentclass`, no `\begin{document}`) and
+another document `\input`s it. Otherwise it is the one `.tex` file in the project folder (not in
 subfolders) with an uncommented `\documentclass`; the jobname is its name without
 `.tex`. If several files qualify, the one with a matching `.log` or `.pdf` is
 used; if that does not decide it, `check` exits with 2 and lists the candidates.

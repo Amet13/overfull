@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { wrapTables } from '../src/lib/tables';
 import { readWithinLimits } from '../src/scripts/loose';
-import { profileFromConfig } from '../src/scripts/project';
+import { chooseMain, profileFromConfig } from '../src/scripts/project';
 
 const file = (name: string, text: string) => Object.assign(new Blob([text]), { name });
 const limits = { maxEntryBytes: 100, maxTotalBytes: 150 };
@@ -69,5 +69,19 @@ describe('wrapTables', () => {
     const out = wrapTables('<h2>&lt;scr<b></b>ipt&gt; tag</h2><table></table>');
     expect(out).toContain('aria-label="Table: script tag"');
     expect(out).not.toMatch(/aria-label="[^"]*[<>]/);
+  });
+});
+
+describe('chooseMain', () => {
+  const tex = (path: string, text: string) => ({ path, kind: 'tex' as const, text });
+  const doc = tex('paper.tex', '\\documentclass{article}\n\\input{main}\n');
+
+  it('passes over a main.tex that is a part of another document', () => {
+    expect(chooseMain([tex('main.tex', '\\section{A}'), doc]).main).toBe('paper.tex');
+  });
+
+  it('keeps main.tex when it is a document or nothing inputs it', () => {
+    expect(chooseMain([tex('main.tex', '\\documentclass{article}'), doc]).main).toBe('main.tex');
+    expect(chooseMain([tex('main.tex', '\\section{A}')]).main).toBe('main.tex');
   });
 });
