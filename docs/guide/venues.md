@@ -120,6 +120,7 @@ fields the venue's pages did not state are left out.
 | `iclr-2027` | ICLR | 2027 | 2026-11-10 |
 | `icml-2026` | ICML | 2026 | 2026-11-10 |
 | `icml-2027` | ICML | 2027 | 2026-12-24 |
+| `colm-2026` | COLM | 2026 | 2026-12-30 |
 | `ijcai-2027` | IJCAI-ECAI main track | 2027 | 2026-12-28 |
 | `cvpr-2027` | CVPR | 2027 | 2026-11-10 |
 | `eccv-2026` | ECCV | 2026 | 2026-11-11 |
@@ -251,7 +252,7 @@ With `anonymous: true` (or the `double-blind` profile), Overfull checks:
   defined in the project (`\newcommand\PaperAuthors{...}`, `\def`) are expanded
   first, so `\author{\PaperAuthors}` is checked too. Many venue classes print
   "Anonymous" themselves in review mode and ask you to keep the real names in
-  `\author`; for those profiles (NeurIPS, ICML, ICLR, AAAI, CVPR, ECCV, AISTATS,
+  `\author`; for those profiles (NeurIPS, ICML, ICLR, COLM, AAAI, CVPR, ECCV, AISTATS,
   ACL Rolling Review, EMNLP) the check is skipped while the class is loaded in
   review mode, and its fix names the option to change when it is not;
 - an acknowledgments section, which often names people and grants
