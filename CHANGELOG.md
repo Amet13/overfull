@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- `pack --main` and `diff --main` look for the build files of that file; before, `pack --main paper.tex` asked for `main.fls`.
+- A `main.tex` that another document `\input`s is no longer taken for the main file; before, `check` asked for a build that had already been made.
 - `overfull check` no longer hangs on a long paper (the venue check ran forever on a 170 KB `.tex`), and finds leftovers and checklist answers near the end of a very long one instead of missing them.
 - A BibTeX paper that cites a key in another case than the `.bib` file (`\citep{MathVista}` for `mathvista`) no longer gets `citation-key-missing`; BibTeX finds it. With biblatex the case still counts.
 

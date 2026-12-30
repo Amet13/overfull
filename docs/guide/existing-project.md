@@ -20,7 +20,7 @@ changes a `.tex` or `.bib` file.
 
 | Setting | How it is found |
 | --- | --- |
-| Main file | `main.tex`, or the only `.tex` file with `\documentclass`. With several, it stops (exit 2), lists them and asks for `--main file.tex`. |
+| Main file | `main.tex` (unless another document `\input`s it), else the only `.tex` file with `\documentclass`. With several, it stops (exit 2), lists them and asks for `--main file.tex`. |
 | Job name | `$jobname` in `.latexmkrc`, else the main file name. |
 | Engine | `$pdf_mode` or `$pdflatex` in `.latexmkrc`, else a `% !TEX program = …` line, else `fontspec` or `unicode-math` (LuaLaTeX), else pdfLaTeX. |
 | Bibliography | `\addbibresource{…}` and `\bibliography{…}`, else every `.bib` file in the folder. |

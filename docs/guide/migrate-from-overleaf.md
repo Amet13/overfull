@@ -28,8 +28,8 @@ the way that fits how often you want a check.
 3. Open the [browser check](https://amet13.github.io/overfull/check/) and drop the
    zip, the PDF and the log on it, or use **Choose files or a .zip**. You can also
    drop or choose the unzipped folder.
-4. The page finds the main file (`main.tex`, else the only top-level `.tex`
-   with a `\documentclass`; if several fit, it asks you to choose) and the
+4. The page finds the main file (`main.tex` unless another document
+   inputs it, else the only top-level `.tex` with a `\documentclass`; if several fit, it asks you to choose) and the
    `.bib` files, then runs the reference check and the venue checks that need
    only source files, and with the PDF and log also the build, output and
    accessibility checks.

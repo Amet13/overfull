@@ -320,28 +320,48 @@ fn is_regular(path: &str) -> bool {
 /// Finds the main file when nothing names it: `main.tex` if present, else the root-level .tex
 /// files with an uncommented `\documentclass`. One candidate is the main file. Several: the
 /// one with a matching .log or .pdf (in the root or the given output directories), if exactly
-/// one has; otherwise `main` is `None` and `candidates` lists them.
+/// one has; otherwise `main` is `None` and `candidates` lists them. A `main.tex` that is no
+/// document and that one of those files `\input`s is a part of the paper, and is passed over.
 #[must_use]
 pub fn detect_main(root: &str, output_dirs: &[String]) -> MainDetection {
     static TEX: OnceLock<Regex> = OnceLock::new();
     static DOC: OnceLock<Regex> = OnceLock::new();
+    static OWN: OnceLock<Regex> = OnceLock::new();
+    static PART: OnceLock<Regex> = OnceLock::new();
     let tex = ext_re(r"(?i)\.tex$", &TEX);
     let doc = ext_re(r"\\documentclass(?-u:\b)", &DOC);
-    if is_regular(&join(root, "main.tex")) {
-        return MainDetection {
-            main: Some("main.tex".into()),
-            how: Some(How::MainTex),
-            candidates: vec![],
-        };
+    let own = ext_re(r"\\documentclass(?-u:\b)|\\begin\{document\}", &OWN);
+    let main_tex = || MainDetection {
+        main: Some("main.tex".into()),
+        how: Some(How::MainTex),
+        candidates: vec![],
+    };
+    let has_main_tex = is_regular(&join(root, "main.tex"));
+    if has_main_tex
+        && File::open(join(root, "main.tex"))
+            .ok()
+            .and_then(|f| read_text(f).ok())
+            .is_some_and(|text| own.is_match(&strip_comments(&text)))
+    {
+        return main_tex();
     }
     let Ok(rd) = fs::read_dir(root) else {
-        return MainDetection::default();
+        return if has_main_tex {
+            main_tex()
+        } else {
+            MainDetection::default()
+        };
     };
     let mut names: Vec<String> = rd
         .filter_map(Result::ok)
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
     names.sort_by(|a, b| cmp_utf16(a, b));
+    let part = ext_re(
+        r"\\(?:input|include)\s*\{\s*(?:\./)?main(?:\.tex)?\s*\}",
+        &PART,
+    );
+    let mut includes_main = false;
     let mut candidates: Vec<String> = Vec::new();
     for name in names {
         if !tex.is_match(&name) || is_diff_artifact(&name) {
@@ -355,9 +375,14 @@ pub fn detect_main(root: &str, output_dirs: &[String]) -> MainDetection {
             continue;
         }
         let Ok(text) = read_text(f) else { continue };
-        if doc.is_match(&strip_comments(&text)) {
+        let code = strip_comments(&text);
+        if doc.is_match(&code) {
+            includes_main |= part.is_match(&code);
             candidates.push(name);
         }
+    }
+    if has_main_tex && !includes_main {
+        return main_tex();
     }
     if candidates.len() == 1 {
         return MainDetection {

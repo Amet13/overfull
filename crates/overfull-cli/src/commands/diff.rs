@@ -120,15 +120,21 @@ pub fn diff_command(args: &[String], io: &Io) -> Result<i32, CliError> {
     }
     let location = locate_project(&io.cwd, p.str("config"));
     note_project(io, &location);
-    let config = load_config(&location.root, p.str("config"), &io.env, None)?;
-    let main_arg = p.str("main").filter(|m| !m.is_empty());
+    let main_arg = p
+        .str("main")
+        .filter(|m| !m.is_empty())
+        .map(|m| location.rebase(m));
+    // The jobname, and so the names of the build files, follows `--main`.
+    let config = load_config(
+        &location.root,
+        p.str("config"),
+        &io.env,
+        main_arg.as_deref(),
+    )?;
     if main_arg.is_none() {
         require_main(&config)?;
     }
-    let main = safe_rel_path(
-        &main_arg.map_or_else(|| config.main.clone(), |m| location.rebase(m)),
-        "main file",
-    )?;
+    let main = safe_rel_path(&config.main, "main file")?;
     inside_root(&config.root, &main, "Main file")?;
     if !std::path::Path::new(&join(&config.root, &main)).exists() {
         return Err(CliError::Usage(format!("{main} not found. Pass --main.")));

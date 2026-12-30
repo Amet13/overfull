@@ -37,17 +37,24 @@ export interface MainChoice {
 }
 
 /**
- * main.tex if it is at the root; else the only root-level .tex with a
- * \documentclass; if several, the one with a .log or .pdf of the same name;
+ * main.tex if it is at the root, unless it is no document and another
+ * root-level document \input s it; else the only root-level .tex with a \documentclass; if several, the one with a .log or .pdf of the same name;
  * if that does not settle it, the candidates are returned for the user.
  * Without any root-level candidate, .tex files deeper in the tree are tried.
  */
 export function chooseMain(files: ProjectFile[]): MainChoice {
   const tex = files.filter((f) => f.kind === 'tex');
-  if (tex.some((f) => f.path === 'main.tex')) return { main: 'main.tex', candidates: [] };
   const withClass = (list: ProjectFile[]) =>
     list.filter((f) => hasDocumentclass(f.text ?? '')).map((f) => f.path);
-  let candidates = withClass(tex.filter((f) => !f.path.includes('/')));
+  const atRoot = tex.filter((f) => !f.path.includes('/'));
+  const mainTex = atRoot.find((f) => f.path === 'main.tex');
+  const isDocument = /^[^%\n]*\\(documentclass\b|begin\{document\})/m.test(mainTex?.text ?? '');
+  const inputsMain = /^[^%\n]*\\(input|include)\s*\{\s*(\.\/)?main(\.tex)?\s*\}/m;
+  const isPart =
+    !isDocument &&
+    atRoot.some((f) => hasDocumentclass(f.text ?? '') && inputsMain.test(f.text ?? ''));
+  if (mainTex && !isPart) return { main: 'main.tex', candidates: [] };
+  let candidates = withClass(atRoot);
   if (!candidates.length) candidates = withClass(tex);
   candidates.sort();
   if (candidates.length === 1) return { main: candidates[0] as string, candidates };
