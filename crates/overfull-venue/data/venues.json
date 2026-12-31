@@ -465,7 +465,7 @@
       "https://icml.cc/Conferences/2027/CallForPapers",
       "https://icml.cc/Conferences/2027/AuthorInstructions"
     ],
-    "checkedOn": "2026-12-24",
+    "checkedOn": "2026-12-31",
     "deadline": "2027-01-22",
     "paper": "letter",
     "pageLimit": {
@@ -491,7 +491,7 @@
     "styleFiles": [
       {
         "name": "icml2027.sty",
-        "sha256": "3a61b88dc041e0f1db75cd8ff0a8e5396979cfb88cbde684333eb1a0ae585e30"
+        "sha256": "ae6767d55ac414ed7dcfa51d6c2cd14e4a29ca19f02e9d300e60549639905844"
       }
     ],
     "textBlock": {
@@ -505,7 +505,7 @@
         "preprint"
       ]
     },
-    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2025/10/29 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
+    "notes": "Final versions of accepted papers get one extra page for the main paper. Authors must disclose substantive use of generative AI tools in an AI Disclosure Statement, which does not count toward the page limit; routine editing help needs no disclosure. LLMs cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty (v2.0, 2026/12/02 in its \\ProvidesPackage line) from icml2027.zip downloaded on 2026-12-31; ICML replaced the file it posted earlier. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by 2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24). Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty). icml2027.sty prints \"Anonymous Authors\" unless the accepted or preprint option is given."
   },
   "ieee-conference": {
     "id": "ieee-conference",
@@ -641,5 +641,49 @@
       "leftMm": 47.5
     },
     "notes": "No page limit or paper size is set by Springer; the volume editors set the limit (full papers are typically 12-15 pages, short papers 6-11). Springer's instructions say proceedings contributions need alternative text for non-text content under WCAG; the level is recommended here because Overfull's accessibility check is about the PDF, not alt text. The hash is of llncs.cls v2.25 (2026/09/03) from the LaTeX2e template downloaded on 2026-11-10. Text block: 12.2 cm wide, 1 in + 63 pt from the left edge (llncs.cls)."
+  },
+  "uai-2027": {
+    "id": "uai-2027",
+    "name": "UAI 2027",
+    "extends": "double-blind",
+    "year": 2027,
+    "source": [
+      "https://www.auai.org/uai2027/call_for_papers",
+      "https://www.auai.org/uai2027/submission_instructions",
+      "https://www.auai.org/uai2027/important_dates"
+    ],
+    "checkedOn": "2026-12-31",
+    "deadline": "2027-02-26",
+    "pageLimit": {
+      "max": 8,
+      "endLabel": "overfull:main-end",
+      "counts": "Main part of the manuscript",
+      "excludes": [
+        "Author contributions",
+        "Acknowledgements",
+        "AI Use Statement",
+        "References",
+        "Appendices"
+      ]
+    },
+    "anonymous": true,
+    "disclosure": "required",
+    "styleFiles": [
+      {
+        "name": "uai2027.cls",
+        "sha256": "45a28341d540863dab024b5188096e3f50d5cb92066baadf3ff976c8fe1b3ac7"
+      }
+    ],
+    "textBlock": {
+      "widthMm": 171.5,
+      "leftMm": 19.3
+    },
+    "anonymizedByClass": {
+      "package": "uai2027",
+      "unlessOptions": [
+        "accepted"
+      ]
+    },
+    "notes": "Every submission needs an \"AI Use Statement\" at the end of the main part, before the references, also when no AI tools were used; it does not count toward the page limit. Papers with an overlength main part or that break the format are desk-rejected. One PDF of at most 20 MB, appendices after the references on a new page. The class sets its own paper size (A4 width, US Letter height), so no paper size is checked. The hash is of uai2027.cls from uai2027-template.zip downloaded on 2026-12-31. Text block: 6.75 in wide, centred on the page (uai2027.cls). The class removes the authors, contributions and acknowledgements environments unless the accepted option is given."
   }
 }

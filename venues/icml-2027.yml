@@ -4,7 +4,7 @@ year: 2027
 source:
   - https://icml.cc/Conferences/2027/CallForPapers
   - https://icml.cc/Conferences/2027/AuthorInstructions
-checkedOn: 2026-12-24
+checkedOn: 2026-12-31
 deadline: 2027-01-22
 extends: double-blind
 paper: letter
@@ -22,7 +22,7 @@ requiredSections:
 disclosure: required
 styleFiles:
   - name: icml2027.sty
-    sha256: 3a61b88dc041e0f1db75cd8ff0a8e5396979cfb88cbde684333eb1a0ae585e30
+    sha256: ae6767d55ac414ed7dcfa51d6c2cd14e4a29ca19f02e9d300e60549639905844
     kit: https://media.icml.cc/Conferences/ICML2027/styles/icml2027.zip
 textBlock:
   widthMm: 171.5
@@ -35,8 +35,8 @@ notes: >-
   disclose substantive use of generative AI tools in an AI Disclosure Statement, which
   does not count toward the page limit; routine editing help needs no disclosure. LLMs
   cannot be authors. The abstract deadline is 2027-01-14. The hash is of icml2027.sty
-  (v2.0, 2025/10/29 in its \ProvidesPackage line) from icml2027.zip downloaded on
-  2026-12-08. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by
+  (v2.0, 2026/12/02 in its \ProvidesPackage line) from icml2027.zip downloaded on
+  2026-12-31; ICML replaced the file it posted earlier. Each paper has a $20 submission fee; a paper whose fee is not paid (or waived) by
   2027-01-28 AoE is desk-rejected (call for papers, read 2026-12-24).
   Text block: 6.75 in wide, 0.77 in from the left edge (icml2027.sty).
   icml2027.sty prints "Anonymous Authors" unless the accepted or preprint option is given.
