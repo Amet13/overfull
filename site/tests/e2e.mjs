@@ -619,7 +619,7 @@ try {
       '#profile optgroup[label="Venues"] option',
       (o) => o.length,
     );
-    if (venueCount !== 16) fail(`check page: ${venueCount} venue profiles offered, expected 16`);
+    if (venueCount !== 17) fail(`check page: ${venueCount} venue profiles offered, expected 17`);
     await page.evaluate(() => {
       document.querySelector('#progress').textContent = '';
     });

@@ -15,9 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 - Venue rule update: new profile `ijcai-2027` (IJCAI-ECAI main track, deadline 2027-01-11).
 - Venue rule update: new profile `colm-2026` (COLM, 9 pages of main text), from the 2026 call and template; COLM 2027 has no call yet (#504).
+- Venue rule update: new profile `uai-2027` (UAI, 8 pages of main text, AI Use Statement required, deadline 2027-02-26).
 
 ### Fixed
 
+- `icml-2027` no longer warns that the style file is modified for the `icml2027.sty` ICML
+  now ships (dated 2026/12/02).
 - `pack --main` and `diff --main` look for the build files of that file; before, `pack --main paper.tex` asked for `main.fls`.
 - A `main.tex` that another document `\input`s is no longer taken for the main file; before, `check` asked for a build that had already been made.
 - `overfull check` no longer hangs on a long paper (the venue check ran forever on a 170 KB `.tex`), and finds leftovers and checklist answers near the end of a very long one instead of missing them.

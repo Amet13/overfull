@@ -25,7 +25,7 @@ three questions in plain language, with the file and line:
   text in the margin, missing fonts, untagged or inaccessible PDF.
 - **Does it meet the venue's rules?** Page limit, paper size, anonymity,
   AI-use disclosure, the official style file left unmodified, arXiv's build
-  rules. Profiles for NeurIPS, ICLR, ICML, COLM, CVPR, ECCV, AISTATS, AAAI, ACL, EMNLP,
+  rules. Profiles for NeurIPS, ICLR, ICML, COLM, CVPR, ECCV, AISTATS, UAI, AAAI, ACL, EMNLP,
   IEEE and ACM conferences and Springer LNCS, each with its source and the date it was checked.
 
 No model decides anything: the checks are fixed rules over the log, the PDF and
