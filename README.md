@@ -134,6 +134,7 @@ overfull cite <doi | arXiv:id | ACL id | PMID | PMCID | "title">
                                 add a verified reference
 overfull guard --staged         block hand-written .bib entries (also --hook for agents)
 overfull mcp                    Model Context Protocol server
+overfull lsp                    language server: problems in your editor
 overfull pages <range>          render pages to PNG
 overfull diff [--base ref]      PDF with changes highlighted
 overfull pack [--strip-comments] [--verify]  arXiv / camera-ready source archive
@@ -142,7 +143,7 @@ overfull explain <rule>         what a rule means and how to fix it
 overfull doctor                 check your setup
 ```
 
-Every command takes `--help`, and all but `mcp` print JSON with `--json`. Every
+Every command takes `--help`, and all but `mcp` and `lsp` print JSON with `--json`. Every
 flag, the exit codes and the JSON shapes:
 [CLI reference](https://amet13.github.io/overfull/docs/cli/).
 
