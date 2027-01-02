@@ -16,6 +16,7 @@ use crate::required::{checklist_problems, has_required_sections, required_sectio
 use crate::review::review_record_problems;
 use crate::stale::{past_edition_limits, stale_profile_problems};
 use crate::style_file::style_file_problems;
+use crate::tex::loaded_files;
 use crate::types::{Leftovers, Level, Paper, VenueProfile};
 use overfull_model::{CheckId, CheckResult, CheckStatus, Problem, Severity, status_of};
 use serde_json::{Map, Value};
@@ -67,6 +68,15 @@ pub fn venue_check(profile: &VenueProfile, ctx: &VenueContext, now_ms: f64) -> C
     if ctx.facts.is_none() && ctx.tex_files.is_none_or(<[_]>::is_empty) && ctx.aux.is_none() {
         return skipped("No PDF or .tex sources to check".into(), None);
     }
+    // Only with a main file is there a paper to load styles from.
+    let loaded = ctx.tex_files.map(|files| match ctx.main {
+        Some(_) => loaded_files(files),
+        None => files.to_vec(),
+    });
+    let ctx = &VenueContext {
+        tex_files: loaded.as_deref(),
+        ..*ctx
+    };
     let anonymous = profile.anonymous == Some(true);
     let files = ctx.tex_files.unwrap_or(&[]);
     let allow = profile.leftovers_allow.as_deref().unwrap_or(&[]);

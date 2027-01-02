@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Fixed
 
+- Venue checks skip a `.sty` file that nothing loads (a style of another venue left in the folder no longer gets `layout-tampering` warnings).
 - `icml-2027` no longer warns that the style file is modified for the `icml2027.sty` ICML
   now ships (dated 2026/12/02).
 - `pack --main` and `diff --main` look for the build files of that file; before, `pack --main paper.tex` asked for `main.fls`.

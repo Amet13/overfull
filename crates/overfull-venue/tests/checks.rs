@@ -4,13 +4,14 @@
 use overfull_model::{Problem, Severity};
 use overfull_pdf::{PdfFacts, PdfInfo, PdfPage, PdfXmp};
 use overfull_venue::{
-    Bbl, ChecklistSpec, RequiredSection, ReviewRound, TexFile, VenueContext, VenueProfile,
-    anonymity_link_problems, anonymity_problems, arxiv_problems, checklist_problems,
+    Bbl, ChecklistSpec, ProfileRef, RequiredSection, ReviewRound, TexFile, VenueContext,
+    VenueProfile, anonymity_link_problems, anonymity_problems, arxiv_problems, checklist_problems,
     disclosure_problems, draft_leftover_problems, figure_alt_source_problems, infer_main_text_end,
     is_review_round_file, layout_problems, leftover_color_problems, margin_problems,
     page_limit_problems, page_limit_text, paper_size_problems, parse_aux_labels,
-    past_edition_limits, placeholder_text_problems, required_section_problems, review_record_paths,
-    review_record_problems, round_names_reviewers, stale_profile_problems, venue_check,
+    past_edition_limits, placeholder_text_problems, required_section_problems, resolve_profile,
+    review_record_paths, review_record_problems, round_names_reviewers, stale_profile_problems,
+    venue_check, venue_profile_data,
 };
 use serde_json::{Value, json};
 use std::fs;
@@ -480,4 +481,41 @@ fn color_alone_never_blocks_an_arxiv_upload() {
     assert_eq!(severities(None), (warning, error));
     assert_eq!(severities(Some("error")), (error, error));
     assert_eq!(severities(Some("off")), (None, None));
+}
+
+fn sources(list: &[(&str, &str)]) -> Vec<TexFile> {
+    list.iter()
+        .map(|(path, content)| TexFile {
+            path: (*path).into(),
+            content: (*content).into(),
+        })
+        .collect()
+}
+
+#[test]
+fn a_style_file_nothing_loads_is_not_the_paper() {
+    let profile = resolve_profile(ProfileRef::Name("neurips-2026"), venue_profile_data()).unwrap();
+    let rules = |main: &str| {
+        let files = sources(&[
+            ("main.tex", main),
+            ("old.sty", "\\setlength{\\textheight}{10in}\n"),
+        ]);
+        let ctx = VenueContext {
+            tex_files: Some(&files),
+            main: Some("main.tex"),
+            ..VenueContext::default()
+        };
+        venue_check(&profile, &ctx, 0.0)
+            .problems
+            .iter()
+            .filter(|p| p.rule == "layout-tampering")
+            .count()
+    };
+    assert_eq!(
+        rules("\\documentclass{article}\n\\bibliographystyle{old}\n"),
+        0
+    );
+    assert_eq!(rules("\\usepackage[final]{amsmath, old}\n"), 1);
+    assert_eq!(rules("\\input{old.sty}\n"), 1);
+    assert_eq!(rules("\\usepackage{\\venuestyle}\n"), 1);
 }

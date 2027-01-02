@@ -259,6 +259,56 @@ fn grep_tex_in(files: &[TexFile], re: &Regex, skip_literal: bool) -> Vec<Match> 
     out
 }
 
+/// The files without the `.sty` files that nothing loads: a style left over in the folder (the
+/// one of last year's venue) is not part of the paper. All files are kept when a load names a
+/// macro, because then what is loaded is unknown.
+#[must_use]
+pub fn loaded_files(files: &[TexFile]) -> Vec<TexFile> {
+    let re = crate::fancy::new(
+        r"\\(?:usepackage|RequirePackage|RequirePackageWithOptions|input|include|InputIfFileExists)(?![A-Za-z@])\s*(?:\[[^\]]*\])?\s*(?:\{([^{}]*)\}|([^\s{}\[\]\\%]+))",
+    )
+    .expect("load");
+    let stem = |name: &str| {
+        let name = name.trim().rsplit('/').next().unwrap_or_default();
+        name.strip_suffix(".sty").unwrap_or(name).to_string()
+    };
+    let is_style = |f: &TexFile| {
+        std::path::Path::new(&f.path)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("sty"))
+    };
+    let mut queue: Vec<&TexFile> = files.iter().filter(|f| !is_style(f)).collect();
+    // A `.sty` checked on its own: there is nothing that could load it.
+    if queue.is_empty() {
+        return files.to_vec();
+    }
+    let mut loaded = HashSet::new();
+    while let Some(f) = queue.pop() {
+        let code = strip_comments(&f.content);
+        for caps in re.captures_iter(&code).map_while(Result::ok) {
+            let names = caps
+                .get(1)
+                .or_else(|| caps.get(2))
+                .map_or("", |m| m.as_str());
+            if names.contains(['\\', '#']) {
+                return files.to_vec();
+            }
+            for name in names.split(',').map(stem) {
+                for style in files.iter().filter(|f| is_style(f)) {
+                    if stem(&style.path) == name && loaded.insert(style.path.as_str()) {
+                        queue.push(style);
+                    }
+                }
+            }
+        }
+    }
+    files
+        .iter()
+        .filter(|f| !is_style(f) || loaded.contains(f.path.as_str()))
+        .cloned()
+        .collect()
+}
+
 /// JavaScript `String.prototype.trim` whitespace (not the same set as Rust's).
 pub(crate) fn is_js_space(c: char) -> bool {
     matches!(
